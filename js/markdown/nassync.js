@@ -15,7 +15,9 @@
      a tombstone is written again, and nothing is removed here because of it;
    · nothing on the NAS is destroyed — a deleted chapter's file is moved to
      the trash, a replaced one is copied there first, and only files the
-     manifest lists are touched; a file nobody listed keeps its name;
+     manifest lists are touched — or, unlisted, stand under a chapter's own
+     name in its workbook's folder: that is the chapter's file, never a
+     reason for a second one; any other file nobody listed keeps its name;
    · an unreadable or invalid manifest stops the pass before any merge;
    · every file is written under a temporary name and read back (the store);
    · the manifest goes back last, so a pass that died halfway is simply done
@@ -448,6 +450,32 @@ async function nasRound(store, opts, run) {
     }
     return lists.get(key);
   };
+  // A file nobody listed under a chapter's own name, in its workbook's
+  // folder, is that chapter's file — whether a pass that died before the
+  // manifest wrote it, a person put it there, or it stood there before the
+  // folder became a sync folder. It is never a reason for a second file
+  // (Greutate-2.md, Greutate-3.md, …): the two are compared below as if the
+  // manifest had listed it, and the newest wins. A text the chapter begins
+  // with — an empty file, a write cut short — is older whatever its time.
+  const listedAt = new Set([...remChaps.values()].map(rc => at(manFolder.get(rc.workbookId) || '', rc.file)));
+  for (const lc of wbChapters.slice()) {
+    if (remChaps.has(lc.id) || !lc.file || !wbBook(lc.workbookId)) continue;
+    const dir = manFolder.get(lc.workbookId) || dirOf.get(lc.workbookId);
+    const listed = dir && await peek(dir), there = listed && listed.get(store.safe(lc.file).toLowerCase());
+    if (!there || there.dir || listedAt.has(at(dir, there.name))) continue;
+    const got = await store.read([MD, dir, there.name]);
+    if (!got) continue;
+    const text = await got.blob.text(), mine = lc.content || '', stamp = lc.updated || 0;
+    const when = got.blob.lastModified || there.modified || 0;
+    const entry = { id: lc.id, workbookId: lc.workbookId, title: lc.title, file: there.name, created: lc.created || 0,
+                    updated: text === mine ? stamp : when > stamp && !mine.startsWith(text) ? when : stamp - 1,
+                    order: lc.order || 0, size: got.blob.size };
+    const hash = await nasHash(got.blob);
+    if (hash) entry.hash = hash;
+    if (!manFolder.has(lc.workbookId)) manFolder.set(lc.workbookId, dir);
+    remChaps.set(lc.id, entry); sure.set(lc.id, got.tag);
+    listedAt.add(at(dir, there.name));
+  }
   // Chapters left as the NAS has them this pass (being typed in here: that
   // text is the newest and goes up with the next pass), and chapters whose
   // file the NAS must get again although its entry is not older (the file
@@ -573,6 +601,7 @@ async function nasRound(store, opts, run) {
     // has on this device, or the next one no other chapter owns.
     let file = here && !(newer && !own(want)) ? was.file : nasFree(want, n => !mine(n));
     let there = ls.get(file.toLowerCase());
+    const late = !there;
     // Some mounts list a folder from memory (KDE's kio-fuse, see settled()
     // in nas.js): a file another device has just written may not be listed
     // yet. Before it counts as missing, it is looked for by its name.
@@ -612,11 +641,16 @@ async function nasRound(store, opts, run) {
     }
     let write = true, tag = '';
     if (there && !own(file) && (there.dir || there.size > 0)) {
-      // Something nobody listed stands under the name. If it is this very
-      // text, an earlier pass was cut short after writing it. Otherwise it is
-      // not ours to replace: the chapter takes the next free name — which
-      // may be the one it already has. (An empty file is nobody's text.)
+      // Something nobody listed stands under the name — not the chapter's
+      // own name, which was settled before the downloads (a renamed or
+      // moved chapter). If it is this very text, an earlier pass was cut
+      // short after writing it. Otherwise it is not ours to replace: the
+      // chapter takes the next free name — which may be the one it already
+      // has. (An empty file is nobody's text.)
       if (!there.dir && await holds(there.name)) { write = false; file = there.name; }
+      // The chapter's own name, missed by a listing from memory: compared
+      // with it by the next pass, as above — never a second file.
+      else if (!rc && late && !there.dir && file.toLowerCase() === want.toLowerCase()) continue;
       else {
         file = nasFree(want, n => !mine(n) || (!own(n) && ls.has(n.toLowerCase())));
         there = ls.get(file.toLowerCase());
