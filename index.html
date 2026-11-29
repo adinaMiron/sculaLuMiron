@@ -1024,6 +1024,8 @@
   #mobile-keys .mk-group { display: flex; gap: 6px; }
   #mobile-keys button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   #mobile-keys button.lock { box-shadow: inset 0 -3px 0 var(--on-accent); }
+  #mobile-keys.mk-min { justify-content: flex-end; }
+  #mobile-keys.mk-min .mk-group { display: none; }
   body.mk-on { padding-bottom: var(--mk-h, 53px); }
 
   /* ── Voice dictation (settings come from the Caiet vocal page) ── */
@@ -4392,6 +4394,7 @@ Use the toolbar above to insert formatting.
     <button type="button" data-mk-key="ArrowDown" data-i-aria="mkDown" aria-label="Down arrow">↓</button>
     <button type="button" data-mk-key="ArrowRight" data-i-aria="mkRight" aria-label="Right arrow">→</button>
   </span>
+  <button type="button" data-mk-toggle aria-expanded="false" data-i-title="mkShowTip" title="Show shortcut keys" data-i-aria="mkShowTip" aria-label="Show shortcut keys">▴</button>
 </div>
 
 <div id="dictate-pill" hidden>

@@ -10,13 +10,18 @@
    "Unidentified"), so the typed character is caught at `beforeinput`; when
    that cannot be cancelled (an IME composition), the `input` that follows is
    undone instead. Both are stopped in the capture phase, before the editor's
-   undo, preview and autosave hooks see them. */
+   undo, preview and autosave hooks see them.
+
+   The ▴/▾ toggle at the end folds the keys away to leave room for text.
+   Folded is the default; the choice is remembered like the toolbar's ☰. */
 (function keyBar() {
   const bar = document.getElementById('mobile-keys');
   if (!bar || !window.matchMedia) return;
   const coarse = matchMedia('(pointer: coarse)');
   const mods = { ctrl: 0, shift: 0, alt: 0 };       // 0 off · 1 next key · 2 locked
-  let lastField = null, pending = null, hideTimer = 0;
+  let lastField = null, pending = null, hideTimer = 0, chosen = false;
+  const toggle = bar.querySelector('[data-mk-toggle]');
+  const OPEN_KEY = 'scula:keybar-open';
 
   const CODES = { '.': 'Period', ',': 'Comma', '/': 'Slash', ' ': 'Space', '-': 'Minus',
     '=': 'Equal', ';': 'Semicolon', "'": 'Quote', '[': 'BracketLeft', ']': 'BracketRight',
@@ -47,6 +52,19 @@
       b.classList.toggle('lock', m === 2);
       b.setAttribute('aria-pressed', m > 0 ? 'true' : 'false');
     });
+  }
+  // Folding drops any latched modifier: a hidden Ctrl must not catch letters.
+  function setOpen(open) {
+    bar.classList.toggle('mk-min', !open);
+    if (!open) { Object.keys(mods).forEach(k => { mods[k] = 0; }); pending = null; paint(); }
+    if (toggle) {
+      const tip = open ? 'mkHideTip' : 'mkShowTip';
+      toggle.textContent = open ? '▾' : '▴';
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('data-i-title', tip); toggle.setAttribute('data-i-aria', tip);
+      toggle.title = t(tip); toggle.setAttribute('aria-label', t(tip));
+    }
+    place();
   }
   function release() {
     Object.keys(mods).forEach(k => { if (mods[k] === 1) mods[k] = 0; });
@@ -193,7 +211,11 @@
   bar.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.mkMod) {
+    if (b === toggle) {
+      const open = bar.classList.contains('mk-min');
+      chosen = true; setOpen(open); refocus();
+      store.set(OPEN_KEY, open ? '1' : '0').catch(() => {});
+    } else if (b.dataset.mkMod) {
       const k = b.dataset.mkMod;
       mods[k] = (mods[k] + 1) % 3;
       paint(); refocus();
@@ -214,4 +236,6 @@
   if (vv) { vv.addEventListener('resize', place); vv.addEventListener('scroll', place); }
   window.addEventListener('resize', place);
   if (coarse.addEventListener) coarse.addEventListener('change', () => { if (!coarse.matches) show(false); });
+  setOpen(false);
+  store.get(OPEN_KEY).then(v => { if (v === '1' && !chosen) setOpen(true); }, () => {});
 })();
