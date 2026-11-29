@@ -824,13 +824,17 @@ function insertImage() {
 }
 
 /* ── Paste an image from the clipboard ──
-   Ctrl+V with a picture on the clipboard writes it into the markdown as a
-   data: URI, so the picture is part of the .md file itself — every save
-   route (workbook, folder mirror, download, share, HTML export) already
-   carries the text, so it carries the picture too, and moving the file
-   never breaks it.
-   A data: URI is text in a textarea that autosaves on every keystroke, so
-   anything past PASTE_KEEP_BYTES is downscaled before it goes in. */
+   With a 📁 folder chosen, Ctrl+V saves the picture as its own file beside
+   the chapter, <folder>/markdown/<caiet>/<capitol>/<name>.<ext>, and writes
+   a relative link to it: ![alt](<capitol>/<name>.<ext>). Any markdown viewer
+   opened on the folder resolves it the same way, and the preview reads it
+   back through the folder (mdFolderImageSrc). A page cannot learn the
+   folder's absolute path, and a file:// address would not survive moving
+   the folder or a sync, so the link is relative to the .md file.
+   Without a folder (a phone, a fresh browser) there is nowhere to put a
+   second file: the picture goes into the text as a data: URI. That is text
+   in a textarea that autosaves on every keystroke, so anything past
+   PASTE_KEEP_BYTES is downscaled before it goes in. */
 const PASTE_MAX_DIM = 1600;             // px on the long edge after shrinking
 const PASTE_KEEP_BYTES = 512 * 1024;    // below this, keep the original bytes
 const PASTE_JPEG_Q = 0.85;
@@ -891,6 +895,52 @@ function clipboardImage(dt) {
     .find(i => i.kind === 'file' && /^image\//i.test(i.type));
   return item ? item.getAsFile() : null;
 }
+// The open chapter's workbook folder and the folder its pictures go in:
+// "Capitol.md" keeps them in "Capitol/".
+function pasteImageHome() {
+  const ch = wbCurrentId ? wbChapter(wbCurrentId) : null;
+  const book = ch ? wbBook(ch.workbookId) : null;
+  const base = ch && ch.file ? ch.file.replace(/\.[^.]+$/, '') : '';
+  if (!book || !book.folder || !base || base === ch.file) return null;
+  return { book: book.folder, dir: base };
+}
+const PASTE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp',
+  'image/avif': 'avif', 'image/bmp': 'bmp', 'image/svg+xml': 'svg', 'image/x-icon': 'ico',
+  'image/vnd.microsoft.icon': 'ico', 'image/tiff': 'tif' };
+// A copied file keeps its name; a screenshot or "Copy image" arrives as a
+// nameless "image.png" and is named after the moment instead.
+function pasteImageFileName(blob, own) {
+  const ext = PASTE_EXT[(blob.type || '').toLowerCase()] ||
+    ((blob.name || '').match(/\.([a-z0-9]{1,5})$/i) || [, 'png'])[1].toLowerCase();
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const stamp = 'img-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+    '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  return (/^image$/i.test(own) ? stamp : wbSlug(own, stamp)) + '.' + ext;
+}
+// One path segment as it can stand inside ![…](…): no space, quote or ")".
+function mdPathSegment(s) {
+  return s.replace(/[\s%()"#?<>]/g, c => c === '(' ? '%28' : c === ')' ? '%29' : encodeURIComponent(c));
+}
+// Saves the picture into the folder; resolves to { link, path } or null when
+// there is no folder to save into (the caller embeds the picture instead).
+async function pasteImageToFolder(blob, name, home) {
+  if (!home || !wbFolderMode()) return null;
+  if (!await ScuLaFolder.dir(true)) return null;
+  // The stream form never falls back to a download or the share sheet; the
+  // NAS copy waits until the link is really in the chapter (handleEditorPaste).
+  const r = await ScuLaFolder.save(name, { size: blob.size, type: blob.type, stream: () => blob.stream() },
+    { directories: [home.book, home.dir], quiet: true, requireFolder: true, nas: false });
+  if (!r || !r.saved || r.via !== 'folder') return null;
+  return { name: r.name, path: r.path, link: mdPathSegment(home.dir) + '/' + mdPathSegment(r.name) };
+}
+// A paste cancelled after its file was written leaves no file behind.
+async function pasteImageForget(home, name) {
+  try {
+    const md = await ScuLaFolder.dir(false);
+    const d = await (await md.getDirectoryHandle(home.book)).getDirectoryHandle(home.dir);
+    await d.removeEntry(name);
+  } catch (e) {}
+}
 async function handleEditorPaste(e) {
   const dt = e.clipboardData;
   // Text wins whenever the clipboard carries any: a copy out of a word
@@ -899,28 +949,108 @@ async function handleEditorPaste(e) {
   const blob = clipboardImage(dt);
   if (!blob) return;
   e.preventDefault();
-  // Decoding may finish after navigation, editing or moving the selection.
+  // Saving or decoding may finish after navigation, editing or moving the selection.
   const destination = wbEditorDestination, chapter = wbCurrentId, text = editor.value;
   const start = editor.selectionStart, end = editor.selectionEnd;
   const direction = editor.selectionDirection;
-  const name = (blob.name || '').replace(/\.[^.]+$/, '').replace(/[\[\]]/g, '').trim();
+  const own = (blob.name || '').replace(/\.[^.]+$/, '').replace(/[\[\]]/g, '').trim();
+  const alt = own && !/^image$/i.test(own) ? own : t('pastedImageAlt');
+  const home = pasteImageHome();
+  const stale = () => wbEditorDestination !== destination || wbCurrentId !== chapter || editor.value !== text ||
+    editor.selectionStart !== start || editor.selectionEnd !== end || editor.selectionDirection !== direction;
   try {
-    const dataUrl = await imageBlobToDataUrl(blob);
-    if (wbEditorDestination !== destination || wbCurrentId !== chapter || editor.value !== text ||
-        editor.selectionStart !== start || editor.selectionEnd !== end || editor.selectionDirection !== direction) {
+    let saved = null;
+    try { saved = await pasteImageToFolder(blob, pasteImageFileName(blob, own), home); } catch (err) { saved = null; }
+    const src = saved ? saved.link : await imageBlobToDataUrl(blob);
+    if (stale()) {
+      if (saved) await pasteImageForget(home, saved.name);
       if (typeof ScuLaFolder !== 'undefined') ScuLaFolder.toast(t('imagePasteStale'));
       return;
     }
+    // The preview shows the picture at once instead of reading it back.
+    if (saved) mdFolderImagePrime(saved.link, blob);
     editor.focus();
-    editor.setRangeText(`![${name || t('pastedImageAlt')}](${dataUrl})`, start, end, 'end');
+    editor.setRangeText(`![${alt}](${src})`, start, end, 'end');
     updatePreview(); updateStatus(); scheduleAutosave();
+    if (saved && window.ScuLaNas && ScuLaNas.queue)
+      ScuLaNas.queue(ScuLaFolder.subdir(), [home.book, home.dir], saved.name, blob, { copy: true });
     if (typeof ScuLaFolder !== 'undefined')
-      ScuLaFolder.toast(t('imagePasted', Math.max(1, Math.round(dataUrl.length / 1024))));
+      ScuLaFolder.toast(saved ? t('imageSaved', saved.path)
+        : t('imagePasted', Math.max(1, Math.round(src.length / 1024))));
   } catch (err) {
     if (typeof ScuLaFolder !== 'undefined') ScuLaFolder.toast(t('imagePasteFailed'));
   }
 }
 editor.addEventListener('paste', handleEditorPaste);
+
+/* ── Pictures kept in the folder ──
+   A relative image path in the open chapter (`Capitol/img.png`) names a
+   file beside its .md in <folder>/markdown/<caiet>/. The preview cannot
+   load that path itself, so the file is read through the folder handle
+   once and shown through a blob: URL. resolveImageSrc() asks here for
+   every preview picture; while the read is pending, or when the file is
+   not in the folder, the path stays as written. */
+const mdFolderImages = new Map();      // "caiet/Capitol/img.png" → blob: URL
+const mdFolderImageLoads = new Map();  // key → pending read
+const mdFolderImageMiss = new Map();   // key → when the file was last missing
+// The folder key a relative image path names from the open chapter, or null.
+function mdFolderImageKey(src) {
+  if (!src || /^[a-z][a-z0-9+.-]*:/i.test(src) || /^[\/\\#?]/.test(src)) return null;
+  const home = pasteImageHome();
+  if (!home) return null;
+  const parts = [home.book];
+  for (let seg of src.split(/[?#]/)[0].split('/')) {
+    try { seg = decodeURIComponent(seg); } catch (e) {}
+    if (!seg || seg === '.') continue;
+    if (seg === '..') { if (!parts.length) return null; parts.pop(); continue; }
+    parts.push(seg);
+  }
+  return parts.length > 1 ? parts.join('/') : null;
+}
+function mdFolderImagePrime(src, blob) {
+  const key = mdFolderImageKey(src);
+  if (!key) return;
+  if (mdFolderImages.has(key)) URL.revokeObjectURL(mdFolderImages.get(key));
+  mdFolderImages.set(key, URL.createObjectURL(blob));
+  mdFolderImageMiss.delete(key);
+}
+function mdFolderImageSrc(src) {
+  const key = mdFolderImageKey(src);
+  if (!key) return src;
+  if (mdFolderImages.has(key)) return mdFolderImages.get(key);
+  if (!wbFolderMode() || mdFolderImageLoads.has(key)) return src;
+  // A file put there by hand later shows up on a later keystroke.
+  if (Date.now() - (mdFolderImageMiss.get(key) || 0) < 3000) return src;
+  const load = mdFolderImageRead(key).then(file => {
+    mdFolderImageLoads.delete(key);
+    if (!file) { mdFolderImageMiss.set(key, Date.now()); return; }
+    if (!mdFolderImages.has(key)) mdFolderImages.set(key, URL.createObjectURL(file));
+    const url = mdFolderImages.get(key);
+    // Patch the pictures already on screen; the next render uses the URL.
+    preview.querySelectorAll('img').forEach(img => {
+      if (mdFolderImageKey(img.getAttribute('src')) === key) img.src = url;
+    });
+  });
+  mdFolderImageLoads.set(key, load);
+  return src;
+}
+async function mdFolderImageRead(key) {
+  try {
+    const md = await ScuLaFolder.dir(false);            // never the permission prompt
+    if (!md) return null;
+    const parts = key.split('/'), name = parts.pop();
+    let d = md;
+    for (const p of parts) d = await d.getDirectoryHandle(p);
+    return await (await d.getFileHandle(name)).getFile();
+  } catch (e) { return null; }
+}
+// Another folder: what was read from the old one no longer applies.
+window.addEventListener('scula-folder', () => {
+  if (!mdFolderImages.size && !mdFolderImageMiss.size) return;
+  mdFolderImages.forEach(url => URL.revokeObjectURL(url));
+  mdFolderImages.clear(); mdFolderImageMiss.clear();
+  if (wbBooted) updatePreview();
+});
 
 /* ── Image Explorer Panel ── */
 let workingFolderHandle = null;

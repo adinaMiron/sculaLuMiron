@@ -839,7 +839,9 @@ async function createChapterNamed(workbookId, title, content) {
    Single implementation shared by the live preview and the HTML export.
    Pass {forExport:true} for export: it rewrites relative image paths to
    `public/images/…` and recognises a bare image-path line as a standalone
-   <img>. Preview (the default, forExport:false) leaves paths as-authored. */
+   <img>. Preview (the default, forExport:false) shows a relative picture
+   from the chosen folder when it is there (mdFolderImageSrc, editor.js) and
+   otherwise leaves the path as-authored. */
 // Only ordinary links and image sources may become live URL attributes.
 // Check browser-ignored controls too, so "java\tscript:" cannot bypass this.
 function mdSafeUrl(src, image) {
@@ -855,7 +857,7 @@ function mdSafeUrl(src, image) {
 function resolveImageSrc(src, forExport) {
   src = mdSafeUrl(src, true);
   if (!src) return '';
-  if (!forExport) return src;
+  if (!forExport) return mdFolderImageSrc(src);
   const isAbsolute = /^(https?:\/\/|\/|data:|blob:)/i.test(src);
   return isAbsolute ? src : 'public/images/' + src;
 }
