@@ -132,7 +132,7 @@ document.addEventListener('keydown', e => {
   // browser's own devtools, so Ctrl+Alt is what is left; e.code and an early
   // return for the same reason the importance chords above use them.
   if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyI') { e.preventDefault(); openIdeaModal(); return; }
-  if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyD') { e.preventDefault(); calSyncAll(); return; }
+  if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyD') { e.preventDefault(); calSyncCurrent(); return; }
   if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyM') { e.preventDefault(); openMap(); return; }
   if ((e.ctrlKey||e.metaKey) && e.key === '3') { e.preventDefault(); toggleGraph(); }
   if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key === 'L') { e.preventDefault(); openWikiModal(); }

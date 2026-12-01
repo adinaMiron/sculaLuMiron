@@ -387,7 +387,8 @@ const I18N = {
 
     /* Idee rapidă (Ctrl+Alt+I) — docs/FEATURES.md § J */
     ideaBtn:"💡 Idee", ideaTip:"Notează o idee direct în capitolul ei (Ctrl+Alt+I)",
-    calSyncBtn:"📅 Trimite datele", calSyncTip:"Trimite fiecare „@dată” din toate caietele în calendar (Ctrl+Alt+D)",
+    calSyncBtn:"📅 Trimite datele", calSyncTip:"Trimite fiecare „@dată” din capitolul deschis în calendar (Ctrl+Alt+D)",
+    calendarBtn:"📆 Calendar", calendarTip:"Deschide calendarul pentru acest capitol",
     kanbanBtn:"▦ Kanban", kanbanTip:"Deschide panoul de sarcini pentru acest capitol",
     ganttBtn:"▤ Gantt", ganttTip:"Arată diagrama Gantt pentru sarcinile din acest capitol",
     ganttTitle:"Diagrama Gantt a capitolului", ganttHelp:"Pune #1 pe sarcina de care depind altele și $1 pe fiecare sarcină dependentă. Date: start@2026-09-24 și end@2026-09-30.",
@@ -395,7 +396,7 @@ const I18N = {
     ganttInvalidDate:title=>`Dată invalidă pentru „${title}”; corectează data pentru a afișa bara.`, ganttReversedRange:title=>`Sfârșitul este înaintea începutului pentru „${title}”; corectează intervalul pentru a afișa bara.`,
     calSynced:([n, gone]) => (n === 1 ? "1 dată trimisă în calendar" : n + " date trimise în calendar") +
                              (gone ? ", " + gone + " șterse" : "") + ".",
-    calNoDates:"Nicio „@dată” găsită. Scrie de exemplu @2026-09-03 14:00-15:30.",
+    calNoDates:"Nicio „@dată” în acest capitol. Scrie de exemplu @2026-09-03 14:00-15:30.",
     durTotal:"Timp total",
     calOpen:"Deschide",
     mapBtn:"🗺 Hartă", mapTip:"Arată pe hartă locurile „^@” din capitolul acesta (Ctrl+Alt+M)",
@@ -499,7 +500,7 @@ const I18N = {
       <h3>Responsabil</h3>
       <p><code>&gt;&gt;Nume</code> poate apărea oriunde în text, inclusiv în afara unei sarcini, pentru a marca un responsabil. Forma <code>Nume&gt;&gt; text</code> de la începutul rândului funcționează și ea.</p>
       <h3>Marcajul de dată @dată</h3>
-      <p><code>@2026-09-03</code>, <code>@2026-09-03 14:00</code>, <code>@2026-09-03 14:00-15:30</code>, sau un interval de zile cu <code>..</code> — scris oriunde în text. 📅 „Trimite datele” sau <kbd>Ctrl+Alt+D</kbd> trimite toate marcajele către pagina Calendar.</p>
+      <p><code>@2026-09-03</code>, <code>@2026-09-03 14:00</code>, <code>@2026-09-03 14:00-15:30</code>, sau un interval de zile cu <code>..</code> — scris oriunde în text. 📅 „Trimite datele” sau <kbd>Ctrl+Alt+D</kbd> trimite marcajele din capitolul (sau fișierul) deschis către pagina Calendar; ce ai trimis din alte capitole rămâne acolo. 📆 Calendar, de lângă el, deschide pagina.</p>
       <h3>Durate din intervale orare</h3>
       <p>Un interval ca <code>9:21 - 9:34</code> sau <code>09:21-9:34</code> (cu sau fără spații în jurul lui „-”) primește în previzualizare durata lui, „⏱ 13 min”. La sfârșitul fiecărei secțiuni — înaintea titlului următor sau la capătul textului — apare „Timp total”, suma duratelor din secțiune. Un interval care trece de miezul nopții (<code>23:30-0:15</code>) se socotește corect; orele dintr-un <code>@date</code> nu intră în total.</p>
       <h3>Marcajul de loc ^@</h3>
@@ -939,7 +940,8 @@ const I18N = {
 
     /* Quick idea capture (Ctrl+Alt+I) — docs/FEATURES.md § J */
     ideaBtn:"💡 Idea", ideaTip:"Capture an idea straight into its chapter (Ctrl+Alt+I)",
-    calSyncBtn:"📅 Push dates", calSyncTip:"Send every \u201C@date\u201D in every workbook to the calendar (Ctrl+Alt+D)",
+    calSyncBtn:"📅 Push dates", calSyncTip:"Send every \u201C@date\u201D in this chapter to the calendar (Ctrl+Alt+D)",
+    calendarBtn:"📆 Calendar", calendarTip:"Open the calendar for this chapter",
     kanbanBtn:"▦ Kanban", kanbanTip:"Open the task board for this chapter",
     ganttBtn:"▤ Gantt", ganttTip:"Show this chapter's tasks as a Gantt chart",
     ganttTitle:"Chapter Gantt chart", ganttHelp:"Put #1 on a prerequisite task and $1 on each task that depends on it. Dates: start@2026-09-24 and end@2026-09-30.",
@@ -947,7 +949,7 @@ const I18N = {
     ganttInvalidDate:title=>`Invalid date for “${title}”; correct the date to show its bar.`, ganttReversedRange:title=>`End precedes start for “${title}”; correct the range to show its bar.`,
     calSynced:([n, gone]) => (n === 1 ? "1 date sent to the calendar" : n + " dates sent to the calendar") +
                              (gone ? ", " + gone + " removed" : "") + ".",
-    calNoDates:"No \u201C@date\u201D found. Write one like @2026-09-03 14:00-15:30.",
+    calNoDates:"No \u201C@date\u201D in this chapter. Write one like @2026-09-03 14:00-15:30.",
     durTotal:"Total time",
     calOpen:"Open",
     mapBtn:"\uD83D\uDDFA Map", mapTip:"Show this chapter's \u201C^@\u201D places on the map (Ctrl+Alt+M)",
@@ -1051,7 +1053,7 @@ const I18N = {
       <h3>Assignee marker</h3>
       <p><code>&gt;&gt;Name</code> can appear anywhere in the text, including outside a task, to mark a responsible person. The leading <code>Name&gt;&gt; text</code> form also works.</p>
       <h3>The @date marker</h3>
-      <p><code>@2026-09-03</code>, <code>@2026-09-03 14:00</code>, <code>@2026-09-03 14:00-15:30</code>, or a day range with <code>..</code> — written anywhere in the text. 📅 "Push dates" or <kbd>Ctrl+Alt+D</kbd> sends every marker to the Calendar page.</p>
+      <p><code>@2026-09-03</code>, <code>@2026-09-03 14:00</code>, <code>@2026-09-03 14:00-15:30</code>, or a day range with <code>..</code> — written anywhere in the text. 📅 "Push dates" or <kbd>Ctrl+Alt+D</kbd> sends the markers of the open chapter (or file) to the Calendar page; what other chapters sent stays there. 📆 Calendar, beside it, opens the page.</p>
       <h3>Durations from time ranges</h3>
       <p>A range like <code>9:21 - 9:34</code> or <code>09:21-9:34</code> (spaces around "-" optional) shows its length in the preview, "⏱ 13 min". At the end of each section — before the next heading or at the end of the text — a "Total time" line adds up the section's durations. A range past midnight (<code>23:30-0:15</code>) counts correctly; the times inside an <code>@date</code> are not added.</p>
       <h3>The ^@ place marker</h3>

@@ -309,10 +309,11 @@ function renderDateMark(args) {
   return `${lead}<span class="md-date" ${a.join(' ')}>\u{1F4C5} ${calMarkLabel(mark)}</span>`;
 }
 /* ── Pushing the flagged dates into the calendar — docs/FEATURES.md § L ──
-   One button, the whole vault. Every "@date" in every chapter becomes an
-   event in the shared store, and ScuLaCal.syncSource() with a null ref
-   replaces *everything* this page owns in one pass — so a marker that was
-   edited moves, and a marker that was deleted takes its event with it.
+   One button, the open chapter (or loose file). Its "@date"s become events
+   in the shared store under its own sculaRef, and ScuLaCal.syncSource()
+   replaces *what that chapter sent before* — so a marker that was edited
+   moves, a marker that was deleted takes its event with it, and what other
+   chapters sent stays as it is.
 
    The identity that makes that work is sculaKey: chapter + line + the
    marker text. Re-running the sync re-finds the same key and keeps the
@@ -337,45 +338,49 @@ function calTagsOf(line) {
   line.replace(TAG_RE, (m, lead, tag) => { out.push(tag); return m; });
   return out;
 }
-function calScan() {
+// The open note as wikiNotes() describes it, and the sculaRef its events carry.
+// A loose file has no id, so its name stands in for one.
+function calNote() {
+  return wikiNotes().find(n => wbCurrentId ? n.chapterId === wbCurrentId : n.loose) || null;
+}
+function calLooseRef() { return 'loose:' + (wbFileLabel() || 'untitled.md'); }
+function calScan(n, ref) {
   const events = [];
-  wikiNotes().forEach(n => {
-    const text = noteText(n);
-    if (!text) return;
-    const ref = n.chapterId || 'loose';
-    const rows = text.split('\n');
-    rows.forEach((line, i) => {
-      ScuLaCal.findMarks(line).forEach(hit => {
-        const tags = calTagsOf(line);
-        let description = n.title + (n.bookName ? ' · ' + n.bookName : '');
-        // "# @date" alone on a heading row: its first paragraph is the description
-        const hm = /^#{1,6}[ \t]+(\S.*?)[ \t]*$/.exec(line);
-        if (hm && hm[1] === hit.text) {
-          let j = i + 1;
-          while (j < rows.length && !rows[j].trim()) j++;
-          const para = [];
-          for (; j < rows.length && rows[j].trim() && !/^#{1,6}[ \t]/.test(rows[j]); j++) para.push(rows[j].replace(/\s+$/, ''));
-          if (para.length) description = para.join('\n');
+  const text = noteText(n);
+  if (!text) return events;
+  const rows = text.split('\n');
+  rows.forEach((line, i) => {
+    ScuLaCal.findMarks(line).forEach(hit => {
+      const tags = calTagsOf(line);
+      let description = n.title + (n.bookName ? ' · ' + n.bookName : '');
+      // "# @date" alone on a heading row: its first paragraph is the description
+      const hm = /^#{1,6}[ \t]+(\S.*?)[ \t]*$/.exec(line);
+      if (hm && hm[1] === hit.text) {
+        let j = i + 1;
+        while (j < rows.length && !rows[j].trim()) j++;
+        const para = [];
+        for (; j < rows.length && rows[j].trim() && !/^#{1,6}[ \t]/.test(rows[j]); j++) para.push(rows[j].replace(/\s+$/, ''));
+        if (para.length) description = para.join('\n');
+      }
+      events.push(ScuLaCal.make({
+        title: calTitleOf(line, hit) || n.title,
+        allDay: hit.mark.allDay,
+        date: hit.mark.date,
+        time: hit.mark.time,
+        endDate: hit.mark.endDate,
+        endTime: hit.mark.endTime,
+        colorId: '2',
+        location: '',
+        description,
+        ext: {
+          sculaSource: 'index.html',
+          sculaSent: '1',       // sent by its chapter; calendar.html's dropOldDates()
+          sculaRef: ref,
+          sculaKey: ref + ':' + i + ':' + hit.text,
+          sculaCal: n.bookName || n.title,
+          sculaTags: tags.join(',')
         }
-        events.push(ScuLaCal.make({
-          title: calTitleOf(line, hit) || n.title,
-          allDay: hit.mark.allDay,
-          date: hit.mark.date,
-          time: hit.mark.time,
-          endDate: hit.mark.endDate,
-          endTime: hit.mark.endTime,
-          colorId: '2',
-          location: '',
-          description,
-          ext: {
-            sculaSource: 'index.html',
-            sculaRef: ref,
-            sculaKey: ref + ':' + i + ':' + hit.text,
-            sculaCal: n.bookName || n.title,
-            sculaTags: tags.join(',')
-          }
-        }));
-      });
+      }));
     });
   });
   return events;
@@ -383,15 +388,39 @@ function calScan() {
 // Returns the sync's promise so a caller can wait for it - the writes are a
 // chain of IndexedDB transactions, so "the button was clicked" is not yet
 // "the events are there".
-function calSyncAll() {
-  if (!window.ScuLaCal) return Promise.resolve(null);
-  const events = calScan();
-  return ScuLaCal.syncSource('index.html', null, events).then(r => {
-    const total = events.length;
-    ScuLaFolder.toast(total ? t('calSynced', [total, r.removed]) : t('calNoDates'),
-                      t('calOpen'), openCalendar);
-    return r;
-  });
+async function calSyncCurrent() {
+  if (!window.ScuLaCal) return null;
+  const n = calNote();
+  if (!n) return null;
+  const ref = n.chapterId || calLooseRef();
+  const events = calScan(n, ref);
+  // Every loose file used to share one ref; what this file sent under it is its own.
+  if (n.loose) await calMoveRef('loose', ref, e => ScuLaCal.priv(e, 'sculaCal') === n.title);
+  const r = await ScuLaCal.syncSource('index.html', ref, events);
+  ScuLaFolder.toast(events.length ? t('calSynced', [events.length, r.removed]) : t('calNoDates'),
+                    t('calOpen'), openCalendar);
+  return r;
+}
+// A loose file saved as a chapter takes the dates it has sent along.
+async function calMoveRef(from, to, which) {
+  if (!window.ScuLaCal) return;
+  try {
+    const mine = (await ScuLaCal.all()).filter(e => ScuLaCal.priv(e, 'sculaSource') === 'index.html'
+      && ScuLaCal.priv(e, 'sculaRef') === from && (!which || which(e)));
+    mine.forEach(e => {
+      const p = e.extendedProperties.private;
+      p.sculaRef = to;
+      p.sculaKey = to + String(p.sculaKey || '').slice(from.length);
+    });
+    if (mine.length) await ScuLaCal.putMany(mine);
+  } catch (e) {}
+}
+// A deleted chapter takes its events with it: nothing could send them again.
+async function calDropChapters(chapters) {
+  if (!window.ScuLaCal) return;
+  for (const ch of chapters) {
+    try { await ScuLaCal.syncSource('index.html', ch.id, []); } catch (e) {}
+  }
 }
 
 // Open the calendar with the chapter its header leads back to. Flush first,
@@ -400,7 +429,8 @@ async function openCalendar() {
   if (!await flushChapter()) return;
   const ch = wbCurrentId && wbChapter(wbCurrentId);
   location.href = 'calendar.html' + (ch
-    ? '?chapter=' + encodeURIComponent(ch.id) + '&title=' + encodeURIComponent(ch.title) : '');
+    ? '?chapter=' + encodeURIComponent(ch.id) + '&title=' + encodeURIComponent(ch.title)
+    : editor.value.trim() ? '?ref=' + encodeURIComponent(calLooseRef()) : '');
 }
 
 // The pills are generated, so a language switch has to re-format them.

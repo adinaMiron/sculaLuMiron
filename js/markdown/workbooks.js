@@ -1547,6 +1547,7 @@ async function deleteWorkbook(id) {
     await wbMirrorRemove(book.folder, ch.file);
   }
   await wbMirrorRemove(book.folder, null);
+  await calDropChapters(chapters);
   // A grave per record, so the delete travels instead of being undone by the
   // next sync pulling it back from another browser — docs/FEATURES.md § O.
   for (const ch of chapters) await cloudTombstone(ch.id);
@@ -1700,6 +1701,7 @@ async function deleteChapter(id) {
   const keepOpen = !isSmallScreen() && !wbPanel.classList.contains('collapsed');
   if (!await wbDeleteLocal([ch])) return;
   if (book) await wbMirrorRemove(book.folder, ch.file);
+  await calDropChapters([ch]);
   wbChapters = wbChapters.filter(c => c.id !== ch.id);
   if (ch.id === wbCurrentId) detachChapter();
   await cloudTombstone(ch.id);          // docs/FEATURES.md § O
@@ -2240,6 +2242,7 @@ async function confirmSaveToWorkbook() {
   }
 
   clearTimeout(wbSaveTimer);
+  const looseRef = wbCurrentId ? null : calLooseRef();
   wbCurrentId = ch.id;
   wbDirty = false;
   wbOpenBooks.add(book.id);
@@ -2249,6 +2252,7 @@ async function confirmSaveToWorkbook() {
   wbPaintAttach();
   closeWorkbookModal();
   renderWorkbooks();
+  if (looseRef) await calMoveRef(looseRef, ch.id);
   // Cancelling the later cloud sign-in must not cancel either local write.
   const saved = await wbSaveMirror(book, ch);
   wbSay(saved.failed ? t('wbMirrorFailed') : saved.pending ? t(wbDirty ? 'wbEditing' : 'wbAutosaved')

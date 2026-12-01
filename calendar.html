@@ -61,6 +61,7 @@
            border: 1px solid var(--border); border-radius: var(--radius); padding: .15rem; }
   .views .btn { border: 0; background: transparent; padding: .35rem .6rem; }
   .views .btn.on { background: var(--accent); }
+  #scope[hidden] { display: none; }
 
   /* ---------- body ---------- */
   #cal-body { flex: 1 1 auto; display: flex; min-height: 0; }
@@ -1726,6 +1727,10 @@
 <header id="cal-head">
   <button id="sideBtn" class="btn icon" type="button" data-i-title="filters" data-i-aria="filters">☰</button>
   <a id="back" class="btn" href="index.html">← Markdown</a>
+  <div id="scope" class="views" role="group" data-i-aria="scopeGroup" aria-label="Ce se vede" hidden>
+    <button class="btn" type="button" data-scope="one">Capitolul</button>
+    <button class="btn" type="button" data-scope="all" data-i="scopeAll">Toate</button>
+  </div>
   <div class="grp">
     <button id="todayBtn" class="btn" type="button" data-i="today">Azi</button>
     <button id="prevBtn" class="btn icon" type="button" data-i-title="prev" data-i-aria="prev">‹</button>
@@ -1916,6 +1921,8 @@ const I18N = {
   ro: {
     backTip:n => "Înapoi la „" + n + "”",
     today:"Azi", prev:"Înapoi", next:"Înainte", viewGroup:"Vizualizare",
+    oldDatesGone:n => (n === 1 ? "1 dată veche ștearsă." : n + " date vechi șterse."),
+    scopeGroup:"Ce se vede", scopeChapter:"Capitolul", scopeFile:"Fișierul", scopeAll:"Toate",
     vMonth:"Lună", vWeek:"Săptămână", vDay:"Zi", vAgenda:"Agendă",
     newEvent:"+ Eveniment", editEvent:"Editează evenimentul",
     filters:"Filtre", search:"Caută",
@@ -1980,7 +1987,7 @@ const I18N = {
       </ul>
       <p>Ambele exportă doar ce a rămas vizibil după filtre. „Importă .ics / .json” aduce înapoi un fișier exportat de aici.</p>
       <h3>Marcajul @dată din Markdown</h3>
-      <p>Orice <code>@2026-09-03</code> scris în pagina de editare Markdown ajunge aici cu butonul 📅 „Trimite datele” de acolo (sau <kbd>Ctrl+Alt+D</kbd>) — o resincronizare rescrie titlul și data, fără să dubleze evenimentul. Pagina se deschide cu „Deschide” din mesajul de după trimitere; <b>←</b> din antet duce înapoi la capitolul de unde ai venit.</p>
+      <p>Orice <code>@2026-09-03</code> scris în pagina de editare Markdown ajunge aici cu butonul 📅 „Trimite datele” de acolo (sau <kbd>Ctrl+Alt+D</kbd>), care trimite doar datele capitolului (sau fișierului) deschis — retrimiterea lui rescrie titlul și data, fără să dubleze evenimentul, și nu atinge ce ai trimis din alte capitole. Pagina se deschide cu butonul 📆 Calendar de acolo sau cu „Deschide” din mesajul de după trimitere; <b>←</b> din antet duce înapoi la capitolul de unde ai venit. Lângă el, <b>Capitolul</b> arată doar datele acelui capitol, iar <b>Toate</b> tot ce e în calendar.</p>
       <h3 id="help-nas">Butonul NAS</h3>
       <p>Butonul <b>NAS</b> din bara de sus ține ce lucrezi la fel cu un dosar de pe NAS-ul tău de acasă, în locul unui cont în cloud sau pe lângă el. Sistemul se conectează la NAS; în foaia butonului alegi dosarul o singură dată („Alege dosarul de pe NAS”). Aplicația nu cere și nu păstrează nicio parolă.</p>
       <ul>
@@ -1998,6 +2005,8 @@ const I18N = {
   en: {
     backTip:n => "Back to “" + n + "”",
     today:"Today", prev:"Back", next:"Forward", viewGroup:"View",
+    oldDatesGone:n => (n === 1 ? "1 old date removed." : n + " old dates removed."),
+    scopeGroup:"What is shown", scopeChapter:"Chapter", scopeFile:"File", scopeAll:"All",
     vMonth:"Month", vWeek:"Week", vDay:"Day", vAgenda:"Agenda",
     newEvent:"+ Event", editEvent:"Edit event",
     filters:"Filters", search:"Search",
@@ -2062,7 +2071,7 @@ const I18N = {
       </ul>
       <p>Both export only what the filters left on screen. "Import .ics / .json" brings back a file exported from here.</p>
       <h3>The @date marker in Markdown</h3>
-      <p>Any <code>@2026-09-03</code> written on the Markdown editor page reaches here via its 📅 "Push dates" button (or <kbd>Ctrl+Alt+D</kbd>) — a re-sync rewrites the title and date without duplicating the event. The page opens with "Open" in the message that follows; <b>←</b> in the header leads back to the chapter you came from.</p>
+      <p>Any <code>@2026-09-03</code> written on the Markdown editor page reaches here via its 📅 "Push dates" button (or <kbd>Ctrl+Alt+D</kbd>), which sends only the dates of the open chapter (or file) — sending it again rewrites the title and date without duplicating the event, and leaves what other chapters sent alone. The page opens with the 📆 Calendar button there or with "Open" in the message that follows; <b>←</b> in the header leads back to the chapter you came from. Beside it, <b>Chapter</b> shows only that chapter's dates and <b>All</b> everything in the calendar.</p>
       <h3 id="help-nas">The NAS button</h3>
       <p>The <b>NAS</b> button in the top bar keeps your work in step with a folder on your own NAS at home, instead of a cloud account or beside one. Your system connects to the NAS; in the button's sheet you choose the folder once ("Choose the NAS folder"). The app never asks for or keeps a password.</p>
       <ul>
@@ -2091,6 +2100,7 @@ function applyUILang(){
     document.querySelectorAll("[" + d + "]").forEach(el => el.setAttribute(attr, t(el.getAttribute(d))));
   });
   paintBack();
+  paintScope();
   buildSwatches();
   render();
 }
@@ -2118,6 +2128,10 @@ let view = "month";
 // up straight away instead of being silently filtered out.
 let hidden = { cals:[], tags:[], srcs:[], colors:[] };
 let query = "";
+// The chapter (or loose file) the Markdown page came from, as the sculaRef its
+// events carry. While scopeOn, only those are shown.
+const scopeRef = (q => q.get("chapter") || q.get("ref") || "")(new URLSearchParams(location.search));
+let scopeOn = !!scopeRef;
 let editing = null;     // the event open in the modal, or null for a new one
 
 const $ = id => document.getElementById(id);
@@ -2179,9 +2193,27 @@ function matchQuery(e, q){
   const hay = fold([e.summary, e.description, e.location, evCal(e), evTags(e).join(" ")].join(" "));
   return q.split(/\s+/).filter(Boolean).every(w => hay.indexOf(w) >= 0);
 }
+function inScope(e){
+  return !scopeOn || (evSrc(e) === "index.html" && Cal.priv(e, "sculaRef") === scopeRef);
+}
+function setScope(on){
+  scopeOn = on && !!scopeRef;
+  paintScope();
+  render();
+}
+function paintScope(){
+  $("scope").hidden = !scopeRef;
+  document.querySelectorAll("#scope .btn").forEach(b => {
+    const one = b.dataset.scope === "one", on = one === scopeOn;
+    if(one) b.textContent = t(scopeRef.indexOf("loose:") === 0 ? "scopeFile" : "scopeChapter");
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
 function applyFilters(){
   const q = fold(query);
   SHOWN = EVENTS.filter(e =>
+    inScope(e) &&
     matchQuery(e, q) &&
     hidden.cals.indexOf(evCal(e)) < 0 &&
     hidden.srcs.indexOf(evSrc(e)) < 0 &&
@@ -2400,7 +2432,8 @@ function renderAgenda(){
   const from = ymd(anchor);
   const byDay = indexByDay(SHOWN);
   let keys = Object.keys(byDay).sort();
-  if(!searching) keys = keys.filter(k => k >= from);
+  // A chapter's own dates are all wanted, the past ones included.
+  if(!searching && !scopeOn) keys = keys.filter(k => k >= from);
   if(searching) wrap.appendChild(el("p", "hint", t("searchAll")));
 
   if(!keys.length){
@@ -2455,7 +2488,7 @@ function render(){
   applyFilters();
   $("cal-title").textContent = headTitle();
   $("count").textContent = t("count", SHOWN.length);
-  document.querySelectorAll(".views .btn").forEach(b =>
+  document.querySelectorAll("[data-view]").forEach(b =>
     b.classList.toggle("on", b.dataset.view === view));
 
   let node;
@@ -2488,7 +2521,7 @@ function scrollToHour(){
    ============================================================ */
 function facetCounts(pick){
   const q = fold(query), out = {};
-  EVENTS.filter(e => matchQuery(e, q)).forEach(e => {
+  EVENTS.filter(e => inScope(e) && matchQuery(e, q)).forEach(e => {
     [].concat(pick(e)).forEach(v => { out[v] = (out[v] || 0) + 1; });
   });
   return out;
@@ -2524,7 +2557,7 @@ function paintFilters(){
              k => Cal.colorHex(k));
   const dl = $("cal-names");
   dl.textContent = "";
-  Object.keys(facetCounts(evCal)).filter(Boolean).sort().forEach(n => {
+  Array.from(new Set(EVENTS.map(evCal))).filter(Boolean).sort().forEach(n => {
     const o = document.createElement("option");
     o.value = n;
     dl.appendChild(o);
@@ -2652,6 +2685,8 @@ function saveEvent(){
     recurrence: freq ? ["RRULE:FREQ=" + freq] : null,
     ext: ext
   });
+  // A new event belongs to no chapter: show it rather than hide it at once.
+  if(!editing) setScope(false);
   // No load() here: put() fires the change fan-out and this page is
   // subscribed to it, so the repaint is already on its way. One path.
   Cal.put(ev).then(() => {
@@ -2736,6 +2771,7 @@ function importFile(file){
       e.colorId = String(e.colorId || "7");
       e.summary = e.summary || "";
     });
+    setScope(false);
     Cal.putMany(list).then(n => ScuLaFolder.toast(t("imported", n)));
   };
   r.onerror = () => ScuLaFolder.toast(t("importBad"));
@@ -2787,6 +2823,36 @@ function loadPrefs(){
 /* ============================================================
    12. Loading
    ============================================================ */
+// Once per device: the Markdown page used to send every chapter's dates in
+// one go, without sculaSent. Those go; a chapter sent by itself stays. One
+// merge, so that each leaves a tombstone and the other devices follow.
+function dropOldDates(){
+  return Cal.meta("oldDatesGone").then(done => {
+    if(done) return;
+    return Cal.all().then(list => {
+      const deleted = {};
+      let n = 0;
+      list.forEach(e => {
+        if(evSrc(e) !== "index.html" || Cal.priv(e, "sculaSent")) return;
+        deleted[e.id] = Math.max(Date.now(), (Date.parse(e.updated) || 0) + 1);
+        n++;
+      });
+      return (n ? Cal.mergeState({ deleted: deleted }) : Promise.resolve())
+        .then(() => Cal.setMeta("oldDatesGone", 1))
+        .then(() => { if(n) ScuLaFolder.toast(t("oldDatesGone", n)); });
+    });
+  }).catch(() => {});
+}
+// Coming from a chapter: start at its date nearest to today.
+function gotoScope(){
+  const today = startOfDay(new Date());
+  let best = null;
+  EVENTS.filter(inScope).forEach(e => {
+    const d = startOfDay(Cal.when(e).start);
+    if(!best || Math.abs(d - today) < Math.abs(best - today)) best = d;
+  });
+  if(best){ anchor = best; render(); }
+}
 function load(){
   return Cal.all().then(list => {
     EVENTS = list || [];
@@ -2914,9 +2980,10 @@ $("prevBtn").addEventListener("click", () => step(-1));
 $("nextBtn").addEventListener("click", () => step(1));
 $("newBtn").addEventListener("click", () => openEvent(null, { date: ymd(anchor), allDay:true }));
 $("sideBtn").addEventListener("click", () => $("side").classList.toggle("hidden"));
-document.querySelector(".views").addEventListener("click", ev => {
-  const b = ev.target.closest("[data-view]");
+$("cal-head").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-view]"), s = ev.target.closest("[data-scope]");
   if(b) setView(b.dataset.view);
+  if(s) setScope(s.dataset.scope === "one");
 });
 
 /* ---- the editor ---- */
@@ -2977,7 +3044,11 @@ window.addEventListener("scula-ui-lang", ev => {
   if(window.innerWidth <= 800) $("side").classList.add("hidden");
   buildSwatches();
   applyUILang();
-  loadPrefs().then(load);
+  loadPrefs().then(dropOldDates).then(load).then(() => {
+    if(!scopeOn) return;
+    // A chapter that has sent nothing would be an empty calendar.
+    if(EVENTS.some(inScope)) gotoScope(); else setScope(false);
+  });
 })();
 </script>
 </body></html>

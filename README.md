@@ -190,8 +190,8 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 - Mark a responsible person with `>>Name` anywhere in the text, or use
   `Name>> text` at the start of a line.
 - Calendar markers can be dates (`@2026-09-03`), times, time ranges or day
-  ranges using `..`. **Push dates** (📅 or <kbd>Ctrl+Alt+D</kbd>) sends them to
-  Calendar. Place markers such as `^@Peleș Castle`, `^@12 Lipscani Street,
+  ranges using `..`. **Push dates** (📅 or <kbd>Ctrl+Alt+D</kbd>) sends those
+  of the open chapter to Calendar. Place markers such as `^@Peleș Castle`, `^@12 Lipscani Street,
   Bucharest` or `^@44.4268, 26.1025` go to Map (🗺 or
   <kbd>Ctrl+Alt+M</kbd>); text after `|` is a note, and a `#tag` ends the
   address. Places are grouped under the heading above them. Clicking a place
@@ -315,10 +315,11 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
   API. Exports include only events visible after filtering. **Import .ics /
   .json** reads files exported here.
 - Markdown `@date` markers reach Calendar from the editor's 📅 **Push dates**
-  action or <kbd>Ctrl+Alt+D</kbd>. Re-syncing updates the event title and date
-  without making a duplicate. **Open** in the message that follows opens
-  Calendar; the chapter name in its header (←) leads back to the chapter you
-  came from.
+  action or <kbd>Ctrl+Alt+D</kbd>, which sends only the open chapter's dates.
+  Re-syncing updates the event title and date without making a duplicate and
+  leaves what other chapters sent alone. The editor's 📆 **Calendar** button, or
+  **Open** in the message that follows, opens Calendar; the chapter name in its header (←) leads back to the chapter you
+  came from, and **Chapter** / **All** beside it choose whose dates are shown.
 - With a [NAS folder](#nas-sync-every-page) chosen, events follow it in both
   directions from whichever page is open at home — a deleted event is deleted
   on the other devices too, and the newest edit of an event wins.
