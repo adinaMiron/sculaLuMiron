@@ -14,7 +14,8 @@ open any `.html` file in a browser and it runs.
 | **Hartă** | `map.html` | Draws the places written in markdown with `^@` — a name, a street with a number, or plain coordinates — on a map, laid out in layers by the heading each one sits under. The map is hand-rolled (OpenStreetMap tiles, no map library); both the tile address and the geocoder are visible, editable fields, so a local tile folder makes it work with no internet. |
 | **Rețete** | `recipes.html` | Reads a meal plan or a recipe book out of a PDF (or a photo, or pasted text) and writes it as recipe markdown — one chapter per day, ingredients and method. Reads its own PDFs and its own JPEG 2000 scans, recognises photos in the page, and lets a hundred days be searched, filtered and rearranged. |
 
-All eight share a common nav bar and link to each other.
+All eight share a common nav bar. It links every page but Calendar,
+Hartă and Kanban, which are reached from a Markdown chapter and link back to it.
 The Markdown editor's JavaScript lives in [`js/markdown/`](js/markdown/README.md).
 
 ## Running
@@ -193,7 +194,8 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
   Calendar. Place markers such as `^@Peleș Castle`, `^@12 Lipscani Street,
   Bucharest` or `^@44.4268, 26.1025` go to Map (🗺 or
   <kbd>Ctrl+Alt+M</kbd>); text after `|` is a note, and a `#tag` ends the
-  address. Places are grouped under the heading above them.
+  address. Places are grouped under the heading above them. Clicking a place
+  in the preview opens Map right at it.
 - Timeline entries use `#date - !event`, for example
   `#1969 - !First man on the Moon`. Put consecutive entries on separate lines.
   Dates can be a year, month or day (`#1969`, `#2026-09`, `#2026-09-21`,
@@ -314,7 +316,9 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
   .json** reads files exported here.
 - Markdown `@date` markers reach Calendar from the editor's 📅 **Push dates**
   action or <kbd>Ctrl+Alt+D</kbd>. Re-syncing updates the event title and date
-  without making a duplicate.
+  without making a duplicate. **Open** in the message that follows opens
+  Calendar; the chapter name in its header (←) leads back to the chapter you
+  came from.
 - With a [NAS folder](#nas-sync-every-page) chosen, events follow it in both
   directions from whichever page is open at home — a deleted event is deleted
   on the other devices too, and the newest edit of an event wins.
@@ -329,7 +333,8 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 
 ### Kanban (`kanban.html`)
 
-Open Kanban from the Markdown editor's ▦ button. Choose the current chapter,
+Open Kanban from the Markdown editor's ▦ button; the chapter name in the header
+(←) leads back to the chapter you came from. Choose the current chapter,
 one workbook or all workbooks. The board shows tasks as cards grouped by state;
 search and filter by responsible person, importance and date, move cards between
 states, and open a task's source line. Use `start@YYYY-MM-DD` and
@@ -407,7 +412,8 @@ are best sent in batches or saved directly as they arrive.
   same line ends the address and remains attached to the line.
 - Each place belongs to the layer of the heading above it, such as `## Day 2`.
   Click a layer name to hide/show it or ▸ to collapse it. Click a place to move
-  the map there.
+  the map there. The chapter name in the header leads back to that chapter, at
+  the line of the chosen place.
 - Drag with mouse or finger; use the wheel or <kbd>+</kbd>/<kbd>−</kbd> to
   zoom. <kbd>F</kbd> frames all places. **Fit all** does the same.
 - Tiles come from OpenStreetMap. Under ⚙, edit the tile URL template or point

@@ -14,6 +14,7 @@
   .kanban-head { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:20px; }
   .kanban-head h1 { margin:0; font-size:clamp(24px,3vw,36px); letter-spacing:-.035em; }
   .kanban-head p { margin:3px 0 0; color:var(--muted); }
+  #back { max-width:min(22rem,100%); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-decoration:none; }
   .head-actions { display:flex; gap:8px; margin-left:auto; }
   .help-modal { position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.55); }
   .help-modal.open { display:flex; }
@@ -69,9 +70,6 @@
 <body>
 <nav id="site-nav" aria-label="Instrumente">
   <a href="index.html" data-page="index.html">Markdown</a>
-  <a href="calendar.html" data-page="calendar.html">Calendar</a>
-  <a href="kanban.html" data-page="kanban.html">Kanban</a>
-  <a href="map.html" data-page="map.html">Hartă</a>
   <a href="voice.html" data-page="voice.html">Caiet vocal</a>
   <a href="recipes.html" data-page="recipes.html">Rețete</a>
   <a href="editor.html" data-page="editor.html">Mazgaleste</a>
@@ -1526,6 +1524,7 @@
 <main class="kanban-shell">
   <header class="kanban-head">
     <div><h1 data-i="title">Kanban</h1><p data-i="subtitle">Sarcini din caiete, organizate după stare.</p></div>
+    <a id="back" class="btn" href="index.html">← Markdown</a>
     <div class="head-actions">
       <button id="refresh" class="btn" type="button" data-i="refresh">↻ Reîncarcă</button>
       <button id="helpBtn" class="btn" type="button" data-i-title="helpBtn" data-i-aria="helpBtn" title="Ajutor" aria-label="Ajutor">?</button>
@@ -1552,9 +1551,9 @@
 </div>
 <script>
 const I18N = {
-  ro: { title:'Kanban', subtitle:'Sarcini din caiete, organizate după stare.', refresh:'↻ Reîncarcă', scope:'Arată sarcinile din', search:'Caută sarcini', searchHint:'Caută text, caiet sau capitol…', owner:'Responsabil', priority:'Prioritate', dateFilter:'Dată', stateFilter:'Stare', clear:'Șterge filtrele', all:'Toate caietele și capitolele', allOwners:'Toți responsabilii', unassigned:'Fără responsabil', allPriorities:'Toate prioritățile', noPriority:'Fără prioritate', nice:'Utilă', important:'Importantă', vital:'Vitală', allDates:'Toate datele', overdue:'Întârziate', today:'Astăzi', next7:'Următoarele 7 zile', undated:'Fără dată', allStates:'Toate stările', todo:'De făcut', inwork:'În lucru', onhold:'În așteptare', blocked:'Blocate', done:'Terminate', tasks:n=>`${n} sarcini afișate`, progress:(d,n)=>`${d} din ${n} terminate`, noTasks:'Nu există sarcini în această selecție. Adaugă o listă „- [ ]” într-un capitol.', noMatches:'Nicio sarcină nu corespunde filtrelor.', emptyLane:'Nicio sarcină', open:'Deschide', move:'Schimbă starea', loadError:'Nu s-au putut încărca caietele.', saveError:'Sarcina s-a schimbat între timp. Am reîncărcat pagina.', saved:'Starea a fost salvată.', workbook:'Caiet', chapter:'Capitol', helpBtn:'Ajutor', helpTitle:'Ajutor — Kanban', close:'Închide', helpBody:`
+  ro: { title:'Kanban', subtitle:'Sarcini din caiete, organizate după stare.', refresh:'↻ Reîncarcă', scope:'Arată sarcinile din', search:'Caută sarcini', searchHint:'Caută text, caiet sau capitol…', owner:'Responsabil', priority:'Prioritate', dateFilter:'Dată', stateFilter:'Stare', clear:'Șterge filtrele', all:'Toate caietele și capitolele', allOwners:'Toți responsabilii', unassigned:'Fără responsabil', allPriorities:'Toate prioritățile', noPriority:'Fără prioritate', nice:'Utilă', important:'Importantă', vital:'Vitală', allDates:'Toate datele', overdue:'Întârziate', today:'Astăzi', next7:'Următoarele 7 zile', undated:'Fără dată', allStates:'Toate stările', todo:'De făcut', inwork:'În lucru', onhold:'În așteptare', blocked:'Blocate', done:'Terminate', tasks:n=>`${n} sarcini afișate`, progress:(d,n)=>`${d} din ${n} terminate`, noTasks:'Nu există sarcini în această selecție. Adaugă o listă „- [ ]” într-un capitol.', noMatches:'Nicio sarcină nu corespunde filtrelor.', emptyLane:'Nicio sarcină', open:'Deschide', move:'Schimbă starea', backTip:n=>`Înapoi la „${n}”`, loadError:'Nu s-au putut încărca caietele.', saveError:'Sarcina s-a schimbat între timp. Am reîncărcat pagina.', saved:'Starea a fost salvată.', workbook:'Caiet', chapter:'Capitol', helpBtn:'Ajutor', helpTitle:'Ajutor — Kanban', close:'Închide', helpBody:`
       <h3>Ce face pagina asta</h3>
-      <p>Arată sarcinile (listele <code>- [ ]</code>) din caietele Markdown ca fișe grupate pe stări. Se deschide din butonul ▦ al paginii Markdown. Fișele sunt citite din capitolele de pe acest dispozitiv; pagina nu ține sarcinile separat.</p>
+      <p>Arată sarcinile (listele <code>- [ ]</code>) din caietele Markdown ca fișe grupate pe stări. Se deschide din butonul ▦ al paginii Markdown; <b>←</b> din antet duce înapoi la capitolul de unde ai venit. Fișele sunt citite din capitolele de pe acest dispozitiv; pagina nu ține sarcinile separat.</p>
       <h3>Ce sarcini vezi</h3>
       <ul>
         <li><b>Arată sarcinile din</b> alege capitolul curent, un caiet sau toate caietele.</li>
@@ -1578,9 +1577,9 @@ const I18N = {
         <li>Butonul arată starea: ◌ nu ești acasă, ● acasă, ↻ se sincronizează, ✓ sincronizat, ⚠ e nevoie de un clic ca să redeschizi dosarul, ✕ eroare. Foaia lui arată adresa dosarului de pe NAS și fișierele care mai așteaptă.</li>
       </ul>
     ` },
-  en: { title:'Kanban', subtitle:'Workbook tasks organized by state.', refresh:'↻ Refresh', scope:'Show tasks from', search:'Search tasks', searchHint:'Search text, workbook or chapter…', owner:'Responsible', priority:'Priority', dateFilter:'Date', stateFilter:'State', clear:'Clear filters', all:'All workbooks and chapters', allOwners:'All responsibles', unassigned:'Unassigned', allPriorities:'All priorities', noPriority:'No priority', nice:'Nice to have', important:'Important', vital:'Vital', allDates:'All dates', overdue:'Overdue', today:'Today', next7:'Next 7 days', undated:'No date', allStates:'All states', todo:'To do', inwork:'In work', onhold:'On hold', blocked:'Blocked', done:'Done', tasks:n=>`${n} tasks shown`, progress:(d,n)=>`${d} of ${n} done`, noTasks:'No tasks in this selection. Add a “- [ ]” list to a chapter.', noMatches:'No tasks match the filters.', emptyLane:'No tasks', open:'Open', move:'Change state', loadError:'Could not load workbooks.', saveError:'This task changed in the meantime. The board has been refreshed.', saved:'Status saved.', workbook:'Workbook', chapter:'Chapter', helpBtn:'Help', helpTitle:'Help — Kanban', close:'Close', helpBody:`
+  en: { title:'Kanban', subtitle:'Workbook tasks organized by state.', refresh:'↻ Refresh', scope:'Show tasks from', search:'Search tasks', searchHint:'Search text, workbook or chapter…', owner:'Responsible', priority:'Priority', dateFilter:'Date', stateFilter:'State', clear:'Clear filters', all:'All workbooks and chapters', allOwners:'All responsibles', unassigned:'Unassigned', allPriorities:'All priorities', noPriority:'No priority', nice:'Nice to have', important:'Important', vital:'Vital', allDates:'All dates', overdue:'Overdue', today:'Today', next7:'Next 7 days', undated:'No date', allStates:'All states', todo:'To do', inwork:'In work', onhold:'On hold', blocked:'Blocked', done:'Done', tasks:n=>`${n} tasks shown`, progress:(d,n)=>`${d} of ${n} done`, noTasks:'No tasks in this selection. Add a “- [ ]” list to a chapter.', noMatches:'No tasks match the filters.', emptyLane:'No tasks', open:'Open', move:'Change state', backTip:n=>`Back to “${n}”`, loadError:'Could not load workbooks.', saveError:'This task changed in the meantime. The board has been refreshed.', saved:'Status saved.', workbook:'Workbook', chapter:'Chapter', helpBtn:'Help', helpTitle:'Help — Kanban', close:'Close', helpBody:`
       <h3>What this page does</h3>
-      <p>Shows the tasks (<code>- [ ]</code> lists) of your Markdown workbooks as cards grouped by state. Open it from the Markdown page's ▦ button. The cards are read from the chapters on this device; the page keeps no tasks of its own.</p>
+      <p>Shows the tasks (<code>- [ ]</code> lists) of your Markdown workbooks as cards grouped by state. Open it from the Markdown page's ▦ button; <b>←</b> in the header leads back to the chapter you came from. The cards are read from the chapters on this device; the page keeps no tasks of its own.</p>
       <h3>Which tasks you see</h3>
       <ul>
         <li><b>Show tasks from</b> picks the current chapter, one workbook or all workbooks.</li>
@@ -1740,6 +1739,15 @@ function paintControls() {
   fill($('date-filter'),[['all',t('allDates')],['overdue',t('overdue')],['today',t('today')],['next7',t('next7')],['undated',t('undated')]]);
   fill($('state-filter'),[['all',t('allStates')],...STATES.map(s=>[s,t(s)])]);
 }
+// Back to the chapter whose ▦ opened the board, whatever the scope shows now.
+// Without one (a loose file) the Markdown page resumes by itself.
+function paintBack() {
+  const scope=params.get('scope')||'';
+  const ch=scope.startsWith('c:') && chapters.find(c=>c.id===scope.slice(2));
+  const name=ch ? ch.title : 'Markdown', link=$('back');
+  link.textContent='← '+name; link.title=t('backTip',name);
+  link.href='index.html'+(ch ? '?chapter='+encodeURIComponent(ch.id) : '');
+}
 function dateDay(value) {
   if (!value) return '';
   const iso=value.match(/^\d{4}-\d{2}-\d{2}/);
@@ -1853,7 +1861,7 @@ async function changeStatus(task,status) {
   finally { dbBusy=false; }
 }
 async function reload() {
-  try { [books,chapters]=await readAll(); loaded=true; collectTasks(); paintControls(); filterTasks(); }
+  try { [books,chapters]=await readAll(); loaded=true; collectTasks(); paintBack(); paintControls(); filterTasks(); }
   catch(e) { $('notice').textContent=t('loadError'); }
 }
 function repaintLanguage() {
@@ -1863,6 +1871,7 @@ function repaintLanguage() {
   document.querySelectorAll('[data-i-title]').forEach(el=>el.title=t(el.dataset.iTitle));
   document.querySelectorAll('[data-i-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.iAria)));
   if ($('help-modal').classList.contains('open')) paintHelp();
+  paintBack();
   if (loaded) { paintControls(); filterTasks(); }
 }
 function paintHelp() { $('help-body').innerHTML=t('helpBody'); }

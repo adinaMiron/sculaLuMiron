@@ -427,23 +427,21 @@ async function loadWorkbooks() {
   setTimeout(wbSettleRestore, 1200);
 }
 
-// A Kanban card can return to its exact checklist line. Keep this URL-only
-// route independent of the normal last-chapter resume.
-async function openKanbanTaskLink() {
+// A Kanban card can return to its exact checklist line, and the map page to
+// the chapter its places came from (and the line of the one picked there).
+// Keep this URL-only route independent of the normal last-chapter resume.
+async function openChapterLink() {
   const query = new URLSearchParams(location.search);
   const id = query.get('chapter');
   if (!id || !wbChapter(id)) return;
   if (wbCurrentId !== id) await openChapter(id);
   if (wbCurrentId !== id) return;
   wbUserEdited = true;  // browser form restoration must not replace the selected chapter
-  const line = Number(query.get('line'));
-  if (!Number.isInteger(line) || line < 0) return;
-  const lines = editor.value.split('\n');
-  if (line >= lines.length) return;
-  const at = lines.slice(0, line).reduce((n, item) => n + item.length + 1, 0);
-  setView('source');
-  editor.focus();
-  editor.setSelectionRange(at, at + lines[line].length);
+  const line = query.has('line') ? Number(query.get('line')) : -1;
+  if (Number.isInteger(line) && line >= 0 && line < editor.value.split('\n').length) {
+    setView('source');
+    gotoSourceHeading(line);
+  }
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
 }
 

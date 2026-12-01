@@ -389,9 +389,18 @@ function calSyncAll() {
   return ScuLaCal.syncSource('index.html', null, events).then(r => {
     const total = events.length;
     ScuLaFolder.toast(total ? t('calSynced', [total, r.removed]) : t('calNoDates'),
-                      t('calOpen'), () => { location.href = 'calendar.html'; });
+                      t('calOpen'), openCalendar);
     return r;
   });
+}
+
+// Open the calendar with the chapter its header leads back to. Flush first,
+// like openKanban(), so the way back finds the latest text.
+async function openCalendar() {
+  if (!await flushChapter()) return;
+  const ch = wbCurrentId && wbChapter(wbCurrentId);
+  location.href = 'calendar.html' + (ch
+    ? '?chapter=' + encodeURIComponent(ch.id) + '&title=' + encodeURIComponent(ch.title) : '');
 }
 
 // The pills are generated, so a language switch has to re-format them.
@@ -411,7 +420,7 @@ function calRepaintLang() {
    The marker itself is ScuLaGeo's (shared nav block), so this page only
    does three things with it: paint it in the preview and the export, count
    it so the 🗺 button can hide itself, and hand the open chapter over. */
-function renderGeoMark(args) {
+function renderGeoMark(args, opts) {
   const lead = args[1] || '';
   const place = window.ScuLaGeo && ScuLaGeo.read(args[2]);
   if (!place) return args[0];         // a bare "^@" with nothing after it
@@ -420,14 +429,18 @@ function renderGeoMark(args) {
   const attr = place.query.replace(/"/g, '&quot;');
   const note = place.note ? ` <span class="geo-note">${place.note}</span>` : '';
   const coords = place.lat != null ? ' data-lat="' + place.lat + '" data-lon="' + place.lon + '"' : '';
-  return `${lead}<span class="md-geo" data-q="${attr}"${coords}>\u{1F4CD} ${place.query}${note}</span>`;
+  // Only the preview has a Hartă page to go to; the export's pill is inert.
+  const link = opts && opts.forExport ? '' : ' role="link" tabindex="0"';
+  return `${lead}<span class="md-geo"${link} data-q="${attr}"${coords}>\u{1F4CD} ${place.query}${note}</span>`;
 }
 
 // The open chapter as the payload map.html draws. Its title is what the
 // header shows, so a loose "untitled.md" names itself the same way.
 function mapScan() {
   const title = (document.getElementById('current-file') || {}).textContent || 'untitled.md';
-  return ScuLaGeo.scan(editor.value, { title: title.trim(), source: 'index.html' });
+  const payload = ScuLaGeo.scan(editor.value, { title: title.trim(), source: 'index.html' });
+  payload.chapterId = wbCurrentId;    // where the map page's link back leads
+  return payload;
 }
 // 🗺 — hand this chapter's places to the map page and go there.
 function openMap() {
@@ -438,6 +451,38 @@ function openMap() {
   location.href = 'map.html';
   return true;
 }
+// A place pill in the preview: the same hand-over, plus which of the places
+// to land on. The n-th pill with an address is the n-th such place in the
+// source. A pill the raw text does not spell the same way (emphasis inside
+// the address, a filtered preview) still gets its place, appended.
+function openMapAt(pill) {
+  if (!window.ScuLaGeo) return false;
+  const payload = mapScan();
+  const q = pill.dataset.q || '';
+  const nth = Array.from(preview.querySelectorAll('.md-geo'))
+    .filter(el => el.dataset.q === q).indexOf(pill);
+  const find = () => payload.layers.flatMap(l => l.items)
+    .map((item, i) => ({ item, i })).filter(x => x.item.q === q)
+    .sort((a, b) => a.item.line - b.item.line);
+  let same = find();
+  if (!same.length) {
+    const place = ScuLaGeo.read(q);
+    if (!place) return false;
+    const note = pill.querySelector('.geo-note');
+    payload.layers.push({ name: payload.title, items: [{
+      q: place.query, note: note ? note.textContent : '', lat: place.lat, lon: place.lon,
+      line: null, tags: [], context: ''
+    }] });
+    payload.count++;
+    same = find();
+    if (!same.length) return false;
+  }
+  ScuLaGeo.send(payload);
+  // "at" ties the index to this list: once another one is handed over, the
+  // address in the history no longer points at anything.
+  location.href = 'map.html?place=' + same[Math.min(Math.max(nth, 0), same.length - 1)].i + '&at=' + payload.at;
+  return true;
+}
 // Open the board at the current chapter; its scope picker can widen to the
 // workbook or all workbooks. Flush first so the board sees the latest text.
 async function openKanban() {
@@ -445,10 +490,6 @@ async function openKanban() {
   const scope = wbCurrentId ? '?scope=' + encodeURIComponent('c:' + wbCurrentId) : '';
   location.href = 'kanban.html' + scope;
 }
-document.querySelector('#site-nav a[data-page="kanban.html"]').addEventListener('click', event => {
-  event.preventDefault();
-  flushChapter().then(saved => { if (saved) location.href = 'kanban.html'; });
-});
 // The button exists only while there is something for it to show. Called
 // from updatePreview(), which every keystroke and every chapter opened ends
 // in, so it appears with the first marker and leaves with the last.
@@ -957,7 +998,7 @@ function applyInline(text, opts) {
     // "^@place" after the code rule too, and for the same reason — and
     // before TAG_RE, because a "#tag" is where a place's address ends: the
     // marker gives up the "#" and TAG_RE below still gets to paint it.
-    .replace(GEO_MARK_RE, function () { return renderGeoMark(arguments); })
+    .replace(GEO_MARK_RE, function () { return renderGeoMark(arguments, opts); })
     // "#rrggbb" as a swatch — before TAG_RE, which would otherwise eat it.
     // A "#" inside a <code> span produced above is preceded by ">", not a
     // space, so this leaves inline code alone (same guard TAG_RE relies on).
@@ -1315,7 +1356,9 @@ preview.addEventListener('click', e => {
   const tg = e.target.closest('.md-tag');
   if (tg) { e.preventDefault(); openGraphForTag(tg.dataset.tag || ''); return; }
   const im = e.target.closest('.md-imp');
-  if (im) { e.preventDefault(); impFind(im.dataset.imp || ''); }
+  if (im) { e.preventDefault(); impFind(im.dataset.imp || ''); return; }
+  const geo = e.target.closest('.md-geo');
+  if (geo) { e.preventDefault(); openMapAt(geo); }
 });
 /* The editor line of a rendered diagram's opening fence, mapped the same
    way the task checkboxes are (the preview may be a filtered copy). */
@@ -1333,7 +1376,7 @@ preview.addEventListener('dblclick', e => {
 });
 preview.addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
-  const hit = e.target.closest('.wikilink, .md-tag, .md-imp');
+  const hit = e.target.closest('.wikilink, .md-tag, .md-imp, .md-geo');
   if (hit) { e.preventDefault(); hit.click(); }
 });
 

@@ -55,6 +55,7 @@
   .btn.ghost { background: transparent; }
   .btn.danger { border-color: var(--danger); color: var(--danger); }
   .btn.icon { padding: .4rem .55rem; }
+  #back { max-width: min(16rem, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
   #cal-title { font-size: 1.05rem; font-weight: 600; min-width: 9rem; }
   .views { display: flex; gap: .15rem; background: var(--surface-2);
            border: 1px solid var(--border); border-radius: var(--radius); padding: .15rem; }
@@ -245,6 +246,7 @@
   /* ---------- phones ---------- */
   #sideBtn { display: none; }
   @media (max-width: 800px) {
+    #cal-body { position: relative; }   /* the drawer opens under the header, not over it */
     #side { position: absolute; z-index: 20; inset: 0 auto 0 0; box-shadow: var(--shadow); }
     #side.hidden { display: none; }
     #sideBtn { display: inline-flex; }
@@ -259,6 +261,7 @@
   @media (hover: none) and (pointer: coarse) {
     .btn { min-height: 44px; padding: 8px 12px; }
     .views .btn { min-height: 40px; }
+    #back { line-height: 26px; }
     .field input, .field select, .field textarea { min-height: 44px; font-size: 16px; }
     .chip { min-height: 34px; }
     .m-cell { min-height: 5rem; }
@@ -268,9 +271,6 @@
 <body>
 <nav id="site-nav" aria-label="Instrumente">
   <a href="index.html" data-page="index.html">Markdown</a>
-  <a href="calendar.html" data-page="calendar.html">Calendar</a>
-  <a href="kanban.html" data-page="kanban.html">Kanban</a>
-  <a href="map.html" data-page="map.html">Hartă</a>
   <a href="voice.html" data-page="voice.html">Caiet vocal</a>
   <a href="recipes.html" data-page="recipes.html">Rețete</a>
   <a href="editor.html" data-page="editor.html">Mazgaleste</a>
@@ -1725,6 +1725,7 @@
 
 <header id="cal-head">
   <button id="sideBtn" class="btn icon" type="button" data-i-title="filters" data-i-aria="filters">☰</button>
+  <a id="back" class="btn" href="index.html">← Markdown</a>
   <div class="grp">
     <button id="todayBtn" class="btn" type="button" data-i="today">Azi</button>
     <button id="prevBtn" class="btn icon" type="button" data-i-title="prev" data-i-aria="prev">‹</button>
@@ -1913,6 +1914,7 @@
    ============================================================ */
 const I18N = {
   ro: {
+    backTip:n => "Înapoi la „" + n + "”",
     today:"Azi", prev:"Înapoi", next:"Înainte", viewGroup:"Vizualizare",
     vMonth:"Lună", vWeek:"Săptămână", vDay:"Zi", vAgenda:"Agendă",
     newEvent:"+ Eveniment", editEvent:"Editează evenimentul",
@@ -1978,7 +1980,7 @@ const I18N = {
       </ul>
       <p>Ambele exportă doar ce a rămas vizibil după filtre. „Importă .ics / .json” aduce înapoi un fișier exportat de aici.</p>
       <h3>Marcajul @dată din Markdown</h3>
-      <p>Orice <code>@2026-09-03</code> scris în pagina de editare Markdown ajunge aici cu butonul 📅 „Trimite datele” de acolo (sau <kbd>Ctrl+Alt+D</kbd>) — o resincronizare rescrie titlul și data, fără să dubleze evenimentul.</p>
+      <p>Orice <code>@2026-09-03</code> scris în pagina de editare Markdown ajunge aici cu butonul 📅 „Trimite datele” de acolo (sau <kbd>Ctrl+Alt+D</kbd>) — o resincronizare rescrie titlul și data, fără să dubleze evenimentul. Pagina se deschide cu „Deschide” din mesajul de după trimitere; <b>←</b> din antet duce înapoi la capitolul de unde ai venit.</p>
       <h3 id="help-nas">Butonul NAS</h3>
       <p>Butonul <b>NAS</b> din bara de sus ține ce lucrezi la fel cu un dosar de pe NAS-ul tău de acasă, în locul unui cont în cloud sau pe lângă el. Sistemul se conectează la NAS; în foaia butonului alegi dosarul o singură dată („Alege dosarul de pe NAS”). Aplicația nu cere și nu păstrează nicio parolă.</p>
       <ul>
@@ -1994,6 +1996,7 @@ const I18N = {
     `
   },
   en: {
+    backTip:n => "Back to “" + n + "”",
     today:"Today", prev:"Back", next:"Forward", viewGroup:"View",
     vMonth:"Month", vWeek:"Week", vDay:"Day", vAgenda:"Agenda",
     newEvent:"+ Event", editEvent:"Edit event",
@@ -2059,7 +2062,7 @@ const I18N = {
       </ul>
       <p>Both export only what the filters left on screen. "Import .ics / .json" brings back a file exported from here.</p>
       <h3>The @date marker in Markdown</h3>
-      <p>Any <code>@2026-09-03</code> written on the Markdown editor page reaches here via its 📅 "Push dates" button (or <kbd>Ctrl+Alt+D</kbd>) — a re-sync rewrites the title and date without duplicating the event.</p>
+      <p>Any <code>@2026-09-03</code> written on the Markdown editor page reaches here via its 📅 "Push dates" button (or <kbd>Ctrl+Alt+D</kbd>) — a re-sync rewrites the title and date without duplicating the event. The page opens with "Open" in the message that follows; <b>←</b> in the header leads back to the chapter you came from.</p>
       <h3 id="help-nas">The NAS button</h3>
       <p>The <b>NAS</b> button in the top bar keeps your work in step with a folder on your own NAS at home, instead of a cloud account or beside one. Your system connects to the NAS; in the button's sheet you choose the folder once ("Choose the NAS folder"). The app never asks for or keeps a password.</p>
       <ul>
@@ -2087,8 +2090,18 @@ function applyUILang(){
     const d = "data-i-" + attr.replace("aria-label", "aria");
     document.querySelectorAll("[" + d + "]").forEach(el => el.setAttribute(attr, t(el.getAttribute(d))));
   });
+  paintBack();
   buildSwatches();
   render();
+}
+// Back to the chapter that opened the calendar. Without one (a loose file)
+// the Markdown page resumes by itself.
+function paintBack(){
+  const q = new URLSearchParams(location.search), id = q.get("chapter");
+  const name = (id && q.get("title")) || "Markdown", link = $("back");
+  link.textContent = "← " + name;
+  link.title = t("backTip", name);
+  link.href = "index.html" + (id ? "?chapter=" + encodeURIComponent(id) : "");
 }
 
 /* ============================================================

@@ -53,6 +53,8 @@
     color: var(--text-2); font-size: .82rem;
     max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  #map-source[href] { color: var(--accent); text-decoration: none; padding: .4rem 0; }
+  #map-source[href]:hover { text-decoration: underline; }
   .btn {
     background: var(--surface-2); color: var(--text);
     border: 1px solid var(--border); border-radius: var(--radius);
@@ -230,6 +232,7 @@
     #map-body { position: relative; }
     #side-toggle { display: inline-block; }
     #map-source { max-width: 10rem; }
+    #map-source[href] { min-height: 44px; line-height: 44px; padding: 0; }
     .btn { min-height: 44px; }
     .place { padding: .5rem .4rem; }
   }
@@ -238,9 +241,6 @@
 <body>
 <nav id="site-nav" aria-label="Instrumente">
   <a href="index.html" data-page="index.html">Markdown</a>
-  <a href="calendar.html" data-page="calendar.html">Calendar</a>
-  <a href="kanban.html" data-page="kanban.html">Kanban</a>
-  <a href="map.html" data-page="map.html">Hartă</a>
   <a href="voice.html" data-page="voice.html">Caiet vocal</a>
   <a href="recipes.html" data-page="recipes.html">Rețete</a>
   <a href="editor.html" data-page="editor.html">Mazgaleste</a>
@@ -1696,7 +1696,7 @@
 <header id="map-head">
   <div class="logo">Hartă <span>/ locații</span></div>
   <button class="btn icon ghost" id="side-toggle" onclick="toggleSide()" aria-label="Listă">☰</button>
-  <span id="map-source"></span>
+  <a id="map-source"></a>
   <span class="spacer"></span>
   <button class="btn" id="btn-fit" onclick="fitAll()" data-i="fitBtn" data-i-title="fitTip" title="Încadrează toate locurile găsite">⤢ Încadrează</button>
   <button class="btn" id="btn-locate" onclick="locateAll(true)" data-i="locateBtn" data-i-title="locateTip" title="Caută din nou fiecare adresă">🔎 Caută adresele</button>
@@ -1819,7 +1819,8 @@ const I18N = {
     addHint:"Caută un loc și adaugă-l…",
     manualLayer:"Căutate aici",
     noSource:"Nicio listă de locuri încă",
-    fromChapter:n => "din „" + n + "”",
+    fromChapter:n => "← " + n,
+    backTip:n => "Înapoi la „" + n + "”",
     fromFile:n => "din " + n,
     onOsmBtn:"🌍 OpenStreetMap",
     copyCoordsBtn:"⧉ Coordonate",
@@ -1846,7 +1847,7 @@ const I18N = {
     kindCoord:"coordonate", kindFound:"găsit", kindWait:"se caută", kindNone:"negăsit",
     helpBody:`
       <h3>De unde vin locurile</h3>
-      <p>Din marcajele <code>^@</code> scrise în markdown. Butonul 🗺 din pagina Markdown trimite aici capitolul deschis; <b>📄 Deschide .md</b> citește orice fișier markdown direct.</p>
+      <p>Din marcajele <code>^@</code> scrise în markdown. Butonul 🗺 din pagina Markdown trimite aici capitolul deschis; un clic pe un loc din previzualizare îl deschide direct la locul acela; numele capitolului din antet (<b>←</b>) duce înapoi la el, la rândul locului ales; <b>📄 Deschide .md</b> citește orice fișier markdown direct.</p>
       <ul>
         <li><code>^@Castelul Peleș</code> — un nume căutat pe hartă</li>
         <li><code>^@Strada Lipscani 12, București</code> — o stradă cu număr</li>
@@ -1886,7 +1887,8 @@ const I18N = {
     addHint:"Look a place up and add it…",
     manualLayer:"Looked up here",
     noSource:"No list of places yet",
-    fromChapter:n => "from “" + n + "”",
+    fromChapter:n => "← " + n,
+    backTip:n => "Back to “" + n + "”",
     fromFile:n => "from " + n,
     onOsmBtn:"🌍 OpenStreetMap",
     copyCoordsBtn:"⧉ Coordinates",
@@ -1913,7 +1915,7 @@ const I18N = {
     kindCoord:"coordinates", kindFound:"found", kindWait:"looking up", kindNone:"not found",
     helpBody:`
       <h3>Where the places come from</h3>
-      <p>From the <code>^@</code> markers written in markdown. The 🗺 button on the Markdown page sends the open chapter here; <b>📄 Open .md</b> reads any markdown file directly.</p>
+      <p>From the <code>^@</code> markers written in markdown. The 🗺 button on the Markdown page sends the open chapter here; clicking a place in the preview opens it right at that place; the chapter name in the header (<b>←</b>) leads back to it, at the line of the chosen place; <b>📄 Open .md</b> reads any markdown file directly.</p>
       <ul>
         <li><code>^@Peleș Castle</code> — a name looked up on the map</li>
         <li><code>^@12 Lipscani Street, Bucharest</code> — a street with a number</li>
@@ -1996,7 +1998,7 @@ const stage = $("stage"), tilesEl = $("tiles"), pinsEl = $("pins");
 
 let PLACES = [];        // every place, flat — the list and the pins share it
 let LAYERS = [];        // [{ name, off, collapsed }] in the order they appeared
-let SOURCE = null;      // { title, source } — where the list came from
+let SOURCE = null;      // { title, source, chapterId } — where the list came from
 let selected = null;
 let filter = "";
 const TILE = 256, MIN_Z = 2, MAX_Z = 19;
@@ -2209,6 +2211,7 @@ function render(){ renderTiles(); renderContours(); renderPins(); renderScale();
 /* ---- the popup ---- */
 function select(p, fromList){
   selected = p;
+  paintSource();
   if(fromList && located(p)) panTo(p.lat, p.lon, Math.max(view.z, 13));
   paintList();
   if(!located(p)){ closePop(); render(); return; }
@@ -2364,9 +2367,19 @@ function paintFoot(){
 }
 function paintSource(){
   const el = $("map-source");
+  el.removeAttribute("href");
   if(!SOURCE) { el.textContent = t("noSource"); return; }
-  el.textContent = SOURCE.source === "file" ? t("fromFile", SOURCE.title) : t("fromChapter", SOURCE.title);
-  el.title = el.textContent;
+  if(SOURCE.source !== "chapter"){
+    el.title = el.textContent = SOURCE.source === "file" ? t("fromFile", SOURCE.title) : SOURCE.title;
+    return;
+  }
+  // Back to the chapter, at the line of the place picked here. A loose file
+  // has no id to ask for: the Markdown page restores it by itself.
+  el.textContent = t("fromChapter", SOURCE.title);
+  el.title = t("backTip", SOURCE.title);
+  el.href = "index.html" + (SOURCE.chapterId
+    ? "?chapter=" + encodeURIComponent(SOURCE.chapterId) + (selected && num(selected.line) ? "&line=" + selected.line : "")
+    : "");
 }
 function toggleSide(){ $("side").classList.toggle("hidden"); }
 
@@ -2375,6 +2388,7 @@ function toggleSide(){ $("side").classList.toggle("hidden"); }
    ============================================================ */
 const GAP_MS = 1100;          // Nominatim's usage policy: one request a second
 let queue = [], busy = false, lastCall = 0;
+let focusPlace = null;        // the place to land on, kept until the queue is empty
 
 function readGeoResult(j){
   let r = null;
@@ -2427,8 +2441,12 @@ function pump(){
     }).catch(() => { p.status = "none"; })
       .then(() => {
         busy = false;
+        if(p === focusPlace) arrive();
         paintList(); render();
-        if(!queue.length && PLACES.filter(located).length) fitAll();
+        if(!queue.length){
+          if(!focusPlace && PLACES.filter(located).length) fitAll();
+          focusPlace = null;
+        }
         pump();
       });
   }, wait);
@@ -2449,9 +2467,17 @@ function locateAll(force){
 /* ============================================================
    9. Where the list comes from
    ============================================================ */
-function adopt(payload){
+// The place whose pill was clicked has its answer: go there, or say there is
+// none and let the list be framed as usual. Someone who picked another place
+// while waiting is left where they are.
+function arrive(){
+  if(located(focusPlace)){ if(selected === focusPlace) select(focusPlace, true); return; }
+  ScuLaFolder.toast(focusPlace.q + " — " + statusWord(focusPlace));
+  focusPlace = null;
+}
+function adopt(payload, focusIndex){
   if(!payload || !payload.layers) return false;
-  PLACES = []; LAYERS = []; selected = null; queue = [];
+  PLACES = []; LAYERS = []; selected = null; queue = []; focusPlace = null;
   pinsEl.innerHTML = "";
   payload.layers.forEach(L => {
     layerOf(L.name);
@@ -2466,17 +2492,35 @@ function adopt(payload){
       });
     });
   });
-  SOURCE = { title: payload.title || "", source: payload.source === "file" ? "file" : "chapter" };
+  SOURCE = { title: payload.title || "", source: payload.source === "file" ? "file" : "chapter", chapterId: payload.chapterId || "" };
   paintSource();
   PLACES.forEach(enqueue);
-  paintList();
-  if(PLACES.filter(located).length) fitAll(); else render();
+  focusPlace = PLACES[focusIndex] || null;
+  if(focusPlace){
+    // On a phone the list is a drawer over the map; the map is what was asked for.
+    if(window.matchMedia("(max-width: 720px)").matches) $("side").classList.add("hidden");
+    select(focusPlace, true);
+    if(focusPlace.status === "pending") queue = [focusPlace].concat(queue.filter(p => p !== focusPlace));
+    else arrive();
+  }
+  if(!focusPlace){
+    paintList();
+    if(PLACES.filter(located).length) fitAll(); else render();
+  }
+  if(!queue.length) focusPlace = null;
   pump();
   return PLACES.length > 0;
 }
 function takePayload(){
   const p = window.ScuLaGeo && ScuLaGeo.received();
   if(p) adopt(p);
+}
+// "?place=<index>&at=<list>" — a pill clicked in the Markdown preview. It only
+// means something for the list it was made from.
+function takeLinked(){
+  const p = window.ScuLaGeo && ScuLaGeo.received();
+  const link = new URLSearchParams(location.search);
+  if(p) adopt(p, link.get("at") === String(p.at) ? Number(link.get("place")) : -1);
 }
 function openMd(){ $("md-file").click(); }
 $("md-file").addEventListener("change", ev => {
@@ -2504,7 +2548,7 @@ function addTyped(q){
     status: co ? "coord" : "pending", el: null
   };
   PLACES.push(p);
-  if(!SOURCE) { SOURCE = { title: name, source: "chapter" }; paintSource(); }
+  if(!SOURCE) { SOURCE = { title: name, source: "typed" }; paintSource(); }
   enqueue(p);
   paintList();
   if(located(p)) { select(p, true); } else render();
@@ -2670,7 +2714,7 @@ window.addEventListener("storage", ev => {
 });
 applyUILang();
 paintAttrib();
-takePayload();
+takeLinked();
 render();
 </script>
 </body>
