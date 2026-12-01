@@ -400,12 +400,13 @@ are best sent in batches or saved directly as they arrive.
 ### Map (`map.html`)
 
 - Map places from Markdown `^@` markers. The Markdown page's 🗺 button sends its
-  open chapter; **Open .md** reads a file directly. Examples:
+  open chapter. Examples:
 
   ```text
   ^@Peleș Castle
   ^@12 Lipscani Street, Bucharest
   ^@44.4268, 26.1025
+  ^@Peleș Castle (45.35998, 25.54264)
   ^@Peleș Castle | second day, morning
   ```
 

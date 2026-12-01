@@ -1591,13 +1591,17 @@
 
   // What follows "^@" -> { query, note, lat, lon }, or null when there is
   // nothing but the marker. Everything after a "|" is a note about the
-  // place rather than part of its address.
+  // place rather than part of its address. A name that ends in coordinates
+  // in brackets - "Castelul Peles (45.35998, 25.54264)", what the place popup
+  // in index.html writes - is that name, pinned there: nothing is looked up.
   function read(raw){
     var s = String(raw == null ? "" : raw), bar = s.indexOf("|"), note = "";
     if(bar >= 0){ note = s.slice(bar + 1).trim(); s = s.slice(0, bar); }
     s = s.replace(/[\s,;]+$/, "").trim();
     if(!s) return null;
-    var c = coords(s);
+    var pinned = /^(.*[^\s*_~])\s*\(([^()]*)\)[*_~]*$/.exec(s);
+    var c = pinned && coords(pinned[2]);
+    if(c) s = pinned[1]; else c = coords(s);
     return { query: s, note: note, lat: c ? c.lat : null, lon: c ? c.lon : null };
   }
 
@@ -1677,8 +1681,44 @@
     try{ var raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
   }
 
+  // The two services places are looked up and drawn with: map.html's own
+  // settings (its gear sheet), read by every page that needs them.
+  var SETTINGS_KEY = "scula:map:settings";
+  var DEFAULTS = {
+    tiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    geocoder: "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q={q}",
+    satellite: false,
+    satelliteTiles: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+  };
+  function settings(){
+    var s = Object.assign({}, DEFAULTS);
+    try{ Object.assign(s, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); }catch(e){}
+    return s;
+  }
+  // A geocoder's answer -> [{ lat, lon, label }]: Nominatim's shape, a bare
+  // array, GeoJSON "features", a "results" list, or one object on its own.
+  function results(j){
+    var list = Array.isArray(j) ? j
+      : j && Array.isArray(j.features) ? j.features
+      : j && Array.isArray(j.results) ? j.results
+      : j && j.lat != null ? [j] : [];
+    function pick(v){ return v === null || v === undefined || v === "" ? NaN : Number(v); }
+    return list.map(function(r){
+      if(!r) return null;
+      var co = r.geometry && r.geometry.coordinates, p = co ? r.properties || {} : r;
+      return {
+        lat: pick(co ? co[1] : r.lat != null ? r.lat : r.latitude),
+        lon: pick(co ? co[0] : r.lon != null ? r.lon : r.lng != null ? r.lng : r.longitude),
+        label: p.display_name || p.name || ""
+      };
+    }).filter(function(h){ return h && isFinite(h.lat) && isFinite(h.lon); });
+  }
+
   window.ScuLaGeo = {
     KEY: KEY,
+    DEFAULTS: DEFAULTS,
+    settings: settings,
+    results: results,
     markRe: markRe,
     coords: coords,
     read: read,
@@ -1700,13 +1740,11 @@
   <span class="spacer"></span>
   <button class="btn" id="btn-fit" onclick="fitAll()" data-i="fitBtn" data-i-title="fitTip" title="Încadrează toate locurile găsite">⤢ Încadrează</button>
   <button class="btn" id="btn-locate" onclick="locateAll(true)" data-i="locateBtn" data-i-title="locateTip" title="Caută din nou fiecare adresă">🔎 Caută adresele</button>
-  <button class="btn" id="btn-open-md" onclick="openMd()" data-i="openMdBtn" data-i-title="openMdTip" title="Citește marcajele „^@” dintr-un fișier .md">📄 Deschide .md</button>
   <button class="btn" id="btn-satellite" onclick="toggleSatellite()" aria-pressed="false" data-i="satelliteBtn">🛰 Satelit</button>
   <button class="btn" id="btn-contours" onclick="toggleContours()" aria-pressed="false" data-i="contoursBtn">〰 Curbe de nivel</button>
   <button class="btn" id="btn-export" onclick="exportGeoJSON()" data-i="exportBtn" data-i-title="exportTip" title="Salvează locurile ca .geojson">⬇ Exportă</button>
   <button class="btn icon" id="btn-settings" onclick="openSettings()" data-i-title="settingsTip" title="Adresa hărții și a geocodorului">⚙</button>
   <button class="btn icon" id="btn-help" onclick="openHelp()" data-i-title="helpTip" title="Ajutor">❓</button>
-  <input type="file" id="md-file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
 </header>
 
 <div id="map-body">
@@ -1805,7 +1843,6 @@ const I18N = {
   ro: {
     fitBtn:"⤢ Încadrează", fitTip:"Încadrează toate locurile găsite",
     locateBtn:"🔎 Caută adresele", locateTip:"Caută din nou fiecare adresă",
-    openMdBtn:"📄 Deschide .md", openMdTip:"Citește marcajele „^@” dintr-un fișier .md",
     contoursBtn:"〰 Curbe de nivel",
     satelliteBtn:"🛰 Satelit",
     satelliteLabel:"Adresa imaginilor din satelit",
@@ -1821,7 +1858,6 @@ const I18N = {
     noSource:"Nicio listă de locuri încă",
     fromChapter:n => "← " + n,
     backTip:n => "Înapoi la „" + n + "”",
-    fromFile:n => "din " + n,
     onOsmBtn:"🌍 OpenStreetMap",
     copyCoordsBtn:"⧉ Coordonate",
     copied:"Coordonatele au fost copiate.",
@@ -1842,16 +1878,15 @@ const I18N = {
     noPlaces:"Niciun loc găsit încă.",
     savedGeo:n => n + " locuri salvate.",
     nothingToSave:"Niciun loc găsit de salvat.",
-    readFile:a => a[1] + " locuri în " + a[0],
-    noMarks:"Fișierul nu are niciun marcaj „^@”.",
     kindCoord:"coordonate", kindFound:"găsit", kindWait:"se caută", kindNone:"negăsit",
     helpBody:`
       <h3>De unde vin locurile</h3>
-      <p>Din marcajele <code>^@</code> scrise în markdown. Butonul 🗺 din pagina Markdown trimite aici capitolul deschis; un clic pe un loc din previzualizare îl deschide direct la locul acela; numele capitolului din antet (<b>←</b>) duce înapoi la el, la rândul locului ales; <b>📄 Deschide .md</b> citește orice fișier markdown direct.</p>
+      <p>Din marcajele <code>^@</code> scrise în markdown. Butonul 🗺 din pagina Markdown trimite aici capitolul deschis; un clic pe un loc din previzualizare îl deschide direct la locul acela; numele capitolului din antet (<b>←</b>) duce înapoi la el, la rândul locului ales.</p>
       <ul>
         <li><code>^@Castelul Peleș</code> — un nume căutat pe hartă</li>
         <li><code>^@Strada Lipscani 12, București</code> — o stradă cu număr</li>
         <li><code>^@44.4268, 26.1025</code> — coordonate: nu se mai caută nimic online</li>
+        <li><code>^@Castelul Peleș (45.35998, 25.54264)</code> — un nume legat de un punct, scris de fereastra de propuneri din pagina Markdown</li>
         <li><code>^@Castelul Peleș | a doua zi, dimineața</code> — după <code>|</code> scrii o notă</li>
       </ul>
       <p>Un <code>#etichetă</code> de pe aceeași linie încheie adresa și rămâne al liniei.</p>
@@ -1873,7 +1908,6 @@ const I18N = {
   en: {
     fitBtn:"⤢ Fit all", fitTip:"Frame every place that was found",
     locateBtn:"🔎 Look up addresses", locateTip:"Look every address up again",
-    openMdBtn:"📄 Open .md", openMdTip:"Read the “^@” markers out of a .md file",
     contoursBtn:"〰 Contour lines",
     satelliteBtn:"🛰 Satellite",
     satelliteLabel:"Satellite imagery address",
@@ -1889,7 +1923,6 @@ const I18N = {
     noSource:"No list of places yet",
     fromChapter:n => "← " + n,
     backTip:n => "Back to “" + n + "”",
-    fromFile:n => "from " + n,
     onOsmBtn:"🌍 OpenStreetMap",
     copyCoordsBtn:"⧉ Coordinates",
     copied:"Coordinates copied.",
@@ -1910,16 +1943,15 @@ const I18N = {
     noPlaces:"No place found yet.",
     savedGeo:n => n + " places saved.",
     nothingToSave:"No located place to save.",
-    readFile:a => a[1] + " places in " + a[0],
-    noMarks:"That file has no “^@” marker.",
     kindCoord:"coordinates", kindFound:"found", kindWait:"looking up", kindNone:"not found",
     helpBody:`
       <h3>Where the places come from</h3>
-      <p>From the <code>^@</code> markers written in markdown. The 🗺 button on the Markdown page sends the open chapter here; clicking a place in the preview opens it right at that place; the chapter name in the header (<b>←</b>) leads back to it, at the line of the chosen place; <b>📄 Open .md</b> reads any markdown file directly.</p>
+      <p>From the <code>^@</code> markers written in markdown. The 🗺 button on the Markdown page sends the open chapter here; clicking a place in the preview opens it right at that place; the chapter name in the header (<b>←</b>) leads back to it, at the line of the chosen place.</p>
       <ul>
         <li><code>^@Peleș Castle</code> — a name looked up on the map</li>
         <li><code>^@12 Lipscani Street, Bucharest</code> — a street with a number</li>
         <li><code>^@44.4268, 26.1025</code> — coordinates: nothing is looked up online</li>
+        <li><code>^@Peleș Castle (45.35998, 25.54264)</code> — a name linked to a point, written by the proposals popup on the Markdown page</li>
         <li><code>^@Peleș Castle | second day, morning</code> — what follows <code>|</code> is a note</li>
       </ul>
       <p>A <code>#tag</code> on the same line ends the address and stays the line's.</p>
@@ -1967,14 +1999,10 @@ const store = {
 };
 const SET_KEY = "scula:map:settings";
 const CACHE_KEY = "scula:map:geocache";
-const DEFAULTS = {
-  tiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  geocoder: "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q={q}",
+const DEFAULTS = Object.assign({}, ScuLaGeo.DEFAULTS, {
   contours: false,
-  satellite: false,
-  satelliteTiles: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   contourTiles: "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
-};
+});
 let S = Object.assign({}, DEFAULTS);
 (function loadSettings(){
   try{ Object.assign(S, JSON.parse(store.get(SET_KEY, "{}")) || {}); }catch(e){}
@@ -2301,8 +2329,8 @@ function paintList(){
     d.className = "empty";
     d.innerHTML = "<b>" + t("emptyTitle") + "</b><br>" +
       (UI === "ro"
-        ? 'Scrie <code>^@Castelul Peleș</code> într-un capitol din pagina Markdown și apasă 🗺, sau deschide un fișier .md de aici.'
-        : 'Write <code>^@Peleș Castle</code> in a chapter on the Markdown page and press 🗺, or open a .md file from here.');
+        ? 'Scrie <code>^@Castelul Peleș</code> într-un capitol din pagina Markdown și apasă 🗺.'
+        : 'Write <code>^@Peleș Castle</code> in a chapter on the Markdown page and press 🗺.');
     box.appendChild(d);
     paintFoot();
     return;
@@ -2370,7 +2398,7 @@ function paintSource(){
   el.removeAttribute("href");
   if(!SOURCE) { el.textContent = t("noSource"); return; }
   if(SOURCE.source !== "chapter"){
-    el.title = el.textContent = SOURCE.source === "file" ? t("fromFile", SOURCE.title) : SOURCE.title;
+    el.title = el.textContent = SOURCE.title;
     return;
   }
   // Back to the chapter, at the line of the place picked here. A loose file
@@ -2390,25 +2418,7 @@ const GAP_MS = 1100;          // Nominatim's usage policy: one request a second
 let queue = [], busy = false, lastCall = 0;
 let focusPlace = null;        // the place to land on, kept until the queue is empty
 
-function readGeoResult(j){
-  let r = null;
-  if(Array.isArray(j)) r = j[0];
-  else if(j && Array.isArray(j.features)){
-    const f = j.features[0];
-    if(f && f.geometry && f.geometry.coordinates){
-      return { lat: +f.geometry.coordinates[1], lon: +f.geometry.coordinates[0],
-               label: (f.properties && (f.properties.display_name || f.properties.name)) || "" };
-    }
-  }
-  else if(j && Array.isArray(j.results)) r = j.results[0];
-  else if(j && j.lat != null) r = j;
-  if(!r) return null;
-  const pick = v => (v === null || v === undefined || v === "") ? NaN : Number(v);
-  const lat = pick(r.lat != null ? r.lat : r.latitude);
-  const lon = pick(r.lon != null ? r.lon : (r.lng != null ? r.lng : r.longitude));
-  if(!num(lat) || !num(lon)) return null;
-  return { lat, lon, label: r.display_name || r.name || "" };
-}
+function readGeoResult(j){ return ScuLaGeo.results(j)[0] || null; }
 function geoFetch(q){
   const tpl = (S.geocoder || "").trim();
   if(!tpl) return Promise.reject(new Error("no-geocoder"));
@@ -2492,7 +2502,7 @@ function adopt(payload, focusIndex){
       });
     });
   });
-  SOURCE = { title: payload.title || "", source: payload.source === "file" ? "file" : "chapter", chapterId: payload.chapterId || "" };
+  SOURCE = { title: payload.title || "", source: "chapter", chapterId: payload.chapterId || "" };
   paintSource();
   PLACES.forEach(enqueue);
   focusPlace = PLACES[focusIndex] || null;
@@ -2522,18 +2532,6 @@ function takeLinked(){
   const link = new URLSearchParams(location.search);
   if(p) adopt(p, link.get("at") === String(p.at) ? Number(link.get("place")) : -1);
 }
-function openMd(){ $("md-file").click(); }
-$("md-file").addEventListener("change", ev => {
-  const f = ev.target.files && ev.target.files[0];
-  if(!f) return;
-  f.text().then(text => {
-    const payload = ScuLaGeo.scan(text, { title: f.name, source: "file" });
-    if(!payload.count){ ScuLaFolder.toast(t("noMarks")); return; }
-    adopt(payload);
-    ScuLaFolder.toast(t("readFile", [f.name, payload.count]));
-  });
-  ev.target.value = "";
-});
 
 /* Someone typed a place into the sidebar — one more pin, its own layer. */
 function addTyped(q){

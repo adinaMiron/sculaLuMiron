@@ -399,6 +399,8 @@ const I18N = {
     calNoDates:"Nicio „@dată” în acest capitol. Scrie de exemplu @2026-09-03 14:00-15:30.",
     durTotal:"Timp total",
     calOpen:"Deschide",
+    geoPickTitle:"Alege locul", geoPickAsk:q => "🔎 Caută „" + q + "”", geoPickBusy:"Se caută…",
+    geoPickNone:"Niciun loc găsit.", geoPickFail:"Căutarea nu a reușit. Încearcă din nou.",
     mapBtn:"🗺️ Hartă", mapTip:"Arată pe hartă locurile „^@” din capitolul acesta (Ctrl+Alt+M)",
     modalTitleIdea:"Idee rapidă", lblIdea:"Idee",
     ideaPlaceholder:"Editor: - [ ] scrie cod care să…",
@@ -504,6 +506,7 @@ const I18N = {
       <p>Un interval ca <code>9:21 - 9:34</code> sau <code>09:21-9:34</code> (cu sau fără spații în jurul lui „-”) primește în previzualizare durata lui, „⏱ 13 min”. La sfârșitul fiecărei secțiuni — înaintea titlului următor sau la capătul textului — apare „Timp total”, suma duratelor din secțiune. Un interval care trece de miezul nopții (<code>23:30-0:15</code>) se socotește corect; orele dintr-un <code>@date</code> nu intră în total.</p>
       <h3>Marcajul de loc ^@</h3>
       <p><code>^@Castelul Peleș</code>, <code>^@Strada Lipscani 12, București</code> sau <code>^@44.4268, 26.1025</code> — un nume, o adresă sau coordonate, scrise până la capătul rândului. După <code>|</code> poți adăuga o notă, iar un <code>#etichetă</code> încheie adresa și rămâne al rândului.</p>
+      <p>Cât scrii un loc, sub el apare o fereastră mică: <kbd>Enter</kbd> (sau 🔎) caută propuneri, un clic pe una o arată pe hartă, iar <b>OK</b> îi scrie coordonatele după nume — <code>^@Castelul Peleș (45.35998, 25.54264)</code> — și locul rămâne legat de punctul acela de pe hartă. <kbd>↑</kbd><kbd>↓</kbd> și <kbd>Enter</kbd> aleg de la tastatură, <kbd>Esc</kbd> închide. Ca să alegi alt punct, șterge paranteza.</p>
       <p>Butonul 🗺 Hartă, la dreapta de 📆 Calendar, (sau <kbd>Ctrl+Alt+M</kbd>) deschide pagina Hartă cu locurile capitolului, așezate pe straturi după titlul de deasupra fiecăruia. Un clic pe un loc din previzualizare deschide Harta direct acolo.</p>
       <h3>Cronologie</h3>
       <ul>
@@ -951,6 +954,8 @@ const I18N = {
     calNoDates:"No \u201C@date\u201D in this chapter. Write one like @2026-09-03 14:00-15:30.",
     durTotal:"Total time",
     calOpen:"Open",
+    geoPickTitle:"Choose the place", geoPickAsk:q => "\uD83D\uDD0E Look up \u201C" + q + "\u201D", geoPickBusy:"Looking it up\u2026",
+    geoPickNone:"No place found.", geoPickFail:"The look-up failed. Try again.",
     mapBtn:"\uD83D\uDDFA\uFE0F Map", mapTip:"Show this chapter's \u201C^@\u201D places on the map (Ctrl+Alt+M)",
     modalTitleIdea:"Quick idea", lblIdea:"Idea",
     ideaPlaceholder:"Editor: - [ ] write code to …",
@@ -1056,6 +1061,7 @@ const I18N = {
       <p>A range like <code>9:21 - 9:34</code> or <code>09:21-9:34</code> (spaces around "-" optional) shows its length in the preview, "⏱ 13 min". At the end of each section — before the next heading or at the end of the text — a "Total time" line adds up the section's durations. A range past midnight (<code>23:30-0:15</code>) counts correctly; the times inside an <code>@date</code> are not added.</p>
       <h3>The ^@ place marker</h3>
       <p><code>^@Peleș Castle</code>, <code>^@12 Lipscani Street, Bucharest</code> or <code>^@44.4268, 26.1025</code> — a name, an address or coordinates, written to the end of the line. What follows a <code>|</code> is a note, and a <code>#tag</code> ends the address and stays the line's.</p>
+      <p>As you write a place, a small popup appears under it: <kbd>Enter</kbd> (or 🔎) looks for proposals, clicking one shows it on the map, and <b>OK</b> writes its coordinates after the name — <code>^@Peleș Castle (45.35998, 25.54264)</code> — so the place stays linked to that point on the map. <kbd>↑</kbd><kbd>↓</kbd> and <kbd>Enter</kbd> choose from the keyboard, <kbd>Esc</kbd> closes it. To choose another point, delete the brackets.</p>
       <p>The 🗺 Map button, right of 📆 Calendar, (or <kbd>Ctrl+Alt+M</kbd>) opens the Map page with the chapter's places, laid out in layers by the heading above each one. Clicking a place in the preview opens the Map right there.</p>
       <h3>Timeline</h3>
       <ul>

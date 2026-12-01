@@ -1999,6 +1999,77 @@
   .ws-where { flex-shrink: 0; font-size: 10px; color: var(--text-3); }
   .ws-empty { padding: 8px 9px; font-size: 12px; color: var(--text-3); font-style: italic; }
 
+  /* ── The "^@" place popup ──
+     Fixed at the caret like the suggester above; its map is a still one,
+     drawn with the Hartă page's tiles (places.js). */
+  #geo-pick {
+    display: none;
+    position: fixed;
+    z-index: 130;
+    width: min(340px, calc(100vw - 12px));
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 6px 24px #000000aa;
+    padding: 6px;
+  }
+  #geo-pick.open { display: flex; }
+  #geo-pick > * { flex-shrink: 0; }
+  #geo-pick [hidden] { display: none; }
+  #geo-pick .gp-ask {
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--accent-2);
+    font: 12px var(--font-ui);
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  #geo-pick .gp-ask:hover:enabled { background: var(--bg); }
+  #geo-pick .gp-ask:disabled { color: var(--text-3); font-style: italic; cursor: default; }
+  #geo-pick .gp-ok:disabled { opacity: 0.45; cursor: default; }
+  #geo-pick .gp-list { max-height: 150px; overflow-y: auto; }
+  .gp-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .gp-map {
+    position: relative;
+    height: 170px;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .gp-tiles img { position: absolute; width: 256px; height: 256px; max-width: none; }
+  .gp-pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--bg);
+    border-radius: 50% 50% 50% 0;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    transform: translate(-50%, -121%) rotate(-45deg);
+  }
+  .gp-zoom { position: absolute; top: 6px; right: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .gp-zoom button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .gp-attrib { position: absolute; right: 0; bottom: 0; padding: 1px 5px; background: var(--surface); color: var(--text-2); font-size: 10px; }
+  .gp-attrib:empty { display: none; }
+
   /* The same candidate list, inside the note-link modal. */
   #wiki-picker {
     max-height: 210px;
@@ -2298,6 +2369,8 @@
     .gv-zoom button { width: 44px; height: 44px; font-size: 17px; }
     #wiki-suggest { max-height: 40vh; }
     .ws-item { padding: 11px 10px; }
+    #geo-pick .gp-ask, #geo-pick .ws-item { min-height: 44px; }
+    #geo-pick .gp-zoom button, #geo-pick .btn { min-width: 44px; min-height: 44px; }
   }
 
   /* ── The garden toolbox (docs/FEATURES.md § N) ──
@@ -3940,13 +4013,17 @@
 
   // What follows "^@" -> { query, note, lat, lon }, or null when there is
   // nothing but the marker. Everything after a "|" is a note about the
-  // place rather than part of its address.
+  // place rather than part of its address. A name that ends in coordinates
+  // in brackets - "Castelul Peles (45.35998, 25.54264)", what the place popup
+  // in index.html writes - is that name, pinned there: nothing is looked up.
   function read(raw){
     var s = String(raw == null ? "" : raw), bar = s.indexOf("|"), note = "";
     if(bar >= 0){ note = s.slice(bar + 1).trim(); s = s.slice(0, bar); }
     s = s.replace(/[\s,;]+$/, "").trim();
     if(!s) return null;
-    var c = coords(s);
+    var pinned = /^(.*[^\s*_~])\s*\(([^()]*)\)[*_~]*$/.exec(s);
+    var c = pinned && coords(pinned[2]);
+    if(c) s = pinned[1]; else c = coords(s);
     return { query: s, note: note, lat: c ? c.lat : null, lon: c ? c.lon : null };
   }
 
@@ -4026,8 +4103,44 @@
     try{ var raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
   }
 
+  // The two services places are looked up and drawn with: map.html's own
+  // settings (its gear sheet), read by every page that needs them.
+  var SETTINGS_KEY = "scula:map:settings";
+  var DEFAULTS = {
+    tiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    geocoder: "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q={q}",
+    satellite: false,
+    satelliteTiles: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+  };
+  function settings(){
+    var s = Object.assign({}, DEFAULTS);
+    try{ Object.assign(s, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); }catch(e){}
+    return s;
+  }
+  // A geocoder's answer -> [{ lat, lon, label }]: Nominatim's shape, a bare
+  // array, GeoJSON "features", a "results" list, or one object on its own.
+  function results(j){
+    var list = Array.isArray(j) ? j
+      : j && Array.isArray(j.features) ? j.features
+      : j && Array.isArray(j.results) ? j.results
+      : j && j.lat != null ? [j] : [];
+    function pick(v){ return v === null || v === undefined || v === "" ? NaN : Number(v); }
+    return list.map(function(r){
+      if(!r) return null;
+      var co = r.geometry && r.geometry.coordinates, p = co ? r.properties || {} : r;
+      return {
+        lat: pick(co ? co[1] : r.lat != null ? r.lat : r.latitude),
+        lon: pick(co ? co[0] : r.lon != null ? r.lon : r.lng != null ? r.lng : r.longitude),
+        label: p.display_name || p.name || ""
+      };
+    }).filter(function(h){ return h && isFinite(h.lat) && isFinite(h.lon); });
+  }
+
   window.ScuLaGeo = {
     KEY: KEY,
+    DEFAULTS: DEFAULTS,
+    settings: settings,
+    results: results,
     markRe: markRe,
     coords: coords,
     read: read,
@@ -4901,6 +5014,25 @@ Use the toolbar above to insert formatting.
 
 <div id="wiki-suggest" role="listbox"></div>
 
+<!-- What a "^@place" being written could be, and where it is — places.js. -->
+<div id="geo-pick" role="dialog" data-i-aria="geoPickTitle" aria-label="Choose the place">
+  <button type="button" class="gp-ask" onclick="geoPickSearch()" aria-live="polite"></button>
+  <div class="gp-list" role="listbox" data-i-aria="geoPickTitle" aria-label="Choose the place"></div>
+  <div class="gp-map" hidden>
+    <div class="gp-tiles"></div>
+    <span class="gp-pin" aria-hidden="true"></span>
+    <div class="gp-zoom">
+      <button type="button" onclick="geoPickZoom(1)" data-i-title="gvZoomInTip" title="Zoom in">+</button>
+      <button type="button" onclick="geoPickZoom(-1)" data-i-title="gvZoomOutTip" title="Zoom out">−</button>
+    </div>
+    <span class="gp-attrib"></span>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn" onclick="dismissGeoPick()" data-i="cancelBtn">Cancel</button>
+    <button type="button" class="btn btn-primary gp-ok" onclick="acceptGeoPick()" disabled>OK</button>
+  </div>
+</div>
+
 <input type="file" id="file-input" accept=".md,.txt" style="display:none" onchange="handleFileOpen(event)">
 <input type="file" id="docx-input" accept=".docx" style="display:none" onchange="handleDocxImport(event)">
 <input type="file" id="img-local-input" accept="image/*" style="display:none" onchange="handleLocalImage(event)">
@@ -4920,6 +5052,7 @@ Use the toolbar above to insert formatting.
 <script src="js/markdown/garden.js"></script>
 <script src="js/markdown/media.js"></script>
 <script src="js/markdown/wikilinks.js"></script>
+<script src="js/markdown/places.js"></script>
 <script src="js/markdown/files.js"></script>
 <script src="js/markdown/events.js"></script>
 <script src="js/markdown/keybar.js"></script>

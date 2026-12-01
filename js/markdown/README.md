@@ -23,6 +23,7 @@ behavior. All paths are relative, so opening `index.html` with `file://` works.
 | `garden.js` | Garden log parsing, filters, totals and CSV |
 | `media.js` | Photo/video metadata readers, folder scanning and output |
 | `wikilinks.js` | Wiki link dialog and `[[` suggestions |
+| `places.js` | The popup under a `^@` place being written: look-up, proposals, small map, coordinates into the marker ([FEATURES § S](../../docs/FEATURES.md)) — loaded right after `wikilinks.js`, whose caret mirror it uses |
 | `files.js` | New/open/import/export, table, timeline, code and link dialogs |
 | `events.js` | Editor and keyboard event handlers |
 | `keybar.js` | Phone/tablet key bar (Ctrl, Shift, Alt, `:` `-` `_`, arrows) that feeds the shortcuts in `events.js` |

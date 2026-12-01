@@ -1622,13 +1622,17 @@
 
   // What follows "^@" -> { query, note, lat, lon }, or null when there is
   // nothing but the marker. Everything after a "|" is a note about the
-  // place rather than part of its address.
+  // place rather than part of its address. A name that ends in coordinates
+  // in brackets - "Castelul Peles (45.35998, 25.54264)", what the place popup
+  // in index.html writes - is that name, pinned there: nothing is looked up.
   function read(raw){
     var s = String(raw == null ? "" : raw), bar = s.indexOf("|"), note = "";
     if(bar >= 0){ note = s.slice(bar + 1).trim(); s = s.slice(0, bar); }
     s = s.replace(/[\s,;]+$/, "").trim();
     if(!s) return null;
-    var c = coords(s);
+    var pinned = /^(.*[^\s*_~])\s*\(([^()]*)\)[*_~]*$/.exec(s);
+    var c = pinned && coords(pinned[2]);
+    if(c) s = pinned[1]; else c = coords(s);
     return { query: s, note: note, lat: c ? c.lat : null, lon: c ? c.lon : null };
   }
 
@@ -1708,8 +1712,44 @@
     try{ var raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
   }
 
+  // The two services places are looked up and drawn with: map.html's own
+  // settings (its gear sheet), read by every page that needs them.
+  var SETTINGS_KEY = "scula:map:settings";
+  var DEFAULTS = {
+    tiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    geocoder: "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q={q}",
+    satellite: false,
+    satelliteTiles: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+  };
+  function settings(){
+    var s = Object.assign({}, DEFAULTS);
+    try{ Object.assign(s, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); }catch(e){}
+    return s;
+  }
+  // A geocoder's answer -> [{ lat, lon, label }]: Nominatim's shape, a bare
+  // array, GeoJSON "features", a "results" list, or one object on its own.
+  function results(j){
+    var list = Array.isArray(j) ? j
+      : j && Array.isArray(j.features) ? j.features
+      : j && Array.isArray(j.results) ? j.results
+      : j && j.lat != null ? [j] : [];
+    function pick(v){ return v === null || v === undefined || v === "" ? NaN : Number(v); }
+    return list.map(function(r){
+      if(!r) return null;
+      var co = r.geometry && r.geometry.coordinates, p = co ? r.properties || {} : r;
+      return {
+        lat: pick(co ? co[1] : r.lat != null ? r.lat : r.latitude),
+        lon: pick(co ? co[0] : r.lon != null ? r.lon : r.lng != null ? r.lng : r.longitude),
+        label: p.display_name || p.name || ""
+      };
+    }).filter(function(h){ return h && isFinite(h.lat) && isFinite(h.lon); });
+  }
+
   window.ScuLaGeo = {
     KEY: KEY,
+    DEFAULTS: DEFAULTS,
+    settings: settings,
+    results: results,
     markRe: markRe,
     coords: coords,
     read: read,
