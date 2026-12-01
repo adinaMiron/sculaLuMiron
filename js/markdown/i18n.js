@@ -399,8 +399,7 @@ const I18N = {
     calNoDates:"Nicio „@dată” în acest capitol. Scrie de exemplu @2026-09-03 14:00-15:30.",
     durTotal:"Timp total",
     calOpen:"Deschide",
-    mapBtn:"🗺 Hartă", mapTip:"Arată pe hartă locurile „^@” din capitolul acesta (Ctrl+Alt+M)",
-    mapNone:"Niciun loc „^@” în capitolul acesta. Scrie de exemplu ^@Castelul Peleș.",
+    mapBtn:"🗺️ Hartă", mapTip:"Arată pe hartă locurile „^@” din capitolul acesta (Ctrl+Alt+M)",
     modalTitleIdea:"Idee rapidă", lblIdea:"Idee",
     ideaPlaceholder:"Editor: - [ ] scrie cod care să…",
     ideaSaveBtn:"Trimite ideea", ideaSaveTip:"Trimite ideea (Ctrl+Enter)",
@@ -505,7 +504,7 @@ const I18N = {
       <p>Un interval ca <code>9:21 - 9:34</code> sau <code>09:21-9:34</code> (cu sau fără spații în jurul lui „-”) primește în previzualizare durata lui, „⏱ 13 min”. La sfârșitul fiecărei secțiuni — înaintea titlului următor sau la capătul textului — apare „Timp total”, suma duratelor din secțiune. Un interval care trece de miezul nopții (<code>23:30-0:15</code>) se socotește corect; orele dintr-un <code>@date</code> nu intră în total.</p>
       <h3>Marcajul de loc ^@</h3>
       <p><code>^@Castelul Peleș</code>, <code>^@Strada Lipscani 12, București</code> sau <code>^@44.4268, 26.1025</code> — un nume, o adresă sau coordonate, scrise până la capătul rândului. După <code>|</code> poți adăuga o notă, iar un <code>#etichetă</code> încheie adresa și rămâne al rândului.</p>
-      <p>Butonul 🗺 Hartă apare doar cât capitolul deschis are un <code>^@</code>; el (sau <kbd>Ctrl+Alt+M</kbd>) duce locurile pe pagina Hartă, așezate pe straturi după titlul de deasupra fiecăruia. Un clic pe un loc din previzualizare deschide Harta direct acolo.</p>
+      <p>Butonul 🗺 Hartă, la dreapta de 📆 Calendar, (sau <kbd>Ctrl+Alt+M</kbd>) deschide pagina Hartă cu locurile capitolului, așezate pe straturi după titlul de deasupra fiecăruia. Un clic pe un loc din previzualizare deschide Harta direct acolo.</p>
       <h3>Cronologie</h3>
       <ul>
         <li>Un rând scris <code>#1969 - !Primul om pe Lună</code> e un reper: <code>#</code> deschide data, <code>!</code> deschide ce s-a întâmplat, iar <code>-</code> dintre ele le leagă.</li>
@@ -952,8 +951,7 @@ const I18N = {
     calNoDates:"No \u201C@date\u201D in this chapter. Write one like @2026-09-03 14:00-15:30.",
     durTotal:"Total time",
     calOpen:"Open",
-    mapBtn:"\uD83D\uDDFA Map", mapTip:"Show this chapter's \u201C^@\u201D places on the map (Ctrl+Alt+M)",
-    mapNone:"No \u201C^@\u201D place in this chapter. Write one like ^@Pele\u0219 Castle.",
+    mapBtn:"\uD83D\uDDFA\uFE0F Map", mapTip:"Show this chapter's \u201C^@\u201D places on the map (Ctrl+Alt+M)",
     modalTitleIdea:"Quick idea", lblIdea:"Idea",
     ideaPlaceholder:"Editor: - [ ] write code to …",
     ideaSaveBtn:"Send idea", ideaSaveTip:"File this idea (Ctrl+Enter)",
@@ -1058,7 +1056,7 @@ const I18N = {
       <p>A range like <code>9:21 - 9:34</code> or <code>09:21-9:34</code> (spaces around "-" optional) shows its length in the preview, "⏱ 13 min". At the end of each section — before the next heading or at the end of the text — a "Total time" line adds up the section's durations. A range past midnight (<code>23:30-0:15</code>) counts correctly; the times inside an <code>@date</code> are not added.</p>
       <h3>The ^@ place marker</h3>
       <p><code>^@Peleș Castle</code>, <code>^@12 Lipscani Street, Bucharest</code> or <code>^@44.4268, 26.1025</code> — a name, an address or coordinates, written to the end of the line. What follows a <code>|</code> is a note, and a <code>#tag</code> ends the address and stays the line's.</p>
-      <p>The 🗺 Map button is there only while the open chapter holds a <code>^@</code>; it (or <kbd>Ctrl+Alt+M</kbd>) takes the places to the Map page, laid out in layers by the heading above each one. Clicking a place in the preview opens the Map right there.</p>
+      <p>The 🗺 Map button, right of 📆 Calendar, (or <kbd>Ctrl+Alt+M</kbd>) opens the Map page with the chapter's places, laid out in layers by the heading above each one. Clicking a place in the preview opens the Map right there.</p>
       <h3>Timeline</h3>
       <ul>
         <li>A line written <code>#1969 - !First man on the Moon</code> is one entry: <code>#</code> opens the date, <code>!</code> opens what happened, and the <code>-</code> between them ties the two together.</li>

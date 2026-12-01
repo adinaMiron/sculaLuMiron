@@ -803,7 +803,7 @@ async function gdConvertAll() {
 }
 
 // The button exists only while the open chapter belongs to a garden
-// workbook — it follows the editor the same way btn-map does.
+// workbook.
 function gdBtnRefresh() {
   const btn = document.getElementById('btn-garden');
   if (!btn) return;

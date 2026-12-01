@@ -446,7 +446,6 @@
     white-space: nowrap;
   }
   .wb-crumb[hidden] { display: none; }
-  #btn-map[hidden] { display: none; }
   #btn-garden[hidden] { display: none; }
   #btn-table-row[hidden], #table-row-mode[hidden] { display: none; }
 
@@ -4052,10 +4051,6 @@
     <button class="btn" onclick="newFile()" data-i="newFileBtn">New</button>
     <button class="btn" id="btn-help" onclick="openHelpModal()" data-i="helpBtn" data-i-title="helpTip" title="Help">❓ Help</button>
     <button class="btn" id="btn-idea" onclick="openIdeaModal()" data-i="ideaBtn" data-i-title="ideaTip" title="Capture an idea straight into its chapter (Ctrl+Alt+I)">💡 Idea</button>
-    <!-- Shown only while the open chapter holds a "^@" place — docs/FEATURES.md § S.
-         mapRefresh() flips it on every keystroke, so the button appears the
-         moment the first marker is typed and leaves when the last one goes. -->
-    <button class="btn" id="btn-map" onclick="openMap()" data-i="mapBtn" data-i-title="mapTip" title="Show this chapter's &quot;^@&quot; places on the map (Ctrl+Alt+M)" hidden>🗺 Map</button>
     <button class="btn" onclick="openFile()" data-i="openFileBtn">Open .md</button>
     <button class="btn" onclick="importDocx()" data-i="importDocxBtn">Import DOCX</button>
     <button class="btn" onclick="exportHtml()" data-i="exportHtmlBtn">Export HTML</button>
@@ -4242,6 +4237,7 @@
   <div class="toolbar-sep"></div>
   <button class="tb-btn" data-tbg="tools" id="btn-cal-sync" onclick="calSyncCurrent()" data-i="calSyncBtn" data-i-title="calSyncTip" title="Send every &quot;@date&quot; in this chapter to the calendar (Ctrl+Alt+D)">📅 Push dates</button>
   <button class="tb-btn" data-tbg="tools" id="btn-calendar" onclick="openCalendar()" data-i="calendarBtn" data-i-title="calendarTip" title="Open the calendar for this chapter">📆 Calendar</button>
+  <button class="tb-btn" data-tbg="tools" id="btn-map" onclick="openMap()" data-i="mapBtn" data-i-title="mapTip" title="Show this chapter's &quot;^@&quot; places on the map (Ctrl+Alt+M)">🗺️ Map</button>
   <button class="tb-btn" data-tbg="tools" id="btn-kanban" onclick="openKanban()" data-i="kanbanBtn" data-i-title="kanbanTip" title="Open the task board for this chapter">▦ Kanban</button>
   <button class="tb-btn" data-tbg="tools" id="btn-gantt" onclick="openGantt()" data-i="ganttBtn" data-i-title="ganttTip" title="Show this chapter's tasks as a Gantt chart">▤ Gantt</button>
   </div>

@@ -192,7 +192,7 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 - Calendar markers can be dates (`@2026-09-03`), times, time ranges or day
   ranges using `..`. **Push dates** (📅 or <kbd>Ctrl+Alt+D</kbd>) sends those
   of the open chapter to Calendar. Place markers such as `^@Peleș Castle`, `^@12 Lipscani Street,
-  Bucharest` or `^@44.4268, 26.1025` go to Map (🗺 or
+  Bucharest` or `^@44.4268, 26.1025` go to Map (🗺, right of 📆, or
   <kbd>Ctrl+Alt+M</kbd>); text after `|` is a note, and a `#tag` ends the
   address. Places are grouped under the heading above them. Clicking a place
   in the preview opens Map right at it.

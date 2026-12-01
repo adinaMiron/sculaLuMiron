@@ -448,8 +448,8 @@ function calRepaintLang() {
 
 /* ── "^@" places, and the map they are drawn on — docs/FEATURES.md § S ──
    The marker itself is ScuLaGeo's (shared nav block), so this page only
-   does three things with it: paint it in the preview and the export, count
-   it so the 🗺 button can hide itself, and hand the open chapter over. */
+   does two things with it: paint it in the preview and the export, and
+   hand the open chapter over. */
 function renderGeoMark(args, opts) {
   const lead = args[1] || '';
   const place = window.ScuLaGeo && ScuLaGeo.read(args[2]);
@@ -472,12 +472,11 @@ function mapScan() {
   payload.chapterId = wbCurrentId;    // where the map page's link back leads
   return payload;
 }
-// 🗺 — hand this chapter's places to the map page and go there.
+// 🗺 — hand this chapter's places to the map page and go there. A chapter
+// with no place is handed over too: the map opens empty, not on another one.
 function openMap() {
   if (!window.ScuLaGeo) return false;
-  const payload = mapScan();
-  if (!payload.count) { ScuLaFolder.toast(t('mapNone')); return false; }
-  ScuLaGeo.send(payload);
+  ScuLaGeo.send(mapScan());
   location.href = 'map.html';
   return true;
 }
@@ -519,14 +518,6 @@ async function openKanban() {
   if (!await flushChapter()) return;
   const scope = wbCurrentId ? '?scope=' + encodeURIComponent('c:' + wbCurrentId) : '';
   location.href = 'kanban.html' + scope;
-}
-// The button exists only while there is something for it to show. Called
-// from updatePreview(), which every keystroke and every chapter opened ends
-// in, so it appears with the first marker and leaves with the last.
-function mapRefresh() {
-  const btn = document.getElementById('btn-map');
-  if (!btn) return;
-  btn.hidden = !(window.ScuLaGeo && ScuLaGeo.has(editor.value));
 }
 
 // "Name>> " marks a task as handed to that person. name is already escaped
@@ -1311,7 +1302,6 @@ function updatePreview() {
   fdLive();             // and so does the search panel
   gdRefresh();          // and the garden toolbox
   gdBtnRefresh();        // 🌱 only exists while a garden chapter is open
-  mapRefresh();         // and the 🗺 button only exists while a "^@" does
   tableRowBtnRefresh(); // and ⊞+ Row only while the chapter has a table
 }
 
