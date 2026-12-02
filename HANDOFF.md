@@ -50,8 +50,10 @@ canvas readiness/mode flags. `baseImage` (an `Image` or `null`, ~L467) and
 "behind" the layers — see `renderBase()` (~L1387).
 
 Render pipeline: `renderAll()` = `renderBase()` + `renderOverlay()` +
-`renderLayerList()`. `renderCanvasFrame()` skips the (expensive) layers
-panel rebuild — used by the 60fps live-recording loop.
+`renderLayerList()`. The list keeps each layer's row (by id) and writes
+only what changed, so a click stays quick with thousands of layers (an
+imported SVG at `SVG_LAYER_CAP`). `renderCanvasFrame()` skips the layers
+panel — used by the 60fps live-recording loop.
 
 **Undo/redo contract: mutate `state.layers`, then call `pushHistory()`,
 then `renderAll()`** — in that order, which is what all ~20 call sites do.
@@ -86,7 +88,9 @@ once, everything downstream is zoom/scroll-agnostic).
 | `spline` | `color, strokeWidth, fill, points[], closed, tension` | Editable curve. `points[]` = `{nx,ny,corner}` normalized 0..1 within bbox; the curve is re-derived from them on every repaint. No `roughness`. See "Spline curve" below. |
 | `polyline` | same as `spline` (`tension`/`corner` unused) | The same shape with straight spans. Shares every function with `spline`; only `splineSegments()` branches on the type. See "Spline curve" below. |
 | `highlight` | `color, points[]` (thickness = `l.h`) | Horizontal-only band (drag locks to start Y). Thickness comes from `state.highlightSize` / the `#rowHiSize` slider — **not** the text "Size" field, which it used to borrow. Rendered with `globalAlpha=0.4*layerOpacity` + `multiply` blend. |
-| all shapes except text, spline and polyline | `roughness, seed` | Sloppiness (see below). |
+| `path` | `segments[], fill, fillRule, color, strokeWidth`, optional `dash, linecap, linejoin` | SVG geometry; no tool (the SVG importer makes it). `segments[]` = subpaths `{start:[nx,ny], curves:[[c1x,c1y,c2x,c2y,x,y],…], closed}`, all normalized 0..1 within bbox, so generic move/resize/rotate apply. `setPathSegments(l, subs)` builds it from canvas-space cubics, boxing the curve's true extent. `fill=null`→no fill, `color=null` or `strokeWidth 0`→no stroke; caps/joins default to SVG's butt/miter. Hit = fill (`fillRule`) or within 8 px of the outline (`hitPath`). No `roughness`, not in the sloppiness rows. |
+| `image` | `src`, optional `crop` | An SVG's data: `<image>`; no tool (the SVG importer makes it). `src` = the data: URL, drawn stretched over the box; `crop` = `[x,y,w,h]` normalized 0..1 within the picture (a `slice` overflowing its viewport), drawn as the whole picture clipped to the box. Decoded once per `src` in `layerImages` (`layerImage(src)` repaints on load; `openSvg` waits for `layerImageReady` before converting); `commit()` re-points every history copy at that one string (`shareImageSrcs`). Hit = whole box. Only the opacity row: no colour, fill, stroke or `roughness`. |
+| all shapes except text, spline, polyline, path and image | `roughness, seed` | Sloppiness (see below). |
 
 Group = shared `groupId` string; no nested groups. Selecting one member
 selects all (`groupMembers()`, ~L1513).
@@ -401,6 +405,29 @@ the finger that drew it (checked with `getImageData`, not screenshots).
   than touching per-layer coords. Both single-image save and multi-size
   export call this.
 - Save image: `renderComposite` over `exportRect()` → PNG.
+- Save as SVG: `renderSvg(rect)` over `exportRect()`. Every layer is drawn
+  by its own `drawLayer()` into `svgContext()`, a stand-in 2D context that
+  writes each fill/stroke as a `<path>` (local coords + `matrix()`
+  transform; `arc`/`arcTo`/`ellipse` become SVG `A`s in `SvgPathRec`),
+  `fillText`/`strokeText` as `<text>` (moved to the alphabetic baseline,
+  font split into family/size/weight), `drawImage` as a data: `<image>`,
+  `clip` as a `<clipPath>`, `globalAlpha` as `opacity` and a composite op as
+  `mix-blend-mode`. So sloppy shapes come out with the exact seeded wobble.
+  It implements only what `drawLayer()` uses: a draw function that starts
+  calling another context method must add it there. `drawPath` gets its
+  recorder path from `ctx.newPath()` (`pathShape(l, shape)`). The viewBox is
+  the world rectangle; base picture or `bgFill` go first. The file ends
+  with `<metadata id="scula-editor">` holding `{ app, v, check, infinite,
+  bg, base, layers }` JSON; `check` = `svgFingerprint()` (length + FNV-1a)
+  of the file without that element. `openSvg` tries `svgSavedDrawing(text)`
+  first: a matching check and layers that pass its validation (known type,
+  unique string id, numeric box, data: picture, drawable) restore exactly via
+  `openSavedDrawing` (same sheet, background, base picture = first
+  `<image>`, infinite view fitted to the drawing); anything else, including a
+  file another program edited since, goes through `svgToLayers`. A new
+  layer field needs no change here, but a field a hostile file could abuse
+  (a URL, markup) must be validated in `svgSavedDrawing`. The layer list
+  writes `labelFor()` as `textContent`: layer text comes from files.
 - Save all sizes: `qualifyingSizes(rect)` filters the fixed
   `SIZE_PRESETS` list (320×240 … 4096×2160) to those ≤ the export
   rectangle's larger dimension, matching its orientation; suffix is always the

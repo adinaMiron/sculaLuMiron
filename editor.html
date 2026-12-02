@@ -1949,8 +1949,8 @@
        below, so this bar stays short and never needs to scroll. -->
   <div id="toolbar">
     <div class="grp">
-      <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg">
-      <button class="action" id="openBtn" data-i-title="openImageTip" data-i-aria="openImageTip" title="Open a JPG or PNG image" aria-label="Open a JPG or PNG image"><span class="ticon">📂</span><span class="tlabel" data-i="openImage">Open image</span></button>
+      <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/svg+xml, .svg">
+      <button class="action" id="openBtn" data-i-title="openImageTip" data-i-aria="openImageTip" title="Open a JPG, PNG or SVG image" aria-label="Open a JPG, PNG or SVG image"><span class="ticon">📂</span><span class="tlabel" data-i="openImage">Open image</span></button>
       <button class="action" id="newCanvasBtn" data-i-title="newCanvasTip" data-i-aria="newCanvasTip" title="Start from a blank canvas" aria-label="Start from a blank canvas"><span class="ticon">🖼</span><span class="tlabel" data-i="newCanvas">New canvas</span></button>
       <button class="action" id="saveBtn" data-i-title="saveImageTip" data-i-aria="saveImageTip" title="Save the edited image" aria-label="Save the edited image"><span class="ticon">💾</span><span class="tlabel" data-i="saveImage">Save image</span></button>
       <button class="action" id="saveAllSizesBtn" data-i-title="saveAllSizesTip" data-i-aria="saveAllSizesTitle" title="Export this drawing at every preset size up to its current size, bundled in one zip" aria-label="Save all sizes"><span class="ticon">📐</span><span class="tlabel" data-i="saveAllSizes">Save all sizes</span></button>
@@ -2194,6 +2194,7 @@
       <div class="grp" style="padding:0; border:none;">
         <button class="action" id="saveImagePng">PNG</button>
         <button class="action" id="saveImageJpg">JPG</button>
+        <button class="action" id="saveImageSvg">SVG</button>
       </div>
       <div style="display:flex; gap:0.571rem; justify-content:flex-end; margin-top:0.714rem;">
         <button class="action" id="saveImageCancel" data-i="cancelBtn">Cancel</button>
@@ -2301,7 +2302,13 @@
 const I18N = {
   ro:{
     openImage:"Deschide", newCanvas:"Canvas nou", saveImage:"Salvează",
-    openImageTip:"Deschide o imagine JPG sau PNG", newCanvasTip:"Începe de la un canvas gol",
+    openImageTip:"Deschide o imagine JPG, PNG sau SVG", imageOpenError:"Imaginea nu a putut fi deschisă.", newCanvasTip:"Începe de la un canvas gol",
+    svgApprox: list => "Aproximat la deschiderea SVG-ului: " + list + ".",
+    svgApproxGradient:"degradeuri (prima culoare)", svgApproxPattern:"modele de umplere", svgApproxFilter:"filtre",
+    svgApproxMask:"măști", svgApproxClip:"decupări (clip-path)", svgApproxMarker:"marcaje de linie",
+    svgApproxUse:"<use> (copiate)", svgApproxImage:"imagini", svgApproxTextPath:"text pe traseu",
+    svgApproxOpacity:"transparențe diferite la contur și umplere",
+    svgTooBig: n => "SVG-ul are peste " + n + " de elemente, așa că s-a deschis ca imagine needitabilă.",
     saveImageTip:"Salvează imaginea editată",
     undo:"Anulează", redo:"Refă",
     undoTip:"Anulează ultima modificare (Ctrl+Z)",
@@ -2380,7 +2387,7 @@ const I18N = {
     layerText:p=>`Text: ${p}`, layerRect:"Dreptunghi", layerRectText:"Dreptunghi + text",
     layerFreehand:"Desen liber", layerArrowLabel:"Săgeată", layerHighlightLabel:"Evidențiere",
     layerCircle:"Cerc", layerEllipseLabel:"Elipsă", layerRhombusLabel:"Romb", layerLineLabel:"Linie",
-    layerSplineArrowLabel:"Săgeată curbă", layerSplineLabel:"Curbă spline", layerPolylineLabel:"Polilinie",
+    layerSplineArrowLabel:"Săgeată curbă", layerSplineLabel:"Curbă spline", layerPolylineLabel:"Polilinie", layerPathLabel:"Traseu", layerImageLabel:"Imagine",
     bgTransparent:"fundal transparent", bgColor:hex=>`fundal ${hex}`,
     tooSmallForExport:([w,h])=>`Canvasul tău (${w}×${h}) e mai mic decât cea mai mică presetare (320×240), deci nu mai e nimic mai mic de exportat.`,
     willSaveSizes:list=>`Se va salva: ${list}`,
@@ -2395,7 +2402,7 @@ const I18N = {
       <p>„Mazgaleste” (Image Marker) e o pânză de desen/adnotare: încarci o poză sau pornești de la un canvas gol și desenezi forme, text și săgeți peste ea.</p>
       <h3>Pornire</h3>
       <ul>
-        <li><b>Deschide imagine</b> — încarcă un JPG/PNG existent.</li>
+        <li><b>Deschide imagine</b> — încarcă un JPG, PNG sau SVG existent. Un SVG se deschide ca forme și text pe care le poți selecta și modifica (culoare, umplere, contur, font, grupare). Ce nu se poate edita (degradeuri, filtre, măști…) se aproximează și un mesaj spune ce anume. Un SVG cu peste 3000 de elemente se deschide ca imagine needitabilă.</li>
         <li><b>Canvas nou</b> — alege o mărime presetată, sau <b>∞ Infinit</b>, unde poți desena oriunde, fără margini — exportul se decupează automat pe desen, cu 10 px margine.</li>
       </ul>
       <h3>Unelte</h3>
@@ -2410,7 +2417,7 @@ const I18N = {
       <p>„Captură ecran” aduce o poză a ecranului direct în editor. „Înregistrează” filmează ecranul (cu sunet) live, cu pauză/reluare, direct pe canvas.</p>
       <h3>Salvare</h3>
       <ul>
-        <li><b>Salvează</b> — exportă imaginea curentă ca PNG sau JPG, în aceeași mărime ca și canvasul (sau decupată pe desen, pe pânza infinită).</li>
+        <li><b>Salvează</b> — exportă imaginea curentă ca PNG, JPG sau SVG, în aceeași mărime ca și canvasul (sau decupată pe desen, pe pânza infinită). Fișierul primește numele celui deschis (<code>logo.svg</code> se salvează ca <code>logo.svg</code> / <code>logo.png</code>) și îl înlocuiește. Un SVG salvat aici se redeschide exact cum l-ai lăsat, dacă nu l-a modificat alt program între timp.</li>
         <li><b>Toate mărimile</b> — exportă un .zip cu fiecare mărime presetată până la mărimea curentă.</li>
         <li><b>Drive</b> — conectează contul Google și salvează direct într-un folder „Mazgaleste”, creat automat.</li>
       </ul>
@@ -2437,7 +2444,13 @@ const I18N = {
   },
   en:{
     openImage:"Open", newCanvas:"New canvas", saveImage:"Save",
-    openImageTip:"Open a JPG or PNG image", newCanvasTip:"Start from a blank canvas",
+    openImageTip:"Open a JPG, PNG or SVG image", imageOpenError:"The image could not be opened.", newCanvasTip:"Start from a blank canvas",
+    svgApprox: list => "Approximated when opening the SVG: " + list + ".",
+    svgApproxGradient:"gradients (first colour)", svgApproxPattern:"patterns", svgApproxFilter:"filters",
+    svgApproxMask:"masks", svgApproxClip:"clip paths", svgApproxMarker:"line markers",
+    svgApproxUse:"<use> (copied)", svgApproxImage:"images", svgApproxTextPath:"text on a path",
+    svgApproxOpacity:"different stroke and fill opacity",
+    svgTooBig: n => "The SVG has more than " + n + " elements, so it opened as a picture that can't be edited.",
     saveImageTip:"Save the edited image",
     undo:"Undo", redo:"Redo",
     undoTip:"Undo the last change (Ctrl+Z)",
@@ -2516,7 +2529,7 @@ const I18N = {
     layerText:p=>`Text: ${p}`, layerRect:"Rectangle", layerRectText:"Rectangle + text",
     layerFreehand:"Freehand drawing", layerArrowLabel:"Arrow", layerHighlightLabel:"Highlight",
     layerCircle:"Circle", layerEllipseLabel:"Ellipse", layerRhombusLabel:"Rhombus", layerLineLabel:"Line",
-    layerSplineArrowLabel:"Spline arrow", layerSplineLabel:"Spline curve", layerPolylineLabel:"Polyline",
+    layerSplineArrowLabel:"Spline arrow", layerSplineLabel:"Spline curve", layerPolylineLabel:"Polyline", layerPathLabel:"Path", layerImageLabel:"Image",
     bgTransparent:"transparent background", bgColor:hex=>`${hex} background`,
     tooSmallForExport:([w,h])=>`Your canvas (${w}×${h}) is smaller than the smallest preset (320×240), so there's nothing smaller to export.`,
     willSaveSizes:list=>`Will save: ${list}`,
@@ -2531,7 +2544,7 @@ const I18N = {
       <p>"Mazgaleste" (Image Marker) is a drawing/annotation canvas: load a picture, or start from a blank canvas, and draw shapes, text and arrows over it.</p>
       <h3>Getting started</h3>
       <ul>
-        <li><b>Open image</b> — load an existing JPG/PNG.</li>
+        <li><b>Open image</b> — load an existing JPG, PNG or SVG. An SVG opens as shapes and text you can select and change (colour, fill, stroke, font, grouping). What can't be edited (gradients, filters, masks…) is approximated, and a message says what. An SVG with more than 3000 elements opens as a picture that can't be edited.</li>
         <li><b>New canvas</b> — pick a preset size, or <b>∞ Infinite</b>, where you can draw anywhere with no edges — the export crops itself to your drawing, with a 10 px margin.</li>
       </ul>
       <h3>Tools</h3>
@@ -2546,7 +2559,7 @@ const I18N = {
       <p>"Screenshot" brings a picture of your screen straight into the editor. "Record" films your screen (with audio) live, with pause/resume, directly onto the canvas.</p>
       <h3>Saving</h3>
       <ul>
-        <li><b>Save</b> — exports the current image as PNG or JPG, at the same size as the canvas (or cropped to the drawing, on the infinite canvas).</li>
+        <li><b>Save</b> — exports the current image as PNG, JPG or SVG, at the same size as the canvas (or cropped to the drawing, on the infinite canvas). The file takes the opened file's name (<code>logo.svg</code> saves as <code>logo.svg</code> / <code>logo.png</code>) and replaces it. An SVG saved here reopens exactly as you left it, unless another program changed it since.</li>
         <li><b>All sizes</b> — exports a .zip with every preset size up to the current one.</li>
         <li><b>Drive</b> — connects your Google account and saves straight into a "Mazgaleste" folder it creates automatically.</li>
       </ul>
@@ -2753,6 +2766,7 @@ let committedJson = '[]';
 function commit(json){
   committedJson = json || JSON.stringify(state.layers);
   committed = { layers: JSON.parse(committedJson), selection: state.selection.slice() };
+  shareImageSrcs(committed.layers);
 }
 function resetHistory(){
   state.undoStack = []; state.redoStack = [];
@@ -2806,29 +2820,704 @@ document.getElementById('openBtn').addEventListener('click', () => document.getE
 document.getElementById('fileInput').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  const isSvg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
+  pendingBaseName = file.name.replace(/\.[^.]*$/, '').trim() || null;
+  svgOpenSeq++;   // an SVG still loading its pictures is overtaken by this file
   const reader = new FileReader();
   reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      // We duplicate: the original File/Blob on disk is untouched. We only
-      // ever draw this in-memory Image onto our own canvas from here on.
-      baseImage = img;
-      state.bgFill = null;
-      state.naturalW = img.naturalWidth;
-      state.naturalH = img.naturalHeight;
-      beginEditing();
-    };
-    img.src = ev.target.result;
+    if (isSvg) openSvg(ev.target.result);
+    else openFlatPicture(ev.target.result);
   };
-  reader.readAsDataURL(file);
+  if (isSvg) reader.readAsText(file);
+  else reader.readAsDataURL(file);
   e.target.value = '';
 });
+
+// Saves are named after the opened file (logo.svg saves logo.svg / logo.png,
+// newest wins); anything else saves as edited-image. The name waits in
+// pendingBaseName until the file actually opens (beginEditing).
+let fileBaseName = 'edited-image', pendingBaseName = null;
+function imageOpenFailed(){
+  pendingBaseName = null;
+  ScuLaFolder.toast(t('imageOpenError'));
+}
+
+// We duplicate: the original File/Blob on disk is untouched. We only ever
+// draw this in-memory Image onto our own canvas from here on. w/h override
+// the picture's natural size (an SVG may not have one).
+function openFlatPicture(src, w, h){
+  const img = new Image();
+  img.onload = () => {
+    baseImage = img;
+    state.bgFill = null;
+    state.naturalW = w || img.naturalWidth;
+    state.naturalH = h || img.naturalHeight;
+    beginEditing();
+  };
+  img.onerror = imageOpenFailed;
+  img.src = src;
+}
+
+// An SVG length in px: a bare number or an absolute unit. Percentages, em
+// and anything unparsable give 0, so the caller falls back to the viewBox.
+const SVG_UNIT_PX = { '': 1, px: 1, pt: 4/3, pc: 16, mm: 96/25.4, cm: 96/2.54, in: 96 };
+function svgLength(v){
+  const m = /^\s*\+?((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(px|pt|pc|mm|cm|in)?\s*$/i.exec(v || '');
+  if (!m) return 0;
+  const n = parseFloat(m[1]) * SVG_UNIT_PX[(m[2] || '').toLowerCase()];
+  return isFinite(n) && n > 0 ? n : 0;
+}
+
+// Sheet size of an SVG root: width/height, then viewBox (keeping its aspect
+// when only one of width/height is usable), then the 300x150 default.
+function svgSheetSize(root){
+  const w = svgLength(root.getAttribute('width')), h = svgLength(root.getAttribute('height'));
+  const vb = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  const vw = vb.length === 4 && vb[2] > 0 && isFinite(vb[2]) ? vb[2] : 0;
+  const vh = vb.length === 4 && vb[3] > 0 && isFinite(vb[3]) ? vb[3] : 0;
+  let size;
+  if (w && h) size = { w, h };
+  else if (vw && vh) size = w ? { w, h: w * vh / vw } : h ? { w: h * vw / vh, h } : { w: vw, h: vh };
+  else size = { w: w || 300, h: h || 150 };
+  return { w: Math.max(1, Math.round(size.w)), h: Math.max(1, Math.round(size.h)) };
+}
+
+// CSS text (a style attribute, a presentation attribute or a <style> sheet)
+// with every fetch removed: @import rules go, and a url() that is not #local
+// or data:, or an image-set(), becomes `none`. Anything left that the token
+// match missed (an unterminated url) becomes an invalid function, so its
+// declaration is dropped. CSS escapes are decoded first so `\75rl(` can't
+// hide a url(). Text with nothing to remove is returned unchanged.
+function svgSafeCss(s){
+  const u = s.replace(/\\(?:([0-9a-f]{1,6})\s?|([^]))/gi, (m, h, c) =>
+    h ? String.fromCodePoint(Math.min(parseInt(h, 16), 0x10FFFF) || 0xFFFD) : c);
+  if (!/url\s*\(|image-set\s*\(|@import/i.test(u)) return s;
+  return u.replace(/@import[^;]*;?/gi, '')
+          .replace(/(url|image-set)\s*\(\s*("[^"]*"|'[^']*'|[^'")]*)\s*\)/gi, (m, f, arg) =>
+            /^url$/i.test(f) && /^['"]?\s*(#|data:)/i.test(arg) ? m : 'none')
+          .replace(/url\s*\(\s*(?!['"]?\s*(?:#|data:))|image-set\s*\(/gi, 'blocked(');
+}
+
+// Parses SVG text and strips everything that could run code or fetch from
+// outside: <script>, <foreignObject>, XHTML elements, on* attributes,
+// animations that target href or a handler, hrefs that are not #local or
+// data:, and non-local CSS url()s. Returns the root SVGSVGElement of a
+// detached document, or null when the text is not a well-formed SVG.
+function svgSanitize(text){
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = new DOMParser().parseFromString(String(text || ''), 'image/svg+xml');
+  const root = doc.documentElement;
+  if (doc.getElementsByTagName('parsererror').length || !root ||
+      root.namespaceURI !== SVG_NS || root.localName !== 'svg') return null;
+  for (const el of [...root.getElementsByTagName('*')]){
+    if (!root.contains(el)) continue;
+    const name = el.localName.toLowerCase();
+    const target = (el.getAttribute('attributeName') || '').replace(/^.*:/, '');
+    if (name === 'script' || name === 'foreignobject' || el.namespaceURI === 'http://www.w3.org/1999/xhtml' ||
+        (/^(set|animate\w*)$/.test(name) && /^(href|on)/i.test(target))){
+      el.remove();
+      continue;
+    }
+    if (name === 'style'){ const css = svgSafeCss(el.textContent); if (css !== el.textContent) el.textContent = css; }
+  }
+  for (const el of [root, ...root.getElementsByTagName('*')]){
+    for (const a of [...el.attributes]){
+      const n = a.localName.toLowerCase();
+      if (n.startsWith('on')) el.removeAttributeNode(a);
+      else if (n === 'href'){ if (!/^\s*(#|data:)/i.test(a.value)) el.removeAttributeNode(a); }
+      else { const v = svgSafeCss(a.value); if (v !== a.value) a.value = v; }
+    }
+  }
+  return root;
+}
+
+// Opens SVG text as a flat background picture. An <img> of an SVG without an
+// explicit size reports naturalWidth 0 (and some browsers won't draw it), so
+// the computed size is written onto the root before it is loaded. This is
+// also the fallback for any SVG that cannot be converted into layers.
+function openSvgFlat(text){
+  const root = svgSanitize(text);
+  if (!root){
+    imageOpenFailed();
+    return;
+  }
+  const size = svgSheetSize(root);
+  root.setAttribute('width', size.w);
+  root.setAttribute('height', size.h);
+  const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(root));
+  openFlatPicture(src, size.w, size.h);
+}
+
+// Opens SVG text as editable layers on a transparent sheet of the SVG's size.
+// A file that will not convert (svgToLayers throws, or nothing in it maps to
+// a layer) opens as the flat picture instead, without asking. An embedded
+// data: <image> is sized from its picture, so those load first.
+function openSvg(text){
+  const root = svgSanitize(text);
+  if (!root){
+    imageOpenFailed();
+    return;
+  }
+  const saved = svgSavedDrawing(text);
+  if (saved){ openSavedDrawing(saved, root); return; }
+  if (root.querySelectorAll(SVG_LAYER_TAGS).length > SVG_LAYER_CAP){ openSvgTooBig(text); return; }
+  const srcs = new Set();
+  for (const el of root.getElementsByTagName('image')){
+    const href = svgHref(el).trim();
+    if (/^data:/i.test(href)) srcs.add(href);
+  }
+  if (!srcs.size){ openSvgLayers(text, root); return; }
+  const seq = ++svgOpenSeq;
+  Promise.all([...srcs].map(layerImageReady)).then(() => { if (seq === svgOpenSeq) openSvgLayers(text, root); });
+}
+let svgOpenSeq = 0;   // a later file opened while pictures load wins
+/* Above SVG_LAYER_CAP elements that become layers, the file opens as the flat
+   picture with a toast instead (measured in tests/svgperf.js: at 3000 a
+   desktop opens it in about 0.4 s, and with the CPU slowed 4x, like a phone,
+   in about 1.5 s with list clicks and drag frames under 0.1 s). The tags are
+   counted before converting; a <use> may still expand past the cap, so the
+   converted layers are counted too. */
+const SVG_LAYER_CAP = 3000;
+const SVG_LAYER_TAGS = 'rect,circle,ellipse,line,polyline,polygon,path,text,image,use';
+function openSvgTooBig(text){
+  ScuLaFolder.toast(t('svgTooBig', SVG_LAYER_CAP));
+  openSvgFlat(text);
+}
+function svgHref(el){ return el.getAttribute('href') || el.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || ''; }
+function openSvgLayers(text, root){
+  let layers = null;
+  const report = new Set();
+  try { layers = svgToLayers(root, report); } catch (e) { layers = null; }
+  if (!layers || !layers.length){ openSvgFlat(text); return; }
+  if (layers.length > SVG_LAYER_CAP){ openSvgTooBig(text); return; }
+  const size = svgSheetSize(root);
+  baseImage = null;
+  state.bgFill = null;
+  state.naturalW = size.w;
+  state.naturalH = size.h;
+  beginEditing();
+  state.layers = layers;
+  layers.forEach(l => { if (l.type === 'text') ensureFontOption(l.font); });
+  resetHistory();   // the imported drawing is the starting point, not an undo step
+  renderAll();
+  // one toast naming everything the conversion approximated; none when exact
+  const order = ['Gradient', 'Pattern', 'Filter', 'Mask', 'Clip', 'Marker', 'Use', 'Image', 'TextPath', 'Opacity'];
+  const items = order.filter(k => report.has(k)).map(k => t('svgApprox' + k));
+  if (items.length) ScuLaFolder.toast(t('svgApprox', items.join(', ')));
+}
+
+/* An SVG this page saved ends with its own layers: a
+   <metadata id="scula-editor"> holding { app, v, check, infinite, bg, base,
+   layers } as JSON. Reopening it restores them exactly (roughness, seeds,
+   vertices, groups) instead of converting. `check` is the length and FNV-1a
+   hash of the file without that element, so a file another program changed
+   since (an Inkscape edit) goes through the converter and keeps the change.
+   The JSON is untrusted: layers of an unknown type, without an id or a
+   numeric box, a picture that is not data:, or anything the draw code
+   throws on also send the file to the converter. */
+const SVG_META_RE = /<metadata id="scula-editor">([^<]*)<\/metadata>\n/;
+const SAVED_LAYER_TYPES = ['text', 'rect', 'ellipse', 'rhombus', 'line', 'arrow', 'splineArrow', 'freehand',
+  'spline', 'polyline', 'highlight', 'path', 'image'];
+function svgFingerprint(s){
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return s.length + ':' + (h >>> 0).toString(16);
+}
+function svgSavedDrawing(text){
+  const m = SVG_META_RE.exec(text);
+  if (!m) return null;
+  let meta = null;
+  try {
+    meta = JSON.parse(m[1].replace(/&(lt|gt|quot|amp);/g, (e, n) => ({ lt: '<', gt: '>', quot: '"', amp: '&' })[n]));
+  } catch (e){ return null; }
+  if (!meta || meta.app !== 'scula-editor' || meta.v !== 1 || !Array.isArray(meta.layers) ||
+      meta.check !== svgFingerprint(text.slice(0, m.index) + text.slice(m.index + m[0].length))) return null;
+  const ids = new Set();
+  const num = v => typeof v === 'number' && isFinite(v);
+  const ok = meta.layers.every(l => l && typeof l === 'object' && !Array.isArray(l) &&
+    SAVED_LAYER_TYPES.includes(l.type) && typeof l.id === 'string' && !ids.has(l.id) && ids.add(l.id) &&
+    num(l.x) && num(l.y) && num(l.w) && num(l.h) &&
+    (l.type !== 'text' || typeof l.text === 'string') &&
+    (l.type !== 'image' || (typeof l.src === 'string' && /^data:/i.test(l.src))));
+  if (!ok) return null;
+  try {
+    const sc = svgContext();
+    meta.layers.forEach(l => { drawLayer(sc, Object.assign({}, l, { visible: true })); labelFor(l); });
+  } catch (e){ return null; }
+  return meta;
+}
+// Opens a saved drawing: its sheet (fixed size or infinite), background
+// colour or base picture (the file's first <image>), then its layers as the
+// starting point of the history.
+function openSavedDrawing(meta, root){
+  const finish = (img) => {
+    baseImage = img;
+    state.bgFill = !img && typeof meta.bg === 'string' && /^#[0-9a-f]{6}$/i.test(meta.bg) ? meta.bg : null;
+    if (meta.infinite === true){
+      const wr = canvasWrap.getBoundingClientRect();
+      state.originX = 0; state.originY = 0;
+      state.naturalW = Math.max(320, Math.round(wr.width) || 800);
+      state.naturalH = Math.max(240, Math.round(wr.height) || 600);
+    } else {
+      const size = svgSheetSize(root);
+      state.naturalW = size.w;
+      state.naturalH = size.h;
+    }
+    beginEditing({ infinite: meta.infinite === true });
+    state.layers = meta.layers;
+    meta.layers.forEach(l => { if (l.type === 'text') ensureFontOption(l.font); });
+    resetHistory();
+    if (state.infinite) fitDrawing();   // the drawing may lie anywhere in the world
+    renderAll();
+  };
+  const el = meta.base === true ? [...root.children].find(e => e.localName === 'image') : null;
+  const href = el ? svgHref(el).trim() : '';
+  if (!/^data:/i.test(href)){ finish(null); return; }
+  const seq = ++svgOpenSeq;
+  const img = new Image();
+  img.onload = () => { if (seq === svgOpenSeq) finish(img); };
+  img.onerror = () => { if (seq === svgOpenSeq) finish(null); };
+  img.src = href;
+}
+
+// An imported font the Font list lacks is added to it, so it is kept and can
+// be picked again (it renders with the system font if one is installed).
+function ensureFontOption(f){
+  const sel = document.getElementById('fontSelect');
+  if (!f || [...sel.options].some(o => o.value === f)) return;
+  sel.appendChild(new Option(f, f));
+}
+
+// A CSS colour (any syntax getComputedStyle may give) as { hex, a }, or null
+// for none, a fully transparent colour or text that is not a colour.
+// A canvas context does the parsing: it normalises an opaque colour to #rrggbb
+// and anything translucent to rgba().
+let svgColorCtx = null;
+function svgColor(v){
+  if (!v || v === 'none' || v === 'transparent') return null;
+  svgColorCtx = svgColorCtx || document.createElement('canvas').getContext('2d');
+  const norm = (start) => { svgColorCtx.fillStyle = start; svgColorCtx.fillStyle = v; return svgColorCtx.fillStyle; };
+  const s = norm('#000000');
+  if (s !== norm('#ffffff')) return null;   // unparsable: the canvas kept whatever it had
+  if (s[0] === '#') return { hex: s, a: 1 };
+  const m = /rgba?\(\s*([\d.]+)\D+([\d.]+)\D+([\d.]+)(?:\D+([\d.]+))?/.exec(s);
+  if (!m) return null;
+  const hex = '#' + [m[1], m[2], m[3]].map(n => Math.round(+n).toString(16).padStart(2, '0')).join('');
+  const a = m[4] === undefined ? 1 : +m[4];
+  return a > 0 ? { hex, a } : null;   // fully transparent paints nothing
+}
+
+/* Converts a sanitized SVG root into editor layers. The tree is placed in a
+   hidden off-screen host inside a shadow root (so its <style> rules stay in
+   it and the page's own CSS stays out), sized to the sheet, and the browser
+   does the reading: computed styles resolve CSS classes, inheritance, units
+   and currentColor; getScreenCTM() gives each element's full transform,
+   viewBox and preserveAspectRatio included, into sheet pixels.
+
+   rect -> rect, circle/ellipse -> ellipse, line -> line, polyline/polygon ->
+   polyline, path -> path, text -> text (see svgText below). A shape whose
+   transform is not translate + rotate + uniform scale (a skew, a non-uniform
+   scale), or whose look a native type
+   cannot carry (elliptical corners, a dash, a stroke-less polyline, an
+   even-odd polygon), becomes a `path` with the exact geometry instead; a line
+   stays a line under any transform. The outermost <g> around two or more
+   layers becomes their groupId. Paints are hex; a gradient gives its first
+   stop's colour. Imported shapes have roughness 0. <use> is expanded into a
+   copy of its target first. Returns the layers, bottom first. When a `report`
+   Set is given, it gets one key per kind of approximation that reached a
+   layer (Gradient, Pattern, Filter, Mask, Clip, Marker, Use, Image, TextPath,
+   Opacity), for the import toast; an exact import leaves it empty. */
+function svgToLayers(svgRoot, report){
+  const size = svgSheetSize(svgRoot);
+  const holder = document.createElement('div');
+  holder.style.cssText = 'all:initial;position:fixed;left:-99999px;top:0;width:0;height:0;overflow:hidden;pointer-events:none';
+  const shadow = holder.attachShadow({ mode: 'open' });
+  const root = document.importNode(svgRoot, true);
+  root.setAttribute('width', size.w);
+  root.setAttribute('height', size.h);
+  root.style.cssText = 'display:block;margin:0;padding:0;border:0';
+  shadow.appendChild(root);
+  document.body.appendChild(holder);
+  try {
+    const SKIP = new Set(['defs', 'symbol', 'clipPath', 'mask', 'marker', 'pattern', 'linearGradient',
+      'radialGradient', 'filter', 'text', 'foreignObject', 'switch']);
+    const SHAPES = new Set(['rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'text', 'image']);
+    report = report || new Set();
+    // notes about the element being read, kept only if it becomes a layer
+    let elNotes = new Set();
+    const note = k => elNotes.add(k);
+    const inSkip = el => { for (let p = el.parentNode; p && p !== root && p.nodeType === 1; p = p.parentNode) if (SKIP.has(p.localName)) return true; return false; };
+
+    /* <use> -> a <g> with the use's own attributes, its transform plus
+       translate(x y), around a copy of its target; a <symbol> or <svg> target
+       is copied as an <svg> sized by the use. Uses inside a copy expand on the
+       next pass. A reference cycle or an exploding chain stops at a node
+       budget, and whatever is left over is dropped. */
+    const XLINK = 'http://www.w3.org/1999/xlink';
+    let budget = 20000;
+    for (let pass = 0; pass < 16; pass++){
+      const uses = [...root.getElementsByTagName('use')].filter(u => u.namespaceURI === root.namespaceURI);
+      if (!uses.length) break;
+      for (const u of uses){
+        if (!inSkip(u)) report.add('Use');
+        const href = u.getAttribute('href') || u.getAttributeNS(XLINK, 'href') || '';
+        const target = href[0] === '#' ? shadow.getElementById(href.slice(1)) : null;
+        if (!target || target.namespaceURI !== root.namespaceURI || target === root){ u.remove(); continue; }
+        // counted before copying: a self-referencing target doubles each pass
+        if (budget < 0 || (budget -= target.getElementsByTagName('*').length + 1) < 0){ u.remove(); continue; }
+        let copy;
+        if (target.localName === 'symbol' || target.localName === 'svg'){
+          copy = document.createElementNS(root.namespaceURI, 'svg');
+          for (const a of target.attributes) copy.setAttributeNS(a.namespaceURI, a.name, a.value);
+          for (const c of target.childNodes) copy.appendChild(c.cloneNode(true));
+          for (const k of ['width', 'height'])
+            copy.setAttribute(k, u.getAttribute(k) || (target.localName === 'svg' && target.getAttribute(k)) || '100%');
+        } else copy = target.cloneNode(true);
+        const g = document.createElementNS(root.namespaceURI, 'g');
+        for (const a of u.attributes)
+          if (!/^(x|y|width|height|href|transform)$/.test(a.localName)) g.setAttributeNS(a.namespaceURI, a.name, a.value);
+        const x = u.x.baseVal.value, y = u.y.baseVal.value;
+        const tf = ((u.getAttribute('transform') || '') + (x || y ? ` translate(${x} ${y})` : '')).trim();
+        if (tf) g.setAttribute('transform', tf);
+        g.appendChild(copy);
+        u.replaceWith(g);
+      }
+    }
+    for (const u of [...root.getElementsByTagName('use')]) u.remove();
+
+    const rr = root.getBoundingClientRect();
+    const layers = [], groupOf = new Map();
+
+    // a paint value as { hex, a }, or null for none; a paint that is drawn
+    // (`used`) notes a gradient of two or more stops, or a pattern
+    const paint = (v, used = true) => {
+      v = (v || '').trim();
+      const u = /^url\(\s*["']?#([^"')]+)["']?\s*\)\s*(.*)$/.exec(v);
+      if (!u) return svgColor(v);
+      let ref = shadow.getElementById(u[1]);
+      for (let hops = 0; ref && /Gradient$/.test(ref.localName) && hops < 8; hops++){
+        const stops = [...ref.children].filter(c => c.localName === 'stop');
+        if (stops.length){
+          if (used && stops.length > 1) note('Gradient');
+          const cs = getComputedStyle(stops[0]), c = svgColor(cs.stopColor);
+          return c && { hex: c.hex, a: c.a * parseFloat(cs.stopOpacity) };
+        }
+        const href = ref.getAttribute('href') || ref.getAttributeNS(XLINK, 'href') || '';
+        ref = href[0] === '#' ? shadow.getElementById(href.slice(1)) : null;
+      }
+      if (used && ref && ref.localName === 'pattern') note('Pattern');
+      return svgColor(u[2]);
+    };
+    const px = (cssVal, animated) => {
+      if (/px$/.test(cssVal)) return parseFloat(cssVal);
+      if (!cssVal || cssVal === 'auto') return NaN;
+      return animated ? animated.baseVal.value : parseFloat(cssVal);
+    };
+    const r3 = v => Math.round(v * 1000) / 1000;
+
+    /* <text> -> text layers. Every piece of its text, at any depth, is wrapped
+       in a plain <tspan> of its own, with its leading and trailing whitespace
+       split off into tspans of their own (the host holds a copy, so changing
+       it is safe; a tspan without x/y/dx/dy moves nothing). The browser's
+       layout then gives each piece its start and end on the baseline, with
+       text-anchor, x/y/dx/dy, whitespace collapsing and the style of every
+       enclosing <tspan> already applied. Pieces that continue each other on
+       one baseline in one style join into a run; whitespace only ever joins
+       a run, so a run starts at its first visible character. When the whole
+       element is one style and its lines start at the same x, about 1.2 em
+       apart (the spacing a text layer draws), it becomes one multi-line
+       layer; otherwise every run is its own layer, and the runs of one
+       element share a group. font-weight >= 600 is bold; a fill-less text
+       takes its stroke colour. */
+    const svgText = (el, M, scale, rotation, visible, opacity) => {
+      const pieces = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+      for (const node of textNodes){
+        const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(node.data);
+        [[m[1], true], [m[2], false], [m[3], true]].forEach(([str, ws]) => {
+          if (!str) return;
+          const ts = document.createElementNS(el.namespaceURI, 'tspan');
+          ts.textContent = str;
+          node.parentNode.insertBefore(ts, node);
+          pieces.push({ ts, ws });
+        });
+        node.remove();
+      }
+      const items = [];
+      for (const { ts, ws } of pieces){
+        let off = false;
+        for (let p = ts; p && p !== el; p = p.parentNode) if (getComputedStyle(p).display === 'none') off = true;
+        const n = ts.getNumberOfChars();
+        if (off || !n) continue;
+        const cs = getComputedStyle(ts);
+        const p = paint(cs.fill) || paint(cs.stroke);
+        if (!p) continue;
+        const a = ts.getStartPositionOfChar(0), b = ts.getEndPositionOfChar(n - 1);
+        items.push({ text: ws ? ' ' : ts.textContent.replace(/\s+/g, ' '), ws, x: a.x, y: a.y, endX: b.x,
+          fs: parseFloat(cs.fontSize) || 16, cs, color: p.hex,
+          alpha: (cs.fill === 'none' ? parseFloat(cs.strokeOpacity) : parseFloat(cs.fillOpacity)) * p.a,
+          shown: cs.visibility === 'visible',
+          key: [cs.fontFamily, cs.fontSize, cs.fontWeight, p.hex, cs.fillOpacity, cs.visibility].join('|') });
+      }
+      const runs = [];
+      let lineNo = -1, lineY = NaN;
+      items.forEach(it => {
+        const tol = 0.05 * it.fs, last = runs[runs.length - 1];
+        const sameLine = Math.abs(it.y - lineY) <= tol;
+        const goesOn = last && sameLine && Math.abs(it.x - last.endX) <= tol;
+        if (it.ws){ if (goesOn){ last.text += ' '; last.endX = it.endX; } return; }
+        if (!sameLine){ lineNo++; lineY = it.y; }
+        if (goesOn && last.key === it.key){ last.text += it.text; last.endX = it.endX; }
+        else runs.push(Object.assign({}, it, { line: lineNo }));
+      });
+      const font = cs => (cs.fontFamily.split(',')[0] || '').trim().replace(/^["']|["']$/g, '') || state.font;
+      const make = (run, text) => {
+        const cs = run.cs;
+        const l = { id: uid(), type: 'text', x: 0, y: 0, w: 1, h: 1, rotation: Math.abs(rotation) < 1e-3 ? 0 : rotation,
+          groupId: null, visible: visible && run.shown, text, font: font(cs), fontSize: r3(run.fs * scale), color: run.color,
+          opacity: r3(opacity * run.alpha), bold: parseInt(cs.fontWeight, 10) >= 600, strokeWidth: 0 };
+        fitTextBox(l);
+        // how far the drawn text's top line sits above its alphabetic baseline
+        baseCtx.font = fontCss(l.fontSize, l.font, l.bold);
+        const sample = text.split('\n')[0], keep = baseCtx.textBaseline;
+        baseCtx.textBaseline = 'alphabetic';
+        const asc = baseCtx.measureText(sample).actualBoundingBoxAscent;
+        baseCtx.textBaseline = 'top';
+        const drop = asc - baseCtx.measureText(sample).actualBoundingBoxAscent;
+        baseCtx.textBaseline = keep;
+        // B, the start of the baseline, is (-w/2, -h/2 + drop) from the box
+        // centre in the layer's own frame, turned by its rotation
+        const B = { x: M.a*run.x + M.c*run.y + M.e, y: M.b*run.x + M.d*run.y + M.f };
+        const th = l.rotation * Math.PI / 180, vx = -l.w/2, vy = -l.h/2 + drop;
+        const cx = B.x - (vx*Math.cos(th) - vy*Math.sin(th)), cy = B.y - (vx*Math.sin(th) + vy*Math.cos(th));
+        l.x = cx - l.w/2; l.y = cy - l.h/2;
+        return l;
+      };
+      runs.forEach(r => { r.text = r.text.trimEnd(); });
+      const one = runs.length > 1 && runs.every((r, i) => r.key === runs[0].key && Math.abs(r.x - runs[0].x) <= 0.05 * r.fs &&
+        (i === 0 || (r.line !== runs[i - 1].line && Math.abs(r.y - runs[i - 1].y - 1.2 * r.fs) <= 0.1 * r.fs)));
+      if (one) return [make(runs[0], runs.map(r => r.text).join('\n'))];
+      return runs.map(r => make(r, r.text));
+    };
+
+    /* <image> with a data: picture -> an image layer (openSvg loaded the
+       picture first). width/height auto take the picture's own size or
+       aspect; preserveAspectRatio meet shrinks the box to the drawn
+       picture, slice keeps the box and crops the picture, none stretches.
+       The box is mapped by the CTM's rotation and scale; a skew or mirror
+       the layer cannot hold is dropped from it and noted. A picture with
+       nothing to show (no data: href, broken, zero size) is left out
+       without a note: the browser draws at most its broken-image icon. */
+    const svgImage = (el, cs, M, visible, opacity) => {
+      const entry = layerImages.get(svgHref(el).trim());
+      const img = entry && entry.img;
+      if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return null;
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      // a browser without the CSS geometry properties falls back to the attribute
+      const len = (k, auto) => {
+        const v = px(cs[k], el[k]), a = (el.getAttribute(k) || '').trim();
+        return !isNaN(v) || cs[k] === 'auto' || (auto && (!a || a === 'auto')) ? v : el[k].baseVal.value;
+      };
+      let w = len('width', true), h = len('height', true);
+      if (isNaN(w) && isNaN(h)){ w = iw; h = ih; }
+      else if (isNaN(w)) w = h * iw / ih;
+      else if (isNaN(h)) h = w * ih / iw;
+      if (!(w > 0 && h > 0)) return null;
+      const x = len('x', false) || 0, y = len('y', false) || 0;
+      const par = el.preserveAspectRatio.baseVal;
+      let bx = x, by = y, bw = w, bh = h, crop = null;
+      if (par.align !== 1){   // 1 = none: stretched to the viewport
+        const a = (par.align >= 2 ? par.align : 6) - 2, fx = (a % 3) / 2, fy = Math.floor(a / 3) / 2;
+        const slice = par.meetOrSlice === 2;
+        const k = slice ? Math.max(w/iw, h/ih) : Math.min(w/iw, h/ih);
+        const dw = iw * k, dh = ih * k;
+        if (slice){
+          const cw = Math.min(1, w/dw), ch = Math.min(1, h/dh);
+          if (cw < 1 - 1e-6 || ch < 1 - 1e-6) crop = [r3((1 - cw) * fx), r3((1 - ch) * fy), r3(cw), r3(ch)].map(v => Math.max(0, v));
+        } else { bx = x + (w - dw) * fx; by = y + (h - dh) * fy; bw = dw; bh = dh; }
+      }
+      const det = M.a*M.d - M.b*M.c, s1 = Math.hypot(M.a, M.b), s2 = Math.hypot(M.c, M.d);
+      if (!(s1 > 0) || !(Math.abs(det) > 0)) return null;
+      if (det < 0 || Math.abs(M.a*M.c + M.b*M.d) > 1e-6 * s1 * s2) note('Image');
+      // the height perpendicular to the first axis keeps the drawn area
+      const W = bw * s1, H = bh * Math.abs(det) / s1;
+      const cx = bx + bw/2, cy = by + bh/2;
+      const C = { x: M.a*cx + M.c*cy + M.e, y: M.b*cx + M.d*cy + M.f };
+      const rotation = r3(Math.atan2(M.b, M.a) * 180 / Math.PI);
+      const l = { id: uid(), type: 'image', x: C.x - W/2, y: C.y - H/2, w: W, h: H,
+        rotation: Math.abs(rotation) < 1e-3 ? 0 : rotation, groupId: null, visible, opacity: r3(opacity), src: entry.src };
+      if (crop) l.crop = crop;
+      return l;
+    };
+
+    const keep = () => { elNotes.forEach(k => report.add(k)); };
+    for (const el of root.querySelectorAll('*')){
+      if (el.namespaceURI !== root.namespaceURI) continue;
+      if (!SHAPES.has(el.localName)) continue;
+      elNotes = new Set();
+      let skip = false, hidden = false, opacity = 1, outerG = null;
+      for (let p = el; p && p !== holder && !skip; p = p.parentNode){
+        if (p.nodeType !== 1) break;
+        if (p !== el && SKIP.has(p.localName)) skip = true;
+        const cs = getComputedStyle(p);
+        if (cs.display === 'none') hidden = true;
+        opacity *= parseFloat(cs.opacity);
+        if (cs.filter && cs.filter !== 'none') note('Filter');
+        if ((cs.mask && cs.mask !== 'none') || (cs.maskImage && cs.maskImage !== 'none')) note('Mask');
+        if (cs.clipPath && cs.clipPath !== 'none') note('Clip');
+        if (p.localName === 'g') outerG = p;
+        if (p === root) break;
+      }
+      if (skip) continue;
+      // a display:none element has no box to measure: show it while it is read
+      const wasStyle = el.getAttribute('style');
+      if (getComputedStyle(el).display === 'none') el.style.setProperty('display', 'inline', 'important');
+      const cs = getComputedStyle(el);
+      const sm = el.getScreenCTM();
+      const restore = () => { if (wasStyle === null) el.removeAttribute('style'); else el.setAttribute('style', wasStyle); };
+      if (!sm){ restore(); continue; }
+      const M = { a: sm.a, b: sm.b, c: sm.c, d: sm.d, e: sm.e - rr.left, f: sm.f - rr.top };
+      const det = M.a*M.d - M.b*M.c;
+      const scale = Math.sqrt(Math.abs(det));
+      const s1 = Math.hypot(M.a, M.b), s2 = Math.hypot(M.c, M.d);
+      const similar = scale > 0 && Math.abs(s1 - s2) <= 1e-6 * (s1 + s2) && Math.abs(M.a*M.c + M.b*M.d) <= 1e-6 * s1 * s2;
+      const T = (x, y) => ({ x: M.a*x + M.c*y + M.e, y: M.b*x + M.d*y + M.f });
+      if (el.localName === 'text'){
+        if (el.getElementsByTagName('textPath').length) note('TextPath');
+        const texts = svgText(el, M, scale, r3(Math.atan2(M.b, M.a) * 180 / Math.PI), !hidden, opacity);
+        restore();
+        if (texts.length) keep();
+        // one <text> made of several runs is a group of its own, unless it
+        // already belongs to an outer <g> (the editor has no nested groups)
+        texts.forEach(l => { groupOf.set(l, outerG || el); layers.push(l); });
+        continue;
+      }
+      if (el.localName === 'image'){
+        const l = svgImage(el, cs, M, !hidden && cs.visibility === 'visible', opacity);
+        restore();
+        if (!l) continue;
+        keep();
+        if (outerG) groupOf.set(l, outerG);
+        layers.push(l);
+        continue;
+      }
+
+      const sw0 = parseFloat(cs.strokeWidth) || 0;
+      const fillP = paint(cs.fill, el.localName !== 'line'), strokeP = paint(cs.stroke, sw0 > 0);
+      const stroked = !!strokeP && sw0 > 0;
+      const fo = fillP ? parseFloat(cs.fillOpacity) * fillP.a : 1;
+      const so = stroked ? parseFloat(cs.strokeOpacity) * strokeP.a : 1;
+      const dash = cs.strokeDasharray && cs.strokeDasharray !== 'none'
+        ? cs.strokeDasharray.split(/[\s,]+/).map(parseFloat).filter(n => isFinite(n)) : [];
+      const dashed = stroked && dash.length > 0 && dash.some(n => n > 0);
+      // one layer opacity for both paints: the stroke's wins when they differ
+      if (fillP && stroked && el.localName !== 'line' && Math.abs(fo - so) > 1e-3) note('Opacity');
+      if (/^(path|line|polyline|polygon)$/.test(el.localName) &&
+          [cs.markerStart, cs.markerMid, cs.markerEnd].some(v => v && v !== 'none')) note('Marker');
+      const base = { id: uid(), x: 0, y: 0, w: 1, h: 1, rotation: 0, groupId: null,
+        visible: !hidden && cs.visibility === 'visible', opacity: r3(opacity * (so < 1 ? so : fo)) };
+      const fill = fillP ? fillP.hex : null, stroke = stroked ? strokeP.hex : null;
+      const strokeWidth = stroked ? sw0 * scale : 0;
+      const rotation = r3(Math.atan2(M.b, M.a) * 180 / Math.PI);
+      const n = el.localName;
+
+      let l = null, d = null;
+      if (n === 'rect' || n === 'circle' || n === 'ellipse'){
+        const bb = el.getBBox();
+        if (bb.width > 0 && bb.height > 0){
+          let rx = 0, ry = 0;
+          if (n === 'rect'){
+            rx = px(cs.rx, el.rx); ry = px(cs.ry, el.ry);
+            if (isNaN(rx)) rx = isNaN(ry) ? 0 : ry;
+            if (isNaN(ry)) ry = rx;
+            rx = Math.min(Math.max(0, rx), bb.width/2); ry = Math.min(Math.max(0, ry), bb.height/2);
+          } else { rx = bb.width/2; ry = bb.height/2; }
+          const native = similar && !dashed && (n !== 'rect' || Math.abs(rx - ry) < 1e-6);
+          if (native){
+            const c = T(bb.x + bb.width/2, bb.y + bb.height/2), w = bb.width * scale, h = bb.height * scale;
+            l = Object.assign(base, { type: n === 'rect' ? 'rect' : 'ellipse', x: c.x - w/2, y: c.y - h/2, w, h,
+              rotation: Math.abs(rotation) < 1e-3 ? 0 : rotation, roughness: 0, seed: Math.floor(Math.random()*1e9),
+              fill, stroke: stroke || '#000000', strokeWidth });
+            if (n === 'rect') Object.assign(l, { cornerRadius: rx * scale, font: state.font, text: '',
+              textColor: stroke || '#000000', textSize: 18 });
+          } else if (n === 'rect'){
+            const { x, y, width: w, height: h } = bb;
+            d = rx > 0 && ry > 0
+              ? `M${x+rx} ${y}H${x+w-rx}A${rx} ${ry} 0 0 1 ${x+w} ${y+ry}V${y+h-ry}A${rx} ${ry} 0 0 1 ${x+w-rx} ${y+h}` +
+                `H${x+rx}A${rx} ${ry} 0 0 1 ${x} ${y+h-ry}V${y+ry}A${rx} ${ry} 0 0 1 ${x+rx} ${y}Z`
+              : `M${x} ${y}H${x+w}V${y+h}H${x}Z`;
+          } else {
+            const cx = bb.x + rx, cy = bb.y + ry;
+            d = `M${cx+rx} ${cy}A${rx} ${ry} 0 0 1 ${cx} ${cy+ry}A${rx} ${ry} 0 0 1 ${cx-rx} ${cy}` +
+                `A${rx} ${ry} 0 0 1 ${cx} ${cy-ry}A${rx} ${ry} 0 0 1 ${cx+rx} ${cy}Z`;
+          }
+        }
+      } else if (n === 'line'){
+        const x1 = el.x1.baseVal.value, y1 = el.y1.baseVal.value, x2 = el.x2.baseVal.value, y2 = el.y2.baseVal.value;
+        if (stroked && dashed) d = `M${x1} ${y1}L${x2} ${y2}`;
+        else if (stroked){
+          // an affine map keeps a stroke's width constant along a line: the
+          // band's area grows by |det| while its length grows by len'/len
+          const p = T(x1, y1), q = T(x2, y2);
+          const len = Math.hypot(x2 - x1, y2 - y1), len2 = Math.hypot(q.x - p.x, q.y - p.y);
+          const x = Math.min(p.x, q.x), y = Math.min(p.y, q.y);
+          const w = Math.max(1, Math.abs(q.x - p.x)), h = Math.max(1, Math.abs(q.y - p.y));
+          l = Object.assign(base, { type: 'line', x, y, w, h, roughness: 0, seed: Math.floor(Math.random()*1e9),
+            color: stroke, strokeWidth: len2 > 0 ? sw0 * Math.abs(det) * len / len2 : strokeWidth,
+            x1n: (p.x - x)/w, y1n: (p.y - y)/h, x2n: (q.x - x)/w, y2n: (q.y - y)/h });
+        }
+      } else if (n === 'polyline' || n === 'polygon'){
+        const pts = [...el.points].map(p => ({ x: p.x, y: p.y }));
+        if (pts.length >= 2){
+          if (similar && stroked && !dashed && (!fill || cs.fillRule !== 'evenodd')){
+            l = Object.assign(base, { type: 'polyline', roughness: 0, seed: Math.floor(Math.random()*1e9),
+              color: stroke, strokeWidth, fill, closed: n === 'polygon', tension: state.splineTension, points: [] });
+            setSplinePoints(l, pts.map(p => T(p.x, p.y)));
+          } else {
+            d = 'M' + pts.map(p => p.x + ' ' + p.y).join('L') + (n === 'polygon' ? 'Z' : '');
+          }
+        }
+      } else {
+        d = el.getAttribute('d') || '';
+      }
+      if (d !== null){
+        const subs = svgPathToSegments(d, M);
+        if (subs.length && (fill || stroked)){
+          l = Object.assign(base, { type: 'path', fill, fillRule: cs.fillRule === 'evenodd' ? 'evenodd' : 'nonzero',
+            color: stroke, strokeWidth, linecap: cs.strokeLinecap || 'butt', linejoin: cs.strokeLinejoin === 'arcs' || cs.strokeLinejoin === 'miter-clip' ? 'miter' : (cs.strokeLinejoin || 'miter') });
+          if (dashed) l.dash = (dash.length % 2 ? dash.concat(dash) : dash).map(v => v * scale);
+          setPathSegments(l, subs);
+        }
+      }
+      restore();
+      if (!l) continue;
+      keep();
+      if (outerG) groupOf.set(l, outerG);
+      layers.push(l);
+    }
+    // only a <g> holding two or more layers is a group worth keeping
+    const members = new Map();
+    layers.forEach(l => { const g = groupOf.get(l); if (g) members.set(g, (members.get(g) || 0) + 1); });
+    const ids = new Map();
+    layers.forEach(l => {
+      const g = groupOf.get(l);
+      if (g && members.get(g) > 1){ if (!ids.has(g)) ids.set(g, uid()); l.groupId = ids.get(g); }
+    });
+    return layers;
+  } finally {
+    holder.remove();
+  }
+}
 
 // An image, a screen snapshot and a recording all arrive as a sheet of a
 // fixed size; only the New canvas modal can ask for the unbounded one, by
 // passing { infinite:true }.
 function beginEditing(opts){
   opts = opts || {};
+  fileBaseName = pendingBaseName || 'edited-image';
+  pendingBaseName = null;
   state.layers = [];
   state.selection = [];
   state.pendingSpline = null;
@@ -4333,6 +5022,288 @@ function drawHighlight(ctx, l){
   ctx.restore();
 }
 
+/* ===================== Path (SVG geometry) =====================
+   The `path` type holds geometry no other layer can: an SVG <path>, or a shape
+   whose transform skews it. It has no tool; the SVG importer makes it.
+   `segments` is a list of subpaths, each
+     { start:[nx,ny], curves:[[c1x,c1y,c2x,c2y,x,y], ...], closed }
+   with every coordinate normalised 0..1 within the box, like spline.points,
+   so move, resize and rotate need nothing of their own. Lines and arcs arrive
+   as cubics too, so this is the only geometry it has to draw. `fill` null is
+   no fill; `color` null or `strokeWidth` 0 is no stroke. Strokes default to
+   SVG's butt caps and miter joins, not the round ones editor shapes use. No
+   roughness: it is exact geometry and stays out of the sloppiness rows. */
+
+// The layer's subpaths as a Path2D in its local (unrotated) canvas space, or
+// traced into `shape` when given one (the SVG export's path recorder).
+function pathShape(l, shape){
+  shape = shape || new Path2D();
+  const X = v => l.x + v*l.w, Y = v => l.y + v*l.h;
+  (l.segments || []).forEach(s => {
+    shape.moveTo(X(s.start[0]), Y(s.start[1]));
+    s.curves.forEach(c => shape.bezierCurveTo(X(c[0]), Y(c[1]), X(c[2]), Y(c[3]), X(c[4]), Y(c[5])));
+    if (s.closed) shape.closePath();
+  });
+  return shape;
+}
+
+function pathStroked(l){ return !!l.color && l.strokeWidth > 0; }
+
+function drawPath(ctx, l){
+  if (!l.segments || !l.segments.length) return;
+  const shape = pathShape(l, ctx.newPath && ctx.newPath());
+  ctx.save();
+  const c = layerCenter(l);
+  ctx.translate(c.x, c.y);
+  ctx.rotate(toRad(l.rotation||0));
+  ctx.translate(-c.x, -c.y);
+  if (l.fill){ ctx.fillStyle = l.fill; ctx.fill(shape, l.fillRule === 'evenodd' ? 'evenodd' : 'nonzero'); }
+  if (pathStroked(l)){
+    ctx.strokeStyle = l.color;
+    ctx.lineWidth = l.strokeWidth;
+    ctx.lineCap = l.linecap || 'butt';
+    ctx.lineJoin = l.linejoin || 'miter';
+    ctx.miterLimit = 4;   // SVG's default, not canvas's 10
+    if (l.dash && l.dash.length) ctx.setLineDash(l.dash);
+    ctx.stroke(shape);
+  }
+  ctx.restore();
+}
+
+// Is a local-space point on the path? Inside its fill, or within 8 px of its
+// outline (the stroke's own half-width added when it has one) - the padding
+// keeps a hairline or an unstroked edge grabbable. Borrows baseCtx purely as
+// a geometry engine, like pointInSpline.
+function hitPath(l, q){
+  const pad = (pathStroked(l) ? l.strokeWidth/2 : 0) + 8;
+  if (q.x < l.x - pad || q.x > l.x + l.w + pad || q.y < l.y - pad || q.y > l.y + l.h + pad) return false;
+  const shape = pathShape(l);
+  baseCtx.save();
+  baseCtx.setTransform(1,0,0,1,0,0);
+  baseCtx.lineWidth = pad * 2;
+  baseCtx.lineJoin = 'round';
+  const hit = (!!l.fill && baseCtx.isPointInPath(shape, q.x, q.y, l.fillRule === 'evenodd' ? 'evenodd' : 'nonzero')) ||
+    baseCtx.isPointInStroke(shape, q.x, q.y);
+  baseCtx.restore();
+  return hit;
+}
+
+// Values of t in (0,1) where one axis of a cubic turns round: the roots of
+// its derivative, a quadratic in t.
+function cubicTurns(p0, p1, p2, p3){
+  const a = p1 - p0, b = p2 - p1, c = p3 - p2;
+  const A = a - 2*b + c, B = 2*(b - a), C = a;
+  const ts = [];
+  if (Math.abs(A) < 1e-12){ if (Math.abs(B) > 1e-12) ts.push(-C/B); }
+  else {
+    const disc = B*B - 4*A*C;
+    if (disc >= 0){ const r = Math.sqrt(disc); ts.push((-B + r)/(2*A), (-B - r)/(2*A)); }
+  }
+  return ts.filter(t => t > 0 && t < 1);
+}
+
+/* Builds a path layer's box and segments from subpaths in canvas space,
+   [{ start:{x,y}, curves:[{c1x,c1y,c2x,c2y,x,y}], closed }]. The box is the
+   curve's own extent, not its control points', so the selection frame hugs
+   what is drawn. A straight horizontal or vertical run has no extent on one
+   axis; the 1 px floor keeps normalising (and later resizes) finite. */
+function setPathSegments(l, subs){
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const grow = (x, y) => { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); };
+  subs.forEach(s => {
+    let px = s.start.x, py = s.start.y;
+    grow(px, py);
+    s.curves.forEach(c => {
+      const seg = { x1: px, y1: py, c1x: c.c1x, c1y: c.c1y, c2x: c.c2x, c2y: c.c2y, x2: c.x, y2: c.y };
+      cubicTurns(px, c.c1x, c.c2x, c.x).concat(cubicTurns(py, c.c1y, c.c2y, c.y))
+        .forEach(t => { const q = splinePointAt(seg, t); grow(q.x, q.y); });
+      grow(c.x, c.y);
+      px = c.x; py = c.y;
+    });
+  });
+  if (minX === Infinity){ l.segments = []; return; }
+  const w = Math.max(1, maxX - minX), h = Math.max(1, maxY - minY);
+  l.x = minX; l.y = minY; l.w = w; l.h = h;
+  const nx = v => (v - minX)/w, ny = v => (v - minY)/h;
+  l.segments = subs.map(s => ({
+    start: [nx(s.start.x), ny(s.start.y)],
+    curves: s.curves.map(c => [nx(c.c1x), ny(c.c1y), nx(c.c2x), ny(c.c2y), nx(c.x), ny(c.y)]),
+    closed: !!s.closed
+  }));
+}
+
+/* An SVG path's `d` as the canvas-space subpaths setPathSegments() takes.
+   Every command (M L H V C S Q T A Z, absolute and relative, implicit
+   repeats) becomes cubic Béziers in the path's own user space: lines with
+   control points at the thirds, quadratics raised exactly, arcs cut into
+   pieces of at most 90°. Only then is `matrix` ({a,b,c,d,e,f}; getCTM()'s
+   SVGMatrix will do; none = identity) applied to every point. An affine map
+   takes a Bézier to the Bézier of the mapped points, so a skewed or squashed
+   arc stays exact. Like a browser, it keeps everything before the first
+   error and drops the rest. A subpath that draws nothing (a bare moveto) is
+   left out: it would only stretch the box. */
+function svgPathToSegments(d, matrix){
+  const m = matrix || { a:1, b:0, c:0, d:1, e:0, f:0 };
+  const T = (px, py) => ({ x: m.a*px + m.c*py + m.e, y: m.b*px + m.d*py + m.f });
+  const s = String(d || '');
+  const NUM = /[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y;
+  let i = 0;
+  const skip = () => { while (i < s.length && /[\s,]/.test(s[i])) i++; };
+  const num = () => { skip(); NUM.lastIndex = i; const r = NUM.exec(s); if (!r) throw new Error('number'); i = NUM.lastIndex; return parseFloat(r[0]); };
+  // arc flags are one character, so "a5 5 0 1150 0" is large=1 sweep=1 x=50
+  const flag = () => { skip(); const c = s[i]; if (c !== '0' && c !== '1') throw new Error('flag'); i++; return c === '1'; };
+  const more = () => { skip(); return i < s.length && /[\d.+-]/.test(s[i]); };
+
+  const subs = [];
+  let cur = null, x = 0, y = 0, sx = 0, sy = 0;
+  // the subpath begins at the first thing drawn, so a lineto straight after
+  // Z starts a new one at the closed subpath's start, as SVG says
+  const curve = (c1x, c1y, c2x, c2y, ex, ey) => {
+    if (!cur){ cur = { start: T(x, y), curves: [], closed: false }; subs.push(cur); }
+    const a = T(c1x, c1y), b = T(c2x, c2y), e = T(ex, ey);
+    cur.curves.push({ c1x: a.x, c1y: a.y, c2x: b.x, c2y: b.y, x: e.x, y: e.y });
+    x = ex; y = ey;
+  };
+  const lineTo = (ex, ey) => curve(x + (ex - x)/3, y + (ey - y)/3, x + (ex - x)*2/3, y + (ey - y)*2/3, ex, ey);
+  const quadTo = (qx, qy, ex, ey) => curve(x + (qx - x)*2/3, y + (qy - y)*2/3, ex + (qx - ex)*2/3, ey + (qy - ey)*2/3, ex, ey);
+  // SVG implementation notes F.6.5/F.6.6: endpoints to centre, radii grown
+  // when too small to reach, then one cubic per quarter turn or less
+  const arcTo = (rx, ry, phi, large, sweep, ex, ey) => {
+    if (ex === x && ey === y) return;
+    rx = Math.abs(rx); ry = Math.abs(ry);
+    if (!rx || !ry){ lineTo(ex, ey); return; }
+    const cs = Math.cos(phi*Math.PI/180), sn = Math.sin(phi*Math.PI/180);
+    const hx = (x - ex)/2, hy = (y - ey)/2;
+    const x1 = cs*hx + sn*hy, y1 = -sn*hx + cs*hy;
+    const lam = x1*x1/(rx*rx) + y1*y1/(ry*ry);
+    if (lam > 1){ rx *= Math.sqrt(lam); ry *= Math.sqrt(lam); }
+    const den = rx*rx*y1*y1 + ry*ry*x1*x1;
+    let k = Math.sqrt(Math.max(0, (rx*rx*ry*ry - den)/den));
+    if (large === sweep) k = -k;
+    const cxp = k*rx*y1/ry, cyp = -k*ry*x1/rx;
+    const cx = cs*cxp - sn*cyp + (x + ex)/2, cy = sn*cxp + cs*cyp + (y + ey)/2;
+    const angle = (ux, uy, vx, vy) => Math.atan2(ux*vy - uy*vx, ux*vx + uy*vy);
+    const ux = (x1 - cxp)/rx, uy = (y1 - cyp)/ry;
+    let a0 = angle(1, 0, ux, uy), da = angle(ux, uy, (-x1 - cxp)/rx, (-y1 - cyp)/ry);
+    if (!sweep && da > 0) da -= 2*Math.PI;
+    else if (sweep && da < 0) da += 2*Math.PI;
+    const n = Math.max(1, Math.ceil(Math.abs(da)/(Math.PI/2) - 1e-9));
+    const step = da/n, kk = 4/3*Math.tan(step/4);
+    const P = t => [cx + rx*Math.cos(t)*cs - ry*Math.sin(t)*sn, cy + rx*Math.cos(t)*sn + ry*Math.sin(t)*cs];
+    const D = t => [-rx*Math.sin(t)*cs - ry*Math.cos(t)*sn, -rx*Math.sin(t)*sn + ry*Math.cos(t)*cs];
+    for (let j = 0; j < n; j++){
+      const a1 = a0 + step, p0 = [x, y], p1 = j === n - 1 ? [ex, ey] : P(a1), d0 = D(a0), d1 = D(a1);
+      curve(p0[0] + kk*d0[0], p0[1] + kk*d0[1], p1[0] - kk*d1[0], p1[1] - kk*d1[1], p1[0], p1[1]);
+      a0 = a1;
+    }
+  };
+
+  try {
+    skip();
+    if (s[i] !== 'M' && s[i] !== 'm') return subs;
+    // the second control point of the last C/S (or the control point of the
+    // last Q/T), for S (or T) to mirror; null after any other command
+    let lastC = null, lastQ = null;
+    while (skip(), i < s.length){
+      const c = s[i++], C = c.toUpperCase(), rel = c !== C;
+      if (C === 'Z'){
+        if (cur) cur.closed = true;
+        cur = null; x = sx; y = sy; lastC = lastQ = null;
+        continue;
+      }
+      if (!'MLHVCSQTA'.includes(C)) break;
+      let first = true;
+      do {
+        const ox = rel ? x : 0, oy = rel ? y : 0;
+        let nc = null, nq = null;
+        if (C === 'M'){
+          const px = num() + ox, py = num() + oy;
+          if (first){ cur = null; x = sx = px; y = sy = py; } else lineTo(px, py);   // repeats are linetos
+        } else if (C === 'L'){ const px = num() + ox, py = num() + oy; lineTo(px, py); }
+        else if (C === 'H') lineTo(num() + ox, y);
+        else if (C === 'V') lineTo(x, num() + oy);
+        else if (C === 'C'){
+          const v = [num() + ox, num() + oy, num() + ox, num() + oy, num() + ox, num() + oy];
+          curve(...v); nc = [v[2], v[3]];
+        } else if (C === 'S'){
+          const v = [num() + ox, num() + oy, num() + ox, num() + oy];
+          const r = lastC ? [2*x - lastC[0], 2*y - lastC[1]] : [x, y];
+          curve(r[0], r[1], ...v); nc = [v[0], v[1]];
+        } else if (C === 'Q'){
+          const v = [num() + ox, num() + oy, num() + ox, num() + oy];
+          quadTo(...v); nq = [v[0], v[1]];
+        } else if (C === 'T'){
+          const px = num() + ox, py = num() + oy;
+          nq = lastQ ? [2*x - lastQ[0], 2*y - lastQ[1]] : [x, y];
+          quadTo(nq[0], nq[1], px, py);
+        } else {
+          const rx = num(), ry = num(), phi = num(), large = flag(), sweep = flag();
+          const px = num() + ox, py = num() + oy;
+          arcTo(rx, ry, phi, large, sweep, px, py);
+        }
+        lastC = nc; lastQ = nq; first = false;
+      } while (more());
+    }
+  } catch (e) { /* malformed from here on: keep what came before */ }
+  return subs;
+}
+
+/* ===================== Image (embedded picture) =====================
+   The `image` type is a picture an SVG embedded as a data: <image>. It has
+   no tool; the SVG importer makes it. `src` is the data: URL and the box is
+   where the picture is drawn, so move, resize and rotate are the generic
+   ones and a click anywhere in the box selects it. Optional `crop`
+   [x, y, w, h], normalised 0..1 within the picture, is the part shown (an
+   SVG `slice` that overflows its viewport). No colour, fill, stroke or
+   roughness: opacity is its only property. */
+
+// src -> { img, src }. Every layer, undo step and copy holding the same
+// picture shares the one decoded <img> and, through shareImageSrcs(), the
+// one copy of its (possibly megabytes long) data: string.
+const layerImages = new Map();
+function layerImage(src){
+  let entry = layerImages.get(src);
+  if (!entry){
+    const img = new Image();
+    entry = { img, src };
+    layerImages.set(src, entry);
+    img.onload = () => { if (state.canvasReady) renderCanvasFrame(); };
+    img.src = src;
+  }
+  return entry.img;
+}
+// Resolves (never rejects) once the picture has loaded or failed to.
+function layerImageReady(src){
+  const img = layerImage(src);
+  if (img.complete) return Promise.resolve(img);
+  return new Promise(res => {
+    img.addEventListener('load', () => res(img), { once: true });
+    img.addEventListener('error', () => res(img), { once: true });
+  });
+}
+function shareImageSrcs(layers){
+  layers.forEach(l => { if (l.type === 'image'){ const e = layerImages.get(l.src); if (e) l.src = e.src; } });
+}
+
+function drawImageLayer(ctx, l){
+  const img = layerImage(l.src);
+  if (!img.complete || !img.naturalWidth || !img.naturalHeight) return;   // still loading, or broken
+  ctx.save();
+  const c = layerCenter(l);
+  ctx.translate(c.x, c.y);
+  ctx.rotate(toRad(l.rotation||0));
+  ctx.translate(-c.x, -c.y);
+  const k = l.crop;
+  if (k){
+    // the whole picture, clipped to the box, as SVG draws a slice: a source
+    // rectangle would smooth in the pixels just outside the crop
+    const fw = l.w / k[2], fh = l.h / k[3];
+    ctx.beginPath(); ctx.rect(l.x, l.y, l.w, l.h); ctx.clip();
+    ctx.drawImage(img, l.x - k[0]*fw, l.y - k[1]*fh, fw, fh);
+  } else ctx.drawImage(img, l.x, l.y, l.w, l.h);
+  ctx.restore();
+}
+
 function drawLayer(ctx, l){
   if (l.visible === false) return;
   ctx.save();
@@ -4347,6 +5318,8 @@ function drawLayer(ctx, l){
   else if (l.type === 'line') drawLine(ctx, l);
   else if (l.type === 'splineArrow') drawSplineArrow(ctx, l);
   else if (isVertexShape(l)) drawSpline(ctx, l);
+  else if (l.type === 'path') drawPath(ctx, l);
+  else if (l.type === 'image') drawImageLayer(ctx, l);
   ctx.restore();
 }
 
@@ -4465,27 +5438,54 @@ function labelFor(l){
   if (l.type==='splineArrow') return t('layerSplineArrowLabel');
   if (l.type==='spline') return t('layerSplineLabel');
   if (l.type==='polyline') return t('layerPolylineLabel');
+  if (l.type==='path') return t('layerPathLabel');
+  if (l.type==='image') return t('layerImageLabel');
   return l.type;
 }
 
+/* Each layer keeps its row (by id) and only what changed is written, so a
+   click in a drawing of thousands of layers (an imported SVG at the cap) does
+   not rebuild and re-lay out the whole list. One click listener serves all. */
+const layerRows = new Map();
 function renderLayerList(){
-  layerListEl.innerHTML = '';
+  const sel = new Set(state.selection), ids = new Set(state.layers.map(l => l.id));
+  // rows of deleted layers go first, so the rows below them stay in place
+  for (const [id, row] of layerRows) if (!ids.has(id)){ row.remove(); layerRows.delete(id); }
+  let next = layerListEl.firstChild;
   for (let i = state.layers.length - 1; i >= 0; i--){
     const l = state.layers[i];
-    const row = document.createElement('div');
-    row.className = 'layerItem' + (state.selection.includes(l.id) ? ' selected' : '');
-    const groupTag = l.groupId ? `<span class="groupTag">G</span>` : '';
-    row.innerHTML = `${groupTag}<span class="lname">${labelFor(l)}</span>
-      <button class="micro" data-act="vis">${l.visible===false?'🚫':'👁'}</button>
-      <button class="micro" data-act="del">✕</button>`;
-    row.addEventListener('click', (e) => {
-      if (e.target.dataset.act === 'vis'){ l.visible = l.visible===false ? true : false; pushHistory(); renderAll(); return; }
-      if (e.target.dataset.act === 'del'){ deleteLayers([l.id]); return; }
-      selectLayerFromList(l, e.shiftKey);
-    });
-    layerListEl.appendChild(row);
+    let row = layerRows.get(l.id);
+    if (!row){
+      row = document.createElement('div');
+      row.dataset.id = l.id;
+      row.innerHTML = `<span class="lname"></span>
+        <button class="micro" data-act="vis"></button>
+        <button class="micro" data-act="del">✕</button>`;
+      layerRows.set(l.id, row);
+    }
+    const cls = 'layerItem' + (sel.has(l.id) ? ' selected' : ''), vis = l.visible === false ? '🚫' : '👁';
+    const label = labelFor(l);   // text a person typed or a file brought
+    const tag = row.firstChild.className === 'groupTag' ? row.firstChild : null;
+    const name = row.querySelector('.lname'), eye = row.querySelector('[data-act="vis"]');
+    if (row.className !== cls) row.className = cls;
+    if (!l.groupId && tag) tag.remove();
+    else if (l.groupId && !tag) row.insertAdjacentHTML('afterbegin', '<span class="groupTag">G</span>');
+    if (name.textContent !== label) name.textContent = label;
+    if (eye.textContent !== vis) eye.textContent = vis;
+    if (row === next) next = next.nextSibling;
+    else layerListEl.insertBefore(row, next);
   }
+  while (next){ const n = next.nextSibling; next.remove(); next = n; }   // anything else that got in
 }
+layerListEl.addEventListener('click', (e) => {
+  const row = e.target.closest('.layerItem');
+  const l = row && state.layers.find(x => String(x.id) === row.dataset.id);
+  if (!l) return;
+  const act = e.target.closest('[data-act]');
+  if (act && act.dataset.act === 'vis'){ l.visible = l.visible===false ? true : false; pushHistory(); renderAll(); return; }
+  if (act && act.dataset.act === 'del'){ deleteLayers([l.id]); return; }
+  selectLayerFromList(l, e.shiftKey);
+});
 
 function selectLayerFromList(l, additive){
   const ids = groupMembers(l);
@@ -4648,7 +5648,7 @@ document.getElementById('fillCustomColor').addEventListener('input', (e) => {
 });
 
 function applyFillToSelection(c){
-  const sel = selectedLayers().filter(l => l.type==='rect' || l.type==='ellipse' || l.type==='rhombus' || isVertexShape(l));
+  const sel = selectedLayers().filter(l => l.type==='rect' || l.type==='ellipse' || l.type==='rhombus' || isVertexShape(l) || l.type==='path');
   if (!sel.length) return;
   sel.forEach(l => { l.fill = c; });
   pushHistory(); renderAll();
@@ -4660,7 +5660,7 @@ function applyColorToSelection(c){
   sel.forEach(l => {
     if (l.type==='text') l.color = c;
     else if (l.type==='rect' || l.type==='ellipse' || l.type==='rhombus') l.stroke = c;
-    else if (l.type==='freehand' || l.type==='arrow' || l.type==='highlight' || l.type==='line' || l.type==='splineArrow' || isVertexShape(l)) l.color = c;
+    else if (l.type==='freehand' || l.type==='arrow' || l.type==='highlight' || l.type==='line' || l.type==='splineArrow' || isVertexShape(l) || l.type==='path') l.color = c;
   });
   pushHistory(); renderAll();
 }
@@ -4710,7 +5710,7 @@ document.getElementById('strokeWidth').addEventListener('input', (e) => {
   if (sel.length){
     sel.forEach(l => {
       if (l.type==='rect'||l.type==='ellipse'||l.type==='rhombus') l.strokeWidth = state.strokeWidth;
-      if (l.type==='freehand'||l.type==='arrow'||l.type==='line'||l.type==='splineArrow'||isVertexShape(l)) l.strokeWidth = state.strokeWidth;
+      if (l.type==='freehand'||l.type==='arrow'||l.type==='line'||l.type==='splineArrow'||isVertexShape(l)||l.type==='path') l.strokeWidth = state.strokeWidth;
       if (l.type==='text'){ l.strokeWidth = state.strokeWidth; fitTextBox(l); }
     });
     pushHistory(); renderAll();
@@ -5033,13 +6033,13 @@ const TOOL_TYPE = {
   splineArrow:'splineArrow', line:'line', spline:'spline', polyline:'polyline'
   // 'select' deliberately absent - it has no type of its own
 };
-const ALL_TYPES = ['text','rect','ellipse','rhombus','freehand','arrow','highlight','line','splineArrow','spline','polyline'];
+const ALL_TYPES = ['text','rect','ellipse','rhombus','freehand','arrow','highlight','line','splineArrow','spline','polyline','path'];
 const ROW_TYPES = {
   rowText:    ['text'],       // font/size/bold - text layers and nothing else
   rowHiSize:  ['highlight'],  // the highlighter's own thickness control
   rowColor:   ALL_TYPES,
-  rowFill:    ['rect','ellipse','rhombus','spline','polyline'],
-  rowStrokeW: ['text','rect','ellipse','rhombus','freehand','arrow','line','splineArrow','spline','polyline'],
+  rowFill:    ['rect','ellipse','rhombus','spline','polyline','path'],
+  rowStrokeW: ['text','rect','ellipse','rhombus','freehand','arrow','line','splineArrow','spline','polyline','path'],
   rowCorner:  ['rect'],
   rowHead:    ['arrow','splineArrow'],
   // the curviness slider is the spline's own: a polyline has no tension
@@ -5048,7 +6048,8 @@ const ROW_TYPES = {
   // so syncSplineControls() below hides it again when nothing is selected
   rowSplineEdit: ['spline','polyline'],
   rowRough:   ['rect','freehand','arrow','highlight','ellipse','rhombus','line','splineArrow','spline','polyline'],
-  rowOpacity: ALL_TYPES
+  // a picture has nothing to colour or stroke: opacity is its only row
+  rowOpacity: ALL_TYPES.concat('image')
 };
 // Shown when the Select tool is active with nothing selected: the settings
 // that apply to anything, acting as defaults for the next shape.
@@ -5159,6 +6160,8 @@ function hitLayer(p){
       if (l.fill && pointInSpline(l, local)) return l;
       continue;
     }
+    // the same for a path: its fill or near its outline, not its whole box
+    if (l.type === 'path'){ if (hitPath(l, local)) return l; continue; }
     if (l.type === 'freehand' || l.type === 'arrow' || l.type === 'highlight' || l.type === 'line' || l.type === 'splineArrow'){
       const pad = (l.strokeWidth || l.h || 4) + 6;
       if (local.x >= l.x-pad && local.x <= l.x+l.w+pad && local.y >= l.y-pad && local.y <= l.y+l.h+pad) return l;
@@ -5905,6 +6908,221 @@ function renderComposite(w, h, opts){
   return out;
 }
 
+/* ===================== SVG export =====================
+   The layers are drawn into svgContext(), a stand-in for the canvas 2D
+   context that writes every fill, stroke, text and picture as an SVG element
+   instead of pixels. The SVG therefore has exactly the geometry the canvas
+   draws - a sloppy shape's seeded wobble included - with no second copy of
+   any draw function. Paths keep each layer's own coordinates under a
+   matrix() transform; the root viewBox is the exported world rectangle.
+   Each fill or stroke is its own element, as each is its own paint on the
+   canvas, so opacity overlaps the same way; a layer that paints more than
+   once is wrapped in a <g>. Only the subset of the 2D API that drawLayer()
+   uses is here: a draw function that starts using more must add it. */
+const svgNum = v => String(Math.round(v * 1000) / 1000);
+const svgEsc = v => String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// The path a draw function builds, as SVG path data. Arcs and arcTo corners
+// become SVG A commands; the current point is tracked because canvas joins
+// an arc to it with a straight line.
+class SvgPathRec {
+  constructor(){ this.d = []; this.cur = null; this.start = null; }
+  pt(x, y){ return svgNum(x) + ' ' + svgNum(y); }
+  moveTo(x, y){ this.d.push('M' + this.pt(x, y)); this.cur = this.start = { x, y }; }
+  lineTo(x, y){
+    if (!this.cur) return this.moveTo(x, y);
+    this.d.push('L' + this.pt(x, y)); this.cur = { x, y };
+  }
+  quadraticCurveTo(cx, cy, x, y){
+    if (!this.cur) this.moveTo(cx, cy);
+    this.d.push('Q' + this.pt(cx, cy) + ' ' + this.pt(x, y)); this.cur = { x, y };
+  }
+  bezierCurveTo(c1x, c1y, c2x, c2y, x, y){
+    if (!this.cur) this.moveTo(c1x, c1y);
+    this.d.push('C' + this.pt(c1x, c1y) + ' ' + this.pt(c2x, c2y) + ' ' + this.pt(x, y)); this.cur = { x, y };
+  }
+  closePath(){ if (this.cur){ this.d.push('Z'); this.cur = this.start; } }
+  rect(x, y, w, h){ this.moveTo(x, y); this.lineTo(x + w, y); this.lineTo(x + w, y + h); this.lineTo(x, y + h); this.closePath(); }
+  arc(cx, cy, r, a0, a1, ccw){ this.ellipse(cx, cy, r, r, 0, a0, a1, ccw); }
+  ellipse(cx, cy, rx, ry, rot, a0, a1, ccw){
+    const full = Math.PI * 2;
+    let sweep = ccw ? a0 - a1 : a1 - a0;
+    if (sweep >= full) sweep = full;
+    else { sweep %= full; if (sweep < 0) sweep += full; }
+    const cr = Math.cos(rot), sr = Math.sin(rot);
+    const at = a => ({ x: cx + rx*Math.cos(a)*cr - ry*Math.sin(a)*sr, y: cy + rx*Math.cos(a)*sr + ry*Math.sin(a)*cr });
+    const p0 = at(a0);
+    this.lineTo(p0.x, p0.y);
+    if (!sweep) return;
+    // quarter turns at most, so no piece needs the large-arc flag
+    const n = Math.ceil(sweep / (Math.PI/2) - 1e-9), dir = ccw ? -1 : 1;
+    for (let i = 1; i <= n; i++){
+      const p = at(a0 + dir*sweep*i/n);
+      this.d.push(`A${svgNum(rx)} ${svgNum(ry)} ${svgNum(rot*180/Math.PI)} 0 ${ccw ? 0 : 1} ${this.pt(p.x, p.y)}`);
+      this.cur = p;
+    }
+  }
+  arcTo(x1, y1, x2, y2, r){
+    if (!this.cur) this.moveTo(x1, y1);
+    const p0 = this.cur;
+    const d1x = x1 - p0.x, d1y = y1 - p0.y, d2x = x2 - x1, d2y = y2 - y1;
+    const l1 = Math.hypot(d1x, d1y), l2 = Math.hypot(d2x, d2y), cross = d1x*d2y - d1y*d2x;
+    if (!r || !l1 || !l2 || Math.abs(cross) < 1e-9*l1*l2) return this.lineTo(x1, y1);
+    const theta = Math.acos(Math.max(-1, Math.min(1, -(d1x*d2x + d1y*d2y)/(l1*l2))));
+    const t = r / Math.tan(theta/2);
+    const e = { x: x1 + d2x/l2*t, y: y1 + d2y/l2*t };
+    this.lineTo(x1 - d1x/l1*t, y1 - d1y/l1*t);
+    this.d.push(`A${svgNum(r)} ${svgNum(r)} 0 0 ${cross > 0 ? 1 : 0} ${this.pt(e.x, e.y)}`);
+    this.cur = e;
+  }
+}
+
+function svgContext(){
+  const els = [], defs = [], stack = [];
+  const probe = document.createElement('canvas').getContext('2d');   // colour, font and text metrics
+  const fontEl = document.createElement('span');                     // splits the font shorthand
+  const ID = [1, 0, 0, 1, 0, 0];
+  const mul = (m, n) => [m[0]*n[0] + m[2]*n[1], m[1]*n[0] + m[3]*n[1], m[0]*n[2] + m[2]*n[3], m[1]*n[2] + m[3]*n[3],
+    m[0]*n[4] + m[2]*n[5] + m[4], m[1]*n[4] + m[3]*n[5] + m[5]];
+  const inv = m => {
+    const det = m[0]*m[3] - m[1]*m[2];
+    return [m[3]/det, -m[1]/det, -m[2]/det, m[0]/det, (m[2]*m[5] - m[3]*m[4])/det, (m[1]*m[4] - m[0]*m[5])/det];
+  };
+  let s = { m: ID, alpha: 1, comp: 'source-over', fill: '#000000', stroke: '#000000', lw: 1, cap: 'butt', join: 'miter',
+    miter: 10, dash: [], font: '10px sans-serif', align: 'start', baseline: 'alphabetic', clips: [] };
+  let path = new SvgPathRec(), clipN = 0;
+
+  // the canvas's normalized colour: '#rrggbb', or 'rgba(r, g, b, a)' split
+  // into rgb + an opacity attribute, which every SVG viewer understands
+  const colour = (v, prev) => { probe.fillStyle = prev; probe.fillStyle = v; return probe.fillStyle; };
+  const paint = (kind, c) => {
+    const m = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(c);
+    return m ? ` ${kind}="rgb(${m[1]},${m[2]},${m[3]})" ${kind}-opacity="${svgNum(+m[4])}"` : ` ${kind}="${c}"`;
+  };
+  const tf = m => m.every((v, i) => Math.abs(v - ID[i]) < 1e-9) ? '' : ` transform="matrix(${m.map(svgNum).join(' ')})"`;
+  const strokeAttrs = () => paint('stroke', s.stroke) + ` stroke-width="${svgNum(s.lw)}"` +
+    (s.cap !== 'butt' ? ` stroke-linecap="${s.cap}"` : '') +
+    (s.join !== 'miter' ? ` stroke-linejoin="${s.join}"` : ` stroke-miterlimit="${svgNum(s.miter)}"`) +
+    (s.dash.length ? ` stroke-dasharray="${s.dash.map(svgNum).join(' ')}"` : '');
+  // One element, under the current transform, opacity and blend, inside a
+  // <g> per active clip (each clip keeps the transform it was made under).
+  const emit = (tag, attrs, body) => {
+    let parent = ID, open = '';
+    s.clips.forEach(c => { open += `<g${tf(mul(inv(parent), c.m))} clip-path="url(#${c.id})">`; parent = c.m; });
+    const look = (s.alpha < 1 ? ` opacity="${svgNum(s.alpha)}"` : '') +
+      (s.comp !== 'source-over' ? ` style="mix-blend-mode:${s.comp}"` : '');
+    els.push(open + `<${tag}${attrs}${tf(mul(inv(parent), s.m))}${look}` +
+      (body === undefined ? '/>' : `>${body}</${tag}>`) + '</g>'.repeat(s.clips.length));
+  };
+  const which = (a, b) => a instanceof SvgPathRec ? [a, b] : [path, a];
+  const text = (str, x, y, stroked) => {
+    fontEl.style.font = s.font;
+    const f = fontEl.style;
+    // SVG text sits on its alphabetic baseline; canvas's textBaseline may name
+    // another line. The font's ascent line is the same place either way.
+    probe.font = s.font;
+    const asc = b => { probe.textBaseline = b; const m = probe.measureText('Hg'); return m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent; };
+    const by = y - asc(s.baseline) + asc('alphabetic');
+    const anchor = s.align === 'center' ? 'middle' : (s.align === 'right' || s.align === 'end') ? 'end' : 'start';
+    emit('text', ` x="${svgNum(x)}" y="${svgNum(by)}" xml:space="preserve" font-family="${svgEsc(f.fontFamily)}"` +
+      ` font-size="${svgNum(parseFloat(f.fontSize))}"` +
+      (f.fontWeight && f.fontWeight !== 'normal' && f.fontWeight !== '400' ? ` font-weight="${f.fontWeight}"` : '') +
+      (f.fontStyle && f.fontStyle !== 'normal' ? ` font-style="${f.fontStyle}"` : '') +
+      (anchor !== 'start' ? ` text-anchor="${anchor}"` : '') +
+      (stroked ? ' fill="none"' + strokeAttrs() : paint('fill', s.fill)), svgEsc(str));
+  };
+  const ctx = {
+    save(){ stack.push(Object.assign({}, s, { clips: s.clips.slice(), dash: s.dash.slice() })); },
+    restore(){ if (stack.length) s = stack.pop(); },
+    translate(x, y){ s.m = mul(s.m, [1, 0, 0, 1, x, y]); },
+    rotate(a){ const c = Math.cos(a), n = Math.sin(a); s.m = mul(s.m, [c, n, -n, c, 0, 0]); },
+    scale(x, y){ s.m = mul(s.m, [x, 0, 0, y, 0, 0]); },
+    beginPath(){ path = new SvgPathRec(); },
+    newPath(){ return new SvgPathRec(); },
+    moveTo(x, y){ path.moveTo(x, y); },
+    lineTo(x, y){ path.lineTo(x, y); },
+    quadraticCurveTo(...a){ path.quadraticCurveTo(...a); },
+    bezierCurveTo(...a){ path.bezierCurveTo(...a); },
+    arc(...a){ path.arc(...a); },
+    arcTo(...a){ path.arcTo(...a); },
+    ellipse(...a){ path.ellipse(...a); },
+    rect(...a){ path.rect(...a); },
+    closePath(){ path.closePath(); },
+    setLineDash(a){ s.dash = a.filter(v => isFinite(v) && v >= 0); if (s.dash.length % 2) s.dash = s.dash.concat(s.dash); },
+    getLineDash(){ return s.dash.slice(); },
+    fill(a, b){
+      const [p, rule] = which(a, b);
+      if (p.d.length) emit('path', ` d="${p.d.join('')}"` + paint('fill', s.fill) + (rule === 'evenodd' ? ' fill-rule="evenodd"' : ''));
+    },
+    stroke(a){
+      const [p] = which(a);
+      if (p.d.length) emit('path', ` d="${p.d.join('')}" fill="none"` + strokeAttrs());
+    },
+    fillRect(x, y, w, h){ const p = new SvgPathRec(); p.rect(x, y, w, h); ctx.fill(p); },
+    clip(a, b){
+      const [p, rule] = which(a, b);
+      const id = 'clip' + (++clipN);
+      defs.push(`<clipPath id="${id}"><path d="${p.d.join('') || 'M0 0'}"${rule === 'evenodd' ? ' clip-rule="evenodd"' : ''}/></clipPath>`);
+      s.clips = s.clips.concat({ id, m: s.m });
+    },
+    fillText(t, x, y){ text(t, x, y, false); },
+    strokeText(t, x, y){ text(t, x, y, true); },
+    measureText(t){ probe.font = s.font; probe.textBaseline = s.baseline; probe.textAlign = s.align; return probe.measureText(t); },
+    drawImage(img, x, y, w, h){
+      let href = img.src && /^data:/.test(img.src) ? img.src : null;
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      if (!href){
+        const c = document.createElement('canvas');
+        c.width = iw; c.height = ih;
+        c.getContext('2d').drawImage(img, 0, 0);
+        href = c.toDataURL('image/png');
+      }
+      emit('image', ` x="${svgNum(x)}" y="${svgNum(y)}" width="${svgNum(w === undefined ? iw : w)}" height="${svgNum(h === undefined ? ih : h)}"` +
+        ` preserveAspectRatio="none" xlink:href="${svgEsc(href)}"`);
+    },
+    // everything one call paints, wrapped in a <g> when it is more than one element
+    group(fn){
+      const from = els.length;
+      fn();
+      if (els.length - from > 1) els.splice(from, els.length - from, '<g>' + els.slice(from).join('') + '</g>');
+    },
+    // `tail` goes last, just before </svg> (the editor's own <metadata>)
+    document(r, tail){
+      return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${svgNum(r.w)}" height="${svgNum(r.h)}"` +
+        ` viewBox="${[r.x, r.y, r.w, r.h].map(svgNum).join(' ')}">\n` +
+        (defs.length ? '<defs>' + defs.join('') + '</defs>\n' : '') + els.join('\n') + '\n' + (tail || '') + '</svg>\n';
+    }
+  };
+  const prop = (name, get, set) => Object.defineProperty(ctx, name, { get, set, enumerable: true });
+  prop('globalAlpha', () => s.alpha, v => { if (isFinite(v) && v >= 0 && v <= 1) s.alpha = v; });
+  prop('globalCompositeOperation', () => s.comp, v => { s.comp = v; });
+  prop('fillStyle', () => s.fill, v => { s.fill = colour(v, s.fill); });
+  prop('strokeStyle', () => s.stroke, v => { s.stroke = colour(v, s.stroke); });
+  prop('lineWidth', () => s.lw, v => { if (isFinite(v) && v > 0) s.lw = v; });
+  prop('lineCap', () => s.cap, v => { s.cap = v; });
+  prop('lineJoin', () => s.join, v => { s.join = v; });
+  prop('miterLimit', () => s.miter, v => { if (isFinite(v) && v > 0) s.miter = v; });
+  prop('font', () => s.font, v => { s.font = v; });
+  prop('textAlign', () => s.align, v => { s.align = v; });
+  prop('textBaseline', () => s.baseline, v => { s.baseline = v; });
+  return ctx;
+}
+
+// The SVG of a world rectangle: the same background and layers, in the same
+// order, that renderComposite() paints - the base picture as a data: <image>.
+// It ends with the layers themselves in a <metadata> (see svgSavedDrawing).
+function renderSvg(rect){
+  const sc = svgContext();
+  if (baseImage) sc.drawImage(baseImage, 0, 0, state.naturalW, state.naturalH);
+  else if (state.bgFill){ sc.fillStyle = state.bgFill; sc.fillRect(rect.x, rect.y, rect.w, rect.h); }
+  state.layers.forEach(l => sc.group(() => drawLayer(sc, l)));
+  const meta = { app: 'scula-editor', v: 1, check: svgFingerprint(sc.document(rect)), infinite: !!state.infinite,
+    bg: state.bgFill || null, base: !!baseImage, layers: state.layers };
+  return sc.document(rect, `<metadata id="scula-editor">${svgEsc(JSON.stringify(meta))}</metadata>\n`);
+}
+
 // Once the person has connected Drive at least once (driveAutosync, set on
 // that first connect and kept in localStorage), every save also pushes a
 // copy there - never opening a popup, so a lapsed token just skips this pass
@@ -5929,9 +7147,13 @@ function saveImageAs(ext){
   closeSaveImage();
   if (!state.canvasReady) return;
   const rect = exportRect();
+  if (ext === 'svg'){
+    saveOut(fileBaseName + '.svg', new Blob([renderSvg(rect)], { type: 'image/svg+xml' }));
+    return;
+  }
   const jpg = ext === 'jpg';
   const out = renderComposite(Math.max(1, Math.round(rect.w)), Math.max(1, Math.round(rect.h)), { rect, forceWhiteBg: jpg });
-  out.toBlob((blob) => { if (blob) saveOut('edited-image.' + ext, blob); },
+  out.toBlob((blob) => { if (blob) saveOut(fileBaseName + '.' + ext, blob); },
     jpg ? 'image/jpeg' : 'image/png', jpg ? 0.92 : undefined);
 }
 
@@ -5941,6 +7163,7 @@ document.getElementById('saveBtn').addEventListener('click', () => {
 });
 document.getElementById('saveImagePng').addEventListener('click', () => saveImageAs('png'));
 document.getElementById('saveImageJpg').addEventListener('click', () => saveImageAs('jpg'));
+document.getElementById('saveImageSvg').addEventListener('click', () => saveImageAs('svg'));
 document.getElementById('saveImageCancel').addEventListener('click', closeSaveImage);
 saveImageOverlay.addEventListener('click', (e) => { if (e.target === saveImageOverlay) closeSaveImage(); });
 
@@ -6090,10 +7313,10 @@ document.getElementById('saveSizesConfirm').addEventListener('click', async () =
       const canvas = renderComposite(s.w, s.h, { rect, forceWhiteBg: format === 'jpg' });
       const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, 0.92));
       const data = new Uint8Array(await blob.arrayBuffer());
-      files.push({ name: `edited-image_${s.suffix}.${ext}`, data });
+      files.push({ name: `${fileBaseName}_${s.suffix}.${ext}`, data });
     }
     const zipBlob = makeZip(files);
-    await saveOut('edited-image-sizes.zip', zipBlob);
+    await saveOut(fileBaseName + '-sizes.zip', zipBlob);
     saveSizesOverlay.classList.remove('open');
   } finally {
     btn.disabled = false; btn.textContent = origText;
