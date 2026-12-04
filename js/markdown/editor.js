@@ -355,6 +355,16 @@ function applyColorAndHighlight() {
   applyInlineStyle([['color', c.value], ['background-color', h.value]]);
 }
 
+// #HEX and HSL of the colour picker touched last, one click to copy.
+(function () {
+  const box = document.getElementById('tb-color-codes');
+  const pickers = ['Text color', 'Highlight color'].map(n => document.querySelector(`input[aria-label="${n}"]`));
+  pickers.forEach(p => ['click', 'input', 'change'].forEach(type =>
+    p.addEventListener(type, () => ScuLaColorCodes.paint(box, p.value))));
+  ScuLaColorCodes.bind(box, (copied, code) => ScuLaFolder.toast(t(copied ? 'colorCopied' : 'colorCopyFailed', code)));
+  ScuLaColorCodes.paint(box, pickers[0].value);
+})();
+
 function applyInlineStyle(property, value) {
   const props = Array.isArray(property) ? property : [[property, value]];
   editor.focus();

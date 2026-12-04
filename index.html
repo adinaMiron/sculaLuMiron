@@ -224,6 +224,8 @@
   }
   .tb-color-control { position: relative; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
   .tb-color-control input[type="color"] { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 3px; background: transparent; cursor: pointer; }
+  .tb-color-codes { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .tb-color-codes .tb-btn { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; }
 
   /* ── Main workspace ── */
   .workspace {
@@ -4255,6 +4257,10 @@
   <label class="tb-btn tb-color-control" data-tbg="format" title="Text color" data-i-title="textColorTip">A <input type="color" aria-label="Text color" value="#c1bb45" onchange="applyTextColor(this.value)"></label>
   <label class="tb-btn tb-color-control" data-tbg="format" title="Highlight color" data-i-title="highlightColorTip">▰ <input type="color" aria-label="Highlight color" value="#f4d35e" onchange="applyHighlightColor(this.value)"></label>
   <button class="tb-btn" data-tbg="format" onclick="applyColorAndHighlight()" data-i-title="colorHighlightTip" title="Text color + highlight">A▰</button>
+  <span class="tb-color-codes" id="tb-color-codes" data-tbg="format">
+    <button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button>
+    <button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button>
+  </span>
 
   <button class="tb-btn" data-tbg="format" onclick="wrapSelection('**','**')" data-i-title="boldTip" title="Bold"><b>B</b></button>
   <button class="tb-btn" data-tbg="format" onclick="wrapSelection('*','*')" data-i-title="italicTip" title="Italic"><i>I</i></button>
@@ -5037,6 +5043,8 @@ Use the toolbar above to insert formatting.
 <input type="file" id="docx-input" accept=".docx" style="display:none" onchange="handleDocxImport(event)">
 <input type="file" id="img-local-input" accept="image/*" style="display:none" onchange="handleLocalImage(event)">
 
+<script src="js/shared/colorrepeat.js"></script>
+<script src="js/shared/colorcodes.js"></script>
 <script src="js/markdown/i18n.js"></script>
 <script src="js/markdown/editor.js"></script>
 <script src="js/markdown/multicursor.js"></script>

@@ -37,7 +37,9 @@ const I18N = {
     lblSize:"Dimensiune", sizeDefault:"— Dimensiune font —",
     textSizeDefault:"Aa — Mărimea textului —", textSizeTip:"Mărimea textului în editor și în previzualizare (doar în acest browser)",
     linkTip:"Inserează hyperlink (Ctrl+K)", linkBtn:"🔗 Link", imageBtn:"⬛ Imagine",
-    colorHighlightTip:"Culoare text + evidențiere", textColorTip:"Culoarea textului selectat",highlightColorTip:"Evidențiază textul selectat",
+    colorHighlightTip:"Culoare text + evidențiere", textColorTip:"Culoarea textului selectat",
+    copyColorTip:"Copiază codul culorii", colorCopied:c => `Copiat: ${c}`, colorCopyFailed:c => `Nu s-a putut copia ${c}.`,
+    highlightColorTip:"Evidențiază textul selectat",
     tableTip:"Inserează tabel", tableBtn:"⊞ Tabel",
     codeTip:"Inserează bloc de cod (Ctrl+Shift+K)", codeBtn:"⟨/⟩ Cod",
     timelineTip:"Inserează o cronologie (#dată - !ce s-a întâmplat)", timelineBtn:"⏳ Cronologie",
@@ -453,7 +455,7 @@ const I18N = {
         <li>Un caiet cu „TODO” în nume capătă un buton ☑ care arată doar capitolele cu o sarcină nebifată; „▣ Doar sarcini” din bara de instrumente face același lucru pentru toate caietele, indiferent de nume, și arată în capitolul deschis doar liniile „- [ ]” nebifate — nu sarcinile terminate, nu restul textului.</li>
       </ul>
       <h3>Formatare</h3>
-      <p>Bara de instrumente are bold, italic, titluri, liste, listă de sarcini, cod, tabel, imagine, link, dimensiune font, culoare text și evidențiere. Selectează textul și aplică dimensiunea, culoarea și evidențierea în orice combinație. Lipirea unei poze (<kbd>Ctrl+V</kbd>), cu un dosar 📁 ales, o salvează lângă capitol, în <code>markdown/&lt;caiet&gt;/&lt;capitol&gt;/</code>, și scrie în text o legătură către ea: <code>![imagine lipită](&lt;capitol&gt;/img-….png)</code>. Fără dosar, poza intră direct în text, ca imagine încorporată.</p>
+      <p>Bara de instrumente are bold, italic, titluri, liste, listă de sarcini, cod, tabel, imagine, link, dimensiune font, culoare text și evidențiere. Selectează textul și aplică dimensiunea, culoarea și evidențierea în orice combinație. Primul clic pe un selector de culoare deschide paleta; al doilea clic pe el aplică exact culoarea pe care o arată. Lângă ele, codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale selectorului folosit ultimul se copiază cu un clic. Lipirea unei poze (<kbd>Ctrl+V</kbd>), cu un dosar 📁 ales, o salvează lângă capitol, în <code>markdown/&lt;caiet&gt;/&lt;capitol&gt;/</code>, și scrie în text o legătură către ea: <code>![imagine lipită](&lt;capitol&gt;/img-….png)</code>. Fără dosar, poza intră direct în text, ca imagine încorporată.</p>
       <p>Lista <b>Aa</b> din grupul Instrumente alege mărimea textului din editor și din previzualizare, fără să schimbe fișierul — utilă pe ecranele unde textul apare prea mic. Alegerea se păstrează doar în acest browser; „— Mărimea textului —” revine la mărimea implicită.</p>
       <h3>Legături [[wikilink]] și #etichete</h3>
       <ul>
@@ -592,7 +594,9 @@ const I18N = {
     lblSize:"Size", sizeDefault:"— Font Size —",
     textSizeDefault:"Aa — Text size —", textSizeTip:"Text size in the editor and the preview (this browser only)",
     linkTip:"Insert hyperlink (Ctrl+K)", linkBtn:"🔗 Link", imageBtn:"⬛ Image",
-    colorHighlightTip:"Text color + highlight", textColorTip:"Color selected text",highlightColorTip:"Highlight selected text",
+    colorHighlightTip:"Text color + highlight", textColorTip:"Color selected text",
+    copyColorTip:"Copy color code", colorCopied:c => `Copied: ${c}`, colorCopyFailed:c => `Could not copy ${c}.`,
+    highlightColorTip:"Highlight selected text",
     tableTip:"Insert table", tableBtn:"⊞ Table",
     codeTip:"Insert code block (Ctrl+Shift+K)", codeBtn:"⟨/⟩ Code",
     timelineTip:"Insert a timeline (#date - !what happened)", timelineBtn:"⏳ Timeline",
@@ -1008,7 +1012,7 @@ const I18N = {
         <li>A workbook named with "TODO" gets a ☑ button that shows only chapters with an open task; the toolbar's "▣ Tasks only" does the same across every workbook regardless of its name, and shows only the unchecked "- [ ]" lines of the open chapter — not finished tasks, not the rest of the text.</li>
       </ul>
       <h3>Formatting</h3>
-      <p>The toolbar has bold, italic, headings, lists, a todo list, code, a table, an image, a link, font size, text color and highlight. Select text and apply size, color and highlight in any combination. Pasting a picture (<kbd>Ctrl+V</kbd>) with a 📁 folder chosen saves it beside the chapter, in <code>markdown/&lt;workbook&gt;/&lt;chapter&gt;/</code>, and writes a link to it into the text: <code>![pasted image](&lt;chapter&gt;/img-….png)</code>. Without a folder the picture goes straight into the text as an embedded image.</p>
+      <p>The toolbar has bold, italic, headings, lists, a todo list, code, a table, an image, a link, font size, text color and highlight. Select text and apply size, color and highlight in any combination. The first click on a color picker opens the palette; a second click on it applies exactly the color it shows. Beside them, the <code>#RRGGBB</code> and <code>hsl(…)</code> codes of the picker used last are copied with a click. Pasting a picture (<kbd>Ctrl+V</kbd>) with a 📁 folder chosen saves it beside the chapter, in <code>markdown/&lt;workbook&gt;/&lt;chapter&gt;/</code>, and writes a link to it into the text: <code>![pasted image](&lt;chapter&gt;/img-….png)</code>. Without a folder the picture goes straight into the text as an embedded image.</p>
       <p>The <b>Aa</b> list in the Tools group sets the text size of the editor and the preview without changing the file — useful on displays where the text looks too small. The choice is kept in this browser only; "— Text size —" goes back to the default size.</p>
       <h3>[[Wikilinks]] and #tags</h3>
       <ul>
