@@ -267,7 +267,9 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
   typed width × height, or an infinite canvas; infinite-canvas export crops to
   the drawing with a 10 px margin.
 - The Markdown page's **✏ Sketch** opens Mazgaleste on the New canvas menu;
-  **↩ To Markdown** puts the drawing into the chapter where the cursor was.
+  **↩ To Markdown** puts the drawing into the chapter where the cursor was —
+  with a 📁 folder, as a `schita-….png` file beside the chapter and a link to
+  it, like a pasted picture.
 - The floating Tools panel groups selection, text, pencil and highlight under
   Basic; rectangle, ellipse, rhombus and line under Shapes; and arrow, curved
   arrow, spline and polyline under Arrows. Drag panels to move them; ⤢ restores

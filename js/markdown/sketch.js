@@ -180,22 +180,80 @@ function skUp(e) {
 function skUndo() { if (sk.strokes.length) { sk.redo.push(sk.strokes.pop()); skRedraw(); skChrome(); } }
 function skRedoStep() { if (sk.redo.length) { sk.strokes.push(sk.redo.pop()); skRedraw(); skChrome(); } }
 
-/* ── Saving: one picture, one markdown undo step ── */
+/* ── Saving: one picture, one markdown undo step ──
+   Like a pasted picture (handleEditorPaste, editor.js): with a 📁 folder and
+   a saved chapter the PNG becomes a file beside the chapter and the markdown
+   holds only its link; otherwise it is embedded as a data: URL. */
+async function skStore(blob) {
+  const home = pasteImageHome();
+  const name = pasteImageFileName(blob, 'image').replace(/^img-/, 'schita-');
+  let saved = null;
+  try { saved = await pasteImageToFolder(blob, name, home); } catch (e) { saved = null; }
+  if (!saved) return { src: await imageBlobToDataUrl(blob), saved: null };
+  mdFolderImagePrime(saved.link, blob);   // the preview shows it at once
+  return { src: saved.link, saved, dirs: [home.book, home.dir] };
+}
+// After the file is written: the NAS copy and the toast, as for a paste.
+function skStored(r, msg) {
+  if (r.saved && window.ScuLaNas && ScuLaNas.queue)
+    ScuLaNas.queue(ScuLaFolder.subdir(), r.dirs, r.saved.name, r.blob, { copy: true });
+  if (window.ScuLaFolder && (msg || r.saved)) ScuLaFolder.toast(msg || t('imageSaved', r.saved.path));
+}
+/* ✎ on a picture that is already a file in the folder (`Capitol/x.png`):
+   the new picture is written over that file, in the file's own format, and
+   the text stays as it is. A picture not in the folder (data:, a web link,
+   a file that is not there) or in a format the canvas cannot write gets a
+   new file instead (skStore). */
+const SK_OVERWRITE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+function skOverwriteType(src) {
+  if (!wbFolderMode() || !mdFolderImageKey(src)) return null;
+  const ext = (src.split(/[?#]/)[0].match(/\.([a-z0-9]+)$/i) || [])[1];
+  return ext ? SK_OVERWRITE_TYPES[ext.toLowerCase()] || null : null;
+}
+async function skOverwrite(src, blob) {
+  try {
+    const md = await ScuLaFolder.dir(true);
+    if (!md) return null;
+    const key = mdFolderImageKey(src), dirs = key.split('/'), name = dirs.pop();
+    let d = md;
+    for (const p of dirs) d = await d.getDirectoryHandle(p);   // never created: the file must be there
+    const fh = await d.getFileHandle(name);
+    const w = await fh.createWritable();
+    try { await w.write(blob); await w.close(); }
+    catch (e) { try { await w.abort(); } catch (_) {} throw e; }
+    mdFolderImagePrime(src, blob);
+    return { saved: { name, path: ScuLaFolder.name() + '/' + ScuLaFolder.subdir() + '/' + key }, dirs, blob };
+  } catch (e) { return null; }
+}
 async function skApply() {
-  if (!sk.open) return;
-  const c = document.createElement('canvas');
-  c.width = sk.w; c.height = sk.h;
-  const x = c.getContext('2d');
-  x.drawImage(skEl('sk-base'), 0, 0); x.drawImage(skEl('sk-ink'), 0, 0);
-  const blob = await new Promise(res => c.toBlob(res, 'image/png'));
-  const url = await imageBlobToDataUrl(blob);
-  const tk = skTokenFor(sk.target.src, sk.target.k);
-  if (tk && editor.value.slice(tk.start, tk.end).startsWith('![')) skWrite(`![${tk.alt}](${url})`, tk.start, tk.end);
-  else {
-    skInsertAt(url, sk.caret[0], sk.caret[1]);
-    if (window.ScuLaFolder) ScuLaFolder.toast(t('skImgMoved'));
-  }
-  closeSketch(true);
+  if (!sk.open || sk.saving) return;
+  sk.saving = true;
+  try {
+    const c = document.createElement('canvas');
+    c.width = sk.w; c.height = sk.h;
+    const x = c.getContext('2d');
+    x.drawImage(skEl('sk-base'), 0, 0); x.drawImage(skEl('sk-ink'), 0, 0);
+    const encode = type => new Promise(res => c.toBlob(res, type, 0.92));
+    const tk = skTokenFor(sk.target.src, sk.target.k);
+    const live = tk && editor.value.slice(tk.start, tk.end).startsWith('![');
+    const type = live ? skOverwriteType(tk.src) : null;
+    if (type) {
+      const own = await encode(type);
+      const r = own && own.type === type ? await skOverwrite(tk.src, own) : null;
+      if (r) { updatePreview(); skStored(r); closeSketch(true); return; }
+    }
+    const blob = await encode('image/png');
+    const r = await skStore(blob);
+    r.blob = blob;
+    if (live) {
+      skWrite(`![${tk.alt}](${r.src})`, tk.start, tk.end);
+      skStored(r);
+    } else {
+      skInsertAt(r.src, sk.caret[0], sk.caret[1]);
+      skStored(r, t('skImgMoved'));
+    }
+    closeSketch(true);
+  } finally { sk.saving = false; }
 }
 function skWrite(text, start, end) {
   editor.focus();
@@ -231,12 +289,15 @@ async function skTakeDrawing() {
   if (!ticket || typeof ticket.png !== 'string' || !ticket.png.startsWith('data:image/png;base64,')) return;
   if (ticket.chapter && wbChapter(ticket.chapter) && wbCurrentId !== ticket.chapter) await openChapter(ticket.chapter);
   const same = (ticket.chapter || '') === (wbCurrentId || '');
-  const len = editor.value.length, clamp = v => Math.max(0, Math.min(len, Number.isInteger(v) ? v : len));
-  const start = same ? clamp(ticket.start) : editor.selectionStart, end = same ? Math.max(start, clamp(ticket.end)) : editor.selectionEnd;
   const bin = atob(ticket.png.slice(ticket.png.indexOf(',') + 1)), bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const url = await imageBlobToDataUrl(new Blob([bytes], { type: 'image/png' }));
-  skInsertAt(url, start, end);
+  const blob = new Blob([bytes], { type: 'image/png' });
+  const r = await skStore(blob);
+  r.blob = blob;
+  const len = editor.value.length, clamp = v => Math.max(0, Math.min(len, Number.isInteger(v) ? v : len));
+  const start = same ? clamp(ticket.start) : editor.selectionStart, end = same ? Math.max(start, clamp(ticket.end)) : editor.selectionEnd;
+  skInsertAt(r.src, start, end);
+  skStored(r);
 }
 
 /* ── ✎ on a picture in the preview ── */
