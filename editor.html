@@ -2437,6 +2437,8 @@ const I18N = {
       </ul>
       <h3>Unelte</h3>
       <p>Panoul flotant „Unelte” are trei grupe: Bază (selectare, text, creion, evidențiere), Forme (dreptunghi, elipsă, romb, linie) și Săgeți (săgeată, săgeată curbă, curbă spline, polilinie). Panourile se pot muta prin tragere; butonul ⤢ din bara de sus le pune la loc.</p>
+      <h3>Text</h3>
+      <p>Cu unealta Text, click pe un loc gol începe un text nou, iar click pe un text existent îl deschide pentru modificare. Cu unealta de selectare, dublu-click (sau dublă atingere) pe un text face același lucru; la un dreptunghi, dublu-click îi editează eticheta.</p>
       <h3>Curba (spline) și polilinia</h3>
       <p>Click pentru fiecare punct; <kbd>Enter</kbd> termină, <kbd>Escape</kbd> anulează, sau dublu-click pe ultimul punct. După ce ai desenat-o, tragi de puncte ca s-o remodelezi — panoul de selecție are un rând „Puncte” cu Colț / Șterge pentru fiecare vârf ales.</p>
       <h3>Panoul de selecție</h3>
@@ -2580,6 +2582,8 @@ const I18N = {
       </ul>
       <h3>Tools</h3>
       <p>The floating "Tools" panel has three groups: Basic (select, text, pencil, highlight), Shapes (rectangle, ellipse, rhombus, line) and Arrows (arrow, curved arrow, spline curve, polyline). Panels can be dragged around; the ⤢ button in the top bar puts them back.</p>
+      <h3>Text</h3>
+      <p>With the Text tool, a click on an empty spot starts new text and a click on existing text opens it for editing. With the select tool, double-click (or double-tap) a text to do the same; on a rectangle, double-click edits its label.</p>
       <h3>The spline curve and polyline</h3>
       <p>Click to place each point; <kbd>Enter</kbd> finishes, <kbd>Escape</kbd> cancels, or double-click the last point. Once drawn, drag its points any time to reshape it — the selection panel has a "Points" row with Corner / Remove for whichever vertex is picked.</p>
       <h3>The selection panel</h3>
@@ -6482,7 +6486,13 @@ function onDown(e){
   }
 
   if (state.tool === 'text'){
-    createTextLayer(p);
+    // a click on text that already exists edits it; anywhere else starts new text
+    const hit = hitLayer(p);
+    if (hit && hit.type === 'text'){
+      state.selection = [hit.id];
+      renderAll();
+      openTextEditor(hit);
+    } else createTextLayer(p);
     return;
   }
 
