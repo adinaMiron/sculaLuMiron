@@ -608,13 +608,18 @@ function liWithBlockId(text, opts) {
 
 /* The chain as the preview draws it: a chip per key word, a coloured glyph
    per arrow. The terms go through applyInline, so one written [[like this]]
-   is still a link and one written #like-this is still a tag. */
+   is still a link and one written #like-this is still a tag. An arrow
+   written "-[cumpără]>" becomes a line long enough for its words, which sit
+   above it. */
 function mdCausalHtml(cz, opts) {
   const html = cz.terms.map((term, i) => {
     const chip = `<span class="md-cause-term">${applyInline(term.raw, opts)}</span>`;
     if (i >= cz.arrows.length) return chip;
     const a = cz.arrows[i];
     const cls = 'md-cause-arrow ' + (a.sign < 0 ? 'md-cause-neg' : 'md-cause-pos') + (a.delay ? ' md-cause-delay' : '');
+    if (a.label) {
+      return chip + `<span class="${cls} md-cause-labeled"><span class="md-cause-label">${applyInline(a.label, opts)}</span><span class="md-cause-line"></span></span>`;
+    }
     return chip + `<span class="${cls}">${(a.delay ? '⋯' : '') + (a.sign < 0 ? '⊣' : '→')}</span>`;
   }).join('');
   return `<div class="md-causal">${html}</div>`;

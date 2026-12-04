@@ -117,9 +117,12 @@ const gv = {
    that makes a loop oscillate instead of just running away. `-->` reads the
    same as `->`, because that is what people type.
 
+   An arrow may carry a few words in brackets — "Cumpărători -[cumpără]>
+   1000 acțiuni" — which the preview writes above a longer arrow.
+
    The *whole line* has to be a chain, so an arrow inside a sentence is left
    alone and nothing here fires by accident. docs/FEATURES.md § M. */
-const CAUSAL_ARROW_RE = /\s*(-{1,2}|~)(&gt;|>|\|)\s*/;
+const CAUSAL_ARROW_RE = /\s*(-{1,2}|~)(?:\[([^\[\]\n]{1,64})\])?(&gt;|>|\|)\s*/;
 const CAUSAL_BULLET_RE = /^\s*(?:[-*+]\s+|\d+[.)]\s+)/;
 const CAUSAL_MAX_TERM = 64;     // a key word, not a sentence
 const CAUSAL_MAX_TERMS = 12;    // a chain, not a whole essay on one line
@@ -152,7 +155,7 @@ function parseCausalLine(text) {
   let m, last = 0;
   while ((m = re.exec(body)) !== null) {
     terms.push(causalTerm(body.slice(last, m.index)));
-    arrows.push({ sign: m[2] === '|' ? -1 : 1, delay: m[1] === '~' });
+    arrows.push({ sign: m[3] === '|' ? -1 : 1, delay: m[1] === '~', label: (m[2] || '').trim() });
     last = m.index + m[0].length;
     if (arrows.length > CAUSAL_MAX_TERMS) return null;
   }

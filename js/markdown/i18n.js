@@ -471,6 +471,10 @@ const I18N = {
       <ul>
         <li>În graf, comutatorul „⇄ Cauzalitate” desenează cuvintele-cheie și ce pe ce influențează, în loc de notițe și legături.</li>
         <li>Scrie relația pe un rând singur: <code>stres -&gt; insomnie -&gt; stres</code>. <code>-&gt;</code> înseamnă „mai mult duce la mai mult”, <code>-|</code> înseamnă „mai mult duce la mai puțin”, iar <code>~&gt;</code> / <code>~|</code> marchează un efect care vine mai târziu.</li>
+        <li>Săgeată cu text: <code>Cumpărători -[cumpără]&gt; 1000 acțiuni -[la prețul de]&gt; 102 RON</code>. În previzualizare, <code>-[text]&gt;</code> e o săgeată plină, destul de lungă pentru text, cu textul scris deasupra; <code>-&gt;</code> simplu arată la fel ca înainte.</li>
+        <li>Și celelalte săgeți primesc text: <code>-[text]|</code> are o bară la capăt („mai mult duce la mai puțin”), iar <code>~[text]&gt;</code> / <code>~[text]|</code> desenează o linie punctată pentru un efect care vine mai târziu.</li>
+        <li>Ca până acum, tot rândul trebuie să fie un lanț, așa că o săgeată în mijlocul unei propoziții rămâne neatinsă. Textul nu poate conține paranteze drepte și are cel mult 64 de caractere.</li>
+        <li>Diagrama cauzalității ignoră textul și citește săgeata ca înainte.</li>
         <li>Un lanț care se închide e o buclă: <b>R</b> dacă se amplifică singură (cerc vicios sau virtuos), <b>B</b> dacă se echilibrează. Buclele sunt listate în panou — treci cu mouse-ul peste una ca s-o vezi pe desen, apasă ca s-o fixezi.</li>
         <li>Un cuvânt poate fi scris și ca <code>[[Notiță]]</code> sau <code>#etichetă</code> — diagrama ia cuvântul, previzualizarea păstrează legătura.</li>
       </ul>
@@ -1028,6 +1032,10 @@ const I18N = {
       <ul>
         <li>Inside the graph, the "⇄ Causality" switch draws key words and what causes what, instead of notes and links.</li>
         <li>Write the relation on a line of its own: <code>stress -&gt; insomnia -&gt; stress</code>. <code>-&gt;</code> means "more of this, more of that", <code>-|</code> means "more of this, less of that", and <code>~&gt;</code> / <code>~|</code> mark an effect that arrives later.</li>
+        <li>Arrow with text: <code>Buyers -[buy]&gt; 1000 shares -[at a price of]&gt; 102 RON</code>. In the preview, <code>-[text]&gt;</code> is a solid arrow, long enough for the text, with the text written above it; a plain <code>-&gt;</code> looks the same as before.</li>
+        <li>The other arrow kinds take text too: <code>-[text]|</code> has a bar at the end ("more of this, less of that"), and <code>~[text]&gt;</code> / <code>~[text]|</code> draw a dashed line for an effect that comes later.</li>
+        <li>As before, the whole line has to be a chain, so an arrow in the middle of a sentence is left alone. The text can't contain square brackets and is limited to 64 characters.</li>
+        <li>The causality diagram ignores the text and reads the arrow as before.</li>
         <li>A chain that closes on itself is a loop: <b>R</b> if it amplifies itself (a vicious or virtuous circle), <b>B</b> if it balances itself. Loops are listed in the panel — rest on one to light it up on the canvas, click to pin it.</li>
         <li>A key word may also be written as <code>[[Note]]</code> or <code>#tag</code> — the diagram takes the word, the preview keeps the link.</li>
       </ul>

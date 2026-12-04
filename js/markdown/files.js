@@ -231,6 +231,13 @@ function exportHtml() {
     .md-cause-pos { color: #3F7A63; }
     .md-cause-neg { color: #A1421C; }
     .md-cause-delay { opacity: 0.75; }
+    .md-cause-labeled { display: inline-flex; flex-direction: column; font-family: inherit; font-weight: 400; line-height: 1.2; }
+    .md-cause-labeled::after { content: '\\00a0'; font-size: 0.8em; visibility: hidden; }
+    .md-cause-label { font-size: 0.8em; color: #555; text-align: center; white-space: nowrap; padding: 0 12px 2px 4px; }
+    .md-cause-line { position: relative; min-width: 2.5em; margin-right: 6px; border-top: 2px solid currentColor; }
+    .md-cause-line::after { content: ''; position: absolute; right: -7px; top: -6px; border-left: 8px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+    .md-cause-neg .md-cause-line::after { border: 0; right: -2px; width: 2px; height: 10px; background: currentColor; }
+    .md-cause-delay .md-cause-line { border-top-style: dashed; }
     .md-timeline { margin: 14px 0; padding: 12px 14px 6px; border: 1px solid #e2e2e2; border-radius: 8px; background: #fafafa; }
     .tl-svg { display: block; width: 100%; height: 98px; overflow: visible; }
     .tl-axis { stroke: #c9c9c9; stroke-width: 2; }
