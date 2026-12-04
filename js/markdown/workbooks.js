@@ -18,6 +18,7 @@ var wbBooted = false;        // var: applyUILang() reads it before this runs
 let wbBooks = [];            // [{ id, name, folder, created, updated, order }]
 let wbChapters = [];         // [{ id, workbookId, title, file, content, … }]
 let wbCurrentId = null;      // open chapter, or null for a loose file
+const WB_PAGE_TITLE = document.title;   // the tab title when no chapter is open
 let wbEditorDestination = 0; // distinguishes replaced loose drafts for dictation
 let wbDirty = false;
 let wbSaveTimer = 0;
@@ -1497,6 +1498,8 @@ function paintWorkbookCrumb() {
     crumb.hidden = true;
     crumb.textContent = '';
   }
+  // The tab says which chapter it holds, so several open tabs can be told apart.
+  document.title = ch ? ch.title : WB_PAGE_TITLE;
 }
 
 /* ── Workbook / chapter operations ── */

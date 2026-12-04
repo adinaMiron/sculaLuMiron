@@ -54,6 +54,8 @@ const I18N = {
     skImgBlocked:"Imaginea nu poate fi citită aici (fișier local sau alt site) — lipește-o în capitol și încearcă din nou.",
     skImgMoved:"Imaginea se mutase — desenul a fost inserat la cursor.",
     diagramBtn:"◇ Diagramă", diagramTip:"Desenează o schemă logică sau o hartă mentală",
+    dgXfX:"X", dgXfY:"Y", dgXfW:"L", dgXfH:"Î", dgXfXTip:"Poziție orizontală", dgXfYTip:"Poziție verticală",
+    dgXfWTip:"Lățime", dgXfHTip:"Înălțime", dgScaleDownTip:"Micșorează forma", dgScaleUpTip:"Mărește forma",
     dgTitleNew:"Diagramă nouă", dgTitleEdit:"Editează diagrama", dgKindFlow:"Schemă logică", dgKindMindmap:"Hartă mentală",
     dgToolSelect:"Selectează (V)", dgToolConnect:"Conector (A)", dgToolRect:"Dreptunghi (R)", dgToolRound:"Colțuri rotunjite",
     dgToolPill:"Început / sfârșit", dgToolEllipse:"Elipsă (E)", dgToolDiamond:"Decizie (D)", dgToolPara:"Intrare / ieșire", dgToolText:"Text liber (T)",
@@ -511,7 +513,7 @@ const I18N = {
       <h3>Durate din intervale orare</h3>
       <p>Un interval ca <code>9:21 - 9:34</code> sau <code>09:21-9:34</code> (cu sau fără spații în jurul lui „-”) primește în previzualizare durata lui, „⏱ 13 min”. La sfârșitul fiecărei secțiuni — înaintea titlului următor sau la capătul textului — apare „Timp total”, suma duratelor din secțiune. Un interval care trece de miezul nopții (<code>23:30-0:15</code>) se socotește corect; orele dintr-un <code>@date</code> nu intră în total.</p>
       <h3>Semnele ≥ și ≤</h3>
-      <p><code>&gt;=</code> și <code>&lt;=</code> apar în previzualizare ca <b>≥</b> și <b>≤</b>; în editor textul rămâne cum l-ai scris. În <code>\`cod\`</code>, în blocurile de cod și în adresele linkurilor rămân neschimbate.</p>
+      <p><code>&gt;=</code> și <code>&lt;=</code> apar în previzualizare și în diagrame ca <b>≥</b> și <b>≤</b>; în editor textul rămâne cum l-ai scris. În <code>\`cod\`</code>, în blocurile de cod și în adresele linkurilor rămân neschimbate.</p>
       <h3>Marcajul de loc ^@</h3>
       <p><code>^@Castelul Peleș</code>, <code>^@Strada Lipscani 12, București</code> sau <code>^@44.4268, 26.1025</code> — un nume, o adresă sau coordonate, scrise până la capătul rândului. După <code>|</code> poți adăuga o notă, iar un <code>#etichetă</code> încheie adresa și rămâne al rândului.</p>
       <p>Cât scrii un loc, sub el apare o fereastră mică: <kbd>Enter</kbd> (sau 🔎) caută propuneri, un clic pe una o arată pe hartă, iar <b>OK</b> îi scrie coordonatele după nume — <code>^@Castelul Peleș (45.35998, 25.54264)</code> — și locul rămâne legat de punctul acela de pe hartă. <kbd>↑</kbd><kbd>↓</kbd> și <kbd>Enter</kbd> aleg de la tastatură, <kbd>Esc</kbd> închide. Ca să alegi alt punct, șterge paranteza.</p>
@@ -538,10 +540,12 @@ const I18N = {
         <li>Schemă logică: <code>\`\`\`flow</code>, apoi rânduri ca <code>start: pill 40,40 160x60 | Început</code>, <code>pas: rect | Pas</code>, <code>start -> pas | da</code> (<code>-></code> săgeată, <code>--></code> punctată, <code>--</code> linie, <code>&lt;-></code> dublă).</li>
         <li>Hartă mentală: <code>\`\`\`mindmap</code>, apoi o listă indentată — <code>Idee</code>, <code>&nbsp;&nbsp;Ramura 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detaliu</code>. Așezarea e automată.</li>
         <li>În schemă: <kbd>V</kbd> selectează, <kbd>A</kbd> conector, <kbd>R</kbd> dreptunghi, <kbd>D</kbd> decizie, <kbd>E</kbd> elipsă, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> sau dublu-clic scrie eticheta; <kbd>Del</kbd> șterge.</li>
+        <li>Transformă forma selectată: trage-o ca s-o muți sau mut-o cu săgețile (<kbd>Shift</kbd>: câte 1 px); trage de un colț ca s-o scalezi (<kbd>Shift</kbd> păstrează proporțiile); câmpurile X, Y, L, Î o așază exact, iar ⊖ / ⊕ o micșorează sau o măresc din centru.</li>
         <li>În harta mentală: <kbd>Tab</kbd> copil, <kbd>Enter</kbd> frate, <kbd>F2</kbd> redenumește, săgețile mută selecția, <kbd>Del</kbd> șterge ramura.</li>
         <li>Punctele de conectare: selectează o formă sau un nod și trage din unul din cele 8 puncte; lăsat pe un punct, capătul rămâne prins acolo (<code>ask.e -> end.nw</code>), lăsat pe corp e automat. Capetele unei săgeți selectate se pot muta.</li>
         <li>Harta mentală e liberă: trage un nod și ramura lui vine cu el (<code>{140,-80 #C4643C}</code> în text); o culoare aleasă e doar a nodului; <code>↺ Aranjare automată</code> le readuce pe toate.</li>
         <li>Diagramă de secvență: <code>\`\`\`sequence</code>, apoi <code>participant Ana</code>, <code>Ana -> Bogdan | trimite</code>, <code>Bogdan --> Ana | răspunde</code> (punctată), <code>note Bogdan | text</code>. Pașii se numerotează singuri; trage un participant ca să-i schimbi locul, clic pe un mesaj ca să-l rescrii.</li>
+        <li>Un rând al unei forme scris ca lanț cauză-efect — <code>stres -&gt; insomnie</code>, <code>efort ~| oboseală</code>, <code>Cumpărători -[cumpără]&gt; acțiuni</code> — se desenează în formă, cu cuvintele-cheie și săgețile dintre ele, în toate diagramele.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> descarcă diagrama pe fond alb, din editor sau de pe desenul din previzualizare.</li>
         <li>Butonul ✏ Schiță deschide o foaie albă: stilou (<kbd>P</kbd>), marker (<kbd>H</kbd>), radieră (<kbd>E</kbd>), 6 culori, 3 grosimi, <kbd>Ctrl+Z</kbd>. Schița intră în capitol ca imagine. Pe orice imagine din previzualizare apare ✎: desenezi peste ea și „Actualizează nota” o înlocuiește.</li>
         <li>În ambele: <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> anulare și refacere în diagramă, rotița mărește, două degete fac zoom, <kbd>Esc</kbd> renunță.</li>
@@ -617,6 +621,8 @@ const I18N = {
     skImgBlocked:"This picture can't be read here (a local file or another site) — paste it into the chapter and try again.",
     skImgMoved:"The picture had moved — the drawing was inserted at the cursor.",
     diagramBtn:"◇ Diagram", diagramTip:"Draw a flowchart or a mind map",
+    dgXfX:"X", dgXfY:"Y", dgXfW:"W", dgXfH:"H", dgXfXTip:"Horizontal position", dgXfYTip:"Vertical position",
+    dgXfWTip:"Width", dgXfHTip:"Height", dgScaleDownTip:"Shrink the shape", dgScaleUpTip:"Enlarge the shape",
     dgTitleNew:"New diagram", dgTitleEdit:"Edit diagram", dgKindFlow:"Flowchart", dgKindMindmap:"Mind map",
     dgToolSelect:"Select (V)", dgToolConnect:"Connector (A)", dgToolRect:"Rectangle (R)", dgToolRound:"Rounded box",
     dgToolPill:"Start / end", dgToolEllipse:"Ellipse (E)", dgToolDiamond:"Decision (D)", dgToolPara:"Input / output", dgToolText:"Free text (T)",
@@ -1074,7 +1080,7 @@ const I18N = {
       <h3>Durations from time ranges</h3>
       <p>A range like <code>9:21 - 9:34</code> or <code>09:21-9:34</code> (spaces around "-" optional) shows its length in the preview, "⏱ 13 min". At the end of each section — before the next heading or at the end of the text — a "Total time" line adds up the section's durations. A range past midnight (<code>23:30-0:15</code>) counts correctly; the times inside an <code>@date</code> are not added.</p>
       <h3>The ≥ and ≤ signs</h3>
-      <p><code>&gt;=</code> and <code>&lt;=</code> show as <b>≥</b> and <b>≤</b> in the preview; the editor keeps the text as written. Inside <code>\`code\`</code>, code blocks and link addresses they stay unchanged.</p>
+      <p><code>&gt;=</code> and <code>&lt;=</code> show as <b>≥</b> and <b>≤</b> in the preview and in diagrams; the editor keeps the text as written. Inside <code>\`code\`</code>, code blocks and link addresses they stay unchanged.</p>
       <h3>The ^@ place marker</h3>
       <p><code>^@Peleș Castle</code>, <code>^@12 Lipscani Street, Bucharest</code> or <code>^@44.4268, 26.1025</code> — a name, an address or coordinates, written to the end of the line. What follows a <code>|</code> is a note, and a <code>#tag</code> ends the address and stays the line's.</p>
       <p>As you write a place, a small popup appears under it: <kbd>Enter</kbd> (or 🔎) looks for proposals, clicking one shows it on the map, and <b>OK</b> writes its coordinates after the name — <code>^@Peleș Castle (45.35998, 25.54264)</code> — so the place stays linked to that point on the map. <kbd>↑</kbd><kbd>↓</kbd> and <kbd>Enter</kbd> choose from the keyboard, <kbd>Esc</kbd> closes it. To choose another point, delete the brackets.</p>
@@ -1101,10 +1107,12 @@ const I18N = {
         <li>Flowchart: <code>\`\`\`flow</code>, then lines like <code>start: pill 40,40 160x60 | Start</code>, <code>step: rect | Step</code>, <code>start -> step | yes</code> (<code>-></code> arrow, <code>--></code> dashed, <code>--</code> line, <code>&lt;-></code> both ways).</li>
         <li>Mind map: <code>\`\`\`mindmap</code>, then an indented outline — <code>Idea</code>, <code>&nbsp;&nbsp;Branch 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detail</code>. The layout is automatic.</li>
         <li>In a flowchart: <kbd>V</kbd> select, <kbd>A</kbd> connector, <kbd>R</kbd> rectangle, <kbd>D</kbd> decision, <kbd>E</kbd> ellipse, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> or a double-click writes the label; <kbd>Del</kbd> deletes.</li>
+        <li>Transform the selected shape: drag it to move it or nudge it with the arrow keys (<kbd>Shift</kbd>: 1 px at a time); drag a corner to scale it (<kbd>Shift</kbd> keeps the proportions); the X, Y, W, H fields place it exactly, and ⊖ / ⊕ shrink or enlarge it about its centre.</li>
         <li>In a mind map: <kbd>Tab</kbd> child, <kbd>Enter</kbd> sibling, <kbd>F2</kbd> rename, the arrow keys move the selection, <kbd>Del</kbd> deletes the branch.</li>
         <li>Connection dots: select a shape or a node and drag from one of its 8 dots; dropped on a dot, the end stays pinned there (<code>ask.e -> end.nw</code>), dropped on the body it is automatic. The ends of a selected arrow can be moved.</li>
         <li>Mind maps are free: drag a node and its branch comes with it (<code>{140,-80 #C4643C}</code> in the text); a colour you pick belongs to that node only; <code>↺ Auto layout</code> puts everything back.</li>
         <li>Sequence diagram: <code>\`\`\`sequence</code>, then <code>participant Ana</code>, <code>Ana -> Bogdan | sends</code>, <code>Bogdan --> Ana | replies</code> (dashed), <code>note Bogdan | text</code>. Steps are numbered for you; drag a participant to move it, click a message to rewrite it.</li>
+        <li>A line of a shape written as a cause-and-effect chain — <code>stress -&gt; insomnia</code>, <code>effort ~| fatigue</code>, <code>Buyers -[buy]&gt; shares</code> — is drawn inside the shape, with its key words and the arrows between them, in every diagram.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> download the diagram on a white background, from the editor or from the drawing in the preview.</li>
         <li>The ✏ Sketch button opens a blank sheet: pen (<kbd>P</kbd>), highlighter (<kbd>H</kbd>), eraser (<kbd>E</kbd>), 6 colours, 3 thicknesses, <kbd>Ctrl+Z</kbd>. The sketch goes into the chapter as a picture. Every picture in the preview shows a ✎: draw over it and "Update note" replaces it.</li>
         <li>In both: <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> undo and redo inside the diagram, the wheel zooms, two fingers pinch-zoom, <kbd>Esc</kbd> cancels.</li>

@@ -1843,6 +1843,14 @@
     color: var(--text); background: var(--surface-2); border: 1px solid var(--border); }
   .img-draw-btn[hidden] { display: none; }
   .dg-resize { fill: var(--accent-2); stroke: var(--bg); stroke-width: 1; cursor: nwse-resize; }
+  .dg-resize[data-corner="ne"], .dg-resize[data-corner="sw"] { cursor: nesw-resize; }
+  .dg-xform { display: flex; align-items: center; gap: 4px; }
+  .dg-xform[hidden] { display: none; }
+  .dg-xform label { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--text-3); }
+  .dg-xform input {
+    width: 58px; font-family: var(--font-ui); font-size: 12px; padding: 3px 4px;
+    color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  }
   .dg-rubber { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
   #dg-label-input {
     position: absolute; z-index: 2; box-sizing: border-box; resize: none; padding: 2px 4px;
@@ -4716,6 +4724,14 @@ Use the toolbar above to insert formatting.
       <option value="--" data-i="dgEdgeLine">— Line</option>
       <option value="<->" data-i="dgEdgeBoth">↔ Both ways</option>
     </select>
+    <div class="dg-xform" id="dg-xform" hidden>
+      <label data-i-title="dgXfXTip"><span data-i="dgXfX">X</span><input type="number" step="10" data-xf="x" data-i-aria="dgXfXTip"></label>
+      <label data-i-title="dgXfYTip"><span data-i="dgXfY">Y</span><input type="number" step="10" data-xf="y" data-i-aria="dgXfYTip"></label>
+      <label data-i-title="dgXfWTip"><span data-i="dgXfW">W</span><input type="number" step="10" min="40" data-xf="w" data-i-aria="dgXfWTip"></label>
+      <label data-i-title="dgXfHTip"><span data-i="dgXfH">H</span><input type="number" step="10" min="24" data-xf="h" data-i-aria="dgXfHTip"></label>
+      <button type="button" class="dg-btn" id="dg-scale-down" data-i-title="dgScaleDownTip" data-i-aria="dgScaleDownTip">⊖</button>
+      <button type="button" class="dg-btn" id="dg-scale-up" data-i-title="dgScaleUpTip" data-i-aria="dgScaleUpTip">⊕</button>
+    </div>
     <button type="button" class="dg-btn" id="dg-delete" data-i="dgDelete">Delete (Del)</button>
     <button type="button" class="dg-btn" id="dg-undo" data-i-title="dgUndoTip" data-i-aria="dgUndoTip">↶</button>
     <button type="button" class="dg-btn" id="dg-redo" data-i-title="dgRedoTip" data-i-aria="dgRedoTip">↷</button>

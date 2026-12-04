@@ -195,6 +195,75 @@ function dgText(lines, cx, cy, lh, size, weight, cls) {
   const spans = lines.map((l, i) => `<tspan x="${dgF(cx)}" dy="${i ? lh : '0.35em'}">${dgEsc(l)}</tspan>`).join('');
   return `<text class="${cls}" x="${dgF(cx)}" y="${dgF(y0)}" text-anchor="middle" font-size="${size}"${weight ? ` font-weight="${weight}"` : ''} font-family="${DG_FAMILY}">${spans}</text>`;
 }
+// ">=" / "<=" are drawn as "≥" / "≤", as the preview shows them (markdown.js MD_GE_RE / MD_LE_RE);
+// "<=>", "<==", ">==", ">>=", "<<=", "->=" and "=>=" stay as written. The source text never changes.
+function dgSigns(s) { return String(s).replace(/(?<!<)<=(?![=>])/g, '≤').replace(/(?<![=<>-])>=(?!=)/g, '≥'); }
+
+/* A shape's label: plain words wrapped to maxW, or — for a line that is a whole cause-and-effect
+   chain ("stres -> insomnie -[duce la]> oboseală", graph.js parseCausalLine) — a chip per term and a
+   drawn arrow between them: green "->", red bar "-|", dashed "~", words written above "-[…]>".
+   Returns its size and draw(cx, cy[, chipColour]) → SVG. docs/FEATURES.md § U. */
+const DG_CAUSE_POS = '#6E9E8A', DG_CAUSE_NEG = '#C4643C';
+function dgRich(label, maxW, o) {
+  const lh = o.lh, font = o.font, AF = '11px ' + DG_FAMILY, GAP = 4;
+  const rows = [];
+  let row = null;
+  // An arrow and the term after it go to a row together, so no row ends on an arrow.
+  const put = (...its) => {
+    const gw = its.reduce((t, it) => t + it.w, 0) + GAP * (its.length - 1);
+    if (!row || (row.items.length && row.w + GAP + gw > maxW)) { row = { items: [], w: 0, h: 0 }; rows.push(row); }
+    its.forEach(it => { row.w += (row.items.length ? GAP : 0) + it.w; row.h = Math.max(row.h, it.h); row.items.push(it); });
+  };
+  String(label).split('\n').forEach(line => {
+    row = null;
+    const cz = typeof parseCausalLine === 'function' ? parseCausalLine(line) : null;
+    if (!cz) {
+      dgWrap(dgSigns(line), maxW, font).forEach(l => { row = null; put({ t: 'text', text: l, w: dgMeasure(l, font), h: lh }); });
+      return;
+    }
+    cz.terms.forEach((term, i) => {
+      const lines = dgWrap(dgSigns(term.label), Math.max(20, maxW - 44), font);
+      const chip = { t: 'term', lines, w: Math.max(0, ...lines.map(l => dgMeasure(l, font))) + 14, h: lines.length * lh + 4 };
+      const a = cz.arrows[i - 1];
+      if (!a) { put(chip); return; }
+      const words = a.label ? dgSigns(a.label) : '';
+      put(words ? { t: 'arrow', a, words, w: Math.max(30, dgMeasure(words, AF) + 16), h: lh + 14 } : { t: 'arrow', a, words, w: 26, h: lh }, chip);
+    });
+  });
+  const w = Math.max(0, ...rows.map(r => r.w)), h = rows.reduce((t, r) => t + r.h, 0) + 2 * Math.max(0, rows.length - 1);
+  function arrow(it, x, cy) {
+    const c = it.a.sign < 0 ? DG_CAUSE_NEG : DG_CAUSE_POS, x1 = x + 3, x2 = x + it.w - 3;
+    const dash = it.a.delay ? ' stroke-dasharray="4 3"' : '';
+    let out = `<g class="dg-cause-arrow">`;
+    if (it.a.sign < 0) out += `<path d="M${dgF(x1)} ${dgF(cy)}H${dgF(x2)}" stroke="${c}" stroke-width="2" fill="none"${dash}/><path d="M${dgF(x2)} ${dgF(cy - 5)}V${dgF(cy + 5)}" stroke="${c}" stroke-width="2"/>`;
+    else {
+      const hd = dgHead(x2, cy, x1, cy);
+      out += `<path d="M${dgF(x1)} ${dgF(cy)}H${dgF(hd.bx)}" stroke="${c}" stroke-width="2" fill="none"${dash}/><path d="${hd.d}" fill="${c}"/>`;
+    }
+    if (it.words) out += dgText([it.words], x + it.w / 2, cy - 9, 12, 11, '', 'dg-cause-words ' + o.cls);
+    return out + '</g>';
+  }
+  function draw(cx, cy, color) {
+    const fill = color || o.color || DG_DEFAULT;
+    let y = cy - h / 2, out = '';
+    rows.forEach(r => {
+      let x = cx - r.w / 2;
+      const rcy = y + r.h / 2;
+      r.items.forEach(it => {
+        const icx = x + it.w / 2;
+        if (it.t === 'text') out += dgText([it.text], icx, rcy, lh, o.size, o.weight, o.cls);
+        else if (it.t === 'term') {
+          out += `<rect class="dg-cause-term" x="${dgF(x)}" y="${dgF(rcy - it.h / 2)}" width="${dgF(it.w)}" height="${dgF(it.h)}" rx="${dgF(Math.min(9, it.h / 2))}" fill="${fill}" fill-opacity="0.22" stroke="${fill}" stroke-opacity="0.6"/>` +
+            dgText(it.lines, icx, rcy, lh, o.size, o.weight, o.cls);
+        } else out += arrow(it, x, it.words ? rcy + 5 : rcy);
+        x += it.w + GAP;
+      });
+      y += r.h + 2;
+    });
+    return out;
+  }
+  return { w, h, draw };
+}
 function dgBounds() {
   const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   b.add = (x, y, w, h) => { b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x + w); b.y1 = Math.max(b.y1, y + h); };
@@ -315,7 +384,7 @@ function dgFlowSvg(model, sel) {
     s += `<path class="dg-edge-line" d="${dgPathD(x1, y1, x2, y2, g.c1, g.c2)}" fill="none" stroke-width="2"${e.color ? ` stroke="${e.color}"` : ''}${e.op === '-->' ? ' stroke-dasharray="6 4"' : ''}/>`;
     heads.forEach(d => { s += `<path class="dg-edge-head" d="${d}"${colorAttr}/>`; });
     if (e.label) {
-      const text = e.label.replace(/\n/g, ' ');
+      const text = dgSigns(e.label.replace(/\n/g, ' '));
       const w = dgMeasure(text, '13px ' + DG_FAMILY) + 8;
       s += `<rect class="dg-edge-label-bg" x="${dgF(g.mx - w / 2)}" y="${dgF(g.my - 10)}" width="${dgF(w)}" height="20" rx="4"/>`;
       s += dgText([text], g.mx, g.my, 16, 13, '', 'dg-edge-label');
@@ -331,15 +400,16 @@ function dgFlowSvg(model, sel) {
   model.nodes.forEach(n => {
     const color = n.color || DG_DEFAULT;
     const isSel = sel && sel.type === 'node' && sel.id === n.id;
-    const lines = dgWrap(n.label, n.w - 16, DG_FONT);
+    const rich = dgRich(n.label, n.w - 16, { font: DG_FONT, lh: 18, size: 14, weight: '', cls: 'dg-label', color });
     let s = `<g class="dg-node${isSel ? ' dg-selected' : ''}" data-id="${dgEsc(n.id)}">` + dgShapeSvg(n, color) +
-      dgText(lines, n.x + n.w / 2, n.y + n.h / 2, 18, 14, '', 'dg-label') + '</g>';
+      rich.draw(n.x + n.w / 2, n.y + n.h / 2) + '</g>';
     parts.push(s);
     b.add(n.x, n.y, n.w, n.h);
     if (isSel) {
       over.push(dgOutline(n.x, n.y, n.w, n.h));
       over.push(dgPortDots(n, 'dg-port', 5));
-      over.push(`<rect class="dg-resize" x="${n.x + n.w - 5}" y="${n.y + n.h - 5}" width="10" height="10"/>`);
+      // One scale handle just outside each corner, clear of the corner dots.
+      ['nw', 'ne', 'sw', 'se'].forEach(c => over.push(`<rect class="dg-resize" data-corner="${c}" x="${c[1] === 'w' ? n.x - 11 : n.x + n.w + 1}" y="${c[0] === 'n' ? n.y - 11 : n.y + n.h + 1}" width="10" height="10"/>`));
     }
   });
   return { svg: parts.join('') + over.join(''), box: b.box(20) };
@@ -351,10 +421,10 @@ function dgLayoutMindmap(root) {
   const all = [];
   function make(node, depth, path, side, color, parent) {
     const font = depth === 0 ? '700 16px ' + DG_FAMILY : depth === 1 ? '600 14px ' + DG_FAMILY : DG_FONT;
-    const lines = dgWrap(node.label, 220, font);
-    const tw = Math.max(0, ...lines.map(l => dgMeasure(l, font)));
-    const L = { node, depth, path, side, color, parent, font, lines,
-      w: tw + (depth === 0 ? 32 : 24), h: (depth === 0 ? 44 : 34) + 18 * (lines.length - 1), x: 0, y: 0, kids: [] };
+    const lh = depth === 0 ? 20 : 18;
+    const rich = dgRich(node.label, 220, { font, lh, size: depth === 0 ? 16 : 14, weight: depth === 0 ? 700 : depth === 1 ? 600 : '', cls: 'dg-label' });
+    const L = { node, depth, path, side, color, parent, font, rich,
+      w: rich.w + (depth === 0 ? 32 : 24), h: rich.h + (depth === 0 ? 24 : 16), x: 0, y: 0, kids: [] };
     all.push(L);
     return L;
   }
@@ -431,7 +501,7 @@ function dgMindmapSvg(model, selPath) {
     const [rx, op, sw] = L.depth === 0 ? [dgF(L.h / 2), 0.35, 2] : L.depth === 1 ? [8, 0.22, 2] : [8, 0.08, 1.5];
     nodes.push(`<g class="dg-mm-node${isSel ? ' dg-selected' : ''}" data-path="${L.path}">` +
       `<rect x="${dgF(L.x)}" y="${dgF(L.y)}" width="${dgF(L.w)}" height="${dgF(L.h)}" rx="${rx}" fill="${L.eff}" fill-opacity="${op}" stroke="${L.eff}" stroke-width="${sw}"/>` +
-      dgText(L.lines, L.x + L.w / 2, cy, L.depth === 0 ? 20 : 18, L.depth === 0 ? 16 : 14, L.depth === 0 ? 700 : L.depth === 1 ? 600 : '', 'dg-label') + '</g>');
+      L.rich.draw(L.x + L.w / 2, cy, L.eff) + '</g>');
     if (isSel) over.unshift(dgOutline(L.x, L.y, L.w, L.h));
   });
   return { svg: edges.join('') + nodes.join('') + over.join(''), box: b.box(24), lay };
@@ -441,9 +511,14 @@ function dgMindmapSvg(model, selPath) {
 function dgSeqSvg(model, sel) {
   if (!model.parts.length) return { svg: '', box: null, lay: null };
   const LF = '13px ' + DG_FAMILY, PF = '600 14px ' + DG_FAMILY;
-  const flat = s => String(s || '').replace(/\n/g, ' ');
+  const flat = s => dgSigns(String(s || '').replace(/\n/g, ' '));
+  const PO = { font: PF, lh: 18, size: 14, weight: 600, cls: 'dg-label' };
   const idx = new Map(model.parts.map((p, i) => [p.id, i]));
-  const P = model.parts.map((p, i) => ({ id: p.id, label: flat(p.label), w: Math.max(100, dgMeasure(flat(p.label), PF) + 24), color: DG_COLORS[i % 6] }));
+  const P = model.parts.map((p, i) => {
+    const rich = dgRich(p.label || p.id, 360, Object.assign({ color: DG_COLORS[i % 6] }, PO));
+    return { id: p.id, label: flat(p.label), rich, w: Math.max(100, rich.w + 24), color: DG_COLORS[i % 6] };
+  });
+  const TOP = Math.max(36, ...P.map(p => p.rich.h + 18));   // the participants' row
   const need = P.map(() => 0);   // the widest label between i and i+1
   model.events.forEach(ev => {
     if (ev.type !== 'msg') return;
@@ -454,15 +529,15 @@ function dgSeqSvg(model, sel) {
   for (let i = 1; i < P.length; i++) P[i].cx = P[i - 1].cx + Math.max(160, (P[i - 1].w + P[i].w) / 2 + 40, need[i - 1]);
   P.forEach(p => { p.x = p.cx - p.w / 2; });
   const b = dgBounds(), parts = [], rows = [], over = [], labels = [];
-  let y = 36 + 30, num = 0;
+  let y = TOP + 30, num = 0;
   model.events.forEach((ev, i) => {
     const isSel = sel && sel.type === 'seq' && sel.i === i;
     if (ev.type === 'note') {
-      const p = P[idx.get(ev.who)], lines = dgWrap(ev.label, 180, LF);
-      const w = Math.max(40, ...lines.map(l => dgMeasure(l, LF))) + 16, h = lines.length * 18 + 16;
+      const p = P[idx.get(ev.who)], rich = dgRich(ev.label, 180, { font: LF, lh: 18, size: 13, weight: '', cls: 'dg-seq-note-text dg-label', color: '#D9A441' });
+      const w = Math.max(40, rich.w) + 16, h = rich.h + 16;
       const x = p.cx + 12, top = y + 6;
       rows.push(`<g class="dg-seq-note-g" data-i="${i}"><rect class="dg-seq-note" x="${dgF(x)}" y="${dgF(top)}" width="${dgF(w)}" height="${h}" rx="3" fill="#D9A441" fill-opacity="0.25" stroke="#D9A441" stroke-width="1.5"/>` +
-        dgText(lines, x + w / 2, top + h / 2, 18, 13, '', 'dg-seq-note-text dg-label') + '</g>');
+        rich.draw(x + w / 2, top + h / 2) + '</g>');
       b.add(x, top, w, h);
       labels[i] = { x, y: top, w: Math.max(w, 120), h };
       if (isSel) over.push(dgOutline(x, top, w, h));
@@ -508,11 +583,11 @@ function dgSeqSvg(model, sel) {
   });
   const bottom = y + 16;
   P.forEach(p => {
-    parts.push(`<line class="dg-seq-life" x1="${dgF(p.cx)}" y1="36" x2="${dgF(p.cx)}" y2="${dgF(bottom)}" stroke-width="1.5" stroke-dasharray="4 4"/>`);
+    parts.push(`<line class="dg-seq-life" x1="${dgF(p.cx)}" y1="${TOP}" x2="${dgF(p.cx)}" y2="${dgF(bottom)}" stroke-width="1.5" stroke-dasharray="4 4"/>`);
   });
   P.forEach(p => {
-    parts.push(`<g class="dg-seq-part" data-id="${dgEsc(p.id)}"><rect x="${dgF(p.x)}" y="0" width="${dgF(p.w)}" height="36" rx="6" fill="${p.color}" fill-opacity="0.22" stroke="${p.color}" stroke-width="2"/>` +
-      dgText([p.label], p.cx, 18, 18, 14, 600, 'dg-label') + '</g>');
+    parts.push(`<g class="dg-seq-part" data-id="${dgEsc(p.id)}"><rect x="${dgF(p.x)}" y="0" width="${dgF(p.w)}" height="${TOP}" rx="6" fill="${p.color}" fill-opacity="0.22" stroke="${p.color}" stroke-width="2"/>` +
+      p.rich.draw(p.cx, TOP / 2) + '</g>');
     b.add(p.x, 0, p.w, bottom);
   });
   return { svg: parts.join('') + rows.join('') + over.join(''), box: b.box(20), lay: { parts: P, labels } };
@@ -618,7 +693,7 @@ const dg = {
   open: false, mode: 'new', kind: 'flow', flow: null, mm: null, sel: null, tool: 'select',
   seq: null, zoom: 1, panX: 0, panY: 0, dirty: false, color: DG_DEFAULT,
   caret: [0, 0], edit: null, drag: null, pinch: null, pointers: new Map(),
-  label: null, box: null, lay: null, srcTimer: 0, srcLast: 0
+  label: null, box: null, lay: null, srcTimer: 0, srcLast: 0, nudge: null
 };
 let dgUndo = [], dgRedo = [];
 
@@ -751,11 +826,13 @@ function dgPush(before) {
   if (dgUndo.length > 100) dgUndo.shift();
   dgRedo = [];
   dg.dirty = true;
+  dg.nudge = null;
 }
 function dgRestore(from, to) {
   dgSourceFlush();
   if (!from.length) return;
   dgLabelEnd(false);
+  dg.nudge = null;
   to.push(dgCanon());
   const sel = dg.sel;
   dgLoad(dg.kind, from.pop());
@@ -801,6 +878,9 @@ function dgState() {
   ek.hidden = !(sel && sel.type === 'edge');
   if (!ek.hidden) ek.value = dg.flow.edges[sel.i].op;
   dgEl('dg-delete').disabled = !sel || (sel.type === 'mm' && sel.path === '');
+  const xn = dgSelNode();
+  dgEl('dg-xform').hidden = !xn;
+  if (xn) document.querySelectorAll('#dg-xform [data-xf]').forEach(inp => { if (document.activeElement !== inp) inp.value = Math.round(xn[inp.dataset.xf]); });
   dgEl('dg-undo').disabled = !dgUndo.length;
   dgEl('dg-redo').disabled = !dgRedo.length;
   if (dg.kind === 'mindmap') {
@@ -874,6 +954,45 @@ function dgDownloadModal(fmt) {
 function dgNode(id) { return dg.flow.nodes.find(n => n.id === id); }
 function dgNewId() { let k = 1; while (dgNode('n' + k)) k++; return 'n' + k; }
 const dgSnap = v => Math.round(v / 10) * 10;
+// A corner drag: the opposite corner stays put; Shift keeps the proportions.
+function dgResizeBox(s, corner, dx, dy, keep) {
+  const west = corner[1] === 'w', north = corner[0] === 'n';
+  let w = s.w + (west ? -dx : dx), h = s.h + (north ? -dy : dy);
+  if (keep) {
+    const k = Math.max(w / s.w, h / s.h, 40 / s.w, 24 / s.h);
+    w = Math.round(s.w * k); h = Math.round(s.h * k);
+  } else { w = Math.max(40, dgSnap(w)); h = Math.max(24, dgSnap(h)); }
+  return { x: west ? s.x + s.w - w : s.x, y: north ? s.y + s.h - h : s.y, w, h };
+}
+function dgSelNode() { return dg.kind === 'flow' && dg.sel && dg.sel.type === 'node' ? dgNode(dg.sel.id) : null; }
+// The bar's X / Y / W / H fields: one undo step per committed value.
+function dgXformSet(field, raw) {
+  const n = dgSelNode(), v = Math.round(+raw);
+  if (!n || raw === '' || !isFinite(v)) { dgState(); return; }
+  const val = field === 'w' ? Math.max(40, v) : field === 'h' ? Math.max(24, v) : v;
+  if (n[field] === val) { dgState(); return; }
+  dgPush(); n[field] = val; dgRender();
+}
+// Scale the selected shape about its centre.
+function dgScale(f) {
+  const n = dgSelNode();
+  if (!n) return;
+  const w = Math.max(40, Math.round(n.w * f)), h = Math.max(24, Math.round(n.h * f));
+  if (w === n.w && h === n.h) return;
+  dgPush();
+  n.x = Math.round(n.x + (n.w - w) / 2); n.y = Math.round(n.y + (n.h - h) / 2); n.w = w; n.h = h;
+  dgRender();
+}
+// Arrow keys move the selected shape 10 px (Shift: 1 px); a quick run of presses is one undo step.
+function dgNudge(key, step) {
+  const n = dgSelNode(), v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
+  if (!n || !v) return;
+  const now = Date.now(), run = dg.nudge && dg.nudge.id === n.id && now - dg.nudge.t < 1000;
+  if (!run) dgPush();
+  dg.nudge = { id: n.id, t: now };
+  n.x += v[0] * step; n.y += v[1] * step;
+  dgRender();
+}
 function dgPlace(shape, wx, wy) {
   dgPush();
   const [w, h] = DG_SIZES[shape];
@@ -1086,7 +1205,7 @@ function dgSourceFlush() {
 function dgHit(target) {
   const el = target && target.closest && target.closest('.dg-resize, .dg-edge-end, .dg-port, .dg-node, .dg-edge, .dg-mm-node');
   if (!el) return null;
-  if (el.classList.contains('dg-resize')) return { type: 'resize' };
+  if (el.classList.contains('dg-resize')) return { type: 'resize', corner: el.dataset.corner || 'se' };
   if (el.classList.contains('dg-edge-end')) return { type: 'end', end: el.dataset.end };
   if (el.classList.contains('dg-port')) return { type: 'port', port: el.dataset.port };
   if (el.classList.contains('dg-node')) return { type: 'node', id: el.dataset.id };
@@ -1197,7 +1316,7 @@ function dgPointerDown(e) {
   if (hit && hit.type === 'end' && dg.sel && dg.sel.type === 'edge') { dgEndStart(hit.end, e); return; }
   if (hit && hit.type === 'resize' && dg.sel && dg.sel.type === 'node') {
     const n = dgNode(dg.sel.id);
-    dg.drag = { type: 'resize', node: n, sx, sy, start: { w: n.w, h: n.h }, before: dgCanon(), moved: false };
+    dg.drag = { type: 'resize', corner: hit.corner, node: n, sx, sy, start: { x: n.x, y: n.y, w: n.w, h: n.h }, before: dgCanon(), moved: false };
     return;
   }
   if (hit && hit.type === 'node') {
@@ -1262,7 +1381,7 @@ function dgPointerMove(e) {
   if (!d.moved && Math.abs(e.clientX - d.sx) < 1 && Math.abs(e.clientY - d.sy) < 1) return;
   d.moved = true;
   if (d.type === 'move') { d.node.x = dgSnap(d.start.x + dx); d.node.y = dgSnap(d.start.y + dy); }
-  else { d.node.w = Math.max(40, dgSnap(d.start.w + dx)); d.node.h = Math.max(24, dgSnap(d.start.h + dy)); }
+  else Object.assign(d.node, dgResizeBox(d.start, d.corner, dx, dy, e.shiftKey));
   dgRender();
 }
 function dgPointerUp(e) {
@@ -1293,7 +1412,7 @@ function dgPointerUp(e) {
     return;
   }
   if ((d.type === 'move' || d.type === 'resize') && d.moved) {
-    const same = d.type === 'move' ? d.node.x === d.start.x && d.node.y === d.start.y : d.node.w === d.start.w && d.node.h === d.start.h;
+    const same = Object.keys(d.start).every(k => d.node[k] === d.start[k]);
     if (!same) { dgPush(d.before); dgState(); }
   }
 }
@@ -1356,6 +1475,7 @@ function dgKeyDown(e) {
   if (k === 'Delete' || k === 'Backspace') dgDelete();
   else if (k === 'F2' || (k === 'Enter' && dg.kind === 'flow')) { if (sel) dgLabelStart(false); }
   else if (dg.kind === 'sequence') done = false;
+  else if (dg.kind === 'flow' && /^Arrow/.test(k)) { if (dgSelNode()) dgNudge(k, e.shiftKey ? 1 : 10); else done = false; }
   else if (dg.kind === 'flow') {
     const tool = { v: 'select', a: 'connect', r: 'rect', d: 'diamond', e: 'ellipse', t: 'text' }[k.toLowerCase()];
     if (tool && !e.shiftKey) dgSetTool(tool); else done = false;
@@ -1394,6 +1514,12 @@ function dgInit() {
     const edge = dg.sel && dg.sel.type === 'edge' && dg.flow.edges[dg.sel.i];
     if (edge && edge.op !== e.target.value) { dgPush(); edge.op = e.target.value; dgRender(); }
   });
+  document.querySelectorAll('#dg-xform [data-xf]').forEach(inp => {
+    inp.addEventListener('change', () => dgXformSet(inp.dataset.xf, inp.value));
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); dgXformSet(inp.dataset.xf, inp.value); } });
+  });
+  dgEl('dg-scale-down').addEventListener('click', () => dgScale(1 / 1.1));
+  dgEl('dg-scale-up').addEventListener('click', () => dgScale(1.1));
   dgEl('dg-delete').addEventListener('click', back(dgDelete));
   dgEl('dg-undo').addEventListener('click', back(() => dgRestore(dgUndo, dgRedo)));
   dgEl('dg-redo').addEventListener('click', back(() => dgRestore(dgRedo, dgUndo)));
