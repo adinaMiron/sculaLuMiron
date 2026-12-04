@@ -1833,6 +1833,8 @@
     position: relative;
     overflow: auto;
   }
+  /* `%% margin: N`: the drawing carries its own space, and the frame hugs it. */
+  .md-diagram.md-diagram-fit { padding: 0; width: fit-content; max-width: 100%; box-sizing: border-box; margin-left: auto; margin-right: auto; }
   .dg-svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
   .dg-label, .dg-edge-label { fill: var(--text); }
   .dg-edge-line:not([stroke]) { stroke: var(--text-2); }
@@ -1899,8 +1901,8 @@
   .dg-resize[data-corner="ne"], .dg-resize[data-corner="sw"] { cursor: nesw-resize; }
   .dg-xform { display: flex; align-items: center; gap: 4px; }
   .dg-xform[hidden] { display: none; }
-  .dg-xform label { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--text-3); }
-  .dg-xform input {
+  .dg-xform label, .dg-margin { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--text-3); }
+  .dg-xform input, .dg-margin input {
     width: 58px; font-family: var(--font-ui); font-size: 12px; padding: 3px 4px;
     color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
   }
@@ -4795,6 +4797,7 @@ Use the toolbar above to insert formatting.
     <button type="button" class="dg-btn" id="dg-zoom-out" data-i-title="dgZoomOutTip" data-i-aria="dgZoomOutTip">−</button>
     <button type="button" class="dg-btn" id="dg-zoom-in" data-i-title="dgZoomInTip" data-i-aria="dgZoomInTip">+</button>
     <button type="button" class="dg-btn" id="dg-fit" data-i="dgFit">⤢ Fit</button>
+    <label class="dg-margin" data-i-title="dgMarginTip"><span data-i="dgMargin">Margin</span><input type="number" id="dg-margin" min="0" max="80" step="2" data-i-aria="dgMarginTip"></label>
     <button type="button" class="dg-btn" id="dg-source-btn" aria-pressed="false" data-i="dgSourceBtn">Source text</button>
     <button type="button" class="dg-btn" id="dg-dl-svg" data-i="dgDlSvg" data-i-title="dgDlSvgTip">⤓ SVG</button>
     <button type="button" class="dg-btn" id="dg-dl-png" data-i="dgDlPng" data-i-title="dgDlPngTip">⤓ PNG</button>

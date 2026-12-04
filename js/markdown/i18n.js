@@ -61,6 +61,7 @@ const I18N = {
     dgToolPill:"Început / sfârșit", dgToolEllipse:"Elipsă (E)", dgToolDiamond:"Decizie (D)", dgToolPara:"Intrare / ieșire", dgToolText:"Text liber (T)",
     dgAddChild:"+ Copil (Tab)", dgAddSibling:"+ Frate (Enter)", dgRename:"Redenumește (F2)", dgDelete:"Șterge (Del)",
     dgUndoTip:"Anulează (Ctrl+Z)", dgRedoTip:"Refă (Ctrl+Shift+Z)", dgZoomInTip:"Mărește", dgZoomOutTip:"Micșorează", dgFit:"⤢ Încadrează",
+    dgMargin:"Margine", dgMarginTip:"Spațiul dintre desen și chenarul din previzualizare, în px (gol: implicit)",
     dgSourceBtn:"Text sursă", dgEdgeArrow:"→ Săgeată", dgEdgeDashed:"⇢ Punctată", dgEdgeLine:"— Linie", dgEdgeBoth:"↔ Dublă",
     dgColorTip:"Culoare", dgCancel:"Renunță", dgInsert:"Inserează în notă", dgUpdate:"Actualizează nota",
     dgDiscardAsk:"Renunți la modificările din diagramă?", dgEdit:"✎ Editează", dgEditTip:"Deschide diagrama în editor (sau dublu-clic)",
@@ -552,6 +553,7 @@ const I18N = {
         <li>Diagramă de secvență: <code>\`\`\`sequence</code>, apoi <code>participant Ana</code>, <code>Ana -> Bogdan | trimite</code>, <code>Bogdan --> Ana | răspunde</code> (punctată), <code>note Bogdan | text</code>. Pașii se numerotează singuri; trage un participant ca să-i schimbi locul, clic pe un mesaj ca să-l rescrii.</li>
         <li>Un rând al unei forme scris ca lanț cauză-efect — <code>stres -&gt; insomnie</code>, <code>efort ~| oboseală</code>, <code>Cumpărători -[cumpără]&gt; acțiuni</code> — se desenează în formă, cu cuvintele-cheie și săgețile dintre ele, în toate diagramele.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> descarcă diagrama pe fond alb, din editor sau de pe desenul din previzualizare.</li>
+        <li><b>Margine</b> din bara editorului alege spațiul (în px) dintre desen și chenarul lui din previzualizare: un număr mic strânge chenarul pe desen și îl lasă mai mare. Se scrie în bloc ca <code>%% margin: 4</code>; câmpul gol revine la spațiul obișnuit.</li>
         <li>Butonul ✏ Schiță deschide o foaie albă: stilou (<kbd>P</kbd>), marker (<kbd>H</kbd>), radieră (<kbd>E</kbd>), 6 culori, 3 grosimi, <kbd>Ctrl+Z</kbd>. Schița intră în capitol ca imagine. Pe orice imagine din previzualizare apare ✎: desenezi peste ea și „Actualizează nota” o înlocuiește.</li>
         <li>În ambele: <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> anulare și refacere în diagramă, rotița mărește, două degete fac zoom, <kbd>Esc</kbd> renunță.</li>
       </ul>
@@ -635,6 +637,7 @@ const I18N = {
     dgToolPill:"Start / end", dgToolEllipse:"Ellipse (E)", dgToolDiamond:"Decision (D)", dgToolPara:"Input / output", dgToolText:"Free text (T)",
     dgAddChild:"+ Child (Tab)", dgAddSibling:"+ Sibling (Enter)", dgRename:"Rename (F2)", dgDelete:"Delete (Del)",
     dgUndoTip:"Undo (Ctrl+Z)", dgRedoTip:"Redo (Ctrl+Shift+Z)", dgZoomInTip:"Zoom in", dgZoomOutTip:"Zoom out", dgFit:"⤢ Fit",
+    dgMargin:"Margin", dgMarginTip:"Space between the drawing and its frame in the preview, in px (empty: default)",
     dgSourceBtn:"Source text", dgEdgeArrow:"→ Arrow", dgEdgeDashed:"⇢ Dashed", dgEdgeLine:"— Line", dgEdgeBoth:"↔ Both ways",
     dgColorTip:"Colour", dgCancel:"Cancel", dgInsert:"Insert into note", dgUpdate:"Update note",
     dgDiscardAsk:"Discard the changes to this diagram?", dgEdit:"✎ Edit", dgEditTip:"Open this diagram in the editor (or double-click)",
@@ -1126,6 +1129,7 @@ const I18N = {
         <li>Sequence diagram: <code>\`\`\`sequence</code>, then <code>participant Ana</code>, <code>Ana -> Bogdan | sends</code>, <code>Bogdan --> Ana | replies</code> (dashed), <code>note Bogdan | text</code>. Steps are numbered for you; drag a participant to move it, click a message to rewrite it.</li>
         <li>A line of a shape written as a cause-and-effect chain — <code>stress -&gt; insomnia</code>, <code>effort ~| fatigue</code>, <code>Buyers -[buy]&gt; shares</code> — is drawn inside the shape, with its key words and the arrows between them, in every diagram.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> download the diagram on a white background, from the editor or from the drawing in the preview.</li>
+        <li><b>Margin</b> in the editor's bar sets the space (in px) between the drawing and its frame in the preview: a small number pulls the frame in around the drawing and leaves it larger. It is written into the block as <code>%% margin: 4</code>; an empty field goes back to the usual space.</li>
         <li>The ✏ Sketch button opens a blank sheet: pen (<kbd>P</kbd>), highlighter (<kbd>H</kbd>), eraser (<kbd>E</kbd>), 6 colours, 3 thicknesses, <kbd>Ctrl+Z</kbd>. The sketch goes into the chapter as a picture. Every picture in the preview shows a ✎: draw over it and "Update note" replaces it.</li>
         <li>In both: <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> undo and redo inside the diagram, the wheel zooms, two fingers pinch-zoom, <kbd>Esc</kbd> cancels.</li>
       </ul>

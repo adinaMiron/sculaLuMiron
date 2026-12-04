@@ -279,6 +279,7 @@ function exportHtml() {
     pre { background: #f6f8fa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 14px 18px; overflow-x: auto; margin: 0 0 1em; }
     pre code { background: none; border: none; padding: 0; font-size: 0.9em; }
     .md-diagram { margin: 14px 0; padding: 12px; border: 1px solid #e2e2e2; border-radius: 8px; background: #fafafa; overflow: auto; }
+    .md-diagram.md-diagram-fit { padding: 0; width: fit-content; max-width: 100%; box-sizing: border-box; margin-left: auto; margin-right: auto; }
     .dg-svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
     .dg-label, .dg-edge-label { fill: #222; font-family: 'Trebuchet MS', sans-serif; }
     .dg-edge-line:not([stroke]) { stroke: #666; }

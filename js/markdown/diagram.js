@@ -165,9 +165,24 @@ function dgSerializeSequence(model) {
   (model.extra || []).forEach(l => out.push(l));
   return out.join('\n');
 }
+/* `%% margin: N` (any kind, written first) — the space in px between the drawing and the frame
+   around it in the preview, the HTML export and the downloads, in place of the default; the frame
+   then hugs the drawing. Absent = the default. docs/FEATURES.md § U. */
+const DG_MARGIN_RE = /^\s*%%\s*margin\s*:\s*(\d+)\s*$/i;
+const DG_MARGIN_MAX = 80;
+const DG_PAD = { flow: 20, mindmap: 24, sequence: 20 };   // the default space, inside the frame's 12px padding
 function dgParseKind(kind, text) {
-  return kind === 'mindmap' ? dgParseMindmap(text) : kind === 'sequence' ? dgParseSequence(text) : dgParseFlow(text);
+  let margin = null;
+  const body = String(text || '').split('\n').filter(l => {
+    const m = l.match(DG_MARGIN_RE);
+    if (m) margin = Math.min(DG_MARGIN_MAX, +m[1]);
+    return !m;
+  }).join('\n');
+  const model = kind === 'mindmap' ? dgParseMindmap(body) : kind === 'sequence' ? dgParseSequence(body) : dgParseFlow(body);
+  model.margin = margin;
+  return model;
 }
+function dgMarginLine(margin) { return margin == null ? '' : '%% margin: ' + margin; }
 
 /* ── Measuring and wrapping text (one cached canvas) ── */
 let dgCtx = null;
@@ -412,7 +427,7 @@ function dgFlowSvg(model, sel) {
       ['nw', 'ne', 'sw', 'se'].forEach(c => over.push(`<rect class="dg-resize" data-corner="${c}" x="${c[1] === 'w' ? n.x - 11 : n.x + n.w + 1}" y="${c[0] === 'n' ? n.y - 11 : n.y + n.h + 1}" width="10" height="10"/>`));
     }
   });
-  return { svg: parts.join('') + over.join(''), box: b.box(20) };
+  return { svg: parts.join('') + over.join(''), box: b.box(DG_PAD.flow) };
 }
 
 /* ── Mind map: automatic layout, free positions and drawing ── */
@@ -504,7 +519,7 @@ function dgMindmapSvg(model, selPath) {
       L.rich.draw(L.x + L.w / 2, cy, L.eff) + '</g>');
     if (isSel) over.unshift(dgOutline(L.x, L.y, L.w, L.h));
   });
-  return { svg: edges.join('') + nodes.join('') + over.join(''), box: b.box(24), lay };
+  return { svg: edges.join('') + nodes.join('') + over.join(''), box: b.box(DG_PAD.mindmap), lay };
 }
 
 /* ── Sequence: participants along the top, messages in order below ── */
@@ -590,7 +605,7 @@ function dgSeqSvg(model, sel) {
       p.rich.draw(p.cx, TOP / 2) + '</g>');
     b.add(p.x, 0, p.w, bottom);
   });
-  return { svg: parts.join('') + rows.join('') + over.join(''), box: b.box(20), lay: { parts: P, labels } };
+  return { svg: parts.join('') + rows.join('') + over.join(''), box: b.box(DG_PAD.sequence), lay: { parts: P, labels } };
 }
 function dgSeqNum(cx, cy, n) {
   return `<g class="dg-seq-num"><circle cx="${dgF(cx)}" cy="${dgF(cy)}" r="9" fill="#C1BB45"/>` +
@@ -599,9 +614,12 @@ function dgSeqNum(cx, cy, n) {
 
 // One drawing function per kind: → { svg, box, lay }.
 function dgSvgFor(kind, model, sel) {
-  if (kind === 'mindmap') return dgMindmapSvg(model, sel && sel.path);
-  if (kind === 'sequence') return dgSeqSvg(model, sel);
-  return dgFlowSvg(model, sel);
+  const r = kind === 'mindmap' ? dgMindmapSvg(model, sel && sel.path) : kind === 'sequence' ? dgSeqSvg(model, sel) : dgFlowSvg(model, sel);
+  if (r.box && model.margin != null) {   // `%% margin: N` in place of the default space
+    const d = (DG_PAD[kind] || DG_PAD.flow) - model.margin, b = r.box;
+    r.box = { x: b.x + d, y: b.y + d, w: b.w - 2 * d, h: b.h - 2 * d };
+  }
+  return r;
 }
 const DG_KIND_KEY = { flow: 'dgKindFlow', mindmap: 'dgKindMindmap', sequence: 'dgKindSequence' };
 
@@ -612,7 +630,7 @@ function renderDiagramBlock(lines, kind, lineIdx, opts) {
   const model = dgParseKind(kind, text);
   const r = dgSvgFor(kind, model);
   const aria = t(DG_KIND_KEY[kind] || 'dgKindFlow');
-  let html = `<figure class="md-diagram md-diagram-${kind}"${forExport ? '' : ` data-line="${lineIdx}"`}>`;
+  let html = `<figure class="md-diagram md-diagram-${kind}${model.margin != null ? ' md-diagram-fit' : ''}"${forExport ? '' : ` data-line="${lineIdx}"`}>`;
   html += r.box
     ? `<svg class="dg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${dgF(r.box.x)} ${dgF(r.box.y)} ${dgF(r.box.w)} ${dgF(r.box.h)}" width="${Math.ceil(r.box.w)}" height="${Math.ceil(r.box.h)}" role="img" aria-label="${dgEsc(aria)}">${r.svg}</svg>`
     : `<p class="dg-empty">${dgEsc(t('dgEmpty'))}</p>`;
@@ -691,14 +709,17 @@ function dgDownloadAt(line, fmt) {
 /* ── The modal ── */
 const dg = {
   open: false, mode: 'new', kind: 'flow', flow: null, mm: null, sel: null, tool: 'select',
-  seq: null, zoom: 1, panX: 0, panY: 0, dirty: false, color: DG_DEFAULT,
+  seq: null, margin: null, zoom: 1, panX: 0, panY: 0, dirty: false, color: DG_DEFAULT,
   caret: [0, 0], edit: null, drag: null, pinch: null, pointers: new Map(),
   label: null, box: null, lay: null, srcTimer: 0, srcLast: 0, nudge: null
 };
 let dgUndo = [], dgRedo = [];
 
 function dgIsOpen() { return dg.open; }
-function dgCanon() { return dg.kind === 'flow' ? dgSerializeFlow(dg.flow) : dg.kind === 'sequence' ? dgSerializeSequence(dg.seq) : dgSerializeMindmap(dg.mm); }
+function dgCanon() {
+  const body = dg.kind === 'flow' ? dgSerializeFlow(dg.flow) : dg.kind === 'sequence' ? dgSerializeSequence(dg.seq) : dgSerializeMindmap(dg.mm);
+  return [dgMarginLine(dg.margin), body].filter(Boolean).join('\n');
+}
 function dgSeed(kind) {
   if (kind === 'sequence') return ['participant Ana', 'participant Bogdan',
     'Ana -> Bogdan | ' + t('dgSeqSend'), 'Bogdan --> Ana | ' + t('dgSeqReply'),
@@ -716,10 +737,11 @@ function dgSeed(kind) {
   ].join('\n');
 }
 function dgLoad(kind, text) {
-  dg.kind = kind;
-  dg.flow = kind === 'flow' ? dgParseFlow(text) : null;
-  dg.mm = kind === 'mindmap' ? dgParseMindmap(text) : null;
-  dg.seq = kind === 'sequence' ? dgParseSequence(text) : null;
+  const model = dgParseKind(kind, text);
+  dg.kind = kind; dg.margin = model.margin;
+  dg.flow = kind === 'flow' ? model : null;
+  dg.mm = kind === 'mindmap' ? model : null;
+  dg.seq = kind === 'sequence' ? model : null;
 }
 
 // The ```flow / ```mindmap / ```sequence block around editor line `line` (or containing it),
@@ -881,6 +903,9 @@ function dgState() {
   const xn = dgSelNode();
   dgEl('dg-xform').hidden = !xn;
   if (xn) document.querySelectorAll('#dg-xform [data-xf]').forEach(inp => { if (document.activeElement !== inp) inp.value = Math.round(xn[inp.dataset.xf]); });
+  const mg = dgEl('dg-margin');
+  mg.placeholder = String((DG_PAD[dg.kind] || DG_PAD.flow) + 12);   // the default: the shape's space + the frame's padding
+  if (document.activeElement !== mg) mg.value = dg.margin == null ? '' : dg.margin;
   dgEl('dg-undo').disabled = !dgUndo.length;
   dgEl('dg-redo').disabled = !dgRedo.length;
   if (dg.kind === 'mindmap') {
@@ -972,6 +997,17 @@ function dgXformSet(field, raw) {
   const val = field === 'w' ? Math.max(40, v) : field === 'h' ? Math.max(24, v) : v;
   if (n[field] === val) { dgState(); return; }
   dgPush(); n[field] = val; dgRender();
+}
+// The bar's Margin field: the space around the drawing in the preview; empty = the default. One undo step.
+function dgMarginSet(raw) {
+  const v = String(raw).trim() === '' ? null : Math.round(+raw);
+  if (v !== null && !isFinite(v)) { dgState(); return; }
+  const val = v === null ? null : Math.max(0, Math.min(DG_MARGIN_MAX, v));
+  if (val === dg.margin) { dgState(); return; }
+  dgPush(); dg.margin = val;
+  const model = dg.flow || dg.mm || dg.seq;
+  if (model) model.margin = val;
+  dgRender();
 }
 // Scale the selected shape about its centre.
 function dgScale(f) {
@@ -1518,6 +1554,9 @@ function dgInit() {
     inp.addEventListener('change', () => dgXformSet(inp.dataset.xf, inp.value));
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); dgXformSet(inp.dataset.xf, inp.value); } });
   });
+  const mg = dgEl('dg-margin');
+  mg.addEventListener('change', () => dgMarginSet(mg.value));
+  mg.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); dgMarginSet(mg.value); } });
   dgEl('dg-scale-down').addEventListener('click', () => dgScale(1 / 1.1));
   dgEl('dg-scale-up').addEventListener('click', () => dgScale(1.1));
   dgEl('dg-delete').addEventListener('click', back(dgDelete));
