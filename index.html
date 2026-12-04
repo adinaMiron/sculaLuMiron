@@ -1864,7 +1864,7 @@
   .dg-title { font-weight: 700; color: var(--accent-2); margin-right: 6px; }
   .dg-seg { display: flex; gap: 2px; }
   .dg-seg[hidden], .dg-colors[hidden], #dg-edge-kind[hidden], .dg-btn[hidden] { display: none; }
-  .dg-seg button, .dg-btn, #dg-edge-kind {
+  .dg-seg button, .dg-btn, #dg-edge-kind, .dg-xform select {
     font-family: var(--font-ui); font-size: 12px; min-width: 28px; padding: 4px 8px;
     color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; cursor: pointer;
   }
@@ -1889,6 +1889,7 @@
   .dg-port-target.dg-port-hot { fill: var(--accent-2); }
   .dg-edge-end { fill: var(--bg); stroke: var(--accent-2); stroke-width: 2; cursor: move; }
   .dg-seq-part { cursor: ew-resize; }
+  .dg-seq-life-hit { cursor: crosshair; }
   .dg-seq-msg, .dg-seq-note-g { cursor: text; }
   /* The sketch modal (js/markdown/sketch.js) reuses the diagram bar */
   .sk-stage { flex: 1; position: relative; min-height: 0; background: var(--surface); touch-action: none; outline: none;
@@ -1901,7 +1902,7 @@
   .dg-resize { fill: var(--accent-2); stroke: var(--bg); stroke-width: 1; cursor: nwse-resize; }
   .dg-resize[data-corner="ne"], .dg-resize[data-corner="sw"] { cursor: nesw-resize; }
   .dg-xform { display: flex; align-items: center; gap: 4px; }
-  .dg-xform[hidden] { display: none; }
+  .dg-xform[hidden], .dg-xform [hidden] { display: none; }
   .dg-xform label, .dg-margin { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--text-3); }
   .dg-xform input, .dg-margin input {
     width: 58px; font-family: var(--font-ui); font-size: 12px; padding: 3px 4px;
@@ -4770,6 +4771,22 @@ Use the toolbar above to insert formatting.
       <button type="button" id="dg-mm-sibling" data-i="dgAddSibling">+ Sibling (Enter)</button>
       <button type="button" id="dg-mm-rename" data-i="dgRename">Rename (F2)</button>
       <button type="button" id="dg-mm-auto" data-i="dgAutoLayout">↺ Auto layout</button>
+    </div>
+    <div class="dg-seg" id="dg-seq-tools">
+      <button type="button" id="dg-seq-add-part" data-i="dgSeqAddPart">+ Participant</button>
+      <button type="button" id="dg-seq-add-msg" data-i="dgSeqAddMsg">+ Message</button>
+      <button type="button" id="dg-seq-add-note" data-i="dgSeqAddNote">+ Note</button>
+    </div>
+    <div class="dg-xform" id="dg-seq-edit" hidden>
+      <label><span id="dg-seq-from-t" data-i="dgSeqFrom">From</span><select id="dg-seq-from"></select></label>
+      <label id="dg-seq-to-l"><span data-i="dgSeqTo">To</span><select id="dg-seq-to"></select></label>
+      <select id="dg-seq-op" data-i-title="dgSeqOpTip" data-i-aria="dgSeqOpTip">
+        <option value="->" data-i="dgEdgeArrow">→ Arrow</option>
+        <option value="-->" data-i="dgEdgeDashed">⇢ Dashed</option>
+      </select>
+      <button type="button" class="dg-btn" id="dg-seq-flip" data-i-title="dgSeqFlipTip" data-i-aria="dgSeqFlipTip">⇄</button>
+      <button type="button" class="dg-btn" id="dg-seq-up" data-i-title="dgSeqUpTip" data-i-aria="dgSeqUpTip">↑</button>
+      <button type="button" class="dg-btn" id="dg-seq-down" data-i-title="dgSeqDownTip" data-i-aria="dgSeqDownTip">↓</button>
     </div>
     <div class="dg-colors" id="dg-colors">
       <button type="button" class="dg-swatch" data-color="#C1BB45" style="background:#C1BB45" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>

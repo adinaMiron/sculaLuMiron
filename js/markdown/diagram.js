@@ -543,7 +543,7 @@ function dgSeqSvg(model, sel) {
   P[0].cx = P[0].w / 2;
   for (let i = 1; i < P.length; i++) P[i].cx = P[i - 1].cx + Math.max(160, (P[i - 1].w + P[i].w) / 2 + 40, need[i - 1]);
   P.forEach(p => { p.x = p.cx - p.w / 2; });
-  const b = dgBounds(), parts = [], rows = [], over = [], labels = [];
+  const b = dgBounds(), parts = [], rows = [], over = [], labels = [], ys = [];
   let y = TOP + 30, num = 0;
   model.events.forEach((ev, i) => {
     const isSel = sel && sel.type === 'seq' && sel.i === i;
@@ -555,6 +555,7 @@ function dgSeqSvg(model, sel) {
         rich.draw(x + w / 2, top + h / 2) + '</g>');
       b.add(x, top, w, h);
       labels[i] = { x, y: top, w: Math.max(w, 120), h };
+      ys[i] = top + h / 2;
       if (isSel) over.push(dgOutline(x, top, w, h));
       y += h + 12;
       return;
@@ -575,6 +576,7 @@ function dgSeqSvg(model, sel) {
       }
       b.add(a.cx, ay - 10, 48 + tw, 44);
       labels[i] = { x: a.cx + 44, y: ay, w: Math.max(tw, 120), h: 24 };
+      ys[i] = ay + 12;
       s += dgSeqNum(a.cx, ay, num);
       if (isSel) over.push(dgOutline(a.cx, ay, 44 + tw, 24));
       y += 60;
@@ -590,6 +592,7 @@ function dgSeqSvg(model, sel) {
       }
       const lw = Math.max(tw, 120);
       labels[i] = { x: mx - lw / 2, y: ay - 28, w: lw, h: 24 };
+      ys[i] = ay;
       s += dgSeqNum(a.cx, ay, num);
       if (isSel) over.push(dgOutline(Math.min(a.cx, c.cx), ay - 28, Math.abs(c.cx - a.cx), 32));
       y += 44;
@@ -597,15 +600,19 @@ function dgSeqSvg(model, sel) {
     rows.push(s + '</g>');
   });
   const bottom = y + 16;
+  // In the modal (sel given, even null) a wide invisible line over each lifeline: drag from it to another to add a message.
+  const live = sel !== undefined;
   P.forEach(p => {
     parts.push(`<line class="dg-seq-life" x1="${dgF(p.cx)}" y1="${TOP}" x2="${dgF(p.cx)}" y2="${dgF(bottom)}" stroke-width="1.5" stroke-dasharray="4 4"/>`);
+    if (live) parts.push(`<line class="dg-seq-life-hit" data-id="${dgEsc(p.id)}" x1="${dgF(p.cx)}" y1="${TOP}" x2="${dgF(p.cx)}" y2="${dgF(bottom)}" stroke="transparent" stroke-width="16"/>`);
+    if (sel && sel.type === 'part' && sel.id === p.id) over.push(dgOutline(p.x, 0, p.w, TOP));
   });
   P.forEach(p => {
     parts.push(`<g class="dg-seq-part" data-id="${dgEsc(p.id)}"><rect x="${dgF(p.x)}" y="0" width="${dgF(p.w)}" height="${TOP}" rx="6" fill="${p.color}" fill-opacity="0.22" stroke="${p.color}" stroke-width="2"/>` +
       p.rich.draw(p.cx, TOP / 2) + '</g>');
     b.add(p.x, 0, p.w, bottom);
   });
-  return { svg: parts.join('') + rows.join('') + over.join(''), box: b.box(DG_PAD.sequence), lay: { parts: P, labels } };
+  return { svg: parts.join('') + rows.join('') + over.join(''), box: b.box(DG_PAD.sequence), lay: { parts: P, labels, ys, top: TOP } };
 }
 function dgSeqNum(cx, cy, n) {
   return `<g class="dg-seq-num"><circle cx="${dgF(cx)}" cy="${dgF(cy)}" r="9" fill="#C1BB45"/>` +
@@ -789,7 +796,7 @@ function openDiagram(opts) {
   dgUndo = []; dgRedo = []; dg.srcLast = 0;   // a new session's first typing burst is its own undo step
   if (dg.kind === 'mindmap' && dg.mm.root) dg.sel = { type: 'mm', path: '' };
   dgEl('diagram-modal').hidden = false;
-  dgSourceShow(dg.kind === 'sequence');   // a sequence is edited by typing: its source opens with it
+  dgSourceShow(dgSeqSourceFirst());
   dgEl('dg-label-input').hidden = true;
   dgEl('dg-title').setAttribute('data-i', dg.mode === 'new' ? 'dgTitleNew' : 'dgTitleEdit');
   dgEl('dg-apply').setAttribute('data-i', dg.mode === 'new' ? 'dgInsert' : 'dgUpdate');
@@ -868,6 +875,7 @@ function dgSelValid(sel) {
   if (sel.type === 'edge') return dg.flow && sel.i < dg.flow.edges.length;
   if (sel.type === 'mm') return !!(dg.mm && dgMmGet(sel.path));
   if (sel.type === 'seq') return !!(dg.seq && sel.i < dg.seq.events.length);
+  if (sel.type === 'part') return !!(dg.seq && dgSeqPart(sel.id));
   return false;
 }
 
@@ -891,7 +899,7 @@ function dgChrome() {
   dgEl('dg-colors').hidden = seq;
   dgEl('dg-color-auto').hidden = !mm;
   dgEl('dg-mm-tools').hidden = !mm;
-  dgEl('dg-delete').hidden = seq;
+  dgEl('dg-seq-tools').hidden = !seq;
   dgEl('dg-stage').classList.toggle('dg-placing', flow && DG_SHAPES.includes(dg.tool));
 }
 function dgState() {
@@ -908,6 +916,7 @@ function dgState() {
   if (document.activeElement !== mg) mg.value = dg.margin == null ? '' : dg.margin;
   dgEl('dg-undo').disabled = !dgUndo.length;
   dgEl('dg-redo').disabled = !dgRedo.length;
+  if (dg.kind === 'sequence') dgSeqState(sel); else dgEl('dg-seq-edit').hidden = true;
   if (dg.kind === 'mindmap') {
     // The swatches mark the selected node's own colour; none when it follows its branch.
     const n = sel && sel.type === 'mm' ? dgMmGet(sel.path) : null, own = n && n.color;
@@ -967,10 +976,12 @@ function dgSetKind(kind) {
   dgLoad(kind, dgSeed(kind));
   dg.sel = kind === 'mindmap' ? { type: 'mm', path: '' } : null;
   dg.tool = 'select'; dg.dirty = false; dgUndo = []; dgRedo = [];
-  if (kind === 'sequence') dgSourceShow(true);
+  if (dgSeqSourceFirst()) dgSourceShow(true);
   dgChrome(); dgRender(); dgFit();
   dgEl('dg-stage').focus();
 }
+// A sequence opens with its source beside it, except on a narrow screen where the source would cover the drawing.
+function dgSeqSourceFirst() { return dg.kind === 'sequence' && !(window.matchMedia && matchMedia('(max-width: 720px)').matches); }
 function dgSetTool(tool) { dg.tool = tool; dgChrome(); }
 // ⤓ in the modal: the current model; n is its place among blocks of its kind (a new one comes last).
 function dgDownloadModal(fmt) {
@@ -1068,6 +1079,16 @@ function dgDelete() {
     const parts = sel.path.split('.'), idx = +parts.pop(), parentPath = parts.join('.');
     dgMmGet(parentPath).children.splice(idx, 1);
     dg.sel = { type: 'mm', path: parentPath };
+  } else if (sel.type === 'seq') {
+    dgPush();
+    dg.seq.events.splice(sel.i, 1);
+    dg.sel = null;
+  } else if (sel.type === 'part') {
+    // A participant goes with every message and note it takes part in.
+    dgPush();
+    dg.seq.parts = dg.seq.parts.filter(p => p.id !== sel.id);
+    dg.seq.events = dg.seq.events.filter(ev => ev.from !== sel.id && ev.to !== sel.id && ev.who !== sel.id);
+    dg.sel = null;
   }
   dgRender();
 }
@@ -1160,6 +1181,10 @@ function dgLabelTarget() {
   if (sel.type === 'seq') {
     const ev = dg.seq.events[sel.i], r = dg.lay && dg.lay.labels[sel.i];
     return ev && r && { get: () => ev.label, set: v => { ev.label = v; }, x: r.x, y: r.y, w: r.w, h: r.h };
+  }
+  if (sel.type === 'part') {
+    const p = dgSeqPart(sel.id), L = p && dg.lay && dg.lay.parts.find(q => q.id === p.id);
+    return L && { get: () => p.label || p.id, set: v => dgSeqRename(p, v), x: L.x, y: 0, w: L.w, h: dg.lay.top };
   }
   const L = dg.lay && dg.lay.byPath.get(sel.path);
   return L && { get: () => L.node.label, set: v => { L.node.label = v; }, x: L.x, y: L.y, w: L.w, h: L.h };
@@ -1313,6 +1338,7 @@ function dgCancelDrag() {
   dg.drag = null;
   if (d.type === 'move' || d.type === 'resize') { Object.assign(d.node, d.start); dgRender(); }
   else if (d.type === 'rubber' || d.type === 'end') { d.line.remove(); dgTargets(null); }
+  else if (d.type === 'seqnew') d.line.remove();
   else if (d.type === 'mmmove') { (d.nodes || []).forEach(q => { q.node.x = q.ox; q.node.y = q.oy; }); dgRender(); }
   else if (d.type === 'seqmove') dgRender();
   else if (d.type === 'pan') { dg.panX = d.px; dg.panY = d.py; dgView(); }
@@ -1336,8 +1362,13 @@ function dgPointerDown(e) {
   const hit = dgHit(e.target), sx = e.clientX, sy = e.clientY;
   const pan = () => { dg.drag = { type: 'pan', sx, sy, px: dg.panX, py: dg.panY }; };
   if (dg.kind === 'sequence') {
-    const el = e.target.closest && e.target.closest('.dg-seq-part, .dg-seq-msg, .dg-seq-note-g');
-    if (!el) { pan(); return; }
+    const el = e.target.closest && e.target.closest('.dg-seq-part, .dg-seq-msg, .dg-seq-note-g, .dg-seq-life-hit');
+    if (!el) { if (dg.sel) { dg.sel = null; dgRender(); } pan(); return; }
+    if (el.classList.contains('dg-seq-life-hit')) {
+      const p = dg.lay.parts.find(q => q.id === el.dataset.id), w = dgToWorld(sx, sy);
+      dg.drag = { type: 'seqnew', from: p.id, sx, sy, wy: w.y, line: dgRubberLine({ x: p.cx, y: w.y }, e) };
+      return;
+    }
     dg.drag = el.classList.contains('dg-seq-part') ? { type: 'seqmove', id: el.dataset.id, el, sx, moved: false }
       : { type: 'seqclick', i: +el.dataset.i, sx, sy };
     return;
@@ -1399,6 +1430,7 @@ function dgPointerMove(e) {
     return;
   }
   if (d.type === 'seqclick') return;
+  if (d.type === 'seqnew') { d.line.setAttribute('x2', dgToWorld(e.clientX, e.clientY).x); return; }
   if (d.type === 'seqmove') {
     if (!d.moved && Math.abs(e.clientX - d.sx) < 3) return;
     d.moved = true;
@@ -1446,7 +1478,18 @@ function dgPointerUp(e) {
     dgPush(d.before); dgState();
     return;
   }
-  if (d.type === 'seqmove') { if (d.moved) dgSeqReorder(d.id, dgToWorld(e.clientX, e.clientY).x); else dgRender(); return; }
+  if (d.type === 'seqmove') {
+    if (d.moved) { dgSeqReorder(d.id, dgToWorld(e.clientX, e.clientY).x); return; }
+    dg.sel = { type: 'part', id: d.id }; dgRender(); dgLabelStart(false);
+    return;
+  }
+  if (d.type === 'seqnew') {
+    d.line.remove();
+    const to = dgSeqLifeAt(dgToWorld(e.clientX, e.clientY).x);
+    if (to && to !== d.from) { dgSeqDrawn(d.from, to, d.wy); return; }
+    if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 3) { dg.sel = { type: 'part', id: d.from }; dgRender(); }
+    return;
+  }
   if (d.type === 'seqclick') {
     if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) >= 3 || !dg.seq.events[d.i]) return;
     dg.sel = { type: 'seq', i: d.i }; dgRender(); dgLabelStart(false);
@@ -1479,6 +1522,129 @@ function dgSeqReorder(id, wx) {
   if (from >= 0 && to !== from) { dgPush(); const [p] = dg.seq.parts.splice(from, 1); dg.seq.parts.splice(to, 0, p); }
   dgRender();
 }
+
+/* ── Sequence edits: add participants / messages / notes, re-point and reorder them ── */
+const DG_SEQ_ID_RE = /^[\p{L}\p{N}_-]+$/u;
+function dgSeqPart(id) { return dg.seq.parts.find(p => p.id === id); }
+// The participant the next message or note starts from: the selected one, else the selected row's.
+function dgSeqAnchor() {
+  const sel = dg.sel, ev = sel && sel.type === 'seq' && dg.seq.events[sel.i];
+  if (sel && sel.type === 'part') return sel.id;
+  if (ev) return ev.type === 'note' ? ev.who : ev.from;
+  return dg.seq.parts.length ? dg.seq.parts[0].id : null;
+}
+// New rows go right after the selected one, else last.
+function dgSeqInsertAt() { return dg.sel && dg.sel.type === 'seq' ? dg.sel.i + 1 : dg.seq.events.length; }
+function dgSeqNewPart() {
+  let k = dg.seq.parts.length + 1;
+  while (dgSeqPart('P' + k)) k++;
+  return { id: 'P' + k, label: t('dgSeqNewPart', k) };
+}
+function dgSeqAddPart() {
+  dgLabelEnd(true);
+  dgPush();
+  const p = dgSeqNewPart(), sel = dg.sel;
+  const at = sel && sel.type === 'part' ? dg.seq.parts.findIndex(q => q.id === sel.id) + 1 : dg.seq.parts.length;
+  dg.seq.parts.splice(at, 0, p);
+  dg.sel = { type: 'part', id: p.id };
+  dgRender(); dgLabelStart(true);
+}
+function dgSeqAddEvent(ev, at) {
+  dg.seq.events.splice(at, 0, ev);
+  dg.sel = { type: 'seq', i: at };
+  dgRender(); dgLabelStart(true);
+}
+function dgSeqAddMsg() {
+  dgLabelEnd(true);
+  dgPush();
+  const parts = dg.seq.parts;
+  while (parts.length < 2) parts.push(dgSeqNewPart());
+  const from = dgSeqAnchor(), i = parts.findIndex(p => p.id === from);
+  const to = (parts[i + 1] || parts[i - 1]).id;
+  dgSeqAddEvent({ type: 'msg', from, to, op: '->', label: t('dgSeqNewMsg') }, dgSeqInsertAt());
+}
+function dgSeqAddNote() {
+  dgLabelEnd(true);
+  const who = dgSeqAnchor();
+  if (!who) return;
+  dgPush();
+  dgSeqAddEvent({ type: 'note', who, label: t('dgSeqNewNote') }, dgSeqInsertAt());
+}
+// A message drawn by dragging from one lifeline to another, placed among the rows by its height.
+function dgSeqDrawn(from, to, wy) {
+  const ys = (dg.lay && dg.lay.ys) || [];
+  const at = dg.seq.events.filter((_, i) => ys[i] < wy).length;
+  dgPush();
+  dgSeqAddEvent({ type: 'msg', from, to, op: '->', label: t('dgSeqNewMsg') }, at);
+}
+// The lifeline nearest world x, if the pointer is close enough to it.
+function dgSeqLifeAt(wx) {
+  let best = null, bd = Infinity;
+  ((dg.lay && dg.lay.parts) || []).forEach(p => { const d = Math.abs(p.cx - wx); if (d < bd) { bd = d; best = p; } });
+  return best && bd <= Math.max(60, best.w / 2) ? best.id : null;
+}
+// A participant's new name: a plain word becomes its id too (messages follow), so the text stays readable.
+function dgSeqRename(p, v) {
+  const name = String(v).trim();
+  if (DG_SEQ_ID_RE.test(name) && dgSeqId(name) && name !== p.id && !dgSeqPart(name)) {
+    const old = p.id;
+    dg.seq.events.forEach(ev => {
+      if (ev.from === old) ev.from = name;
+      if (ev.to === old) ev.to = name;
+      if (ev.who === old) ev.who = name;
+    });
+    p.id = name;
+    if (dg.sel && dg.sel.type === 'part' && dg.sel.id === old) dg.sel = { type: 'part', id: name };
+  }
+  p.label = name || p.id;
+}
+// The bar's From / To / arrow controls on the selected message (From only, as "On", for a note).
+function dgSeqSet(field, value) {
+  const ev = dg.sel && dg.sel.type === 'seq' && dg.seq.events[dg.sel.i];
+  if (!ev) return;
+  const key = ev.type === 'note' && field === 'from' ? 'who' : field;
+  if (ev[key] === value) return;
+  dgPush(); ev[key] = value; dgRender();
+}
+function dgSeqFlip() {
+  const ev = dg.sel && dg.sel.type === 'seq' && dg.seq.events[dg.sel.i];
+  if (!ev || ev.type !== 'msg' || ev.from === ev.to) return;
+  dgPush(); [ev.from, ev.to] = [ev.to, ev.from]; dgRender();
+}
+// ↑ / ↓ move the selected row; ← / → move the selected participant.
+function dgSeqMove(d) {
+  const sel = dg.sel;
+  if (!sel) return;
+  const list = sel.type === 'part' ? dg.seq.parts : dg.seq.events;
+  const i = sel.type === 'part' ? list.findIndex(p => p.id === sel.id) : sel.i, j = i + d;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  dgPush();
+  [list[i], list[j]] = [list[j], list[i]];
+  if (sel.type === 'seq') dg.sel = { type: 'seq', i: j };
+  dgRender();
+}
+function dgSeqState(sel) {
+  const ev = sel && sel.type === 'seq' && dg.seq.events[sel.i];
+  const box = dgEl('dg-seq-edit');
+  box.hidden = !ev;
+  dgEl('dg-seq-add-note').disabled = !dg.seq.parts.length;
+  if (!ev) return;
+  const note = ev.type === 'note', ft = dgEl('dg-seq-from-t');
+  ft.setAttribute('data-i', note ? 'dgSeqOn' : 'dgSeqFrom');
+  ft.textContent = t(ft.getAttribute('data-i'));
+  const opts = dg.seq.parts.map(p => `<option value="${dgEsc(p.id)}">${dgEsc(String(p.label || p.id).replace(/\n/g, ' '))}</option>`).join('');
+  [['dg-seq-from', note ? ev.who : ev.from], ['dg-seq-to', ev.to]].forEach(([id, v]) => {
+    const s = dgEl(id);
+    if (s.innerHTML !== opts) s.innerHTML = opts;
+    if (v != null) s.value = v;
+  });
+  dgEl('dg-seq-to-l').hidden = note;
+  dgEl('dg-seq-op').hidden = note;
+  dgEl('dg-seq-flip').hidden = note;
+  if (!note) dgEl('dg-seq-op').value = ev.op;
+  dgEl('dg-seq-up').disabled = sel.i === 0;
+  dgEl('dg-seq-down').disabled = sel.i === dg.seq.events.length - 1;
+}
 function dgDblClick(e) {
   const hit = dgHit(document.elementFromPoint(e.clientX, e.clientY));
   if (!hit || hit.type === 'resize' || hit.type === 'port' || hit.type === 'end') return;
@@ -1506,7 +1672,7 @@ function dgKeyDown(e) {
     e.preventDefault();
     if (dg.drag && dg.drag.type !== 'pan') dgCancelDrag();
     else if (dg.kind === 'flow' && dg.tool !== 'select') dgSetTool('select');
-    else if (dg.sel && dg.kind === 'flow') { dg.sel = null; dgRender(); }
+    else if (dg.sel && dg.kind !== 'mindmap') { dg.sel = null; dgRender(); }
     else closeDiagram(false);
     return;
   }
@@ -1514,8 +1680,12 @@ function dgKeyDown(e) {
   const k = e.key, sel = dg.sel;
   let done = true;
   if (k === 'Delete' || k === 'Backspace') dgDelete();
-  else if (k === 'F2' || (k === 'Enter' && dg.kind === 'flow')) { if (sel) dgLabelStart(false); }
-  else if (dg.kind === 'sequence') done = false;
+  else if (k === 'F2' || (k === 'Enter' && dg.kind !== 'mindmap')) { if (sel) dgLabelStart(false); }
+  else if (dg.kind === 'sequence') {
+    const d = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[k];
+    const fits = sel && (sel.type === 'part' ? /Left|Right/ : /Up|Down/).test(k);
+    if (d && fits) dgSeqMove(d); else done = false;
+  }
   else if (dg.kind === 'flow' && /^Arrow/.test(k)) { if (dgSelNode()) dgNudge(k, e.shiftKey ? 1 : 10); else done = false; }
   else if (dg.kind === 'flow') {
     const tool = { v: 'select', a: 'connect', r: 'rect', d: 'diamond', e: 'ellipse', t: 'text' }[k.toLowerCase()];
@@ -1548,6 +1718,15 @@ function dgInit() {
   dgEl('dg-mm-sibling').addEventListener('click', () => dgMmAdd(true));
   dgEl('dg-mm-rename').addEventListener('click', () => dgLabelStart(false));
   dgEl('dg-mm-auto').addEventListener('click', back(dgMmAutoLayout));
+  dgEl('dg-seq-add-part').addEventListener('click', dgSeqAddPart);
+  dgEl('dg-seq-add-msg').addEventListener('click', dgSeqAddMsg);
+  dgEl('dg-seq-add-note').addEventListener('click', dgSeqAddNote);
+  dgEl('dg-seq-from').addEventListener('change', back(e => dgSeqSet('from', e.target.value)));
+  dgEl('dg-seq-to').addEventListener('change', back(e => dgSeqSet('to', e.target.value)));
+  dgEl('dg-seq-op').addEventListener('change', back(e => dgSeqSet('op', e.target.value)));
+  dgEl('dg-seq-flip').addEventListener('click', back(dgSeqFlip));
+  dgEl('dg-seq-up').addEventListener('click', back(() => dgSeqMove(-1)));
+  dgEl('dg-seq-down').addEventListener('click', back(() => dgSeqMove(1)));
   dgEl('dg-color-auto').addEventListener('click', back(dgMmColorAuto));
   dgEl('dg-dl-svg').addEventListener('click', back(() => dgDownloadModal('svg')));
   dgEl('dg-dl-png').addEventListener('click', back(() => dgDownloadModal('png')));

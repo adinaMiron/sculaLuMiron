@@ -48,6 +48,8 @@ const I18N = {
     dgDlSvg:"⤓ SVG", dgDlPng:"⤓ PNG", dgDlSvgTip:"Descarcă diagrama ca SVG", dgDlPngTip:"Descarcă diagrama ca PNG",
     dgDlFailed:"Nu am putut descărca diagrama",
     dgSeqSend:"trimite factura", dgSeqReply:"confirmă primirea", dgSeqCheck:"verifică plata", dgSeqNote:"în 3 zile",
+    dgSeqAddPart:"+ Participant", dgSeqAddMsg:"+ Mesaj", dgSeqAddNote:"+ Notă", dgSeqNewPart:n=>`Participant ${n}`, dgSeqNewMsg:"mesaj nou", dgSeqNewNote:"notă",
+    dgSeqFrom:"De la", dgSeqTo:"Către", dgSeqOn:"La", dgSeqOpTip:"Tipul săgeții", dgSeqFlipTip:"Inversează sensul", dgSeqUpTip:"Mută mai sus (↑)", dgSeqDownTip:"Mută mai jos (↓)",
     sketchBtn:"✏ Schiță", sketchTip:"Desenează de mână o schiță în capitol", skTitleNew:"Schiță nouă", skTitleEdit:"Desenează pe imagine",
     skPen:"Stilou (P)", skHl:"Marker (H)", skEraser:"Radieră (E)", skThin:"Subțire", skMedium:"Mediu", skThick:"Gros",
     skAlt:"Schiță", skDrawOnTip:"Desenează pe această imagine",
@@ -550,7 +552,7 @@ const I18N = {
         <li>În harta mentală: <kbd>Tab</kbd> copil, <kbd>Enter</kbd> frate, <kbd>F2</kbd> redenumește, săgețile mută selecția, <kbd>Del</kbd> șterge ramura.</li>
         <li>Punctele de conectare: selectează o formă sau un nod și trage din unul din cele 8 puncte; lăsat pe un punct, capătul rămâne prins acolo (<code>ask.e -> end.nw</code>), lăsat pe corp e automat. Capetele unei săgeți selectate se pot muta.</li>
         <li>Harta mentală e liberă: trage un nod și ramura lui vine cu el (<code>{140,-80 #C4643C}</code> în text); o culoare aleasă e doar a nodului; <code>↺ Aranjare automată</code> le readuce pe toate.</li>
-        <li>Diagramă de secvență: <code>\`\`\`sequence</code>, apoi <code>participant Ana</code>, <code>Ana -> Bogdan | trimite</code>, <code>Bogdan --> Ana | răspunde</code> (punctată), <code>note Bogdan | text</code>. Pașii se numerotează singuri; trage un participant ca să-i schimbi locul, clic pe un mesaj ca să-l rescrii.</li>
+        <li>Diagramă de secvență: <code>\`\`\`sequence</code>, apoi <code>participant Ana</code>, <code>Ana -> Bogdan | trimite</code>, <code>Bogdan --> Ana | răspunde</code> (punctată), <code>note Bogdan | text</code>. Pașii se numerotează singuri. În editor: clic pe un participant, mesaj sau notă ca să-l rescrii; trage un participant ca să-i schimbi locul; trage de pe o linie de viață pe alta ca să adaugi un mesaj; <b>+ Participant</b>, <b>+ Mesaj</b>, <b>+ Notă</b> adaugă elemente; la un mesaj selectat alegi De la / Către, săgeata plină sau punctată, ⇄ sensul și ↑ ↓ ordinea; Del șterge.</li>
         <li>Un rând al unei forme scris ca lanț cauză-efect — <code>stres -&gt; insomnie</code>, <code>efort ~| oboseală</code>, <code>Cumpărători -[cumpără]&gt; acțiuni</code> — se desenează în formă, cu cuvintele-cheie și săgețile dintre ele, în toate diagramele.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> descarcă diagrama pe fond alb, din editor sau de pe desenul din previzualizare.</li>
         <li><b>Margine</b> din bara editorului alege spațiul (în px) dintre desen și chenarul lui din previzualizare: un număr mic strânge chenarul pe desen și îl lasă mai mare. Se scrie în bloc ca <code>%% margin: 4</code>; câmpul gol revine la spațiul obișnuit. În editor, chenarul punctat arată unde va fi chenarul din previzualizare.</li>
@@ -624,6 +626,8 @@ const I18N = {
     dgDlSvg:"⤓ SVG", dgDlPng:"⤓ PNG", dgDlSvgTip:"Download the diagram as SVG", dgDlPngTip:"Download the diagram as PNG",
     dgDlFailed:"Could not download the diagram",
     dgSeqSend:"sends the invoice", dgSeqReply:"confirms receipt", dgSeqCheck:"checks the payment", dgSeqNote:"within 3 days",
+    dgSeqAddPart:"+ Participant", dgSeqAddMsg:"+ Message", dgSeqAddNote:"+ Note", dgSeqNewPart:n=>`Participant ${n}`, dgSeqNewMsg:"new message", dgSeqNewNote:"note",
+    dgSeqFrom:"From", dgSeqTo:"To", dgSeqOn:"On", dgSeqOpTip:"Arrow style", dgSeqFlipTip:"Reverse direction", dgSeqUpTip:"Move up (↑)", dgSeqDownTip:"Move down (↓)",
     sketchBtn:"✏ Sketch", sketchTip:"Draw a freehand sketch into the chapter", skTitleNew:"New sketch", skTitleEdit:"Draw on picture",
     skPen:"Pen (P)", skHl:"Highlighter (H)", skEraser:"Eraser (E)", skThin:"Thin", skMedium:"Medium", skThick:"Thick",
     skAlt:"Sketch", skDrawOnTip:"Draw on this picture",
@@ -1126,7 +1130,7 @@ const I18N = {
         <li>In a mind map: <kbd>Tab</kbd> child, <kbd>Enter</kbd> sibling, <kbd>F2</kbd> rename, the arrow keys move the selection, <kbd>Del</kbd> deletes the branch.</li>
         <li>Connection dots: select a shape or a node and drag from one of its 8 dots; dropped on a dot, the end stays pinned there (<code>ask.e -> end.nw</code>), dropped on the body it is automatic. The ends of a selected arrow can be moved.</li>
         <li>Mind maps are free: drag a node and its branch comes with it (<code>{140,-80 #C4643C}</code> in the text); a colour you pick belongs to that node only; <code>↺ Auto layout</code> puts everything back.</li>
-        <li>Sequence diagram: <code>\`\`\`sequence</code>, then <code>participant Ana</code>, <code>Ana -> Bogdan | sends</code>, <code>Bogdan --> Ana | replies</code> (dashed), <code>note Bogdan | text</code>. Steps are numbered for you; drag a participant to move it, click a message to rewrite it.</li>
+        <li>Sequence diagram: <code>\`\`\`sequence</code>, then <code>participant Ana</code>, <code>Ana -> Bogdan | sends</code>, <code>Bogdan --> Ana | replies</code> (dashed), <code>note Bogdan | text</code>. Steps are numbered for you. In the editor: click a participant, message or note to rewrite it; drag a participant to move it; drag from one lifeline to another to add a message; <b>+ Participant</b>, <b>+ Message</b>, <b>+ Note</b> add elements; for a selected message pick From / To, a solid or dashed arrow, ⇄ the direction and ↑ ↓ the order; Del deletes.</li>
         <li>A line of a shape written as a cause-and-effect chain — <code>stress -&gt; insomnia</code>, <code>effort ~| fatigue</code>, <code>Buyers -[buy]&gt; shares</code> — is drawn inside the shape, with its key words and the arrows between them, in every diagram.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> download the diagram on a white background, from the editor or from the drawing in the preview.</li>
         <li><b>Margin</b> in the editor's bar sets the space (in px) between the drawing and its frame in the preview: a small number pulls the frame in around the drawing and leaves it larger. It is written into the block as <code>%% margin: 4</code>; an empty field goes back to the usual space. In the editor, the dashed outline shows where the preview's frame will be.</li>
