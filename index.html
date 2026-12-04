@@ -222,10 +222,14 @@
     border-radius: 6px;
     background: var(--surface);
   }
-  .tb-color-control { position: relative; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
-  .tb-color-control input[type="color"] { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 3px; background: transparent; cursor: pointer; }
-  .tb-color-codes { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-  .tb-color-codes .tb-btn { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; }
+  .tb-color-control { display: inline-flex; align-items: center; gap: 4px; }
+  .tb-color-swatch { width: 20px; height: 20px; border-radius: 3px; border: 1px solid var(--border); }
+  /* the wrapper around the browser's palette: copyable codes over the picker */
+  .tb-color-pop { position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+  .tb-color-pop[hidden] { display: none; }
+  .tb-color-pop .colorCodes { display: flex; gap: 4px; }
+  .tb-color-pop .colorCodes .tb-btn { flex: 1; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; }
+  .tb-color-pop input[type="color"] { width: 100%; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: transparent; cursor: pointer; }
 
   /* ── Main workspace ── */
   .workspace {
@@ -1535,7 +1539,7 @@
     }
     .toolbar, .toolbar-groups { gap: 4px; }
     .tb-color-control { padding-top: 0; padding-bottom: 0; }
-    .tb-color-control input[type="color"] { width: 44px; height: 44px; flex-shrink: 0; }
+    .tb-color-pop input[type="color"] { height: 44px; }
     .toolbar-filters { padding-top: 0; padding-bottom: 0; }
   }
 
@@ -4254,13 +4258,17 @@
     <option value="28">28px</option>
     <option value="30">30px</option>
   </select>
-  <label class="tb-btn tb-color-control" data-tbg="format" title="Text color" data-i-title="textColorTip">A <input type="color" aria-label="Text color" value="#c1bb45" onchange="applyTextColor(this.value)"></label>
-  <label class="tb-btn tb-color-control" data-tbg="format" title="Highlight color" data-i-title="highlightColorTip">▰ <input type="color" aria-label="Highlight color" value="#f4d35e" onchange="applyHighlightColor(this.value)"></label>
+  <button type="button" class="tb-btn tb-color-control" id="tb-text-color" data-tbg="format" title="Text color" data-i-title="textColorTip" aria-haspopup="dialog" aria-expanded="false">A <span class="tb-color-swatch"></span></button>
+  <div class="tb-color-pop" data-tbg="format" role="dialog" aria-label="Text color" data-i-aria="textColorTip" hidden>
+    <div class="colorCodes"><button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button><button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button></div>
+    <input type="color" aria-label="Text color" value="#c1bb45" onchange="applyTextColor(this.value)">
+  </div>
+  <button type="button" class="tb-btn tb-color-control" id="tb-highlight-color" data-tbg="format" title="Highlight color" data-i-title="highlightColorTip" aria-haspopup="dialog" aria-expanded="false">▰ <span class="tb-color-swatch"></span></button>
+  <div class="tb-color-pop" data-tbg="format" role="dialog" aria-label="Highlight color" data-i-aria="highlightColorTip" hidden>
+    <div class="colorCodes"><button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button><button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button></div>
+    <input type="color" aria-label="Highlight color" value="#f4d35e" onchange="applyHighlightColor(this.value)">
+  </div>
   <button class="tb-btn" data-tbg="format" onclick="applyColorAndHighlight()" data-i-title="colorHighlightTip" title="Text color + highlight">A▰</button>
-  <span class="tb-color-codes" id="tb-color-codes" data-tbg="format">
-    <button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button>
-    <button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button>
-  </span>
 
   <button class="tb-btn" data-tbg="format" onclick="wrapSelection('**','**')" data-i-title="boldTip" title="Bold"><b>B</b></button>
   <button class="tb-btn" data-tbg="format" onclick="wrapSelection('*','*')" data-i-title="italicTip" title="Italic"><i>I</i></button>

@@ -75,5 +75,64 @@ window.ScuLaColorCodes = (function () {
     });
   }
 
-  return { paint, bind, toHex };
+  // A panel around the browser's own palette. A click on `control` opens the
+  // panel (the #HEX / HSL copy buttons over the colour input) and the palette
+  // together; a second click with nothing else pressed in between closes both
+  // and applies the colour shown, which the native picker never does for an
+  // unchanged colour. A .tb-color-swatch inside `control` shows the colour.
+  function wrap(control, pop, report) {
+    const input = pop.querySelector('input[type="color"]');
+    const box = pop.querySelector('.colorCodes');
+    const swatch = control.querySelector('.tb-color-swatch');
+    let armed = false;
+    const show = () => {
+      paint(box, input.value);
+      if (swatch) swatch.style.background = input.value;
+    };
+    const setOpen = open => {
+      pop.hidden = !open;
+      armed = open;
+      control.setAttribute('aria-expanded', String(open));
+    };
+    function place() {
+      const r = control.getBoundingClientRect(), w = pop.offsetWidth;
+      pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - w - 4)) + 'px';
+      pop.style.top = (r.bottom + 4) + 'px';
+    }
+    ['input', 'change'].forEach(type => input.addEventListener(type, show));
+    bind(box, report);
+    show();
+
+    control.addEventListener('click', () => {
+      if (armed) {
+        setOpen(false);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
+      setOpen(true);
+      place();
+      try { input.showPicker(); } catch (e) { /* no showPicker: the input is right there */ }
+    });
+    // Pressing or focusing anything but the control makes its next click a
+    // first one; only a press outside closes the panel, since applying a
+    // colour focuses the page's editor and the codes must stay to be copied.
+    const elsewhere = e => !pop.hidden && !control.contains(e.target);
+    document.addEventListener('pointerdown', e => {
+      if (!elsewhere(e)) return;
+      armed = false;
+      if (!pop.contains(e.target)) setOpen(false);
+    }, true);
+    document.addEventListener('focusin', e => {
+      if (elsewhere(e) && !pop.contains(e.target)) armed = false;
+    }, true);
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || pop.hidden) return;
+      setOpen(false);
+      control.focus();
+    });
+    window.addEventListener('resize', () => setOpen(false));
+  }
+
+  return { paint, bind, toHex, wrap };
 })();
