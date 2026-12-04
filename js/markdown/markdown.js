@@ -1039,7 +1039,11 @@ function applyInline(text, opts) {
    finished inline HTML, on text between tags only, so a time inside a link
    address, `inline code` or an "@date" chip is left alone. While
    parseMarkdown() runs, each length is added to mdDurSink for the section
-   total. */
+   total. The same pass shows ">=" / "<=" as "≥" / "≤" (the text is already
+   escaped, so they are "&gt;=" / "&lt;="); "<=>", "<==", ">==", ">>=" and
+   "<<=" are left as written. */
+const MD_LE_RE = /(?<!&lt;)&lt;=(?!=|&gt;)/g;
+const MD_GE_RE = /(?<![=-]|&gt;|&lt;)&gt;=(?!=)/g;
 let mdDurSink = null;
 function mdDurText(min) {
   const h = Math.floor(min / 60), m = min % 60;
@@ -1055,7 +1059,7 @@ function renderTimeRanges(html) {
       return part;
     }
     if (skip) return part;
-    return part.replace(TIME_RANGE_RE, (m, lead, h1, m1, h2, m2) => {
+    return part.replace(MD_LE_RE, '≤').replace(MD_GE_RE, '≥').replace(TIME_RANGE_RE, (m, lead, h1, m1, h2, m2) => {
       let min = (+h2 * 60 + +m2) - (+h1 * 60 + +m1);
       if (min < 0) min += 24 * 60;
       if (mdDurSink) { mdDurSink.min += min; mdDurSink.n++; }
