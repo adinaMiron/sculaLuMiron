@@ -147,6 +147,9 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyS') { e.preventDefault(); syncNow(); return; }
   if ((e.ctrlKey||e.metaKey) && e.shiftKey && !e.altKey && e.code === 'KeyS') { e.preventDefault(); exportMarkdown(); return; }
   if ((e.ctrlKey||e.metaKey) && e.key === 's') { e.preventDefault(); saveToWorkbook(); }
+  // Ctrl+Shift+B → text-palette colour + bold (left hand only). e.code, and
+  // a return, so Caps Lock (e.key 'b') cannot also run plain bold below.
+  if ((e.ctrlKey||e.metaKey) && e.shiftKey && !e.altKey && e.code === 'KeyB') { e.preventDefault(); applyColorAndBold(); return; }
   if ((e.ctrlKey||e.metaKey) && e.key === 'b') { e.preventDefault(); wrapSelection('**','**'); }
   if ((e.ctrlKey||e.metaKey) && e.key === 'i') { e.preventDefault(); wrapSelection('*','*'); }
   if ((e.ctrlKey||e.metaKey) && e.key === 'k') { e.preventDefault(); openLinkModal(); }

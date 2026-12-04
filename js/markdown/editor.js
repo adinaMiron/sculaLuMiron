@@ -296,7 +296,8 @@ function wrapSelection(before, after) {
 // Bold (k = 2) and italic (k = 1) toggle on the "*" runs around the selected
 // text: inside the selection, right next to it, or outside the color/size
 // spans that enclose it, so styles combine in any order without "****".
-function toggleEmphasis(k) {
+// With onlyAdd, text that already has the style is left as it is.
+function toggleEmphasis(k, onlyAdd) {
   const val = editor.value;
   const start = editor.selectionStart, end = editor.selectionEnd;
   let s = start, e = end;
@@ -316,6 +317,7 @@ function toggleEmphasis(k) {
   const stars = str => (str.match(/\*/g) || []).length;
   const n = Math.min(stars(left), stars(right));
   const on = k === 2 ? n >= 2 : n % 2 === 1;
+  if (on && onlyAdd) return true;
   if (on) {
     // Drop the k stars nearest the text on each side.
     for (let i = 0; i < k; i++) {
@@ -348,18 +350,26 @@ function applyInlineColor(property, color) {
   applyInlineStyle(property, color);
 }
 
-function applyColorAndHighlight() {
+// Toolbar "A B" button and Ctrl+Shift+B: the text-color palette's current
+// colour plus bold, as one undo step. Bold is only added, never toggled off,
+// so pressing it again on the same text just updates the colour.
+function applyColorAndBold() {
   const c = document.querySelector('input[aria-label="Text color"]');
-  const h = document.querySelector('input[aria-label="Highlight color"]');
-  if (!c || !h || !/^#[0-9a-f]{6}$/i.test(c.value) || !/^#[0-9a-f]{6}$/i.test(h.value)) return;
-  applyInlineStyle([['color', c.value], ['background-color', h.value]]);
+  if (!c || !/^#[0-9a-f]{6}$/i.test(c.value)) return;
+  const steps = undoStack.length;
+  applyInlineStyle('color', c.value);
+  toggleEmphasis(2, true);
+  if (undoStack.length === steps + 2) undoStack.pop();
 }
 
 // Each colour button opens a panel around the browser's palette that lists
-// the #HEX and HSL codes, one click to copy.
+// the #HEX and HSL codes, one click to copy. Skipped when the markup is not
+// there (a cached older index.html), so it cannot stop the rest of this file.
 ['tb-text-color', 'tb-highlight-color'].forEach(id => {
   const control = document.getElementById(id);
-  ScuLaColorCodes.wrap(control, control.nextElementSibling,
+  const pop = control && control.nextElementSibling;
+  if (!pop || !pop.classList.contains('tb-color-pop') || !window.ScuLaColorCodes) return;
+  ScuLaColorCodes.wrap(control, pop,
     (copied, code) => ScuLaFolder.toast(t(copied ? 'colorCopied' : 'colorCopyFailed', code)));
 });
 

@@ -101,9 +101,14 @@
   #colorTools{ display:flex; flex-direction:column; gap:0.286rem; margin-top:0.429rem; width:100%; }
   #colorTools .ctRow{ display:flex; align-items:center; gap:0.286rem; flex-wrap:wrap; }
   #colorTools .ctLab{ font-size:0.786rem; color:var(--text-2); }
-  .colorCodes{ display:flex; flex-wrap:wrap; gap:0.286rem; }
+  /* the wrapper around the browser's palette: copyable codes over the picker */
+  .colorPop{ position:fixed; z-index:40; display:flex; flex-direction:column; gap:0.429rem; min-width:12rem; padding:0.571rem;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .colorPop[hidden]{ display:none; }
+  .colorCodes{ display:flex; gap:0.286rem; }
   .colorCodes[hidden]{ display:none; }
-  .colorCodes button.action{ font-family:'Noto Mono', ui-monospace, monospace; font-size:0.786rem; padding-left:0.357rem; padding-right:0.357rem; }
+  .colorCodes button.action{ flex:1; justify-content:center; font-family:'Noto Mono', ui-monospace, monospace; font-size:0.786rem; padding-left:0.357rem; padding-right:0.357rem; }
+  .colorPop input[type=color]{ width:100%; height:1.857rem; padding:0; border:1px solid var(--border); border-radius:0.429rem; background:none; cursor:pointer; }
   #hexIn{ width:6.5rem; font-family:'Noto Mono', ui-monospace, monospace; }
   #hslIn{ width:9rem; font-family:'Noto Mono', ui-monospace, monospace; }
   #hslOut, #hexOut{ flex:1; min-width:8rem; font-family:'Noto Mono', ui-monospace, monospace; font-size:0.786rem; opacity:0.9; }
@@ -122,8 +127,8 @@
     content:''; position:absolute; left:0.143rem; right:0.143rem; top:0.643rem; height:0.143rem;
     background:var(--danger); transform:rotate(-45deg);
   }
-  #customColor{ width:1.857rem; height:1.857rem; padding:0; border:none; border-radius:50%; cursor:pointer; background:none; }
-  #fillCustomColor{ width:1.857rem; height:1.857rem; padding:0; border:none; border-radius:50%; cursor:pointer; background:none; }
+  .colorPick{ width:1.857rem; height:1.857rem; padding:0; border:0.143rem solid var(--surface); border-radius:50%; box-shadow:0 0 0 1px var(--border); background:none; cursor:pointer; }
+  .colorPick .colorSwatch{ display:block; width:100%; height:100%; border-radius:50%; }
   #fileInput{ display:none; }
   #recordBtn.recording{ background:var(--danger); color:var(--on-accent); border-color:var(--danger); font-weight:600; animation: recPulse 1.4s ease-in-out infinite; }
   @keyframes recPulse{ 0%,100%{ opacity:1; } 50%{ opacity:.6; } }
@@ -430,7 +435,8 @@
     .layerItem{ min-height:44px; padding:10px 8px; font-size:14px; }
     .layerItem .micro{ min-width:34px; min-height:34px; font-size:16px; }
     .swatch{ width:30px; height:30px; }
-    #customColor, #fillCustomColor{ width:34px; height:34px; }
+    .colorPick{ width:34px; height:34px; }
+    .colorPop input[type=color]{ height:40px; }
     select, input[type=number]{ min-height:40px; padding:8px 10px; font-size:15px; }
     input[type=number]{ width:64px; }
     input[type=range]{ height:34px; }
@@ -2072,12 +2078,15 @@
         <span class="rlab" data-i="lblColor">Color</span>
         <div class="rctl">
           <div id="palette"></div>
-          <input type="color" id="customColor" value="#1e1d1c" data-i-title="customColorTip" title="Custom color">
+          <button type="button" class="colorPick" id="customColorBtn" data-i-title="customColorTip" title="Custom color" data-i-aria="customColorTip" aria-label="Custom color" aria-haspopup="dialog" aria-expanded="false"><span class="colorSwatch"></span></button>
+          <div class="colorPop" id="strokePop" role="dialog" data-i-aria="customColorTip" aria-label="Custom color" hidden>
+            <div class="colorCodes">
+              <button type="button" class="action" data-i-title="copyColorTip" title="Copy color code"></button>
+              <button type="button" class="action" data-i-title="copyColorTip" title="Copy color code"></button>
+            </div>
+            <input type="color" id="customColor" value="#1e1d1c" data-i-aria="customColorTip" aria-label="Custom color">
+          </div>
           <button class="action" id="eyedropBtn" data-i-title="eyedropTip" title="Pick a color from the page" aria-label="Pick color from page">💧</button>
-        </div>
-        <div class="colorCodes" id="strokeCodes">
-          <button type="button" class="action" data-i-title="copyColorTip" title="Copy color code"></button>
-          <button type="button" class="action" data-i-title="copyColorTip" title="Copy color code"></button>
         </div>
         <div id="colorTools">
           <div class="ctRow">
@@ -2097,11 +2106,14 @@
         <span class="rlab" data-i="lblFill">Fill</span>
         <div class="rctl">
           <div id="fillPalette"></div>
-          <input type="color" id="fillCustomColor" value="#ffffff" data-i-title="fillCustomColorTip" title="Custom fill color">
-        </div>
-        <div class="colorCodes" id="fillCodes">
-          <button type="button" class="action" data-i-title="copyColorTip" title="Copy color code"></button>
-          <button type="button" class="action" data-i-title="copyColorTip" title="Copy color code"></button>
+          <button type="button" class="colorPick" id="fillCustomColorBtn" data-i-title="fillCustomColorTip" title="Custom fill color" data-i-aria="fillCustomColorTip" aria-label="Custom fill color" aria-haspopup="dialog" aria-expanded="false"><span class="colorSwatch"></span></button>
+          <div class="colorPop" id="fillPop" role="dialog" data-i-aria="fillCustomColorTip" aria-label="Custom fill color" hidden>
+            <div class="colorCodes">
+              <button type="button" class="action" data-i-title="copyColorTip" title="Copy color code"></button>
+              <button type="button" class="action" data-i-title="copyColorTip" title="Copy color code"></button>
+            </div>
+            <input type="color" id="fillCustomColor" value="#ffffff" data-i-aria="fillCustomColorTip" aria-label="Custom fill color">
+          </div>
         </div>
       </div>
 
@@ -2424,7 +2436,7 @@ const I18N = {
       <h3>Curba (spline) și polilinia</h3>
       <p>Click pentru fiecare punct; <kbd>Enter</kbd> termină, <kbd>Escape</kbd> anulează, sau dublu-click pe ultimul punct. După ce ai desenat-o, tragi de puncte ca s-o remodelezi — panoul de selecție are un rând „Puncte” cu Colț / Șterge pentru fiecare vârf ales.</p>
       <h3>Panoul de selecție</h3>
-      <p>Cu o formă selectată, panoul din dreapta îi arată proprietățile: culoare, umplere, grosime contur, stil schiță (Arhitect/Artist/Caricaturist), opacitate, rotație. La culoare și umplere, primul clic pe selectorul de culoare deschide paleta; al doilea clic pe el aplică exact culoarea pe care o arată. Sub culori, codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale culorii curente (a formei selectate) se copiază cu un clic. Trage colțul unei forme pentru redimensionare, mânerul de sus pentru rotire.</p>
+      <p>Cu o formă selectată, panoul din dreapta îi arată proprietățile: culoare, umplere, grosime contur, stil schiță (Arhitect/Artist/Caricaturist), opacitate, rotație. La culoare și umplere, primul clic pe butonul rotund de culoare personalizată deschide paleta, într-un panou care arată deasupra ei codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale culorii curente (a formei selectate); un clic pe un cod îl copiază. Al doilea clic pe buton aplică exact culoarea pe care o arată. Trage colțul unei forme pentru redimensionare, mânerul de sus pentru rotire.</p>
       <h3>Zoom și deplasare</h3>
       <p>Rotița mouse-ului derulează; <kbd>Ctrl</kbd>+rotița face zoom. Butoanele − / 100% / + din bara de sus fac același lucru; <kbd>Ctrl+0</kbd> resetează. Pe touch: pinch pentru zoom, o degetul pentru pan. Săgețile de pe tastatură deplasează vederea (<kbd>Shift</kbd> pentru pas mai mare).</p>
       <h3>Captură și înregistrare ecran</h3>
@@ -2567,7 +2579,7 @@ const I18N = {
       <h3>The spline curve and polyline</h3>
       <p>Click to place each point; <kbd>Enter</kbd> finishes, <kbd>Escape</kbd> cancels, or double-click the last point. Once drawn, drag its points any time to reshape it — the selection panel has a "Points" row with Corner / Remove for whichever vertex is picked.</p>
       <h3>The selection panel</h3>
-      <p>With a shape selected, the panel on the right shows its properties: color, fill, stroke width, sketch style (Architect/Artist/Cartoonist), opacity, rotation. For color and fill, the first click on the color picker opens the palette; a second click on it applies exactly the color it shows. Under the colors, the <code>#RRGGBB</code> and <code>hsl(…)</code> codes of the current color (the selected shape's) are copied with a click. Drag a shape's corner to resize, the top handle to rotate.</p>
+      <p>With a shape selected, the panel on the right shows its properties: color, fill, stroke width, sketch style (Architect/Artist/Cartoonist), opacity, rotation. For color and fill, the first click on the round custom-color button opens the palette in a panel that shows the <code>#RRGGBB</code> and <code>hsl(…)</code> codes of the current color (the selected shape's) above it; a click on a code copies it. A second click on the button applies exactly the color it shows. Drag a shape's corner to resize, the top handle to rotate.</p>
       <h3>Zoom and pan</h3>
       <p>The mouse wheel scrolls; <kbd>Ctrl</kbd>+wheel zooms. The − / 100% / + buttons in the top bar do the same; <kbd>Ctrl+0</kbd> resets. On touch: pinch to zoom, one finger to pan. Arrow keys move the view (<kbd>Shift</kbd> for a bigger step).</p>
       <h3>Screenshot and screen recording</h3>
@@ -5600,6 +5612,7 @@ function hslToHex(str){
         hexIn.value = sRGBHex;
         refresh();
         document.getElementById('customColor').value = sRGBHex;
+        if (strokePicker && strokePicker.refresh) strokePicker.refresh();
         state.color = sRGBHex;
         paletteEl.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
         applyColorToSelection(sRGBHex);
@@ -5642,34 +5655,36 @@ document.getElementById('fillCustomColor').addEventListener('input', (e) => {
   applyFillToSelection(state.fill);
 });
 
-const strokeCodes = document.getElementById('strokeCodes');
-const fillCodes = document.getElementById('fillCodes');
-[strokeCodes, fillCodes].forEach(box => ScuLaColorCodes.bind(box,
-  (copied, code) => ScuLaFolder.toast(t(copied ? 'colorCopied' : 'colorCopyFailed', code))));
-
 function isBoxShape(l){ return l.type==='rect' || l.type==='ellipse' || l.type==='rhombus'; }
 function takesFill(l){ return isBoxShape(l) || isVertexShape(l) || l.type==='path'; }
 
-// The codes name the first selected shape's colour, or with nothing selected
-// the colour the next shape will get.
-function syncColorCodes(){
-  const sel = selectedLayers();
-  const lined = sel.find(l => l.type!=='image');
-  const filled = sel.find(takesFill);
-  ScuLaColorCodes.paint(strokeCodes, lined ? (isBoxShape(lined) ? lined.stroke : lined.color) : state.color);
-  ScuLaColorCodes.paint(fillCodes, filled ? filled.fill : state.fill);
-}
+// Each custom-colour button opens a panel around the browser's palette that
+// lists the #HEX and HSL codes, one click to copy. It opens on the first
+// selected shape's colour, or with nothing selected the colour the next shape
+// will get; with no fill it keeps the picker's own colour.
+// A cached older colorcodes.js without wrap() skips this rather than stopping the page.
+const reportCopy = (copied, code) => ScuLaFolder.toast(t(copied ? 'colorCopied' : 'colorCopyFailed', code));
+const wrapPicker = (id, popId, current) => window.ScuLaColorCodes && ScuLaColorCodes.wrap
+  ? ScuLaColorCodes.wrap(document.getElementById(id), document.getElementById(popId), reportCopy, current) : null;
+const strokePicker = wrapPicker('customColorBtn', 'strokePop', () => {
+  const lined = selectedLayers().find(l => l.type!=='image');
+  return lined ? (isBoxShape(lined) ? lined.stroke : lined.color) : state.color;
+});
+wrapPicker('fillCustomColorBtn', 'fillPop', () => {
+  const filled = selectedLayers().find(takesFill);
+  return filled ? filled.fill : state.fill;
+});
 
 function applyFillToSelection(c){
   const sel = selectedLayers().filter(takesFill);
-  if (!sel.length) return syncColorCodes();
+  if (!sel.length) return;
   sel.forEach(l => { l.fill = c; });
   pushHistory(); renderAll();
 }
 
 function applyColorToSelection(c){
   const sel = selectedLayers();
-  if (!sel.length) return syncColorCodes();
+  if (!sel.length) return;
   sel.forEach(l => {
     if (l.type==='text') l.color = c;
     else if (l.type==='rect' || l.type==='ellipse' || l.type==='rhombus') l.stroke = c;
@@ -6084,7 +6099,6 @@ function syncSelectionPanel(){
   document.getElementById('rowDelete').hidden = !sel.length;
   document.getElementById('selEmpty').hidden = haveContext;
   syncSplineControls();
-  syncColorCodes();
   // the row changes just resized the panel - keep it inside the viewport
   const sp = document.getElementById('selectionPanel');
   if (!sp.hidden && sp.style.top){

@@ -1,6 +1,6 @@
 /* The #HEX and HSL codes of a colour as two buttons beside a picker; a click
    copies the text shown. Loaded by index.html and editor.html, whose markup is
-   a .colorCodes box holding the two buttons. */
+   a .colorCodes box holding the two buttons, inside the panel wrap() opens. */
 
 /* "#3f6b52" or "#fff" -> {h, s, l}, or null. */
 function hexToHsl(str){
@@ -79,11 +79,14 @@ window.ScuLaColorCodes = (function () {
   // panel (the #HEX / HSL copy buttons over the colour input) and the palette
   // together; a second click with nothing else pressed in between closes both
   // and applies the colour shown, which the native picker never does for an
-  // unchanged colour. A .tb-color-swatch inside `control` shows the colour.
-  function wrap(control, pop, report) {
+  // unchanged colour. A .tb-color-swatch or .colorSwatch inside `control`
+  // shows the colour. current(), if given, names the colour the panel opens
+  // on (a selected shape's); the returned refresh() repaints after a script
+  // set input.value itself.
+  function wrap(control, pop, report, current) {
     const input = pop.querySelector('input[type="color"]');
     const box = pop.querySelector('.colorCodes');
-    const swatch = control.querySelector('.tb-color-swatch');
+    const swatch = control.querySelector('.tb-color-swatch, .colorSwatch');
     let armed = false;
     const show = () => {
       paint(box, input.value);
@@ -110,9 +113,16 @@ window.ScuLaColorCodes = (function () {
         input.dispatchEvent(new Event('change', { bubbles: true }));
         return;
       }
+      const hex = current && toHex(current());
+      if (hex) { input.value = hex.toLowerCase(); show(); }
       setOpen(true);
       place();
-      try { input.showPicker(); } catch (e) { /* no showPicker: the input is right there */ }
+      // Chrome anchors the palette where the input was last painted, so wait
+      // until the panel has been drawn in place; the click's activation lasts.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (pop.hidden) return;
+        try { input.showPicker(); } catch (e) { /* no showPicker: the input is right there */ }
+      }));
     });
     // Pressing or focusing anything but the control makes its next click a
     // first one; only a press outside closes the panel, since applying a
@@ -132,6 +142,7 @@ window.ScuLaColorCodes = (function () {
       control.focus();
     });
     window.addEventListener('resize', () => setOpen(false));
+    return { refresh: show };
   }
 
   return { paint, bind, toHex, wrap };

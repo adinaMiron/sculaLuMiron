@@ -37,7 +37,7 @@ const I18N = {
     lblSize:"Dimensiune", sizeDefault:"— Dimensiune font —",
     textSizeDefault:"Aa — Mărimea textului —", textSizeTip:"Mărimea textului în editor și în previzualizare (doar în acest browser)",
     linkTip:"Inserează hyperlink (Ctrl+K)", linkBtn:"🔗 Link", imageBtn:"⬛ Imagine",
-    colorHighlightTip:"Culoare text + evidențiere", textColorTip:"Culoarea textului selectat",
+    colorBoldTip:"Culoare text + bold (Ctrl+Shift+B)", textColorTip:"Culoarea textului selectat",
     copyColorTip:"Copiază codul culorii", colorCopied:c => `Copiat: ${c}`, colorCopyFailed:c => `Nu s-a putut copia ${c}.`,
     highlightColorTip:"Evidențiază textul selectat",
     tableTip:"Inserează tabel", tableBtn:"⊞ Tabel",
@@ -455,7 +455,7 @@ const I18N = {
         <li>Un caiet cu „TODO” în nume capătă un buton ☑ care arată doar capitolele cu o sarcină nebifată; „▣ Doar sarcini” din bara de instrumente face același lucru pentru toate caietele, indiferent de nume, și arată în capitolul deschis doar liniile „- [ ]” nebifate — nu sarcinile terminate, nu restul textului.</li>
       </ul>
       <h3>Formatare</h3>
-      <p>Bara de instrumente are bold, italic, titluri, liste, listă de sarcini, cod, tabel, imagine, link, dimensiune font, culoare text și evidențiere. Selectează textul și aplică dimensiunea, culoarea și evidențierea în orice combinație. Primul clic pe butonul de culoare deschide paleta, într-un panou care arată deasupra ei codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale culorii; un clic pe un cod îl copiază. Al doilea clic pe buton aplică exact culoarea pe care o arată. Lipirea unei poze (<kbd>Ctrl+V</kbd>), cu un dosar 📁 ales, o salvează lângă capitol, în <code>markdown/&lt;caiet&gt;/&lt;capitol&gt;/</code>, și scrie în text o legătură către ea: <code>![imagine lipită](&lt;capitol&gt;/img-….png)</code>. Fără dosar, poza intră direct în text, ca imagine încorporată.</p>
+      <p>Bara de instrumente are bold, italic, titluri, liste, listă de sarcini, cod, tabel, imagine, link, dimensiune font, culoare text și evidențiere. Selectează textul și aplică dimensiunea, culoarea și evidențierea în orice combinație. Primul clic pe butonul de culoare deschide paleta, într-un panou care arată deasupra ei codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale culorii; un clic pe un cod îl copiază. Al doilea clic pe buton aplică exact culoarea pe care o arată. Butonul <b>A B</b> (sau <kbd>Ctrl+Shift+B</kbd>) pune culoarea aleasă în paleta de text și bold, dintr-o dată. Lipirea unei poze (<kbd>Ctrl+V</kbd>), cu un dosar 📁 ales, o salvează lângă capitol, în <code>markdown/&lt;caiet&gt;/&lt;capitol&gt;/</code>, și scrie în text o legătură către ea: <code>![imagine lipită](&lt;capitol&gt;/img-….png)</code>. Fără dosar, poza intră direct în text, ca imagine încorporată.</p>
       <p>Lista <b>Aa</b> din grupul Instrumente alege mărimea textului din editor și din previzualizare, fără să schimbe fișierul — utilă pe ecranele unde textul apare prea mic. Alegerea se păstrează doar în acest browser; „— Mărimea textului —” revine la mărimea implicită.</p>
       <h3>Legături [[wikilink]] și #etichete</h3>
       <ul>
@@ -551,7 +551,7 @@ const I18N = {
       <p>
         <kbd>Ctrl+S</kbd> salvează în caiet · <kbd>Ctrl+Shift+S</kbd> exportă fișier · <kbd>Ctrl+Alt+S</kbd> sincronizează acum (salvează tot ce s-a modificat) ·
         <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> anulare/refă ·
-        <kbd>Ctrl+B</kbd> bold · <kbd>Ctrl+I</kbd> italic · <kbd>Ctrl+K</kbd> link · <kbd>Ctrl+Shift+K</kbd> bloc de cod ·
+        <kbd>Ctrl+B</kbd> bold · <kbd>Ctrl+Shift+B</kbd> culoarea din paleta de text + bold · <kbd>Ctrl+I</kbd> italic · <kbd>Ctrl+K</kbd> link · <kbd>Ctrl+Shift+K</kbd> bloc de cod ·
         <kbd>Ctrl+Shift+1..6</kbd> titluri H1-H6 · <kbd>Ctrl+Shift+7/8/9</kbd> sarcină de făcut / în lucru / terminată ·
         <kbd>Ctrl+Shift+.</kbd> / <kbd>Ctrl+Shift+,</kbd> următorul / precedentul titlu sau sarcină (în editor, previzualizare și navigare) ·
         <kbd>Ctrl+Enter</kbd> / <kbd>Ctrl+Shift+Enter</kbd> rând gol după/înainte · <kbd>Alt+↑/↓</kbd> mută rândul · <kbd>Ctrl+Alt+↑/↓</kbd> adaugă un cursor deasupra/dedesubt, <kbd>Alt+Click</kbd> adaugă (sau scoate) un cursor acolo unde dai clic, pentru editare în mai multe locuri deodată (<kbd>Esc</kbd> revine la un cursor) ·
@@ -594,7 +594,7 @@ const I18N = {
     lblSize:"Size", sizeDefault:"— Font Size —",
     textSizeDefault:"Aa — Text size —", textSizeTip:"Text size in the editor and the preview (this browser only)",
     linkTip:"Insert hyperlink (Ctrl+K)", linkBtn:"🔗 Link", imageBtn:"⬛ Image",
-    colorHighlightTip:"Text color + highlight", textColorTip:"Color selected text",
+    colorBoldTip:"Text color + bold (Ctrl+Shift+B)", textColorTip:"Color selected text",
     copyColorTip:"Copy color code", colorCopied:c => `Copied: ${c}`, colorCopyFailed:c => `Could not copy ${c}.`,
     highlightColorTip:"Highlight selected text",
     tableTip:"Insert table", tableBtn:"⊞ Table",
@@ -1012,7 +1012,7 @@ const I18N = {
         <li>A workbook named with "TODO" gets a ☑ button that shows only chapters with an open task; the toolbar's "▣ Tasks only" does the same across every workbook regardless of its name, and shows only the unchecked "- [ ]" lines of the open chapter — not finished tasks, not the rest of the text.</li>
       </ul>
       <h3>Formatting</h3>
-      <p>The toolbar has bold, italic, headings, lists, a todo list, code, a table, an image, a link, font size, text color and highlight. Select text and apply size, color and highlight in any combination. The first click on a color button opens the palette in a panel that shows the color's <code>#RRGGBB</code> and <code>hsl(…)</code> codes above it; a click on a code copies it. A second click on the button applies exactly the color it shows. Pasting a picture (<kbd>Ctrl+V</kbd>) with a 📁 folder chosen saves it beside the chapter, in <code>markdown/&lt;workbook&gt;/&lt;chapter&gt;/</code>, and writes a link to it into the text: <code>![pasted image](&lt;chapter&gt;/img-….png)</code>. Without a folder the picture goes straight into the text as an embedded image.</p>
+      <p>The toolbar has bold, italic, headings, lists, a todo list, code, a table, an image, a link, font size, text color and highlight. Select text and apply size, color and highlight in any combination. The first click on a color button opens the palette in a panel that shows the color's <code>#RRGGBB</code> and <code>hsl(…)</code> codes above it; a click on a code copies it. A second click on the button applies exactly the color it shows. The <b>A B</b> button (or <kbd>Ctrl+Shift+B</kbd>) applies the color chosen in the text palette and bold in one go. Pasting a picture (<kbd>Ctrl+V</kbd>) with a 📁 folder chosen saves it beside the chapter, in <code>markdown/&lt;workbook&gt;/&lt;chapter&gt;/</code>, and writes a link to it into the text: <code>![pasted image](&lt;chapter&gt;/img-….png)</code>. Without a folder the picture goes straight into the text as an embedded image.</p>
       <p>The <b>Aa</b> list in the Tools group sets the text size of the editor and the preview without changing the file — useful on displays where the text looks too small. The choice is kept in this browser only; "— Text size —" goes back to the default size.</p>
       <h3>[[Wikilinks]] and #tags</h3>
       <ul>
@@ -1108,7 +1108,7 @@ const I18N = {
       <p>
         <kbd>Ctrl+S</kbd> save to workbook · <kbd>Ctrl+Shift+S</kbd> export file · <kbd>Ctrl+Alt+S</kbd> sync now (saves all modified) ·
         <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> undo/redo ·
-        <kbd>Ctrl+B</kbd> bold · <kbd>Ctrl+I</kbd> italic · <kbd>Ctrl+K</kbd> link · <kbd>Ctrl+Shift+K</kbd> code block ·
+        <kbd>Ctrl+B</kbd> bold · <kbd>Ctrl+Shift+B</kbd> text-palette color + bold · <kbd>Ctrl+I</kbd> italic · <kbd>Ctrl+K</kbd> link · <kbd>Ctrl+Shift+K</kbd> code block ·
         <kbd>Ctrl+Shift+1..6</kbd> headings H1-H6 · <kbd>Ctrl+Shift+7/8/9</kbd> task to do / in work / done ·
         <kbd>Ctrl+Shift+.</kbd> / <kbd>Ctrl+Shift+,</kbd> next / previous heading or task (in the editor, preview and navigation) ·
         <kbd>Ctrl+Enter</kbd> / <kbd>Ctrl+Shift+Enter</kbd> blank line after/before · <kbd>Alt+↑/↓</kbd> move line · <kbd>Ctrl+Alt+↑/↓</kbd> add a cursor above/below, <kbd>Alt+Click</kbd> add (or remove) a cursor where you click, to edit several places at once (<kbd>Esc</kbd> back to one cursor) ·
