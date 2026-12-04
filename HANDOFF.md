@@ -226,8 +226,11 @@ empty air, and a click on that air should reach whatever is behind it.
 ## Canvas sources (what can be "under" the layers)
 
 1. Uploaded image (`Open image` → `baseImage`, original file untouched).
-2. Blank canvas (`New canvas` modal → picks one of 7 preset sizes ×
-   landscape/portrait × color/transparent bg → `state.bgFill`).
+2. Blank canvas (`New canvas` modal → one of 7 preset sizes or a typed
+   width × height × landscape/portrait × color/transparent bg →
+   `state.bgFill`). Opened as `editor.html?schita` from the Markdown page's
+   ✏ Schiță, the modal opens by itself and `↩ În Markdown` sends the PNG
+   back (`docs/FEATURES.md` § U).
 2b. **Infinite canvas** (same modal, the `∞ Infinite` size). Draw anywhere:
    the two canvases stop being the drawing and become a *window* onto an
    unbounded world — see § Infinite canvas below.

@@ -1,6 +1,7 @@
-/* Freehand sketches — a blank page, or any picture already in the chapter,
-   drawn on with Mâzgilește's pen, highlighter and eraser, and written back
-   into the chapter as a picture. No library — docs/FEATURES.md § U. */
+/* Sketches. ✏ Schiță opens Mazgaleste (editor.html) and the drawing comes
+   back as a picture at the caret; the ✎ on any picture in the preview draws
+   on it here, with Mâzgilește's pen, highlighter and eraser, and writes it
+   back over that picture. No library — docs/FEATURES.md § U. */
 
 // Mâzgilește's PALETTE (editor.html), first six. Document data: literal hex.
 const SK_COLORS = ['#1e1d1c', '#3f6b52', '#b5493a', '#c79a3d', '#2f5d8a', '#7a4fae'];
@@ -62,31 +63,29 @@ function skLoadImage(src) {
     img.src = src;
   });
 }
+const skDgOpen = () => typeof dgIsOpen === 'function' && dgIsOpen();
+// ✎ on a preview picture: draw on that picture here.
 async function openSketch(opts) {
-  const dgOpen = () => typeof dgIsOpen === 'function' && dgIsOpen();
-  if (sk.open || sk.loading || dgOpen()) return;   // one full-screen modal at a time
+  if (!opts || !opts.img) return;
+  if (sk.open || sk.loading || skDgOpen()) return;   // one full-screen modal at a time
   sk.caret = [editor.selectionStart, editor.selectionEnd];
-  sk.img = null; sk.target = null;
-  let pic = null;
-  if (opts && opts.img) {
-    const el = opts.img, src = el.getAttribute('src') || '';
-    const same = [...document.querySelectorAll('#preview img')].filter(i => !i.closest('.md-diagram') && i.getAttribute('src') === src);
-    sk.target = { src, k: Math.max(0, same.indexOf(el)) };
-    sk.loading = true;
-    try { pic = await skLoadImage(el.currentSrc || el.src); }
-    catch (e) { if (window.ScuLaFolder) ScuLaFolder.toast(t('skImgBlocked')); return; }
-    finally { sk.loading = false; }
-    if (dgOpen()) return;   // the diagram opened while the picture was loading
-    const long = Math.max(pic.naturalWidth, pic.naturalHeight) || 1, s = Math.min(1, 2400 / long);
-    sk.w = Math.max(1, Math.round(pic.naturalWidth * s)); sk.h = Math.max(1, Math.round(pic.naturalHeight * s));
-    sk.img = pic;
-  } else { sk.w = 1600; sk.h = 1000; }
+  const el = opts.img, src = el.getAttribute('src') || '';
+  const same = [...document.querySelectorAll('#preview img')].filter(i => !i.closest('.md-diagram') && i.getAttribute('src') === src);
+  sk.target = { src, k: Math.max(0, same.indexOf(el)) };
+  sk.img = null;
+  let pic;
+  sk.loading = true;
+  try { pic = await skLoadImage(el.currentSrc || el.src); }
+  catch (e) { if (window.ScuLaFolder) ScuLaFolder.toast(t('skImgBlocked')); return; }
+  finally { sk.loading = false; }
+  if (skDgOpen()) return;   // the diagram opened while the picture was loading
+  const long = Math.max(pic.naturalWidth, pic.naturalHeight) || 1, s = Math.min(1, 2400 / long);
+  sk.w = Math.max(1, Math.round(pic.naturalWidth * s)); sk.h = Math.max(1, Math.round(pic.naturalHeight * s));
+  sk.img = pic;
   sk.f = Math.max(1, Math.max(sk.w, sk.h) / 1600);
   sk.strokes = []; sk.redo = []; sk.cur = null; sk.pointers.clear();
   ['sk-base', 'sk-ink'].forEach(id => { const c = skEl(id); c.width = sk.w; c.height = sk.h; });
-  const bx = skEl('sk-base').getContext('2d');
-  bx.fillStyle = '#ffffff'; bx.fillRect(0, 0, sk.w, sk.h);
-  if (pic) { bx.clearRect(0, 0, sk.w, sk.h); bx.drawImage(pic, 0, 0, sk.w, sk.h); }
+  skEl('sk-base').getContext('2d').drawImage(pic, 0, 0, sk.w, sk.h);
   skRedraw();
   sk.open = true;
   skEl('sketch-modal').hidden = false;
@@ -105,8 +104,6 @@ function closeSketch(force) {
 /* ── Chrome ── */
 function skChrome() {
   const m = skEl('sketch-modal');
-  skEl('sk-title').setAttribute('data-i', sk.target ? 'skTitleEdit' : 'skTitleNew');
-  skEl('sk-apply').setAttribute('data-i', sk.target ? 'dgUpdate' : 'dgInsert');
   m.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.getAttribute('data-i')); });
   m.querySelectorAll('[data-i-title]').forEach(el => { el.title = t(el.getAttribute('data-i-title')); });
   m.querySelectorAll('[data-i-aria]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i-aria'))); });
@@ -192,26 +189,54 @@ async function skApply() {
   x.drawImage(skEl('sk-base'), 0, 0); x.drawImage(skEl('sk-ink'), 0, 0);
   const blob = await new Promise(res => c.toBlob(res, 'image/png'));
   const url = await imageBlobToDataUrl(blob);
-  const val = editor.value;
-  let start, end, text;
-  if (sk.target) {
-    let tk = skTokenFor(sk.target.src, sk.target.k);
-    const alive = tk && val.slice(tk.start, tk.end).startsWith('![');
-    if (alive) { start = tk.start; end = tk.end; text = `![${tk.alt}](${url})`; }
+  const tk = skTokenFor(sk.target.src, sk.target.k);
+  if (tk && editor.value.slice(tk.start, tk.end).startsWith('![')) skWrite(`![${tk.alt}](${url})`, tk.start, tk.end);
+  else {
+    skInsertAt(url, sk.caret[0], sk.caret[1]);
+    if (window.ScuLaFolder) ScuLaFolder.toast(t('skImgMoved'));
   }
-  if (start === undefined) {
-    const alt = t('skAlt');
-    const n = 1 + skImageTokens(val).filter(tk => !tk.embed && tk.alt.startsWith(alt)).length;
-    [start, end] = sk.caret;
-    text = `![${alt} ${n}](${url})`;
-    if (start > 0 && val[start - 1] !== '\n') text = '\n' + text;
-    if (end >= val.length || val[end] !== '\n') text += '\n';
-    if (sk.target && window.ScuLaFolder) ScuLaFolder.toast(t('skImgMoved'));
-  }
+  closeSketch(true);
+}
+function skWrite(text, start, end) {
   editor.focus();
   editor.setRangeText(text, start, end, 'end');
   updatePreview(); updateStatus(); scheduleAutosave();
-  closeSketch(true);
+}
+// ![Schiță n](url) on its own line at [start, end]; n counts the sketches already there.
+function skInsertAt(url, start, end) {
+  const val = editor.value, alt = t('skAlt');
+  const n = 1 + skImageTokens(val).filter(tk => !tk.embed && tk.alt.startsWith(alt)).length;
+  let text = `![${alt} ${n}](${url})`;
+  if (start > 0 && val[start - 1] !== '\n') text = '\n' + text;
+  if (end >= val.length || val[end] !== '\n') text += '\n';
+  skWrite(text, start, end);
+}
+
+/* ── ✏ Schiță: the drawing is made in Mazgaleste (editor.html) ──
+   The ticket remembers the chapter and the caret; editor.html adds the PNG
+   to it and comes back here, where boot (startup.js) calls skTakeDrawing. */
+const SK_TICKET = 'scula:schita';
+async function skToMazgaleste() {
+  if (sk.open || sk.loading || skDgOpen()) return;   // one full-screen modal at a time
+  const ticket = { chapter: wbCurrentId || '', start: editor.selectionStart, end: editor.selectionEnd };
+  try { sessionStorage.setItem(SK_TICKET, JSON.stringify(ticket)); }
+  catch (e) { if (window.ScuLaFolder) ScuLaFolder.toast(t('skNoStorage')); return; }
+  await flushChapter();   // the chapter on disk is the text the caret points into
+  location.href = 'editor.html?schita';
+}
+async function skTakeDrawing() {
+  let ticket = null;
+  try { ticket = JSON.parse(sessionStorage.getItem(SK_TICKET) || 'null'); } catch (e) {}
+  try { sessionStorage.removeItem(SK_TICKET); } catch (e) {}   // a trip back without a drawing ends here too
+  if (!ticket || typeof ticket.png !== 'string' || !ticket.png.startsWith('data:image/png;base64,')) return;
+  if (ticket.chapter && wbChapter(ticket.chapter) && wbCurrentId !== ticket.chapter) await openChapter(ticket.chapter);
+  const same = (ticket.chapter || '') === (wbCurrentId || '');
+  const len = editor.value.length, clamp = v => Math.max(0, Math.min(len, Number.isInteger(v) ? v : len));
+  const start = same ? clamp(ticket.start) : editor.selectionStart, end = same ? Math.max(start, clamp(ticket.end)) : editor.selectionEnd;
+  const bin = atob(ticket.png.slice(ticket.png.indexOf(',') + 1)), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = await imageBlobToDataUrl(new Blob([bytes], { type: 'image/png' }));
+  skInsertAt(url, start, end);
 }
 
 /* ── ✎ on a picture in the preview ── */

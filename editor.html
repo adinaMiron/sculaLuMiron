@@ -230,6 +230,12 @@
   }
   .sizePreset:hover{ background:var(--accent-soft); }
   .sizePreset.active{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+  #customSize{ display:flex; align-items:center; gap:0.429rem; font-size:0.893rem; color:var(--text-2); }
+  #customSize input{
+    width:6rem; padding:0.357rem 0.5rem; font:inherit; color:var(--text); background:var(--surface);
+    border:1px solid var(--border); border-radius:0.571rem;
+  }
+  #customSize input:disabled{ opacity:.35; }
   .orientBtn.active, .bgBtn.active{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
   #newCanvasColor{ width:2.143rem; height:2.143rem; padding:0; border:none; border-radius:50%; cursor:pointer; }
   #newCanvasSummary{ font-size:0.857rem; color:var(--text-2); margin-top:0.714rem; }
@@ -1964,6 +1970,7 @@
        below, so this bar stays short and never needs to scroll. -->
   <div id="toolbar">
     <div class="grp">
+      <button class="action" id="toMdBtn" style="display:none;" data-i-title="toMarkdownTip" data-i-aria="toMarkdownTip" title="Put this drawing into the Markdown chapter, where the cursor was" aria-label="Put this drawing into the Markdown chapter, where the cursor was"><span class="ticon">↩</span><span class="tlabel" data-i="toMarkdown">To Markdown</span></button>
       <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/svg+xml, .svg">
       <button class="action" id="openBtn" data-i-title="openImageTip" data-i-aria="openImageTip" title="Open a JPG, PNG or SVG image" aria-label="Open a JPG, PNG or SVG image"><span class="ticon">📂</span><span class="tlabel" data-i="openImage">Open image</span></button>
       <button class="action" id="newCanvasBtn" data-i-title="newCanvasTip" data-i-aria="newCanvasTip" title="Start from a blank canvas" aria-label="Start from a blank canvas"><span class="ticon">🖼</span><span class="tlabel" data-i="newCanvas">New canvas</span></button>
@@ -2194,6 +2201,12 @@
         <button class="sizePreset" data-w="4096" data-h="2160">4096 × 2160</button>
         <button class="sizePreset" data-infinite="1" data-i="infiniteSizeBtn" style="grid-column:1/-1;">∞ Infinite — draw anywhere</button>
       </div>
+      <div id="customSize">
+        <input type="number" id="newCanvasW" min="16" max="8192" step="1" value="800" data-i-title="canvasWidthTip" data-i-aria="canvasWidthTip" title="Width (px)" aria-label="Width (px)">
+        <span>×</span>
+        <input type="number" id="newCanvasH" min="16" max="8192" step="1" value="600" data-i-title="canvasHeightTip" data-i-aria="canvasHeightTip" title="Height (px)" aria-label="Height (px)">
+        <span>px</span>
+      </div>
 
       <label class="modalLabel" data-i="lblOrientation">Orientation</label>
       <div class="grp" style="padding:0; border:none;">
@@ -2401,6 +2414,9 @@ const I18N = {
     colorBgBtn:"🎨 Culoare", transparentBgBtn:"▦ Transparent", newCanvasColorTip:"Culoarea fundalului",
     cancelBtn:"Anulează", createCanvasBtn:"Creează canvas",
     infiniteSizeBtn:"∞ Infinit — desenează oriunde",
+    canvasWidthTip:"Lățime (px)", canvasHeightTip:"Înălțime (px)",
+    toMarkdown:"În Markdown", toMarkdownTip:"Pune desenul în capitolul Markdown, unde era cursorul",
+    toMarkdownTooBig:"Desenul e prea mare pentru a fi trimis. Alege un canvas mai mic.",
     infiniteSummary:bg=>`∞ Pânză infinită · ${bg} · exportul se decupează pe desen, cu 10 px margine`,
     saveAllSizesTitle:"Salvează toate dimensiunile", saveImageTitle:"Salvează imaginea", lblFormat:"Format", savingEllipsis:"Se salvează…",
     recordingPreviewTitle:"Previzualizare înregistrare", closeTip:"Închide",
@@ -2433,7 +2449,8 @@ const I18N = {
       <h3>Pornire</h3>
       <ul>
         <li><b>Deschide imagine</b> — încarcă un JPG, PNG sau SVG existent. Un SVG se deschide ca forme și text pe care le poți selecta și modifica (culoare, umplere, contur, font, grupare). Ce nu se poate edita (degradeuri, filtre, măști…) se aproximează și un mesaj spune ce anume. Un SVG cu peste 3000 de elemente se deschide ca imagine needitabilă.</li>
-        <li><b>Canvas nou</b> — alege o mărime presetată, sau <b>∞ Infinit</b>, unde poți desena oriunde, fără margini — exportul se decupează automat pe desen, cu 10 px margine.</li>
+        <li><b>Canvas nou</b> — alege o mărime presetată sau scrie lățimea × înălțimea (16–8192 px), ori <b>∞ Infinit</b>, unde poți desena oriunde, fără margini — exportul se decupează automat pe desen, cu 10 px margine.</li>
+        <li><b>↩ În Markdown</b> — apare când ai venit din butonul ✏ Schiță al paginii Markdown: pune desenul în capitol, ca imagine, unde era cursorul.</li>
       </ul>
       <h3>Unelte</h3>
       <p>Panoul flotant „Unelte” are trei grupe: Bază (selectare, text, creion, evidențiere), Forme (dreptunghi, elipsă, romb, linie) și Săgeți (săgeată, săgeată curbă, curbă spline, polilinie). Panourile se pot muta prin tragere; butonul ⤢ din bara de sus le pune la loc.</p>
@@ -2546,6 +2563,9 @@ const I18N = {
     colorBgBtn:"🎨 Color", transparentBgBtn:"▦ Transparent", newCanvasColorTip:"Background color",
     cancelBtn:"Cancel", createCanvasBtn:"Create canvas",
     infiniteSizeBtn:"∞ Infinite — draw anywhere",
+    canvasWidthTip:"Width (px)", canvasHeightTip:"Height (px)",
+    toMarkdown:"To Markdown", toMarkdownTip:"Put this drawing into the Markdown chapter, where the cursor was",
+    toMarkdownTooBig:"The drawing is too large to send. Choose a smaller canvas.",
     infiniteSummary:bg=>`∞ Infinite canvas · ${bg} · the export is cropped to your drawing, with a 10 px margin`,
     saveAllSizesTitle:"Save all sizes", saveImageTitle:"Save image", lblFormat:"Format", savingEllipsis:"Saving…",
     recordingPreviewTitle:"Recording preview", closeTip:"Close",
@@ -2578,7 +2598,8 @@ const I18N = {
       <h3>Getting started</h3>
       <ul>
         <li><b>Open image</b> — load an existing JPG, PNG or SVG. An SVG opens as shapes and text you can select and change (colour, fill, stroke, font, grouping). What can't be edited (gradients, filters, masks…) is approximated, and a message says what. An SVG with more than 3000 elements opens as a picture that can't be edited.</li>
-        <li><b>New canvas</b> — pick a preset size, or <b>∞ Infinite</b>, where you can draw anywhere with no edges — the export crops itself to your drawing, with a 10 px margin.</li>
+        <li><b>New canvas</b> — pick a preset size or type the width × height (16–8192 px), or <b>∞ Infinite</b>, where you can draw anywhere with no edges — the export crops itself to your drawing, with a 10 px margin.</li>
+        <li><b>↩ To Markdown</b> — shown when you came from the Markdown page's ✏ Sketch button: puts the drawing into the chapter as a picture, where the cursor was.</li>
       </ul>
       <h3>Tools</h3>
       <p>The floating "Tools" panel has three groups: Basic (select, text, pencil, highlight), Shapes (rectangle, ellipse, rhombus, line) and Arrows (arrow, curved arrow, spline curve, polyline). Panels can be dragged around; the ⤢ button in the top bar puts them back.</p>
@@ -4215,16 +4236,48 @@ document.querySelectorAll('.sizePreset').forEach(btn => {
       b.disabled = modalInfinite;
       b.style.opacity = modalInfinite ? '.35' : '1';
     });
+    syncSizeInputs();
     updateNewCanvasSummary();
   });
 });
 
+function setModalOrient(orient){
+  modalOrient = orient;
+  document.querySelectorAll('.orientBtn').forEach(b => b.classList.toggle('active', b.dataset.orient === orient));
+}
 document.querySelectorAll('.orientBtn').forEach(btn => {
   btn.addEventListener('click', () => {
-    modalOrient = btn.dataset.orient;
-    document.querySelectorAll('.orientBtn').forEach(b => b.classList.toggle('active', b===btn));
+    setModalOrient(btn.dataset.orient);
+    syncSizeInputs();
     updateNewCanvasSummary();
   });
+});
+
+// Width × height typed by hand: any size, not only a preset. The fields
+// always show what "Create canvas" will make.
+const newCanvasW = document.getElementById('newCanvasW');
+const newCanvasH = document.getElementById('newCanvasH');
+function syncSizeInputs(){
+  newCanvasW.disabled = newCanvasH.disabled = modalInfinite;
+  if (modalInfinite) return;
+  const { w, h } = effectiveCanvasDims();
+  newCanvasW.value = w; newCanvasH.value = h;
+}
+function readSizeInputs(){
+  const w = Math.round(+newCanvasW.value), h = Math.round(+newCanvasH.value);
+  const ok = v => v >= 16 && v <= 8192;
+  if (!ok(w) || !ok(h)) return false;
+  modalInfinite = false;
+  modalPreset = { w, h };
+  setModalOrient(w >= h ? 'landscape' : 'portrait');
+  document.querySelectorAll('.sizePreset').forEach(b =>
+    b.classList.toggle('active', !b.dataset.infinite && +b.dataset.w === Math.max(w, h) && +b.dataset.h === Math.min(w, h)));
+  updateNewCanvasSummary();
+  return true;
+}
+[newCanvasW, newCanvasH].forEach(inp => {
+  inp.addEventListener('input', readSizeInputs);
+  inp.addEventListener('change', () => { readSizeInputs(); syncSizeInputs(); });   // out of range: back to the last good size
 });
 
 document.querySelectorAll('.bgBtn').forEach(btn => {
@@ -4271,6 +4324,33 @@ document.getElementById('newCanvasCreate').addEventListener('click', () => {
     beginEditing();
   }
   closeNewCanvasModal();
+});
+
+/* ===================== Schiță: a drawing for the Markdown page =====================
+   index.html's ✏ Schiță button leaves a ticket in sessionStorage (chapter +
+   caret) and opens editor.html?schita. Here the New canvas modal opens, every
+   tool works as usual, and ↩ În Markdown puts the PNG on the ticket and goes
+   back; index.html inserts it at the caret (js/markdown/sketch.js). */
+const SCHITA_KEY = 'scula:schita';
+const schitaTicket = (() => {
+  if (!new URLSearchParams(location.search).has('schita')) return null;
+  try {
+    const tk = JSON.parse(sessionStorage.getItem(SCHITA_KEY) || 'null');
+    return tk && typeof tk === 'object' ? tk : null;
+  } catch (e) { return null; }
+})();
+const toMdBtn = document.getElementById('toMdBtn');
+if (schitaTicket){
+  toMdBtn.style.display = '';
+  openNewCanvasModal();
+}
+toMdBtn.addEventListener('click', () => {
+  if (!state.canvasReady){ openNewCanvasModal(); return; }
+  const rect = exportRect();
+  const png = renderComposite(Math.max(1, Math.round(rect.w)), Math.max(1, Math.round(rect.h)), { rect }).toDataURL('image/png');
+  try { sessionStorage.setItem(SCHITA_KEY, JSON.stringify({ ...schitaTicket, png })); }
+  catch (e){ ScuLaFolder.toast(t('toMarkdownTooBig')); return; }
+  location.href = 'index.html';
 });
 
 // Light moving-average smoothing over freehand points (in normalized 0..1

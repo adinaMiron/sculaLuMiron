@@ -4392,7 +4392,7 @@
   <button class="tb-btn" data-tbg="insert" onclick="insertCodeBlock()" data-i="codeBtn" data-i-title="codeTip" title="Insert code block (Ctrl+Shift+K)">⟨/⟩ Code</button>
   <button class="tb-btn" data-tbg="insert" onclick="insertTimeline()" data-i="timelineBtn" data-i-title="timelineTip" title="Insert a timeline (#date - !what happened)">⏳ Timeline</button>
   <button class="tb-btn" data-tbg="insert" id="btn-diagram" onclick="openDiagram()" data-i="diagramBtn" data-i-title="diagramTip" title="Draw a flowchart or a mind map">◇ Diagram</button>
-  <button class="tb-btn" data-tbg="insert" id="btn-sketch" onclick="openSketch()" data-i="sketchBtn" data-i-title="sketchTip" title="Draw a freehand sketch into the chapter">✏ Sketch</button>
+  <button class="tb-btn" data-tbg="insert" id="btn-sketch" onclick="skToMazgaleste()" data-i="sketchBtn" data-i-title="sketchTip" title="Draw in Mazgaleste; the drawing comes back here, at the cursor">✏ Sketch</button>
   <button class="tb-btn" data-tbg="insert" id="btn-dictate" onclick="toggleDictation()" data-i="dictateBtn" data-i-title="dictateTip" title="Voice dictation">🎤 Dictate</button>
 
   <div class="toolbar-sep"></div>
@@ -4834,10 +4834,10 @@ Use the toolbar above to insert formatting.
   </div>
 </div>
 
-<!-- Sketch modal — freehand drawing into the chapter, js/markdown/sketch.js, docs/FEATURES.md § U -->
+<!-- Sketch modal — drawing on a chapter picture (✎), js/markdown/sketch.js, docs/FEATURES.md § U -->
 <div id="sketch-modal" class="dg-modal sk-modal" role="dialog" aria-modal="true" aria-labelledby="sk-title" hidden>
   <div class="dg-bar">
-    <span class="dg-title" id="sk-title"></span>
+    <span class="dg-title" id="sk-title" data-i="skTitleEdit"></span>
     <div class="dg-seg" id="sk-tools">
       <button type="button" data-sktool="pen"  data-i-title="skPen"  data-i-aria="skPen">✎</button>
       <button type="button" data-sktool="hl"   data-i-title="skHl"   data-i-aria="skHl">▮</button>
@@ -4853,7 +4853,7 @@ Use the toolbar above to insert formatting.
     <button type="button" class="dg-btn" id="sk-redo" data-i-title="dgRedoTip" data-i-aria="dgRedoTip">↷</button>
     <span class="dg-spacer"></span>
     <button type="button" class="btn" id="sk-cancel" data-i="dgCancel">Cancel</button>
-    <button type="button" class="btn btn-primary" id="sk-apply" data-i="dgInsert">Insert into note</button>
+    <button type="button" class="btn btn-primary" id="sk-apply" data-i="dgUpdate">Update note</button>
   </div>
   <div class="sk-stage" id="sk-stage" tabindex="0"><canvas id="sk-base"></canvas><canvas id="sk-ink"></canvas></div>
 </div>

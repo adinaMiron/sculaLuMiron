@@ -50,7 +50,7 @@ const I18N = {
     dgSeqSend:"trimite factura", dgSeqReply:"confirmă primirea", dgSeqCheck:"verifică plata", dgSeqNote:"în 3 zile",
     dgSeqAddPart:"+ Participant", dgSeqAddMsg:"+ Mesaj", dgSeqAddNote:"+ Notă", dgSeqNewPart:n=>`Participant ${n}`, dgSeqNewMsg:"mesaj nou", dgSeqNewNote:"notă",
     dgSeqFrom:"De la", dgSeqTo:"Către", dgSeqOn:"La", dgSeqOpTip:"Tipul săgeții", dgSeqFlipTip:"Inversează sensul", dgSeqUpTip:"Mută mai sus (↑)", dgSeqDownTip:"Mută mai jos (↓)",
-    sketchBtn:"✏ Schiță", sketchTip:"Desenează de mână o schiță în capitol", skTitleNew:"Schiță nouă", skTitleEdit:"Desenează pe imagine",
+    sketchBtn:"✏ Schiță", sketchTip:"Desenează în Mazgaleste; desenul revine aici, la cursor", skNoStorage:"Browserul nu permite păstrarea locului cursorului. Schița nu poate fi pornită.", skTitleEdit:"Desenează pe imagine",
     skPen:"Stilou (P)", skHl:"Marker (H)", skEraser:"Radieră (E)", skThin:"Subțire", skMedium:"Mediu", skThick:"Gros",
     skAlt:"Schiță", skDrawOnTip:"Desenează pe această imagine",
     skImgBlocked:"Imaginea nu poate fi citită aici (fișier local sau alt site) — lipește-o în capitol și încearcă din nou.",
@@ -556,7 +556,7 @@ const I18N = {
         <li>Un rând al unei forme scris ca lanț cauză-efect — <code>stres -&gt; insomnie</code>, <code>efort ~| oboseală</code>, <code>Cumpărători -[cumpără]&gt; acțiuni</code> — se desenează în formă, cu cuvintele-cheie și săgețile dintre ele, în toate diagramele.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> descarcă diagrama pe fond alb, din editor sau de pe desenul din previzualizare.</li>
         <li><b>Margine</b> din bara editorului alege spațiul (în px) dintre desen și chenarul lui din previzualizare: un număr mic strânge chenarul pe desen și îl lasă mai mare. Se scrie în bloc ca <code>%% margin: 4</code>; câmpul gol revine la spațiul obișnuit. În editor, chenarul punctat arată unde va fi chenarul din previzualizare.</li>
-        <li>Butonul ✏ Schiță deschide o foaie albă: stilou (<kbd>P</kbd>), marker (<kbd>H</kbd>), radieră (<kbd>E</kbd>), 6 culori, 3 grosimi, <kbd>Ctrl+Z</kbd>. Schița intră în capitol ca imagine. Pe orice imagine din previzualizare apare ✎: desenezi peste ea și „Actualizează nota” o înlocuiește.</li>
+        <li>Butonul ✏ Schiță deschide Mazgaleste: alegi mărimea canvasului (presetată sau lățime × înălțime), desenezi cu toate uneltele paginii, apoi „↩ În Markdown” aduce desenul înapoi în capitol, ca imagine, unde era cursorul. Pe orice imagine din previzualizare apare ✎: desenezi peste ea cu stilou (<kbd>P</kbd>), marker (<kbd>H</kbd>), radieră (<kbd>E</kbd>), 6 culori, 3 grosimi, <kbd>Ctrl+Z</kbd>, și „Actualizează nota” o înlocuiește.</li>
         <li>În ambele: <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> anulare și refacere în diagramă, rotița mărește, două degete fac zoom, <kbd>Esc</kbd> renunță.</li>
       </ul>
       <h3>Anulare / Refă</h3>
@@ -628,7 +628,7 @@ const I18N = {
     dgSeqSend:"sends the invoice", dgSeqReply:"confirms receipt", dgSeqCheck:"checks the payment", dgSeqNote:"within 3 days",
     dgSeqAddPart:"+ Participant", dgSeqAddMsg:"+ Message", dgSeqAddNote:"+ Note", dgSeqNewPart:n=>`Participant ${n}`, dgSeqNewMsg:"new message", dgSeqNewNote:"note",
     dgSeqFrom:"From", dgSeqTo:"To", dgSeqOn:"On", dgSeqOpTip:"Arrow style", dgSeqFlipTip:"Reverse direction", dgSeqUpTip:"Move up (↑)", dgSeqDownTip:"Move down (↓)",
-    sketchBtn:"✏ Sketch", sketchTip:"Draw a freehand sketch into the chapter", skTitleNew:"New sketch", skTitleEdit:"Draw on picture",
+    sketchBtn:"✏ Sketch", sketchTip:"Draw in Mazgaleste; the drawing comes back here, at the cursor", skNoStorage:"The browser does not allow keeping the cursor position. The sketch cannot start.", skTitleEdit:"Draw on picture",
     skPen:"Pen (P)", skHl:"Highlighter (H)", skEraser:"Eraser (E)", skThin:"Thin", skMedium:"Medium", skThick:"Thick",
     skAlt:"Sketch", skDrawOnTip:"Draw on this picture",
     skImgBlocked:"This picture can't be read here (a local file or another site) — paste it into the chapter and try again.",
@@ -1134,7 +1134,7 @@ const I18N = {
         <li>A line of a shape written as a cause-and-effect chain — <code>stress -&gt; insomnia</code>, <code>effort ~| fatigue</code>, <code>Buyers -[buy]&gt; shares</code> — is drawn inside the shape, with its key words and the arrows between them, in every diagram.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> download the diagram on a white background, from the editor or from the drawing in the preview.</li>
         <li><b>Margin</b> in the editor's bar sets the space (in px) between the drawing and its frame in the preview: a small number pulls the frame in around the drawing and leaves it larger. It is written into the block as <code>%% margin: 4</code>; an empty field goes back to the usual space. In the editor, the dashed outline shows where the preview's frame will be.</li>
-        <li>The ✏ Sketch button opens a blank sheet: pen (<kbd>P</kbd>), highlighter (<kbd>H</kbd>), eraser (<kbd>E</kbd>), 6 colours, 3 thicknesses, <kbd>Ctrl+Z</kbd>. The sketch goes into the chapter as a picture. Every picture in the preview shows a ✎: draw over it and "Update note" replaces it.</li>
+        <li>The ✏ Sketch button opens Mazgaleste: choose the canvas size (a preset or width × height), draw with every tool on that page, then "↩ To Markdown" brings the drawing back into the chapter as a picture, where the cursor was. Every picture in the preview shows a ✎: draw over it with pen (<kbd>P</kbd>), highlighter (<kbd>H</kbd>), eraser (<kbd>E</kbd>), 6 colours, 3 thicknesses, <kbd>Ctrl+Z</kbd>, and "Update note" replaces it.</li>
         <li>In both: <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> undo and redo inside the diagram, the wheel zooms, two fingers pinch-zoom, <kbd>Esc</kbd> cancels.</li>
       </ul>
       <h3>Undo / redo</h3>
