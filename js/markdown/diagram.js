@@ -920,9 +920,14 @@ function dgState() {
 }
 
 function dgRender() {
-  const r = dgSvgFor(dg.kind, dg.kind === 'flow' ? dg.flow : dg.kind === 'sequence' ? dg.seq : dg.mm, dg.sel);
+  const model = dg.kind === 'flow' ? dg.flow : dg.kind === 'sequence' ? dg.seq : dg.mm;
+  const r = dgSvgFor(dg.kind, model, dg.sel);
   dg.box = r.box; dg.lay = r.lay || null;
-  dgEl('dg-world').innerHTML = r.svg;
+  // The preview's frame, dashed, so the Margin field shows what it changes: with `%% margin: N`
+  // it hugs the box; by default the preview adds its 12px padding round it.
+  const b = r.box, p = model && model.margin != null ? 0 : 12;
+  const frame = b ? `<rect class="dg-frame" x="${dgF(b.x - p)}" y="${dgF(b.y - p)}" width="${dgF(b.w + 2 * p)}" height="${dgF(b.h + 2 * p)}" rx="8" vector-effect="non-scaling-stroke"/>` : '';
+  dgEl('dg-world').innerHTML = frame + r.svg;
   dgView(); dgState();
 }
 function dgView() {
