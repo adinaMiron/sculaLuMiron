@@ -124,7 +124,7 @@ const gv = {
    alone and nothing here fires by accident. docs/FEATURES.md § M. */
 const CAUSAL_ARROW_RE = /\s*(-{1,2}|~)(?:\[([^\[\]\n]{1,64})\])?(&gt;|>|\|)\s*/;
 const CAUSAL_BULLET_RE = /^\s*(?:[-*+]\s+|\d+[.)]\s+)/;
-const CAUSAL_MAX_TERM = 64;     // a key word, not a sentence
+const CAUSAL_MAX_TERM = 120;    // a phrase, not a paragraph
 const CAUSAL_MAX_TERMS = 12;    // a chain, not a whole essay on one line
 
 // A key word may be written as a [[link]] or a #tag — the diagram wants the

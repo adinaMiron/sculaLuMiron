@@ -154,7 +154,11 @@
      stopped growing at the width of the wrapper, while the drawing inside it
      (absolutely positioned) kept getting bigger, which threw off both the
      drop shadow and the centering. */
-  #stage{ position:relative; flex:0 0 auto; box-shadow: 0 6px 26px rgba(0,0,0,.18); margin:auto; }
+  #stage{ position:relative; flex:0 0 auto; box-shadow: 0 6px 26px rgba(0,0,0,.18); margin:auto;
+    /* Shows through a transparent drawing: a faint light checker, so dark
+       ink stays readable. Opaque backgrounds and images cover it. */
+    background:
+      repeating-conic-gradient(#ECEDEA 0% 25%, #F8F8F6 0% 50%) 0 0/16px 16px; }
   /* The infinite sheet has no edges to speak of - it is a window that follows
      the view and is always larger than the viewport - so its drop shadow
      would only ever be a lie hanging just off screen. */
