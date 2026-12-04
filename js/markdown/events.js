@@ -132,6 +132,9 @@ document.addEventListener('keydown', e => {
   // browser's own devtools, so Ctrl+Alt is what is left; e.code and an early
   // return for the same reason the importance chords above use them.
   if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyI') { e.preventDefault(); openIdeaModal(); return; }
+  // Ctrl+\ — source only → preview only → both (split.js). e.code, because
+  // the backslash sits on a different key, or behind AltGr, on many layouts.
+  if ((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'Backslash' || e.code === 'IntlBackslash') && !isMobile()) { e.preventDefault(); splitCycle(); return; }
   if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyD') { e.preventDefault(); calSyncCurrent(); return; }
   if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyM') { e.preventDefault(); openMap(); return; }
   if ((e.ctrlKey||e.metaKey) && e.key === '3') { e.preventDefault(); toggleGraph(); }

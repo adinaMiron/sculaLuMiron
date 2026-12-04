@@ -10,6 +10,7 @@ behavior. All paths are relative, so opening `index.html` with `file://` works.
 |---|---|
 | `i18n.js` | Romanian and English strings, UI language, `store` |
 | `editor.js` | Editor selection, undo/redo, formatting actions, image paste (a file beside the chapter, or a `data:` URI without a folder), folder pictures in the preview, image explorer, responsive panels |
+| `split.js` | The line between source and preview (wider than 700px): drag it, drag to an edge or ‹ / › to hide a pane, ⤢ / ◫ in a pane header, Ctrl+\\, double-click for equal halves; kept in `localStorage` `scula:md-split` |
 | `multicursor.js` | Extra cursors from Ctrl+Alt+↑/↓ and Alt+Click: typing, deleting, paste/copy/cut and caret moves at every cursor, painted in an overlay |
 | `markdown.js` | Wikilink/date/place/importance/timeline rendering, Markdown parser, preview, navigation |
 | `chart.js` | Line chart above a table with dates in its first column and numbers beside them, with its tooltip and keyboard — loaded right after `markdown.js` ([FEATURES § W](../../docs/FEATURES.md)) |

@@ -812,7 +812,7 @@ function gotoPreviewEl(el, keepSource) {
     }
     setView('preview');
     closeAllPanels();
-  }
+  } else if (!keepSource) splitReveal('preview');
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   el.classList.remove('md-target');
   void el.offsetWidth;                 // restart the flash on a second jump
@@ -1418,6 +1418,7 @@ function paintEditorMatches(current = -1) {
   editor.classList.toggle('has-page-matches', !!query);
   const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   if (!query) { editorMatches.textContent = ''; return; }
+  fitOverEditor(editorMatches);
   const lower = text.toLocaleLowerCase(), needle = query.toLocaleLowerCase();
   let from = 0, at, index = 0, html = '';
   while ((at = lower.indexOf(needle, from)) !== -1) {
@@ -1427,7 +1428,12 @@ function paintEditorMatches(current = -1) {
     from = at + query.length; index++;
   }
   editorMatches.innerHTML = html + esc(text.slice(from));
+  editorMatches.scrollTop = editor.scrollTop; editorMatches.scrollLeft = editor.scrollLeft;
 }
+// The editor's box changes with the window, the split and the side panels
+// (which resize it without a window resize); the text size calls in itself.
+if (window.ResizeObserver) new ResizeObserver(() => { if (pageMatchQuery) paintEditorMatches(pageMatchIndex); }).observe(editor);
+else window.addEventListener('resize', () => { if (pageMatchQuery) paintEditorMatches(pageMatchIndex); });
 editor.addEventListener('scroll', () => { editorMatches.scrollTop = editor.scrollTop; editorMatches.scrollLeft = editor.scrollLeft; });
 editor.addEventListener('input', () => paintEditorMatches(pageMatchIndex));
 // In "all matches" mode the textarea has one native caret, so mirror a

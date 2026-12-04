@@ -99,6 +99,11 @@ const I18N = {
     treeEmptyLine1:"Niciun folder selectat.", treeEmptyLine2:"Apasă „Alege folder” pentru a începe.",
     noFileChosen:"niciun fișier ales", chooseFileBtn:"⬛ Alege fișier…",
     paneSourceHeader:"Sursă Markdown", panePreviewHeader:"Previzualizare",
+    splitDividerLabel:"Linia dintre sursă și previzualizare",
+    splitDividerTip:"Trage ca să schimbi lățimile · până la margine ascunde panoul · dublu clic: jumătăți egale",
+    splitHideSourceTip:"Ascunde sursa (Ctrl+\\)", splitHidePreviewTip:"Ascunde previzualizarea (Ctrl+\\)",
+    splitOnlySourceTip:"Doar sursa (Ctrl+\\)", splitOnlyPreviewTip:"Doar previzualizarea (Ctrl+\\)",
+    splitBothTip:"Arată sursa și previzualizarea (Ctrl+\\)",
     codeCopied:"Cod copiat în clipboard.", codeCopyFailed:"Codul nu a putut fi copiat. Selectează-l și copiază-l manual.",
     editorPlaceholder:"Începe să scrii Markdown aici…\n\n# Salut, lume!\n## Un subtitlu\n\nScrie **aldin**, *cursiv*, sau folosește - pentru liste.\n\nFolosește bara de instrumente de mai sus pentru formatare.",
     navTitle:"Navigare", closeNavTip:"Închide (Ctrl+1)", noHeadingsYet:"Încă nu există titluri sau sarcini.",
@@ -566,12 +571,14 @@ const I18N = {
         <kbd>Ctrl+Shift+.</kbd> / <kbd>Ctrl+Shift+,</kbd> următorul / precedentul titlu sau sarcină (în editor, previzualizare și navigare) ·
         <kbd>Ctrl+Enter</kbd> / <kbd>Ctrl+Shift+Enter</kbd> rând gol după/înainte · <kbd>Alt+↑/↓</kbd> mută rândul · <kbd>Ctrl+Alt+↑/↓</kbd> adaugă un cursor deasupra/dedesubt, <kbd>Alt+Click</kbd> adaugă (sau scoate) un cursor acolo unde dai clic, pentru editare în mai multe locuri deodată (<kbd>Esc</kbd> revine la un cursor) ·
         <kbd>Ctrl+L</kbd> selectează rândul (apasă din nou pentru paragraf) · <kbd>Ctrl+Shift+/</kbd> selectează și copiază tot blocul până la următorul titlu sau sarcină, fără marcajele de început ·
+        <kbd>Ctrl+\\</kbd> doar sursa → doar previzualizarea → amândouă ·
         <kbd>Ctrl+1</kbd> navigare · <kbd>Ctrl+2</kbd> caiete · <kbd>Ctrl+4</kbd> / <kbd>Ctrl+Shift+F</kbd> căutare · <kbd>Ctrl+3</kbd> graf · <kbd>Ctrl+5</kbd> grădină · <kbd>Ctrl+6</kbd> poze ·
         <kbd>Ctrl+Shift+L</kbd> legătură [[notiță]] ·
         <kbd>Ctrl+Alt+I</kbd> idee rapidă · <kbd>Ctrl+Alt+D</kbd> trimite datele în calendar · <kbd>Ctrl+Alt+M</kbd> hartă ·
         <kbd>Ctrl+Alt+1/2/3</kbd> importanță (<kbd>Ctrl+Alt+0</kbd> șterge) ·
         <kbd>F2</kbd> redenumește caietul/capitolul selectat · <kbd>Esc</kbd> închide fereastra deschisă.
       </p>
+      <p>Linia dintre sursă și previzualizare se poate trage ca să lărgești un panou; trasă până la margine, ascunde panoul de acolo, iar dublu clic pe ea revine la jumătăți egale. Săgețile <kbd>‹</kbd> <kbd>›</kbd> de pe linie o mută într-o parte sau alta, iar <kbd>⤢</kbd> din capul unui panou lasă doar acel panou (<kbd>◫</kbd> le arată din nou pe amândouă). Alegerea este ținută minte.</p>
       <p>Pe telefon și tabletă, cât timp un câmp de text are cursorul, deasupra tastaturii apare o bară cu <kbd>Ctrl</kbd>, <kbd>Shift</kbd>, <kbd>Alt</kbd>, tastele <kbd>:</kbd> <kbd>-</kbd> <kbd>_</kbd> și săgețile <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd>. Atinge o tastă de comandă, apoi litera sau cifra de pe tastatura telefonului: <kbd>Ctrl</kbd> și apoi <kbd>B</kbd> face aldin. O atingere ține tasta pentru o singură apăsare, două atingeri o lasă apăsată până o atingi din nou. <kbd>Shift</kbd> + săgeți extinde selecția; ține apăsat pe o săgeată ca să se repete. Tastele sunt ascunse la început: atinge <kbd>▴</kbd> ca să le arăți și <kbd>▾</kbd> ca să le ascunzi; alegerea este ținută minte.</p>
     `
   },
@@ -666,6 +673,11 @@ const I18N = {
     treeEmptyLine1:"No folder selected.", treeEmptyLine2:"Click “Set folder” to begin.",
     noFileChosen:"no file chosen", chooseFileBtn:"⬛ Choose file…",
     paneSourceHeader:"Markdown Source", panePreviewHeader:"Preview",
+    splitDividerLabel:"Line between source and preview",
+    splitDividerTip:"Drag to change the widths · drag to an edge to hide that pane · double-click: equal halves",
+    splitHideSourceTip:"Hide the source (Ctrl+\\)", splitHidePreviewTip:"Hide the preview (Ctrl+\\)",
+    splitOnlySourceTip:"Source only (Ctrl+\\)", splitOnlyPreviewTip:"Preview only (Ctrl+\\)",
+    splitBothTip:"Show source and preview (Ctrl+\\)",
     codeCopied:"Code copied to clipboard.", codeCopyFailed:"Could not copy the code. Select it and copy it manually.",
     editorPlaceholder:"Start writing Markdown here…\n\n# Hello, World!\n## A subtitle\n\nWrite **bold**, *italic*, or use - for lists.\n\nUse the toolbar above to insert formatting.",
     navTitle:"Navigation", closeNavTip:"Close (Ctrl+1)", noHeadingsYet:"No headings or tasks yet.",
@@ -1133,12 +1145,14 @@ const I18N = {
         <kbd>Ctrl+Shift+.</kbd> / <kbd>Ctrl+Shift+,</kbd> next / previous heading or task (in the editor, preview and navigation) ·
         <kbd>Ctrl+Enter</kbd> / <kbd>Ctrl+Shift+Enter</kbd> blank line after/before · <kbd>Alt+↑/↓</kbd> move line · <kbd>Ctrl+Alt+↑/↓</kbd> add a cursor above/below, <kbd>Alt+Click</kbd> add (or remove) a cursor where you click, to edit several places at once (<kbd>Esc</kbd> back to one cursor) ·
         <kbd>Ctrl+L</kbd> select the line (press again for the paragraph) · <kbd>Ctrl+Shift+/</kbd> select and copy the whole block up to the next heading or task, without its opening markers ·
+        <kbd>Ctrl+\\</kbd> source only → preview only → both ·
         <kbd>Ctrl+1</kbd> navigation · <kbd>Ctrl+2</kbd> workbooks · <kbd>Ctrl+4</kbd> / <kbd>Ctrl+Shift+F</kbd> search · <kbd>Ctrl+3</kbd> graph · <kbd>Ctrl+5</kbd> garden · <kbd>Ctrl+6</kbd> photos ·
         <kbd>Ctrl+Shift+L</kbd> [[note]] link ·
         <kbd>Ctrl+Alt+I</kbd> quick idea · <kbd>Ctrl+Alt+D</kbd> push dates to calendar · <kbd>Ctrl+Alt+M</kbd> map ·
         <kbd>Ctrl+Alt+1/2/3</kbd> importance (<kbd>Ctrl+Alt+0</kbd> clears) ·
         <kbd>F2</kbd> renames the selected workbook/chapter · <kbd>Esc</kbd> closes whatever's open.
       </p>
+      <p>Drag the line between the source and the preview to widen a pane; dragged to an edge, it hides the pane there, and a double-click on it brings back equal halves. The <kbd>‹</kbd> <kbd>›</kbd> arrows on the line push it to one side or the other, and <kbd>⤢</kbd> in a pane's header keeps only that pane (<kbd>◫</kbd> shows both again). The choice is remembered.</p>
       <p>On a phone or tablet, while a text field has the caret, a bar with <kbd>Ctrl</kbd>, <kbd>Shift</kbd>, <kbd>Alt</kbd>, the <kbd>:</kbd> <kbd>-</kbd> <kbd>_</kbd> keys and the arrows <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> appears above the keyboard. Tap a modifier, then the letter or digit on the phone keyboard: <kbd>Ctrl</kbd> then <kbd>B</kbd> makes bold. One tap holds the key for a single press, two taps keep it on until you tap it again. <kbd>Shift</kbd> + arrows extends the selection; hold an arrow to repeat it. The keys start hidden: tap <kbd>▴</kbd> to show them and <kbd>▾</kbd> to hide them; the choice is remembered.</p>
     `
   }
@@ -1197,6 +1211,8 @@ function applyUILang(){
   // The Drive-sync button's label depends on the connection, not on a
   // data-i key, so it repaints itself — docs/FEATURES.md § O.
   if(typeof paintCloud === "function") paintCloud();
+  // The split's ⤢ / ◫ and ‹ / › titles depend on which pane is shown.
+  if(typeof splitPaint === "function") splitPaint();
 }
 window.addEventListener("scula-ui-lang", e => { UI = e.detail; applyUILang(); store.set(LANG_KEY, UI); if (document.getElementById('help-modal').classList.contains('open')) paintHelp(); });
 (async function initUILang(){

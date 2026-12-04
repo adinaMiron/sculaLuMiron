@@ -1080,6 +1080,24 @@ function isImage(name) {
   return IMAGE_EXTS.has(ext);
 }
 
+/* ── Overlays over the source (#editor-matches, #editor-cursors) ──
+   Lay `el` exactly over the textarea's text: its box below the pane header
+   (whatever height that has, or none when the header is hidden), inside the
+   scrollbar, with the editor's font, line height and padding as the current
+   screen size and text size set them — so every wrapped line falls in the
+   same place. */
+function fitOverEditor(el) {
+  const cs = getComputedStyle(editor);
+  ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'wordSpacing',
+    'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'tabSize']
+    .forEach(k => { el.style[k] = cs[k]; });
+  el.style.top = (editor.offsetTop + editor.clientTop) + 'px';
+  el.style.left = (editor.offsetLeft + editor.clientLeft) + 'px';
+  el.style.width = editor.clientWidth + 'px';
+  el.style.height = editor.clientHeight + 'px';
+  return cs;
+}
+
 /* ── Responsive helpers ── */
 function isSmallScreen() { return window.matchMedia('(max-width: 1024px)').matches; }
 function isMobile() { return window.matchMedia('(max-width: 700px)').matches; }

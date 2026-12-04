@@ -98,9 +98,15 @@ window.ScuLaColorCodes = (function () {
       control.setAttribute('aria-expanded', String(open));
     };
     function place() {
-      const r = control.getBoundingClientRect(), w = pop.offsetWidth;
+      const r = control.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
       pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - w - 4)) + 'px';
-      pop.style.top = (r.bottom + 4) + 'px';
+      // Under the button; above it when a short screen (a phone with its
+      // keyboard up) has no room below; else as low as still fits on screen.
+      let top = r.bottom + 4;
+      if (top + h > window.innerHeight - 4) {
+        top = r.top - 4 - h >= 4 ? r.top - 4 - h : Math.max(4, window.innerHeight - h - 4);
+      }
+      pop.style.top = top + 'px';
     }
     ['input', 'change'].forEach(type => input.addEventListener(type, show));
     bind(box, report);

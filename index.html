@@ -116,6 +116,9 @@
     border: 1px solid #2E4739; border-radius: 999px; padding: 7px 11px;
     font-family: inherit; font-size: 11px; letter-spacing: .04em;
     cursor: pointer; white-space: nowrap;
+    /* Not the touch-screen .btn minimum (44px): taller than its neighbours,
+       it made this page's nav 8px taller than on the other seven pages. */
+    min-width: 0; min-height: 0;
   }
   #site-nav #btn-wb-connect:hover { color: #F3EEE1; }
 
@@ -574,6 +577,7 @@
   }
   .pane + .pane { border-left: 1px solid var(--border); }
   .pane-header {
+    position: relative;
     padding: 8px 16px;
     font-size: 10px;
     letter-spacing: 0.12em;
@@ -584,9 +588,58 @@
     flex-shrink: 0;
   }
 
+  /* The ⤢ / ◫ button and the line between the panes: js/markdown/split.js.
+     Absolute, so it does not change the header's height. */
+  .pane-focus {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: transparent; border: 1px solid transparent; border-radius: 4px;
+    color: var(--text-3); font-size: 14px; line-height: 1; padding: 2px 6px; cursor: pointer;
+  }
+  .pane-focus:hover, .pane-focus:focus-visible { color: var(--accent-2); border-color: var(--border); background: var(--surface-2); }
+  .pane-focus[aria-pressed="true"] { color: var(--accent-2); }
+  #pane-divider {
+    flex: 0 0 7px; position: relative; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    background: var(--surface); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    cursor: col-resize; touch-action: none; outline: none;
+  }
+  #pane-divider:hover, #pane-divider.dragging, #pane-divider:focus-visible {
+    background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  }
+  .pd-btn {
+    width: 18px; height: 30px; padding: 0; flex-shrink: 0;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    color: var(--text-3); font-size: 14px; line-height: 1; cursor: pointer; opacity: 0.55;
+  }
+  #pane-divider:hover .pd-btn, .pd-btn:focus-visible, .solo-source .pd-btn, .solo-preview .pd-btn { opacity: 1; }
+  .pd-btn:hover, .pd-btn:focus-visible { color: var(--accent-2); border-color: var(--accent); }
+  /* One pane only: the line is at the window edge, so it widens to hold
+     the arrow that brings the other pane back, whole. */
+  .main.solo-source #pane-divider, .main.solo-preview #pane-divider { flex-basis: 22px; }
+  body.pane-resizing, body.pane-resizing * { cursor: col-resize !important; user-select: none; }
+  @media (hover: none) and (pointer: coarse) {   /* tablets: 44px touch targets */
+    #pane-divider { flex-basis: 14px; }
+    .pd-btn { width: 44px; height: 44px; border-radius: 8px; opacity: 1; }   /* a circle would leave its corners untappable */
+    /* ⤢ / ◫ would need a 44px header; ‹ / › on the line do the same here. */
+    .pane-focus { display: none; }
+    .main.solo-source #pane-divider, .main.solo-preview #pane-divider { flex-basis: 48px; }
+  }
+  @media (min-width: 701px) {
+    #editor-pane { flex: var(--split, 0.5) 1 0; min-width: 0; }
+    #preview-pane { flex: calc(1 - var(--split, 0.5)) 1 0; min-width: 0; }
+    .main.solo-source #preview-pane, .main.solo-preview #editor-pane { display: none; }
+    /* A lone flex-grow below 1 would take only that share of the width. */
+    .main.solo-source #editor-pane, .main.solo-preview #preview-pane { flex: 1 1 0; }
+    /* Only the arrow that brings the hidden pane back. */
+    .main.solo-source #pd-right, .main.solo-preview #pd-left { display: none; }
+  }
+  @media (max-width: 700px) { #pane-divider, .pane-focus { display: none; } }
+
   #editor-pane { position: relative; }
+  /* Placed and sized over the textarea's text by fitOverEditor() (editor.js)
+     each time it is painted; these are only the first-paint defaults. */
   #editor-matches {
-    position: absolute; inset: 33px 0 0; /* below the pane header */
+    position: absolute; top: 28px; left: 0; right: 0; bottom: 0;
     box-sizing: border-box; padding: 24px 28px;
     overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word;
     font: var(--md-text-size, 14px)/1.7 var(--font-mono); tab-size: 2;
@@ -4450,7 +4503,7 @@
   <!-- Editor + Preview -->
   <div class="main">
     <div class="pane" id="editor-pane">
-      <div class="pane-header" data-i="paneSourceHeader">Markdown Source</div>
+      <div class="pane-header"><span data-i="paneSourceHeader">Markdown Source</span><button type="button" class="pane-focus" id="focus-source-btn" onclick="splitToggleFocus('source')">⤢</button></div>
       <div id="editor-matches" aria-hidden="true"></div>
       <textarea id="editor" spellcheck="false" oninput="updatePreview(); updateStatus(); scheduleAutosave()" onkeydown="handleTab(event)" data-i-placeholder="editorPlaceholder" placeholder="Start writing Markdown here…
 
@@ -4462,8 +4515,12 @@ Write **bold**, *italic*, or use - for lists.
 Use the toolbar above to insert formatting.
 "></textarea>
     </div>
+    <div id="pane-divider" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="editor-pane" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+      <button type="button" class="pd-btn" id="pd-left" onclick="splitStep(-1)">‹</button>
+      <button type="button" class="pd-btn" id="pd-right" onclick="splitStep(1)">›</button>
+    </div>
     <div class="pane" id="preview-pane">
-      <div class="pane-header" data-i="panePreviewHeader">Preview</div>
+      <div class="pane-header"><span data-i="panePreviewHeader">Preview</span><button type="button" class="pane-focus" id="focus-preview-btn" onclick="splitToggleFocus('preview')">⤢</button></div>
       <div id="preview"></div>
     </div>
   </div>
@@ -5089,6 +5146,7 @@ Use the toolbar above to insert formatting.
 <script src="js/shared/colorcodes.js"></script>
 <script src="js/markdown/i18n.js"></script>
 <script src="js/markdown/editor.js"></script>
+<script src="js/markdown/split.js"></script>
 <script src="js/markdown/multicursor.js"></script>
 <script src="js/markdown/markdown.js"></script>
 <script src="js/markdown/chart.js"></script>

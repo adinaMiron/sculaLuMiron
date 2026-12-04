@@ -210,14 +210,7 @@ function mcOverlay() {
 function mcRender(scrollTo) {
   const el = mcOverlay();
   if (!mcActive()) { el.hidden = true; el.textContent = ''; return; }
-  const cs = getComputedStyle(editor);
-  ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'wordSpacing',
-    'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'tabSize']
-    .forEach(k => { el.style[k] = cs[k]; });
-  el.style.top = (editor.offsetTop + editor.clientTop) + 'px';
-  el.style.left = (editor.offsetLeft + editor.clientLeft) + 'px';
-  el.style.width = editor.clientWidth + 'px';
-  el.style.height = editor.clientHeight + 'px';
+  const cs = fitOverEditor(el);
   const esc = s => s.replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
   const v = editor.value;
   let html = '', at = 0;

@@ -386,6 +386,7 @@ async function fdGoto(note, hit) {
     if (wbCurrentId !== note.chapterId) return;   // the switch was refused
   }
   if (isSmallScreen()) closeAllPanels();
+  splitReveal('source');
   if (!hit) { if (isMobile()) setView('source'); editor.focus(); return; }
 
   const base = fdOffsetOfLine(editor.value, hit.line);

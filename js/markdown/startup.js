@@ -144,7 +144,8 @@ function applyTextSize(v) {
   else root.removeProperty('--md-text-size');
   const sel = document.getElementById('text-size-select');
   if (sel) sel.value = ok && sel.querySelector('option[value="' + px + '"]') ? String(px) : '';
-  if (typeof mcActive === 'function' && mcActive()) mcRender();   // overlay copies the editor's font
+  if (typeof mcActive === 'function' && mcActive()) mcRender();   // overlays copy the editor's font
+  if (typeof pageMatchQuery === 'string' && pageMatchQuery) paintEditorMatches(pageMatchIndex);
   return ok ? px : null;
 }
 
@@ -239,6 +240,7 @@ applyResponsiveDefaults();
 loadWorkbooks().then(async () => { await openChapterLink(); wbFolderCheckQuietly(); cloudBoot(); nasBoot(); welcomeMaybe(); }, cloudBoot);   // § O: the tree first, then Drive and the NAS folder
 initToolbarCollapse();
 initWbPanelResize();
+initSplit();
 initWbPanelDrag();
 loadTextSize();
 
