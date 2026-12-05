@@ -15,7 +15,9 @@ nothing left to copy in.
 
 The Excalidraw four are sourced directly from Excalidraw's official npm
 package (@excalidraw/excalidraw); the rest from Google Fonts' official
-repo. All under open licenses (OFL) that permit redistribution. Verified
+repo. All under open licenses that permit redistribution: OFL for eight
+(texts and copyright lines in OFL.txt), MIT for Comic Shanns Mono
+(ComicShannsMono-LICENSE.txt). Verified
 to render Romanian diacritics (ă, â, î, ș, ț) correctly — except Lilita
 One, which doesn't support ș/ț even in Excalidraw's own release; the app
 falls back to a plain sans-serif for any character it's missing rather

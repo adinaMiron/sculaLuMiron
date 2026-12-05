@@ -1,21 +1,23 @@
 # webPages
 
-Eight standalone browser tools. No build step, no dependencies to install —
-open any `.html` file in a browser and it runs.
+Eight standalone browser tools that work together. No build step, no
+dependencies to install — open any `.html` file in a browser and it runs.
 
-| Tool | File | What it does |
+The pages below are listed in the order of the nav bar at the top of every
+page. Calendar, Kanban and Hartă are not in the nav bar: they open from the
+Markdown page and link back to the chapter you came from.
+
+| Nav bar | File | What it does |
 |---|---|---|
-| **Caiet vocal** | `voice.html` | Voice dictation → text. Romanian & English, server or in-browser transcription. |
-| **Image Marker** | `editor.html` | Screen annotation & drawing: shapes, arrows, freehand, text, screenshots, screen recording. |
-| **Markdown Editor** | `index.html` | Markdown editing with live preview, workbooks of chapters, docx import, HTML export, an Obsidian-style knowledge graph over `[[wikilinks]]` and `#tags`, and a folder of photos and films read through its own metadata — when each was taken, where, and the name hiding in the file name. |
-| **Calendar** | `calendar.html` | Events on days and hours — month, week, day and agenda views — kept in Google Calendar's own event shape, so the `.ics` and JSON exports are what Google takes. |
-| **Kanban** | `kanban.html` | Checklist tasks from one chapter, one workbook, or all workbooks, grouped by state with search, responsible, priority and date filters. Move cards between states and open the source line. |
-| **Transfer** | `transfer.html` | Moves a file, a pile of files or a whole folder tree to another device: **Wi-Fi** (a direct WebRTC link, two codes swapped by hand, no server) or **Bluetooth** (a device speaking the Nordic UART service). Remembers the devices it has talked to, and forgets them on request. |
-| **Hartă** | `map.html` | Draws the places written in markdown with `^@` — a name, a street with a number, or plain coordinates — on a map, laid out in layers by the heading each one sits under. The map is hand-rolled (OpenStreetMap tiles, no map library); both the tile address and the geocoder are visible, editable fields, so a local tile folder makes it work with no internet. |
-| **Rețete** | `recipes.html` | Reads a meal plan or a recipe book out of a PDF (or a photo, or pasted text) and writes it as recipe markdown — one chapter per day, ingredients and method. Reads its own PDFs and its own JPEG 2000 scans, recognises photos in the page, and lets a hundred days be searched, filtered and rearranged. |
+| **Markdown** | `index.html` | Markdown notes in workbooks of chapters, with live preview, `[[wikilinks]]` and `#tags`, an Obsidian-style knowledge graph, tasks, dates, places, timelines, charts from tables, diagrams, docx import and HTML export, a garden journal, and a photo/film folder reader. |
+| **Caiet vocal** | `voice.html` | Voice dictation → text, in Romanian and English, through Groq Whisper (or OpenAI or your own server) or the browser's own speech recognition. It can also turn a sung recording into a melody (WAV/MIDI). |
+| **Rețete** | `recipes.html` | Reads a meal plan or a recipe book from a PDF, a photo or pasted text and writes it as recipe Markdown. Matches every ingredient against USDA nutrition data, builds days from a recipe library, compares days with daily targets and keeps a food & exercise diary. |
+| **Mazgaleste** | `editor.html` | Drawing and annotation canvas: shapes, arrows, curves, freehand, text, editable SVG, screenshots and screen recording. It is also the Markdown page's ✏ Sketch tool. |
+| **Transfer** | `transfer.html` | Moves files or whole folder trees straight to another device: **Wi-Fi** (a direct WebRTC link with two codes swapped by hand, no server) or **Bluetooth** (a device using the Nordic UART service). |
+| *from Markdown:* **Calendar** | `calendar.html` | Events in month, week, day and agenda views, stored in Google Calendar's own event format, with `.ics` and JSON export. Gets the `@date` markers of a Markdown chapter. |
+| *from Markdown:* **Kanban** | `kanban.html` | The checklist tasks of one chapter, one workbook or all workbooks, as cards grouped by state. Moving a card changes the chapter line. |
+| *from Markdown:* **Hartă** | `map.html` | Draws the `^@` places of a chapter on a hand-rolled OpenStreetMap map, in layers by heading, with contour lines and satellite imagery. Tile, elevation, satellite and geocoder addresses are editable, so it can work offline. |
 
-All eight share a common nav bar. It links every page but Calendar,
-Hartă and Kanban, which are reached from a Markdown chapter and link back to it.
 The Markdown editor's JavaScript lives in [`js/markdown/`](js/markdown/README.md).
 
 ## Running
@@ -26,28 +28,103 @@ Open the file directly, or serve the folder:
 python3 -m http.server 8000
 ```
 
-Some features need a secure context (`https://` or `localhost`) rather
-than `file://` — microphone capture, screen capture, and the File System
-Access API. Use the server command above if those don't work.
+Then open <http://localhost:8000/>. Some features need a secure context
+(`https://` or `localhost`) rather than `file://`: microphone capture, screen
+capture, Google Drive sync and the File System Access API. Use the server
+command above if those don't work.
 
 ## Browser support
 
-Chromium-based browsers get the full feature set. Screen capture and
-recording (`getDisplayMedia`) are unavailable on iOS Safari and most
-mobile browsers — a platform limitation. The apps warn rather than
-failing silently.
+Chromium-based browsers (Chrome, Edge) get the full feature set. Screen capture
+and recording (`getDisplayMedia`) are unavailable on iOS Safari and most mobile
+browsers — a platform limitation. Web Bluetooth works only in Chrome and Edge.
+Writing straight into a folder needs desktop Chrome or Edge; on phones, files go
+through the share sheet or a download. The apps warn rather than failing
+silently.
 
-`recipes.html` reads PDFs on its own, with no library: text extraction is
-built in. Reading text out of a *picture* needs an OCR engine, which is not
-bundled — the page asks before loading one, and pasted text (what a phone's
-own "copy text from picture" gives you) always works without it. See
+`recipes.html` reads PDFs on its own, with no library. Reading text out of a
+*photo* or a scanned PDF uses the Tesseract OCR engine, which is not bundled: it
+is fetched once, on first use, and its address is an editable field, so it can
+point at a local offline copy. Pasted text always works without it. See
 [`docs/RECIPES.md`](docs/RECIPES.md).
+
+## Voice dictation needs an API key
+
+The accurate transcription in **Caiet vocal**, and the 🎙 dictation button on
+the Markdown page, send the recording to a speech-to-text service. The default
+is **Groq Whisper** (`whisper-large-v3`, which writes Romanian diacritics
+correctly), and it needs a Groq API key:
+
+1. Open [console.groq.com/keys](https://console.groq.com/keys) and sign in, or
+   create a free account.
+2. Click **Create API Key**, give it a name and copy it. It is shown only once.
+3. In **Caiet vocal → Settings**, choose **Server (accurate)**, provider
+   **Groq**, and paste the key (it starts with `gsk_`).
+
+The key stays in this browser on this device; the page sends it only to the
+provider you chose. Groq's speech-to-text documentation is at
+[console.groq.com/docs/speech-to-text](https://console.groq.com/docs/speech-to-text).
+OpenAI ([platform.openai.com/api-keys](https://platform.openai.com/api-keys)) or
+your own Whisper-compatible server also work. Without a key, choose **Browser
+(no key)** for live dictation where the browser supports it.
+
+## How the apps work together
+
+- **Nav bar.** Every page has the same bar: the five pages above, then
+  **📁 Folder**, **NAS** and the **EN/RO** language button. The interface
+  language is shared by all pages; the language you dictate in is a separate
+  setting.
+- **Help.** Every page has a **Help** (?) button with that page's full guide
+  and shortcuts, in Romanian or English. The [user guide](#user-guide) below
+  sums them up.
+- **📁 Folder.** Choose a folder on your device once, and every page saves into
+  its own subfolder: `markdown/` (workbooks and chapters), `transcript/`
+  (Caiet vocal), `retete/` (Rețete), `desen/` (Mazgaleste), `calendar/`,
+  `harta/` (Hartă exports) and `transfer/`. On a phone without a folder picker,
+  files go through the share sheet or a download. Without a folder, Markdown
+  chapters stay only in this browser.
+- **Local first.** Everything is kept in the browser on this device
+  (localStorage and IndexedDB). Nothing leaves it unless you use Google Drive,
+  the NAS, a transcription provider, map tiles or address lookup.
+- **Google Drive** (Markdown and Mazgaleste) needs the page opened over HTTP(S).
+- **NAS** keeps everything in step with a folder on your home NAS — see
+  [NAS sync](#nas-sync-every-page).
+- **Between pages.** The Markdown page sends a chapter's `@date` markers to
+  Calendar, its `^@` places to Hartă and its tasks to Kanban; ✏ Sketch opens
+  Mazgaleste and brings the drawing back; 🎙 uses the Caiet vocal settings;
+  Rețete reads and writes recipe chapters; Transfer can send the whole folder
+  to another device.
 
 ## Setup note
 
-`editor.html` expects nine fonts in a `fonts/` folder next to it. Four are
-bundled; the other five you supply yourself — see `PUT FONTS HERE.txt` for
-the exact filenames.
+`editor.html` uses nine fonts in the `fonts/` folder next to it, and all of them
+are bundled under open licenses: eight under the SIL Open Font License (see
+[`fonts/OFL.txt`](fonts/OFL.txt)) and Comic Shanns Mono under the MIT License
+(see [`fonts/ComicShannsMono-LICENSE.txt`](fonts/ComicShannsMono-LICENSE.txt)).
+`ink-free.ttf` is a look-alike (Patrick Hand): the real Microsoft *Ink Free* is
+used instead when it is installed. See `fonts/PUT FONTS HERE.txt`.
+
+## Acknowledgements
+
+Two of these pages owe a lot to other people's work, and I'm grateful to them:
+
+- **Markdown** (`index.html`) is inspired by [Obsidian](https://obsidian.md).
+  No Obsidian code is used: the page was written from scratch to follow how
+  Obsidian works — the `[[wikilink]]`, `#tag` and block-anchor syntax, the
+  knowledge graph with its Filters / Groups / Display / Forces panel, and search
+  results shown in context. Notes written here open in Obsidian, and the other
+  way round.
+- **Mazgaleste** (`editor.html`) is inspired by
+  [Excalidraw](https://github.com/excalidraw/excalidraw). No Excalidraw code is
+  used: the page was written from scratch, imitating its hand-drawn "sketched
+  twice" look. It bundles four of Excalidraw's fonts (Excalifont, Nunito, Lilita
+  One, Comic Shanns Mono, taken from the official `@excalidraw/excalidraw`
+  package): the first three are under the SIL Open Font License, Comic Shanns
+  Mono under the MIT License.
+
+A warm thank you to the Obsidian and Excalidraw teams and to everyone who has
+contributed to those projects. Their open, generous work made these pages
+possible.
 
 ## License and support
 
@@ -84,16 +161,17 @@ Deeper references live in [`docs/`](docs/) and [`HANDOFF.md`](HANDOFF.md).
 
 ## User guide
 
-This guide brings together the Help panels in the pages. The interface can be
-switched between Romanian and English; the guides below use the English labels.
+This guide sums up the Help panels in the pages. The interface can be switched
+between Romanian and English; the guide uses the English labels.
 
 **Jump to:** [NAS sync](#nas-sync-every-page) ·
-[Markdown editor](#markdown-editor-indexhtml) ·
-[Voice notebook](#voice-notebook-voicehtml) ·
-[Image Marker](#image-marker-editorhtml) ·
+[Markdown](#markdown-indexhtml) ·
+[Caiet vocal](#caiet-vocal-voicehtml) ·
+[Rețete](#rețete-recipeshtml) ·
+[Mazgaleste](#mazgaleste-editorhtml) ·
+[Transfer](#transfer-transferhtml) ·
 [Calendar](#calendar-calendarhtml) · [Kanban](#kanban-kanbanhtml) ·
-[Transfer](#transfer-transferhtml) · [Map](#map-maphtml) ·
-[Recipes](#recipes-recipeshtml).
+[Hartă](#hartă-maphtml).
 
 ### NAS sync (every page)
 
@@ -104,134 +182,179 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 [`docs/NAS-SETUP.md`](docs/NAS-SETUP.md).
 
 - A web page cannot open an `smb://` address: your system connects to the
-  NAS and you choose the folder once per device. The app never asks for or
-  keeps a password and sends nothing over the network itself.
-- **At home** — the folder answers — chapters and calendar events are brought
-  in step in both directions, and every file a page saves is also written
-  into that page's subfolder on the NAS.
+  NAS and you choose the folder once per device ("Choose the NAS folder"). The
+  app never asks for or keeps a password and sends nothing over the network
+  itself.
+- **At home** — the folder answers — chapters (from the Markdown page) and
+  calendar events (from every page) are brought in step in both directions, and
+  every file a page saves is also written into that page's subfolder on the NAS
+  (`transcript`, `retete`, `desen`, `transfer`, `calendar`, `harta`), overwriting
+  nothing.
 - **Away from home** everything stays on the device. Saved files wait in a
   queue (the button shows how many) and go to the NAS the next time a page is
   open at home.
 - The button shows the state: `NAS` off · `◌` away · `●` at home · `↻` syncing
   · `✓` in step · `⚠` one click needed to reopen the folder · `✕` error. Its
   sheet shows the folder's address on the NAS and lists the waiting files.
-- Nothing on the NAS is erased: what a sync deletes or replaces is moved into
-  `.scula-trash/` in the NAS folder. When a chapter was changed on two devices
-  before they met, both texts are kept.
+- Each chapter has a single file on the NAS. When a chapter or an event was
+  changed on two devices, the newest version wins. Nothing on the NAS is
+  erased: what a sync deletes or replaces is moved into `.scula-trash/` in the
+  NAS folder.
 
-### Markdown editor (`index.html`)
+### Markdown (`index.html`)
 
-#### Workbooks and chapters
+#### Folder, cloud and workbooks
 
-- A workbook holds chapters; each chapter is a Markdown file. Write in the
-  editor on the left and read the rendered preview on the right.
-- Open **Workbooks** with <kbd>Ctrl+2</kbd>. Double-click a name or select it
-  and press <kbd>F2</kbd> to rename it. Drag chapters to reorder or move them
-  between workbooks; on touch screens, press and hold before dragging.
+- A workbook holds chapters; each chapter is one `.md` file. Write on the left
+  and read the rendered preview on the right.
+- **📁** in the top bar (or "📁 Set folder…" in the Workbooks panel) chooses the
+  folder where workbooks are written. Without a folder, what you write stays
+  only in this browser and is lost if the browser's data is cleared. The first
+  time the page runs on a new device, it asks for the folder, then whether to
+  bring your data from the cloud.
 - Typing autosaves in the page. **Save to workbook** (<kbd>Ctrl+S</kbd>) writes
-  to the folder chosen with 📁; a dot marks chapters not yet written to disk.
-- **Sync now** (<kbd>Ctrl+Alt+S</kbd>) writes every changed chapter, imports
-  new workbooks and chapters from the Markdown folder and from Google Drive,
-  then writes all chapters back. **Connect Google** links the account and
-  syncs; the same button then reads **Disconnect Google**. Drive sync needs
-  the page opened over HTTP(S), not `file://`.
-- With a [NAS folder](#nas-sync-every-page) chosen, **Sync now** also brings
-  the chapters and the NAS in step and takes in folders and `.md`/`.txt` files
-  copied into its `markdown/` folder by hand. The same sync runs by itself
-  when the page opens at home, when you come home and after **Save to
-  workbook**; the row under the top bar shows the NAS state beside Drive's.
-- **From Drive…** (shown while an account is linked) brings in folders and
-  `.md` files put into the "Scula Markdown" Drive folder by hand: they are
-  chosen in Google's own file window, so the page is given access to those
-  items only — never the whole Drive — and then the sync runs.
-- A workbook whose name contains `TODO` gets a button to show chapters with
-  open tasks. **Tasks only** applies across all workbooks and shows only
-  unchecked task lines in the open chapter.
+  to the folder and syncs with Google Drive if an account is connected; a dot
+  marks chapters not yet written to disk.
+- **☁ Sync now** (<kbd>Ctrl+Alt+S</kbd>) saves everything changed, takes in
+  workbooks and chapters added by hand to the folder (a new folder becomes a
+  workbook, a new `.md` file a chapter), pulls what is new from Google Drive
+  and the NAS, then writes every chapter back to all of them. A line beside it
+  shows the step it has reached. A chapter changed in the folder by another
+  program is taken in when you come back to the page, if it is newer.
+- **🔗 Connect Google** links the account and syncs; it then reads
+  **⏏ Disconnect Google**. **📥 From Drive…** brings in folders and `.md`/`.txt`
+  files put into the "Scula Markdown" Drive folder by hand, chosen in Google's
+  own window, so the page gets access only to those items.
+  **📥 Everything from Drive** (shown until the first Drive sync on a device)
+  brings in all of "Scula Markdown" at once, after asking for access to the
+  whole Drive.
+- With a [NAS folder](#nas-sync-every-page) chosen, the NAS sync also runs by
+  itself when the page opens at home, when you come home and after **Save to
+  workbook**; the row under the top bar shows its state beside Drive's.
+- **Workbooks** (<kbd>Ctrl+2</kbd>): double-click a name or press <kbd>F2</kbd>
+  to rename it. Drag chapters to reorder them or move them between workbooks;
+  on touch screens, press and hold first. **🕓 Add update date** puts a
+  `*Last updated: …*` line at the top of every chapter, kept up to date; the
+  same button removes it.
+- A workbook whose name contains `TODO` gets a ☑ button showing only chapters
+  with open tasks. **▣ Tasks only** works across all workbooks and shows only the
+  unchecked `- [ ]` lines of the open chapter.
+- Drag the line between source and preview to resize them; drag it to an edge
+  to hide a pane, double-click it for equal halves. <kbd>‹</kbd> <kbd>›</kbd>
+  push it aside, <kbd>⤢</kbd> keeps one pane, <kbd>◫</kbd> shows both, and
+  <kbd>Ctrl+\\</kbd> cycles source only → preview only → both.
+- On phones and tablets, a key bar with <kbd>Ctrl</kbd>, <kbd>Shift</kbd>,
+  <kbd>Alt</kbd>, <kbd>:</kbd> <kbd>-</kbd> <kbd>_</kbd> and the arrows appears
+  above the keyboard (tap <kbd>▴</kbd> to show it): tap <kbd>Ctrl</kbd>, then
+  <kbd>B</kbd>, for bold. One tap holds a modifier for one key; two taps lock it.
 
 #### Writing and linking notes
 
-- The toolbar formats bold and italic text, headings, lists, task lists, code,
-  tables, images, links, font size, text colour and highlighting. Select text
-  before applying size, colour or highlight. Pasting an image with
-  <kbd>Ctrl+V</kbd> embeds it in the text.
-- Type `[[` for note suggestions; use ↑/↓, then Enter or Tab to insert, or Esc
-  to dismiss. The Note link button and <kbd>Ctrl+Shift+L</kbd> open the same
-  action. `[[Note]]` opens a chapter, `[[Note#Section]]` jumps to a heading,
-  `[[Note#^anchor]]` jumps to a block, and `[[#Section]]` links within the
-  current note. `![[image.png]]` embeds an image; `![[Note]]` makes a card that
-  opens a note. `#tag` marks a tag. Following a link to a missing note creates
-  its chapter.
-- The **Graph** button or <kbd>Ctrl+3</kbd> displays notes as linked nodes for
-  the open note, its workbook, or all notes. Its side panel has Filters,
-  Groups, Display and Forces.
-- In the graph, **Causality** displays relationships between key words.
-  Write each relationship on its own line: `stress -> insomnia` means more of
-  one leads to more of the other; `stress -| sleep` means more stress leads to
-  less sleep. `~>` and `~|` mark delayed effects. Closed chains are loops:
-  **R** loops amplify and **B** loops balance. Hover a listed loop to light it
-  up; click to pin it. Use `[[Note]]` or `#tag` for a linked key word.
+- The toolbar formats bold, italic, headings, lists, task lists, code, tables,
+  images, links, font size, text colour and highlighting. Select text first for
+  size, colour and highlight. The first click on a colour button opens the
+  palette with its `#RRGGBB` and `hsl(…)` codes (click a code to copy it); the
+  second applies the colour. **A B** (<kbd>Ctrl+Shift+B</kbd>) applies the text
+  colour and bold together. **Aa** sets the display text size without changing
+  the file.
+- Pasting a picture (<kbd>Ctrl+V</kbd>) with a 📁 folder saves it beside the
+  chapter and writes a link to it; without a folder it is embedded in the text.
+- Type `[[` for note suggestions (↑/↓, Enter or Tab to insert, Esc to dismiss),
+  or use ⟦⟧ / <kbd>Ctrl+Shift+L</kbd>. `[[Note]]` opens a chapter,
+  `[[Note#Section]]` jumps to a heading, `[[Note#^anchor]]` to a block, and
+  `[[#Section]]` links within the note. `![[image.png]]` embeds an image;
+  `![[Note]]` makes a card that opens a note. `#tag` marks a tag. Following a
+  link to a missing note creates its chapter.
+- **Graph** (<kbd>Ctrl+3</kbd>) shows notes as linked nodes for the open note,
+  its workbook or all notes, with Filters, Groups, Display and Forces.
+- **⇄ Causality** in the graph draws key words and what causes what. Write each
+  chain on its own line: `stress -> insomnia` (more leads to more),
+  `stress -| sleep` (more leads to less); `~>` and `~|` are delayed effects;
+  `-[buy]>` puts text on the arrow. Closed chains are loops: **R** amplifies,
+  **B** balances. Hover a loop to light it up; click to pin it.
+
+#### Tasks, people and importance
+
+- Task states: to do (`- [ ]`), in work (`- [ ] ~inwork`), on hold
+  (`- [ ] ~onhold`), blocked (`- [ ] ~blocked`), done (`- [x]`). Set one from
+  the toolbar, or with <kbd>Ctrl+Shift+7</kbd> to do, <kbd>Ctrl+Shift+8</kbd> in
+  work, <kbd>Ctrl+Shift+9</kbd> done — a plain line becomes a task. The preview
+  checkbox toggles done / to do.
+- **☰ Navigation** (<kbd>Ctrl+1</kbd>) lists headings and tasks with a count per
+  state; click a state to hide it, or a task's icon to move it to the next
+  state. <kbd>Ctrl+Shift+.</kbd> / <kbd>Ctrl+Shift+,</kbd> jump to the next /
+  previous heading or task.
+- Importance: `!nice` 🌱, `!important` ⭐, `!vital` 🔥, from the toolbar or
+  <kbd>Ctrl+Alt+1/2/3</kbd> (<kbd>Ctrl+Alt+0</kbd> clears). Clicking a marker
+  finds the others with the same importance.
+- Responsible person: `>>Name` anywhere, or `Name>> text` at the start of a line.
+- **▦ Kanban** opens the tasks as a board (see [Kanban](#kanban-kanbanhtml));
+  `start@YYYY-MM-DD` and `end@YYYY-MM-DD` give start and due dates.
+- **▤ Gantt** lays the chapter's tasks across days, unsaved edits included.
+  Give a task an ID such as `#1` and refer to it from dependent tasks with
+  `$1`; arrows show dependencies. Undated tasks appear today; click a title to
+  jump to its line.
+
+#### Dates, places, time and timelines
+
+- `@2026-09-03`, `@2026-09-03 14:00`, `@2026-09-03 14:00-15:30` or a day range
+  with `..` are calendar markers. **📅 Push dates** (<kbd>Ctrl+Alt+D</kbd>)
+  sends the open chapter's markers to Calendar; **📆 Calendar** opens it.
+- A time range such as `9:21 - 9:34` shows its length ("⏱ 13 min"), and each
+  section ends with a **Total time** line.
+- `>=` and `<=` show as ≥ and ≤ in the preview.
+- Places: `^@Peleș Castle`, `^@12 Lipscani Street, Bucharest` or
+  `^@44.4268, 26.1025`. Text after `|` is a note; a `#tag` ends the address.
+  While you type a place, a popup offers matches (<kbd>Enter</kbd> or 🔎); **OK**
+  writes the chosen coordinates after the name. **🗺 Map**
+  (<kbd>Ctrl+Alt+M</kbd>) opens Hartă with the chapter's places; clicking a
+  place in the preview opens the map right at it.
+- Timeline entries: `#1969 - !First man on the Moon`, one per line. Dates can
+  be `#1969`, `#2026-09`, `#2026-09-21` or `#21.09.2026`; after `!` write text,
+  an image or a link. **⏳ Timeline** inserts three example lines.
+
+#### Charts, diagrams and sketches
+
+- A table with dates in its first column and numbers in the others gets a line
+  chart above it (up to five lines). **⊞+ Row** adds a row with the current date
+  and time. Hover or touch the chart for values; <kbd>Tab</kbd> reaches it and
+  <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> move between points.
+- **◇ Diagram** opens a full-screen editor for a **flowchart** (` ```flow `), a
+  **mind map** (` ```mindmap `) or a **sequence diagram** (` ```sequence `);
+  **Insert into note** writes it as text. **✎ Edit** or a double-click on the
+  drawing reopens it; **⤓ SVG** / **⤓ PNG** download it; **Margin** sets the
+  frame space.
+- **✏ Sketch** opens Mazgaleste; **↩ To Markdown** brings the drawing back
+  where the cursor was. Every picture in the preview has a ✎ to draw over it
+  with pen (<kbd>P</kbd>), highlighter (<kbd>H</kbd>) or eraser (<kbd>E</kbd>);
+  **Update note** replaces it.
 
 #### Other Markdown tools
 
-- **Garden** (🌱 or <kbd>Ctrl+5</kbd>) reads dated notes such as `@22.07.2026`
-  and makes activity, harvest and mowing tables. It recognizes place codes
-  (`sm`, `s1`, `s2`, `gg`, `gp`, `gn`, and names such as “solar mare”) and
-  plant synonyms, while retaining unknown names as written. Filter by date,
-  place, plant or activity; group by day, month, place or plant. Totals follow
-  the filters; **Up to** starts at today. Export the visible table as CSV, or
-  click a row to jump to its source line.
-- **Photos** (📸 or <kbd>Ctrl+6</kbd>) reads a folder and its subfolders for
-  photo and video dates and GPS. Date sources are metadata (EXIF / video
-  `moov` boxes), a date in the filename, then the file date. Names are derived
-  from filename text left after removing dates and times. GPS becomes a `^@`
-  marker. Choose list (`@date`), timeline (`#date - !event`) or table output;
-  each row's checkbox controls what is written. CSV exports all visible rows.
+- **Garden** (🌱, <kbd>Ctrl+5</kbd>) reads dated notes such as `@22.07.2026`
+  and makes activity, harvest and mowing tables. It knows place codes (`sm`,
+  `s1`, `s2`, `gg`, `gp`, `gn`, "solar mare") and plant synonyms, and keeps
+  unknown names as written. Filter by date, place, plant or activity; group by
+  day, month, place or plant. **Up to** starts at today. ⇩ CSV exports what is
+  shown; clicking a row jumps to its line.
+- **Photos** (📸, <kbd>Ctrl+6</kbd>) reads a folder and its subfolders for photo
+  and film dates and GPS: metadata (EXIF / `moov`), then a date in the file
+  name, then the file date. The name is what is left of the file name after
+  dates and times. GPS becomes a `^@` marker. Output as a list (`@date`), a
+  timeline or a table; each row's tick decides what is written.
 - **Find** (🔍, <kbd>Ctrl+4</kbd> or <kbd>Ctrl+Shift+F</kbd>) searches the
-  chapter, workbook or all notes. Options include case matching, whole words,
-  regular expressions, ignoring diacritics (on by default), line-kind filters
-  and tag filters. Toolbar filters can narrow workbooks and preview lines by
-  responsible person, task status or importance.
-- **Quick idea** (💡 or <kbd>Ctrl+Alt+I</kbd>) files `Chapter name: idea` in
-  that chapter. Without a chapter name, it goes into today's chapter in the
-  `Idei` workbook. Press <kbd>Ctrl+Enter</kbd> to file or <kbd>Esc</kbd> to
-  close.
-- Importance markers are `!nice` 🌱, `!important` ⭐ and `!vital` 🔥. Choose
-  one in the toolbar or use <kbd>Ctrl+Alt+1/2/3</kbd>; <kbd>Ctrl+Alt+0</kbd>
-  clears it. Clicking a marker searches for notes with the same importance.
-- Task states are to do (`- [ ]`), in work (`- [ ] ~inwork`), on hold
-  (`- [ ] ~onhold`), blocked (`- [ ] ~blocked`) and done (`- [x]`). Set a
-  state from the toolbar for the task at the caret or selected tasks; a preview
-  checkbox toggles done/to do.
-- **Kanban** (▦) opens tasks from the current chapter, one workbook or all
-  workbooks. Search, filter and move tasks between states. Add `start@YYYY-MM-DD`
-  or `end@YYYY-MM-DD` to show start or due dates.
-- **Gantt** (▤) lays current-chapter tasks across days, including unsaved
-  edits. Give a task an ID such as `#1` and refer to it from dependent tasks
-  with `$1`; arrows show dependencies. `start@` and `end@` set the date range;
-  undated tasks appear today. Click a task title to jump to its editor line.
-- Mark a responsible person with `>>Name` anywhere in the text, or use
-  `Name>> text` at the start of a line.
-- Calendar markers can be dates (`@2026-09-03`), times, time ranges or day
-  ranges using `..`. **Push dates** (📅 or <kbd>Ctrl+Alt+D</kbd>) sends those
-  of the open chapter to Calendar. Place markers such as `^@Peleș Castle`, `^@12 Lipscani Street,
-  Bucharest` or `^@44.4268, 26.1025` go to Map (🗺, right of 📆, or
-  <kbd>Ctrl+Alt+M</kbd>); text after `|` is a note, and a `#tag` ends the
-  address. Places are grouped under the heading above them. Clicking a place
-  in the preview opens Map right at it.
-- Timeline entries use `#date - !event`, for example
-  `#1969 - !First man on the Moon`. Put consecutive entries on separate lines.
-  Dates can be a year, month or day (`#1969`, `#2026-09`, `#2026-09-21`,
-  `#21.09.2026`). After `!`, add text, an image (`![moon](moon.png)`) or a
-  link (`![Apollo 11](https://nasa.gov)`). The Timeline toolbar button inserts
-  three editable example lines.
-- Undo/redo (<kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Shift+Z</kbd> or
-  <kbd>Ctrl+Y</kbd>) uses the editor's history and tracks toolbar actions.
-  **Import DOCX** converts Word documents to Markdown. **Export HTML** makes a
-  self-contained page with copy buttons on code blocks; **Open HTML** opens an
-  exported page in a new tab. The 🎙 toolbar button dictates at the caret using
-  the Voice notebook settings.
+  chapter, workbook or all notes, with match case, whole words, regular
+  expressions, ignore diacritics (on by default), line-kind and tag filters.
+- **Quick idea** (💡, <kbd>Ctrl+Alt+I</kbd>) files `Chapter name: idea` in that
+  chapter, or in today's chapter of the `Idei` workbook.
+  <kbd>Ctrl+Enter</kbd> files it, <kbd>Esc</kbd> closes.
+- **Import DOCX** converts Word files to Markdown. **Export HTML** writes a
+  self-contained page with copy buttons on code blocks.
+- **🎙** dictates at the caret with the Caiet vocal settings (and its
+  [API key](#voice-dictation-needs-an-api-key)). The spoken language is detected
+  and never translated.
 
-#### Markdown editor shortcuts
+#### Markdown shortcuts
 
 | Shortcut | Action |
 |---|---|
@@ -239,13 +362,18 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 | <kbd>Ctrl+Alt+S</kbd> | Sync now (saves all modified chapters) |
 | <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> | Undo / redo |
 | <kbd>Ctrl+B</kbd> / <kbd>Ctrl+I</kbd> | Bold / italic |
+| <kbd>Ctrl+Shift+B</kbd> | Text-palette colour + bold |
 | <kbd>Ctrl+K</kbd> / <kbd>Ctrl+Shift+K</kbd> | Insert link / code block |
 | <kbd>Ctrl+Shift+1…6</kbd> | Headings H1–H6 |
+| <kbd>Ctrl+Shift+7</kbd> / <kbd>8</kbd> / <kbd>9</kbd> | Task to do / in work / done |
+| <kbd>Ctrl+Shift+.</kbd> / <kbd>Ctrl+Shift+,</kbd> | Next / previous heading or task |
 | <kbd>Ctrl+Enter</kbd> / <kbd>Ctrl+Shift+Enter</kbd> | Blank line after / before |
 | <kbd>Alt+↑</kbd> / <kbd>Alt+↓</kbd> | Move line |
-| <kbd>Ctrl+Alt+↑</kbd> / <kbd>Ctrl+Alt+↓</kbd> | Add a cursor on the line above / below, same column, to edit several lines at once; <kbd>Esc</kbd> or a click returns to one cursor |
-| <kbd>Alt+Click</kbd> | Add a cursor where you click (Alt+Click on an extra cursor removes it) |
+| <kbd>Ctrl+Alt+↑</kbd> / <kbd>Ctrl+Alt+↓</kbd> | Add a cursor on the line above / below; <kbd>Esc</kbd> or a click returns to one cursor |
+| <kbd>Alt+Click</kbd> | Add a cursor where you click (or remove an extra one) |
 | <kbd>Ctrl+L</kbd> | Select line; press again for paragraph |
+| <kbd>Ctrl+Shift+/</kbd> | Select and copy the block up to the next heading or task |
+| <kbd>Ctrl+\\</kbd> | Source only → preview only → both |
 | <kbd>Ctrl+1</kbd> / <kbd>Ctrl+2</kbd> | Navigation / workbooks |
 | <kbd>Ctrl+3</kbd> / <kbd>Ctrl+4</kbd> | Graph / search |
 | <kbd>Ctrl+Shift+F</kbd> | Search |
@@ -256,99 +384,216 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 | <kbd>F2</kbd> | Rename selected workbook or chapter |
 | <kbd>Esc</kbd> | Close the open window |
 
-### Voice notebook (`voice.html`)
+**In the diagram editor**
+
+| Shortcut | Action |
+|---|---|
+| <kbd>V</kbd>, <kbd>A</kbd>, <kbd>R</kbd>, <kbd>D</kbd>, <kbd>E</kbd>, <kbd>T</kbd> | Flowchart: select, connector, rectangle, decision, ellipse, text |
+| <kbd>F2</kbd> / <kbd>Enter</kbd> / double-click | Flowchart: edit the label |
+| Arrow keys (<kbd>Shift</kbd>: 1 px) | Flowchart: nudge the selected shape |
+| <kbd>Tab</kbd> / <kbd>Enter</kbd> / <kbd>F2</kbd> | Mind map: child / sibling / rename |
+| Arrow keys | Mind map: move the selection |
+| <kbd>Del</kbd> | Delete the selection (in a mind map, the branch) |
+| <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> | Undo / redo in the diagram |
+| <kbd>Esc</kbd> | Cancel |
+
+### Caiet vocal (`voice.html`)
 
 - **Caiet vocal** turns speech into text in the browser or through an external
   transcription engine. Press the large record button to start and again to
-  stop; the clock shows elapsed speech time. Spoken language (Romanian,
-  English or Auto) is independent of the interface language.
-- In **Settings**, choose **Server (accurate)** to send audio to Groq, OpenAI
-  or a custom server (requires an API key, kept on this device), or **Browser
-  (no key)** for live dictation when the browser supports it.
-- To keep the recording, tick **Also save the sound of the recording** before
-  recording. The audio is saved with the text under the same name. Afterward,
-  copy, share, download or clear the text, or transcribe an existing audio file.
-- To make a melody, tick **Also keep the sound for the melody** before
-  recording. Open **Melody from the recording** and choose **Make the melody**.
-  The page detects pitch and beat, then plays the notes with the selected
-  instrument and accompaniment. **Scale** snaps notes to a scale; **No
-  snapping** leaves them as sung. Beat snapping can use quarter, eighth or
-  sixteenth notes. Tempo is detected but editable. Save as WAV audio or MIDI
-  notes; an audio file can also be used, up to its first three minutes. The
-  sound is synthesized in the page.
-- The 📁 button chooses the destination: a computer folder, the phone share
-  sheet or a regular download. Files go into `transcript`.
+  stop; the clock shows how long you have spoken. The spoken language
+  (Romanian, English or Auto) is separate from the interface language.
+- In **Settings**, choose **Server (accurate)** to send the audio to Groq,
+  OpenAI or your own server — this needs an API key, kept on this device (see
+  [Voice dictation needs an API key](#voice-dictation-needs-an-api-key)) — or
+  **Browser (no key)** for live dictation when the browser supports it.
+- To keep the recording, tick **Also save the sound of the recording** *before*
+  recording; the audio is saved with the text under the same name. Also tick
+  **Also as a high-quality WAV** for a raw 24-bit `.wav`, with no echo
+  cancellation, noise suppression or compression — the file to edit.
+- Afterwards, copy, share, download or clear the text. **Transcribe an audio
+  file** transcribes an existing recording.
+- **🎵 Melody from the recording**: tick **Also keep the sound for the melody**
+  before recording, then press **Make the melody**. The page follows the pitch
+  of your voice, cuts it into notes, finds the beat and plays it on the chosen
+  instrument with drums, bass and chords. **Scale** snaps notes to a scale (**No
+  snapping** keeps them as sung); **Snap to the beat** uses quarters, eighths or
+  sixteenths; **Tempo** is detected but editable. **Save WAV** or **Save MIDI**.
+  **From a file** uses the first three minutes of an audio file. Every sound is
+  synthesised in the page, so the melody is yours to use.
+- Files go into the `transcript` folder (📁: a computer folder, the phone's
+  share sheet or a download).
 
 | Shortcut | Action |
 |---|---|
 | <kbd>Esc</kbd> | Close Settings or the folder picker |
 
-### Image Marker (`editor.html`)
+### Rețete (`recipes.html`)
 
-- **Open image** loads JPG/PNG. **New canvas** starts with a preset size, a
-  typed width × height, or an infinite canvas; infinite-canvas export crops to
-  the drawing with a 10 px margin.
-- The Markdown page's **✏ Sketch** opens Mazgaleste on the New canvas menu;
-  **↩ To Markdown** puts the drawing into the chapter where the cursor was —
-  with a 📁 folder, as a `schita-….png` file beside the chapter and a link to
-  it, like a pasted picture.
-- The floating Tools panel groups selection, text, pencil and highlight under
-  Basic; rectangle, ellipse, rhombus and line under Shapes; and arrow, curved
-  arrow, spline and polyline under Arrows. Drag panels to move them; ⤢ restores
-  their default positions.
-- For spline curves and polylines, click to add points and press
-  <kbd>Enter</kbd> or double-click the last point to finish; <kbd>Escape</kbd>
-  cancels. Drag points to reshape. The selection panel's **Points** row has
-  Corner and Remove actions for the selected vertex.
-- Select a shape to edit its colour, fill, stroke width, sketch style
-  (Architect / Artist / Cartoonist), opacity and rotation. Drag a corner handle
-  to resize and the top handle to rotate. Hold Shift while clicking to select
-  several layers.
-- The mouse wheel scrolls; <kbd>Ctrl</kbd>+wheel zooms. The − / 100% / +
-  buttons zoom too; <kbd>Ctrl+0</kbd> fits the view. On touch screens, pinch to
-  zoom and use one finger to pan. Arrow keys pan; hold <kbd>Shift</kbd> for a
-  larger step.
-- **Screenshot** loads a screen capture into the editor. **Record** records
-  the screen with audio onto the canvas and supports pause/resume.
-- **Save** exports the canvas size (or crops an infinite canvas to its
-  drawing). **All sizes** exports a ZIP of preset sizes up to the current one.
-  **Drive** connects Google and saves into a `Mazgaleste` folder.
+- **Getting the text in:** **Choose file** takes a PDF (scanned too), photos, a
+  text file or a `.md` written here or by the Markdown page; **Camera** uses the
+  phone camera; **Paste text** takes copied text; <kbd>Ctrl+V</kbd> pastes a
+  picture. **Import .md** brings back days, meals, ingredients and steps. An
+  `.html` page exported here can be dropped back in, with flags, groups and the
+  chosen USDA foods. **Enter manually** takes an ingredient list with
+  quantities, then `Method:` and the steps.
+- Photos and scanned PDFs are read with Tesseract OCR, on the page; nothing
+  leaves the device. The engine address is editable for an offline copy.
+- **Review cards:** correct the parsed days, meals, ingredients (quantity, unit,
+  food) and steps. Each ingredient shows its matched USDA FoodData Central food
+  and nutrition; its caret opens 38 more values (fibre, vitamins, minerals…).
+  Matches are remembered in the ingredient book.
+- **Recipe library:** **+ from the library** builds a day one meal at a time.
+  **Add from a file** fills the library from an `.html` or `.md` written here;
+  **⊕** beside a meal adds it. Pick the flag (breakfast, brunch, lunch, dinner,
+  snack, dessert — **As saved** keeps it), the day and the recipe. The recipe is
+  copied, so editing it in the day leaves the library entry alone; the day total
+  updates as meals are added.
+- **Daily targets** for calories, protein, carbohydrate and fat: each day shows
+  what it has, what is missing or what is over. An empty field means no target,
+  not zero. Targets are written into the `.md` and `.html` exports.
+- **Food & exercise diary** (in the Source card): **Open .md** or **Find a
+  chapter** among the Markdown chapters. A day starts with `@03/12/2026` (or a
+  heading with that date); lines before "Mancare" are exercise (`de la 9:30 -
+  11:10`, `Fitbit: 6182 pasi, … 1394 cal`, `Greutate 92 kg`); under "Mancare",
+  each time (`11:40`) opens a meal and each food starts at its quantity
+  (`100 g feta 1 pumn caju 2 oua`). Foods are matched against USDA, with totals
+  per meal and day, and a four-band chart (weight, exercise, calories in/out,
+  macros).
+- **Search** and the comma-separated **ingredient filter** narrow the plan.
+- **Saving:** `.md` (re-import or open in Markdown), `.json` (the ingredient
+  book, to move it) or `.html` (a self-contained, searchable page to share or
+  print), into `retete/` through 📁.
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Ctrl+V</kbd> | Paste a picture from the clipboard |
+| <kbd>←</kbd> / <kbd>→</kbd> | Move between days on the diary chart |
+| <kbd>Esc</kbd> | Close the Help, the recipe picker or the folder sheet |
+
+### Mazgaleste (`editor.html`)
+
+- **Open image** loads a JPG, PNG or SVG. An SVG opens as shapes and text you
+  can edit (colour, fill, stroke, font, grouping); what cannot be edited is
+  approximated, and a very large SVG (over 3000 elements) opens as a picture.
+- **New canvas**: a preset size, a typed width × height (16–8192 px) or
+  **∞ Infinite**, whose export crops to the drawing with a 10 px margin.
+- From the Markdown page's **✏ Sketch**, **↩ To Markdown** puts the drawing into
+  the chapter where the cursor was — with a 📁 folder, as a `schita-….png` file
+  beside the chapter and a link to it.
+- The floating **Tools** panel: Basic (select, text, pencil, highlight), Shapes
+  (rectangle, ellipse, rhombus, line) and Arrows (arrow, curved arrow, spline,
+  polyline). Drag panels to move them; ⤢ puts them back.
+- **Text:** with the Text tool, click an empty spot for new text or a text to
+  edit it; with the select tool, double-click a text (or a rectangle's label).
+- **Spline and polyline:** click to add points; <kbd>Enter</kbd> or a
+  double-click on the last point finishes, <kbd>Escape</kbd> cancels. Drag
+  points to reshape; the **Points** row has Corner and Remove.
+- **Selection panel:** colour, fill, stroke width, sketch style (Architect /
+  Artist / Cartoonist), opacity and rotation. The colour button's first click
+  shows the palette with `#RRGGBB` / `hsl(…)` codes; the second applies it. Drag
+  a corner to resize and the top handle to rotate; <kbd>Shift</kbd>+click selects
+  several.
+- **Zoom and pan:** the wheel scrolls, <kbd>Ctrl</kbd>+wheel zooms, the − / 100%
+  / + buttons zoom too. On touch, pinch to zoom and use one finger to pan.
+- **Screenshot** loads a screen capture; **Record** films the screen with audio
+  onto the canvas, with pause/resume.
+- **Save** exports PNG, JPG or SVG at canvas size, under the opened file's name;
+  an SVG saved here reopens exactly as you left it. **All sizes** exports a ZIP
+  of preset sizes up to the current one. **Drive** saves into a `Mazgaleste`
+  folder in Google Drive. Saved files go into `desen/`.
 
 | Shortcut | Action |
 |---|---|
 | <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> | Undo / redo |
 | <kbd>Ctrl+C</kbd> / <kbd>Ctrl+V</kbd> | Copy / paste |
 | <kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd> | Group / ungroup |
-| <kbd>Ctrl+=</kbd> / <kbd>Ctrl+-</kbd> / <kbd>Ctrl+0</kbd> | Zoom in / out / fit |
+| <kbd>Ctrl+=</kbd> / <kbd>Ctrl+-</kbd> / <kbd>Ctrl+0</kbd> | Zoom in / out / reset |
 | <kbd>Delete</kbd> | Delete selection or selected curve point |
 | Arrow keys (hold <kbd>Shift</kbd> for more) | Pan the view |
 | <kbd>V</kbd>, <kbd>T</kbd>, <kbd>R</kbd>, <kbd>O</kbd>, <kbd>D</kbd> | Select, text, rectangle, ellipse, rhombus |
 | <kbd>P</kbd>, <kbd>H</kbd>, <kbd>A</kbd>, <kbd>L</kbd> | Pencil, highlight, arrow, line |
 | <kbd>S</kbd>, <kbd>C</kbd>, <kbd>G</kbd> | Curved arrow, spline, polyline |
+| <kbd>Enter</kbd> / <kbd>Escape</kbd> | Finish / cancel a spline or polyline |
+
+### Transfer (`transfer.html`)
+
+Transfer moves files or whole folder trees directly between devices, with no
+server in between. Wi-Fi connects two browsers; Bluetooth connects to a device
+that supports Nordic UART.
+
+#### Wi-Fi, step by step
+
+1. Both devices on the **same Wi-Fi network**. On the sending device choose
+   **I'll start the link**; your code appears.
+2. Get the code to the other device: **Copy the code** and send it any way you
+   like, or **Copy as a link** and open that link there.
+3. On the other device choose **I'm joining a link**, paste the code and press
+   **Use this code**. A reply code appears.
+4. Paste the reply code on the first device and press **Use this code** there.
+5. A green dot means **Linked**. Either side can now send. Codes are single-use
+   and expire when the page closes or another link starts.
+
+Devices on different networks need a STUN server (the field in Settings, empty
+by default); some mobile and hotel networks still block a direct link.
+
+#### Bluetooth, sending and receiving
+
+- Browsers can be Bluetooth centrals but cannot advertise themselves, so two
+  browsers cannot link over Bluetooth: use Wi-Fi phone to phone.
+- Bluetooth needs a device advertising the Nordic UART Service: service
+  `6e400001-b5a3-f393-e0a9-e50e24dcca9e`, write `6e400002-…`, notify
+  `6e400003-…`. Choose **Look for a device** and pick it in the browser's
+  chooser. Chrome and Edge only; slow, best for notes and small files.
+- Add items with **Files…**, **A folder…**, **The Scula folder** (the 📁 folder,
+  with `markdown/`, `retete/`, `desen/`, `transcript/` and `calendar/`), or drag
+  files and folders onto the drop area. ✕ removes a row; the same path replaces
+  rather than doubles.
+- Received files can stay in the list to save by hand (**Save everything**,
+  **As .zip**, or **Save** per row), save themselves into the `transfer` folder,
+  or save themselves into the Scula folder with their paths kept. Nothing is
+  overwritten: name collisions become `name-1`, `name-2`… Writing straight into
+  a folder needs desktop Chrome or Edge; on phones, **As .zip** keeps a folder
+  tree together.
+- **Known devices** are remembered in this browser (IndexedDB) with name,
+  method, last seen and amount moved. **Forget** removes one (and gives back a
+  Bluetooth permission), **Forget every device** clears the list, and
+  **Reconnect** relinks a known nearby Bluetooth device. Your name is set in
+  Settings.
+
+**Troubleshooting:** copy a code in full; if linking stalls, check the devices
+share a network and client isolation is off (a phone hotspot helps); if a
+transfer stops, fully received files can still be saved; send huge folders in
+batches or save as they arrive.
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Esc</kbd> | Close the Help or folder sheet |
 
 ### Calendar (`calendar.html`)
 
-- Switch among **Month**, **Week**, **Day** and chronological **Agenda**. ‹ / ›
-  move to the previous or next period; **Today** returns to the current day.
+Open it from the Markdown page's **📆 Calendar** button, or **Open** in the
+message after **📅 Push dates**.
+
+- Switch among **Month**, **Week**, **Day** and **Agenda**. ‹ / › move to the
+  previous or next period; **Today** returns to the current day.
 - **+ Event** opens a blank event. On the Week or Day hour grid, drag to select
   an interval (snaps to 15 minutes) or click once for a full hour. Events have a
-  title, start/end date and time, all-day setting, colour, calendar/category,
-  tags, place, notes and recurrence.
+  title, start/end date and time, all-day, colour, calendar/category, tags,
+  place, notes and recurrence.
 - The sidebar search and calendar, tag, source and colour filters are built
-  from existing events. Newly tagged events remain visible by default.
-- Export **.ics** to import into Google Calendar (Settings → Import & export)
-  or another calendar. Export **JSON** for Google Calendar's `events.insert`
-  API. Exports include only events visible after filtering. **Import .ics /
-  .json** reads files exported here.
-- Markdown `@date` markers reach Calendar from the editor's 📅 **Push dates**
-  action or <kbd>Ctrl+Alt+D</kbd>, which sends only the open chapter's dates.
-  Re-syncing updates the event title and date without making a duplicate and
-  leaves what other chapters sent alone. The editor's 📆 **Calendar** button, or
-  **Open** in the message that follows, opens Calendar; the chapter name in its header (←) leads back to the chapter you
-  came from, and **Chapter** / **All** beside it choose whose dates are shown.
-- With a [NAS folder](#nas-sync-every-page) chosen, events follow it in both
-  directions from whichever page is open at home — a deleted event is deleted
-  on the other devices too, and the newest edit of an event wins.
+  from existing events. Events with a new tag stay visible by default.
+- Export **.ics** for Google Calendar (Settings → Import & export) or any other
+  calendar, or **JSON** for Google Calendar's `events.insert` API. Exports
+  include only the events left by the filters. **Import .ics / .json** reads
+  files exported here.
+- Markdown `@date` markers arrive from **📅 Push dates** (<kbd>Ctrl+Alt+D</kbd>),
+  one chapter at a time. Pushing again updates title and date without a
+  duplicate and leaves other chapters' events alone. The chapter name in the
+  header (←) leads back; **Chapter** / **All** choose whose dates are shown.
+- With a [NAS folder](#nas-sync-every-page), events follow it both ways from any
+  page open at home; a deleted event disappears on the other devices too, and
+  the newest edit wins.
 
 | Shortcut | Action |
 |---|---|
@@ -360,73 +605,32 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 
 ### Kanban (`kanban.html`)
 
-Open Kanban from the Markdown editor's ▦ button; the chapter name in the header
-(←) leads back to the chapter you came from. Choose the current chapter,
-one workbook or all workbooks. The board shows tasks as cards grouped by state;
-search and filter by responsible person, importance and date, move cards between
-states, and open a task's source line. Use `start@YYYY-MM-DD` and
-`end@YYYY-MM-DD` in a task to give it a start or due date. Task states use the
-Markdown forms `- [ ]`, `- [ ] ~inwork`, `- [ ] ~onhold`, `- [ ] ~blocked` and
-`- [x]`.
+Open it from the Markdown page's **▦** button; the chapter name in the header
+(←) leads back. The cards are read from the chapters on this device; the page
+keeps no tasks of its own.
 
-The board changes the chapters themselves. With a
-[NAS folder](#nas-sync-every-page) chosen, a moved card reaches the NAS the
-next time the Markdown editor is open at home. The **?** button opens the
-page's Help, which repeats this and the task forms above.
+- **Show tasks from** picks the current chapter, one workbook or all workbooks.
+- Search text, workbook or chapter; filter by responsible person, priority, date
+  (overdue, today, next 7 days, no date) and state. **Clear filters** resets
+  them; **↻ Refresh** rereads the workbooks (also done when you come back).
+- Drag a card to another column, or pick its state from its list: the change is
+  written into the chapter's line. **Open** goes to that line in Markdown. If the
+  line changed meanwhile, nothing is written and the board refreshes.
+- Writing tasks: states `- [ ]`, `- [ ] ~inwork`, `- [ ] ~onhold`,
+  `- [ ] ~blocked`, `- [x]`; responsible `Ana >> text` or `>>Ana`; priority
+  `!nice`, `!important`, `!vital`; dates `start@YYYY-MM-DD`, `end@YYYY-MM-DD`
+  (due) or a plain `@YYYY-MM-DD`.
+- With a [NAS folder](#nas-sync-every-page), a moved card reaches the NAS the
+  next time the Markdown page is open at home.
 
-### Transfer (`transfer.html`)
+| Shortcut | Action |
+|---|---|
+| <kbd>Esc</kbd> | Close the Help or folder sheet |
 
-Transfer moves files or whole folder trees directly between devices. Wi-Fi
-connects two browsers; Bluetooth connects to a device that supports Nordic
-UART.
+### Hartă (`map.html`)
 
-#### Wi-Fi connection
-
-Both devices should be on the same Wi-Fi network. On the sending device choose
-**I'll start the link** and share its code, either by copying it or sharing a
-link. On the other device choose **I'm joining a link**, paste the code and
-press **Use this code**. Send the reply code back to the first device and use it
-there too. A green dot means the devices are linked. Either device can send
-once connected. Codes are single-use and expire if the page closes or another
-link starts. Devices on different networks may need a STUN server in Settings;
-some networks, including some mobile and hotel networks, still prevent a direct
-connection.
-
-#### Bluetooth and sending files
-
-- Browsers can be Bluetooth centrals but cannot advertise themselves, so two
-  browsers cannot connect to each other over Bluetooth. Use Wi-Fi for
-  phone-to-phone transfers.
-- Bluetooth requires a device advertising Nordic UART Service: service UUID
-  `6e400001-b5a3-f393-e0a9-e50e24dcca9e`, write characteristic
-  `6e400002-…`, and notify characteristic `6e400003-…`. Choose **Look for a
-  device** and select it in the browser chooser. Web Bluetooth works in Chrome
-  and Edge, not Safari or Firefox. It is best for notes and small files.
-- Add items with **Files…**, **A folder…**, **The Scula folder** (chosen with
-  📁, including the `markdown/`, `retete/`, `desen/`, `transcript/` and
-  `calendar/` content), or drag files/folders onto the drop area. The send list
-  can collect more items; ✕ removes a row. The same path replaces an existing
-  item in the outgoing list rather than duplicating it.
-- Received files can stay in the list for manual saving, save automatically to
-  the page's `transfer` folder, or save automatically into the chosen Scula
-  folder while preserving their paths. Nothing is overwritten: name collisions
-  become `name-1`, `name-2`, and so on. Direct folder saving requires a selected
-  folder and desktop Chrome or Edge. On phones, save using the buttons; **As
-  .zip** keeps a received folder tree together.
-- Known devices are kept in this browser's IndexedDB with their name, method,
-  last-seen time and transfer total. **Forget** removes one; **Forget every
-  device** clears the list. **Reconnect** is available for known nearby
-  Bluetooth devices. Set the name other devices see in Settings.
-
-If a code is refused, copy it in full. If linking stalls, check that the
-devices share a network and that client isolation is off; a phone hotspot can
-help. If a transfer stops, fully received files remain saveable. Large folders
-are best sent in batches or saved directly as they arrive.
-
-### Map (`map.html`)
-
-- Map places from Markdown `^@` markers. The Markdown page's 🗺 button sends its
-  open chapter. Examples:
+- Hartă maps the `^@` markers of a Markdown chapter. The Markdown page's **🗺**
+  button sends the open chapter. Examples:
 
   ```text
   ^@Peleș Castle
@@ -436,53 +640,24 @@ are best sent in batches or saved directly as they arrive.
   ^@Peleș Castle | second day, morning
   ```
 
-  Coordinates need no online lookup. Text after `|` is a note. A `#tag` on the
-  same line ends the address and remains attached to the line.
-- Each place belongs to the layer of the heading above it, such as `## Day 2`.
-  Click a layer name to hide/show it or ▸ to collapse it. Click a place to move
-  the map there. The chapter name in the header leads back to that chapter, at
-  the line of the chosen place.
-- Drag with mouse or finger; use the wheel or <kbd>+</kbd>/<kbd>−</kbd> to
-  zoom. <kbd>F</kbd> frames all places. **Fit all** does the same.
-- Tiles come from OpenStreetMap. Under ⚙, edit the tile URL template or point
-  it at a local `./tiles/{z}/{x}/{y}.png` folder. An empty template leaves the
-  graticule and points visible without tiles. Address lookup uses the
-  configurable geocoder (Nominatim by default), one request per second;
-  results are remembered. An empty geocoder field disables online lookup, so
-  only coordinate markers appear.
-- **Look up addresses again** repeats address lookup. **Export** saves located
-  places as GeoJSON.
+  Coordinates need no online lookup. Text after `|` is a note; a `#tag` ends
+  the address and stays with the line.
+- Each place joins the layer of the heading above it (`## Day 2`). Click a layer
+  name to hide/show it, ▸ to collapse it, and a place to move the map there. The
+  chapter name in the header (←) leads back to the place's line.
+- Drag with mouse or finger; the wheel or <kbd>+</kbd>/<kbd>−</kbd> zoom;
+  <kbd>F</kbd> or **Fit all** frames all places.
+- Under ⚙: the tile address (OpenStreetMap by default; point it at a local
+  `./tiles/{z}/{x}/{y}.png` folder for offline use, or leave it empty for just
+  the graticule), the elevation data address for **〰 Contour lines** (Terrarium
+  tiles), the satellite imagery address for **🛰 Satellite**, and the geocoder
+  (Nominatim by default, one request a second, answers remembered; empty means
+  only coordinates are shown).
+- **Look up addresses again** repeats the lookup. **Export** saves the located
+  places as GeoJSON, into `harta/`.
 
-### Recipes (`recipes.html`)
-
-- Import a PDF (including scanned PDFs), photo, text, or Markdown file written
-  by Recipes or the Markdown editor. Several photos can be added together;
-  **Camera** uses the phone camera, **Paste text** accepts copied text, and a
-  clipboard image can be pasted with <kbd>Ctrl+V</kbd>. **Import .md** restores
-  days, meals, ingredients and steps. A self-contained HTML page exported here
-  can also be dropped into the import area and restored, including flags,
-  groups and matched USDA foods. **Enter manually** accepts an ingredient list
-  with quantities followed by `Method:` and the steps.
-- Scanned PDFs and photos are read automatically on the page with Tesseract.
-  The OCR engine loads once on first use and can use an editable local address
-  for offline copies. The text stays on the device. Review and correct parsed
-  days, meals, ingredient quantities, units, foods and method steps.
-- Each ingredient is matched against the bundled USDA FoodData Central data;
-  nutrition values recalculate from the matched food and quantity. Matches are
-  kept in the ingredient book. Open an ingredient's caret for its other values
-  such as fibre, vitamins and minerals.
-- Build a day one meal at a time with **+ from the library**. Add recipes from
-  an HTML/Markdown file or use ⊕ beside a meal in the plan. Choose meal flag
-  (breakfast, brunch, lunch, dinner, snack or dessert), target day and recipe;
-  **As saved** retains its current flag. A copied recipe can be edited in the
-  day without changing the library entry. Daily totals update as meals are
-  added.
-- **Daily targets** compare each day with calorie, protein, carbohydrate and
-  fat targets. A blank field means there is no target for that nutrient, not a
-  target of zero. Collapsed days show the energy result; targets are also
-  included in Markdown and HTML exports.
-- Search and the comma-separated ingredient filter narrow the visible plan.
-- Save as **.md** to edit or re-import, **.json** to move the ingredient book,
-  or **.html** for a self-contained, searchable page suited to sharing or
-  printing. The 📁 button chooses a computer folder, phone share sheet or
-  regular download destination.
+| Shortcut | Action |
+|---|---|
+| <kbd>+</kbd> / <kbd>−</kbd> | Zoom in / out |
+| <kbd>F</kbd> | Frame all places |
+| <kbd>Esc</kbd> | Close Settings, Help or a popup |
