@@ -2716,7 +2716,7 @@ const I18N = {
       <h3>Jurnal: mâncare și mișcare</h3>
       <p><b>„Jurnal mâncare și mișcare”</b> (în cardul Sursa) deschide cardul 7. Acolo <b>Deschide .md</b> citește un fișier de pe dispozitiv, iar <b>Caută un capitol</b> caută după nume sau conținut în capitolele editorului Markdown și în dosarul <code>markdown</code> al dosarului ales; capitolele care arată a jurnal sunt primele. Un .md în formă de jurnal tras peste cardul Sursa ajunge tot aici.</p>
       <ul>
-        <li>O zi începe cu <code>@03/12/2026</code>. Rândurile de dinainte de „Mancare” sunt mișcarea: <code>de la 9:30 - 11:10</code> devine o durată, iar <code>Fitbit: 6182 pasi, 73 zone fatburn, 3.85 km, 1394 cal</code> și <code>Greutate 92 kg</code> se citesc ca numere.</li>
+        <li>O zi începe cu <code>@03/12/2026</code> — sau cu data făcută titlu de editorul Markdown: <code># @03/12/2026</code>, <code>## 03/12/2026</code>. Rândurile de dinainte de „Mancare” sunt mișcarea: <code>de la 9:30 - 11:10</code> devine o durată, iar <code>Fitbit: 6182 pasi, 73 zone fatburn, 3.85 km, 1394 cal</code> și <code>Greutate 92 kg</code> se citesc ca numere.</li>
         <li>Sub „Mancare”, fiecare oră (<code>11:40</code>) deschide o masă. Pe un rând pot fi mai multe alimente: fiecare începe la cantitatea lui — <code>100 g feta 1 pumn caju 2 oua</code>.</li>
         <li>Fiecare aliment e potrivit cu tabelul USDA, ca rețetele: totalul pe masă, pe zi și comparația cu obiectivele zilnice. Alimentul se poate schimba în câmpul de sub nume, iar alegerea se ține minte în baza de ingrediente.</li>
         <li>Graficul are patru benzi pe aceleași zile: greutatea, mișcarea (pași sau minute), caloriile mâncate față de cele arse și de țintă, și macronutrienții. Treci cu mouse-ul sau cu săgețile peste el ca să vezi toate valorile unei zile.</li>
@@ -3050,7 +3050,7 @@ const I18N = {
       <h3>Diary: food and exercise</h3>
       <p><b>“Food & exercise diary”</b> (in the Source card) opens card 7. There <b>Open .md</b> reads a file from the device, and <b>Find a chapter</b> searches by name or content through the Markdown editor's chapters and the <code>markdown</code> folder of the chosen folder; chapters that look like a diary come first. A diary-shaped .md dropped on the Source card lands here too.</p>
       <ul>
-        <li>A day starts with <code>@03/12/2026</code>. The lines before “Mancare” are the exercise: <code>de la 9:30 - 11:10</code> becomes a duration, and <code>Fitbit: 6182 pasi, 73 zone fatburn, 3.85 km, 1394 cal</code> and <code>Greutate 92 kg</code> are read as numbers.</li>
+        <li>A day starts with <code>@03/12/2026</code> — or with the date made a heading by the Markdown editor: <code># @03/12/2026</code>, <code>## 03/12/2026</code>. The lines before “Mancare” are the exercise: <code>de la 9:30 - 11:10</code> becomes a duration, and <code>Fitbit: 6182 pasi, 73 zone fatburn, 3.85 km, 1394 cal</code> and <code>Greutate 92 kg</code> are read as numbers.</li>
         <li>Under “Mancare”, every time (<code>11:40</code>) opens a meal. One line can hold several foods: each starts at its own quantity — <code>100 g feta 1 pumn caju 2 oua</code>.</li>
         <li>Every food is matched against the USDA table, as recipes are: the total per meal, per day, and the comparison with the daily targets. The food can be changed in the field beside the name, and the choice is remembered in the ingredient book.</li>
         <li>The chart has four bands over the same days: weight, exercise (steps or minutes), calories eaten against those burned and the target, and the macronutrients. Hover it, or use the arrow keys, to see every value of one day.</li>
@@ -10627,25 +10627,37 @@ const Journal = (function(){
   // keeping commas and colons, because "3,85 km" and "9:30" are numbers.
   function lf(s){
     return String(s == null ? "" : s).toLowerCase()
-      .normalize("NFD").replace(/[̀-ͯ]/g, "");
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
-  const DAY_RE = /^\s*@\s*(?:(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})|(\d{4})-(\d{1,2})-(\d{1,2}))\b\s*(.*)$/;
+  /* A day line is a date marked as one: "@03/12/2026", or the same date
+     made a heading — the Markdown editor puts "#"/"##" in front of the
+     dates so they show in its navigation — with or without the "@", and
+     bold too. A bare date inside a sentence is not a new day.
+       1 heading  2 "@"  3 the date as written  4-6 d/m/y  7-9 y-m-d  10 rest */
+  const DAY_RE = new RegExp("^\\s*(#{1,6}\\s*)?(?:\\*\\*|__)?\\s*(@\\s*)?" +
+    "((\\d{1,2})[\\/.\\-](\\d{1,2})[\\/.\\-](\\d{2,4})|(\\d{4})-(\\d{1,2})-(\\d{1,2}))\\b" +
+    "(?:\\*\\*|__)?[\\s:.,\u2013\u2014-]*(.*)$");
   const TIME_RE = /^(\d{1,2}):(\d{2})\b\s*(.*)$/;
   const FOOD_HEAD = /^(mancare|mancarea|masa|mese|alimentatie|food|meals?)\s*:?$/;
   const MOVE_HEAD = /^(miscare|sport|activitate|exercitii|exercitiu|exercise|activity)\s*:?$/;
   const MOVE_WORDS = /\b(fitbit|greutate|cantar|weight|pasi|steps|sala|alergat|mers|bicicleta|inot|antrenament|workout)\b/;
 
-  function looks(text){
-    return String(text || "").split(/\r?\n/).some(l => DAY_RE.test(l));
+  // { iso, label, title } for a day line, null for any other. `iso` is
+  // empty for a date that cannot be one (31/31/2026).
+  function dayOf(line){
+    const m = String(line == null ? "" : line).match(DAY_RE);
+    if(!m || !(m[1] || m[2])) return null;
+    let d, mo, y;
+    if(m[7]){ y = +m[7]; mo = +m[8]; d = +m[9]; }
+    else{ d = +m[4]; mo = +m[5]; y = +m[6]; if(y < 100) y += 2000; }
+    const ok = mo >= 1 && mo <= 12 && d >= 1 && d <= 31;
+    return { iso: ok ? y + "-" + String(mo).padStart(2, "0") + "-" + String(d).padStart(2, "0") : "",
+             label: m[3], title: (m[10] || "").replace(/\s*(?:\*\*|__)\s*$/, "").trim() };
   }
 
-  function isoOf(m){
-    let d, mo, y;
-    if(m[4]){ y = +m[4]; mo = +m[5]; d = +m[6]; }
-    else{ d = +m[1]; mo = +m[2]; y = +m[3]; if(y < 100) y += 2000; }
-    if(!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return "";
-    return y + "-" + String(mo).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  function looks(text){
+    return String(text || "").split(/\r?\n/).some(l => dayOf(l));
   }
 
   /* ---------- the food line ----------
@@ -10760,13 +10772,13 @@ const Journal = (function(){
     let day = null, mode = "move", meal = null;
     String(text || "").split(/\r?\n/).forEach(raw => {
       const line = raw.replace(/\s+$/, "");
-      const dm = line.match(DAY_RE);
+      const dm = dayOf(line);
       if(dm){
-        const iso = isoOf(dm);
+        const iso = dm.iso;
         if(!iso){ day = null; return; }
         day = byDate.get(iso);
-        if(!day){ day = blankDay(iso, line.replace(/^\s*@\s*/, "").split(/\s/)[0]); byDate.set(iso, day); }
-        if(dm[7] && !day.title) day.title = dm[7].trim();
+        if(!day){ day = blankDay(iso, dm.label); byDate.set(iso, day); }
+        if(dm.title && !day.title) day.title = dm.title;
         mode = "move"; meal = null;
         return;
       }
@@ -10796,7 +10808,7 @@ const Journal = (function(){
     return { days };
   }
 
-  return { looks, parse, splitFoods, fold: lf };
+  return { looks, parse, splitFoods, dayOf, fold: lf };
 })();
 
 /* ---- what the diary looks like on screen ----
