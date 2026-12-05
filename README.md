@@ -49,6 +49,28 @@ own "copy text from picture" gives you) always works without it. See
 bundled; the other five you supply yourself — see `PUT FONTS HERE.txt` for
 the exact filenames.
 
+## License and support
+
+This project is free and open source under the [MIT License](LICENCE.md).
+You are warmly welcome to use it, copy it, change it and build on it in your
+own fork or clone, in whatever way suits you.
+
+It is a personal project, shared as it is, and I'm glad if it is useful to
+you. Please understand that I can't offer free support: I don't take feature
+requests, I don't promise bug fixes, and I'm not obliged to write code for this
+repository. If something needs to change for you, the code is yours to adapt.
+
+You use the code and the apps on your own responsibility. As the license says,
+the software comes without any warranty, and I can't be held responsible for
+how it is used or for anything that results from using it.
+
+If you would like a particular feature developed, I'm happy to talk about paid
+work. My estimated rate is 100–200 € per hour, depending on the scope. You can
+reach me on [LinkedIn](https://www.linkedin.com/in/adina-miron/) or through the
+[contact page on byte-me.ro](https://byte-me.ro/auth/contact).
+
+Thank you for understanding, and enjoy the apps!
+
 ## Contributing
 
 Start with [`AGENTS.md`](AGENTS.md) — shared repo conventions for any harness.
