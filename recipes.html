@@ -512,6 +512,67 @@
     .ing .acts{grid-area:acts;justify-content:flex-end}
   }
 
+  /* ---------- 7. the diary (docs/RECIPES.md § K) ----------
+     The chart's six series colours are its own: the page palette has one
+     accent, and a chart needs one hue per entity. Checked as two sets of
+     three against --surface with the dataviz validator (CVD ΔE ≥ 12.8). */
+  #jrCard{
+    --viz-weight:#338ced; --viz-move:#00a888; --viz-kcal:#e76624;
+    --viz-prot:#9887ef;   --viz-carb:#d28e05; --viz-fat:#e24d8b;
+    margin-top:1rem;
+  }
+  #jrFindBox .lib-search{margin:.7rem 0 .4rem}
+  #jrList{display:flex;flex-direction:column;gap:.35rem;max-height:20rem;overflow-y:auto;margin:0 0 .4rem}
+  #jrList .empty{padding:1rem 0}
+  #jrChart{position:relative;margin:.9rem 0 .4rem}
+  #jrChart svg{display:block;width:100%;height:auto;overflow:visible}
+  #jrChart svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:.4rem}
+  #jrChart text{fill:var(--text-3);font-family:var(--font-ui);font-size:11px;font-variant-numeric:tabular-nums}
+  #jrChart text.pt{fill:var(--text-2);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  #jrChart text.lg, #jrChart text.end{fill:var(--text-2)}
+  #jrChart .grid{stroke:var(--border);stroke-width:1}
+  #jrChart .cross{stroke:var(--text-3);stroke-width:1;pointer-events:none}
+  #jrChart .tgt{stroke:var(--text-3);stroke-width:1.5;stroke-dasharray:5 4}
+  .jtip{
+    position:absolute;top:0;z-index:2;pointer-events:none;min-width:11rem;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:.6rem;
+    box-shadow:var(--shadow);padding:.45rem .6rem;font-size:.76rem;line-height:1.45;
+    color:var(--text-2);font-variant-numeric:tabular-nums;
+  }
+  .jtip b{color:var(--text);display:block;margin:0 0 .15rem}
+  .jtip i{display:inline-block;width:.6rem;height:.6rem;border-radius:2px;margin-right:.35rem;vertical-align:baseline}
+  .jday{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);margin:0 0 .6rem;overflow:hidden}
+  .jday > summary{
+    display:flex;gap:.3rem .8rem;align-items:baseline;flex-wrap:wrap;cursor:pointer;
+    padding:.6rem .8rem;background:var(--surface-2);font-size:.85rem;color:var(--text-2);
+    font-variant-numeric:tabular-nums;list-style:none;
+  }
+  .jday > summary::-webkit-details-marker{display:none}
+  .jday > summary::before{content:"\25B8";color:var(--text-3)}
+  .jday[open] > summary::before{content:"\25BE"}
+  .jday > summary .jd{color:var(--text);font-weight:600}
+  .jday > summary .kcal{color:var(--accent-2);font-weight:600}
+  .jday > summary .dgoal{
+    margin-left:auto;font-size:.75rem;border:1px solid var(--border);border-radius:999px;padding:.05rem .45rem;
+  }
+  .jday > summary .dgoal.met{color:var(--ok);border-color:var(--ok)}
+  .jday > summary .dgoal.over{color:var(--danger);border-color:var(--danger)}
+  .jday > .daybody{padding:.8rem}
+  .jmove{display:flex;flex-wrap:wrap;gap:.15rem .8rem;font-size:.82rem;color:var(--text-2);margin:0 0 .7rem;font-variant-numeric:tabular-nums}
+  .jmove .lbl{font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
+  .jmeal .mealhead{font-weight:600;font-variant-numeric:tabular-nums}
+  .jing{display:grid;grid-template-columns:minmax(8rem,13rem) minmax(0,1fr);gap:.2rem .7rem;align-items:center;margin:0 0 .4rem;font-size:.85rem}
+  .jing .nut{display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:center;min-width:0}
+  .jing .nut input.food{flex:1 1 12rem;min-width:0;background:transparent;border-style:dashed;
+    padding:.25rem .45rem;font-size:.76rem;color:var(--text-2)}
+  .jing .nut input.food:focus{background:var(--surface-2);border-style:solid}
+  .jing .macros{font-size:.74rem;color:var(--text-3);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:.15rem .6rem;align-items:baseline}
+  .jing .kcal{color:var(--accent-2);font-weight:600}
+  .jing .warn{color:var(--danger)}
+  .jing .flag{cursor:help}
+  .jing .micro{flex:1 1 100%}
+  @media (max-width:520px){ .jing{grid-template-columns:minmax(0,1fr)} }
+
   /* Touch: px is deliberate here — the 44px target floor (docs/FEATURES.md). */
   @media (hover:none) and (pointer:coarse){
     .btn{min-height:44px;padding:10px 16px}
@@ -2117,6 +2178,7 @@
             <button type="button" class="btn ghost" id="btnPaste" data-i="pasteText">Lipesc textul</button>
             <button type="button" class="btn ghost" id="btnManual" data-i="manualEntry">Introdu manual</button>
             <button type="button" class="btn ghost" id="btnMd" data-i="importMd">Importă .md</button>
+            <button type="button" class="btn ghost" id="btnJournal" data-i="jrOpen">Jurnal mâncare și mișcare</button>
           </div>
         </div>
         <input type="file" id="file" accept=".pdf,.txt,.md,.html,.htm,.json,image/*,application/pdf" multiple>
@@ -2284,6 +2346,30 @@
       </div>
     </section>
   </div>
+
+  <!-- ===== 7. the food and exercise diary (docs/RECIPES.md § K) =====
+       A different kind of file — dated days of what was eaten and what the
+       body did — so it gets a card of its own, opened from card 2 or by a
+       diary-shaped .md arriving there. Nothing on an untouched page. -->
+  <div class="card" id="jrCard" hidden>
+    <h2><span class="step">7</span><span data-i="jrTitle">Jurnal: mâncare și mișcare</span></h2>
+    <div class="row">
+      <button type="button" class="btn primary" id="btnJrFile" data-i="jrFile">Deschide .md</button>
+      <button type="button" class="btn" id="btnJrFind" data-i="jrFind">Caută un capitol</button>
+      <span class="badge" id="jrSrc" hidden></span>
+      <span class="spacer"></span>
+      <button type="button" class="btn mini ghost" id="btnJrClose" data-i="jrClose">Închide jurnalul</button>
+    </div>
+    <input type="file" id="jrFile" accept=".md,.markdown,.txt,text/markdown,text/plain">
+    <div id="jrFindBox" hidden>
+      <label class="search lib-search">
+        <input type="search" id="jrQ" spellcheck="false" data-i-placeholder="jrFindPh">
+      </label>
+      <div id="jrList"></div>
+    </div>
+    <div id="jrChart"></div>
+    <div id="jrDays"></div>
+  </div>
 </div>
 
 <datalist id="usdaList"></datalist>
@@ -2428,6 +2514,39 @@ const I18N = {
     tgImplied:k => "Cele trei macronutriente fac " + k + " kcal.",
     tgImpliedOff:(k, d) => "Cele trei macronutriente fac " + k + " kcal, cu " + d + " față de ținta de energie.",
     tgGoals:"Față de obiective",
+    jrOpen:"Jurnal mâncare și mișcare",
+    jrTitle:"Jurnal: mâncare și mișcare",
+    jrFile:"Deschide .md",
+    jrFind:"Caută un capitol",
+    jrClose:"Închide jurnalul",
+    jrFindPh:"Caută în capitolele din caiete și din dosarul markdown…",
+    jrSearching:"Se caută capitolele…",
+    jrNoMatch:"Niciun capitol nu se potrivește.",
+    jrFromWb:n => "Caiet · " + n,
+    jrFromDir:p => "Dosar · " + p,
+    jrBadge:"jurnal",
+    jrNothing:"N-am găsit nicio zi de jurnal. O zi începe cu un rând ca „@03/12/2026”.",
+    jrLoaded:(n, name) => (n === 1 ? "O zi" : n + ((n % 100 === 0 || n % 100 >= 20) ? " de zile" : " zile")) + " de jurnal" + (name ? " din „" + name + "”" : "") + ".",
+    jrMeal:"Masă",
+    jrMove:"Mișcare",
+    jrSteps:"pași",
+    jrZone:"min în zone",
+    jrBurned:"kcal arse",
+    jrWeight:"Greutate",
+    jrEaten:"Mâncat",
+    jrChartLabel:"Greutatea, mișcarea, caloriile și macronutrienții, zi de zi",
+    jrPWeight:"Greutate · kg",
+    jrPSteps:"Mișcare · pași",
+    jrPMin:"Mișcare · minute",
+    jrPKcal:"Calorii · kcal",
+    jrPMacro:"Macronutrienți · g",
+    jrSIn:"mâncate",
+    jrSOut:"arse (Fitbit)",
+    jrSTarget:"țintă",
+    jrSP:"proteine",
+    jrSC:"carbohidrați",
+    jrSF:"grăsimi",
+    jrMin:"min",
     tgLeft:v => "încă " + v,
     tgOver:v => v + " peste",
     tgMet:"la țintă",
@@ -2594,6 +2713,14 @@ const I18N = {
       </ul>
       <h3>Obiective zilnice</h3>
       <p>Scrie în „Obiective zilnice” cât vrei să adune o zi — calorii, proteine, carbohidrați, grăsimi — și fiecare zi se compară singură cu ele: cât s-a strâns din fiecare, cât mai lipsește sau cu cât s-a depășit. Un câmp lăsat gol nu e o țintă de zero, ci înseamnă că pentru acel macronutrient nu se compară nimic. O zi strânsă arată doar verdictul pe calorii, ca să poți parcurge un plan lung dintr-o privire. Obiectivele ajung și în .md și în pagina .html, ca două rânduri sub totalul zilei.</p>
+      <h3>Jurnal: mâncare și mișcare</h3>
+      <p><b>„Jurnal mâncare și mișcare”</b> (în cardul Sursa) deschide cardul 7. Acolo <b>Deschide .md</b> citește un fișier de pe dispozitiv, iar <b>Caută un capitol</b> caută după nume sau conținut în capitolele editorului Markdown și în dosarul <code>markdown</code> al dosarului ales; capitolele care arată a jurnal sunt primele. Un .md în formă de jurnal tras peste cardul Sursa ajunge tot aici.</p>
+      <ul>
+        <li>O zi începe cu <code>@03/12/2026</code>. Rândurile de dinainte de „Mancare” sunt mișcarea: <code>de la 9:30 - 11:10</code> devine o durată, iar <code>Fitbit: 6182 pasi, 73 zone fatburn, 3.85 km, 1394 cal</code> și <code>Greutate 92 kg</code> se citesc ca numere.</li>
+        <li>Sub „Mancare”, fiecare oră (<code>11:40</code>) deschide o masă. Pe un rând pot fi mai multe alimente: fiecare începe la cantitatea lui — <code>100 g feta 1 pumn caju 2 oua</code>.</li>
+        <li>Fiecare aliment e potrivit cu tabelul USDA, ca rețetele: totalul pe masă, pe zi și comparația cu obiectivele zilnice. Alimentul se poate schimba în câmpul de sub nume, iar alegerea se ține minte în baza de ingrediente.</li>
+        <li>Graficul are patru benzi pe aceleași zile: greutatea, mișcarea (pași sau minute), caloriile mâncate față de cele arse și de țintă, și macronutrienții. Treci cu mouse-ul sau cu săgețile peste el ca să vezi toate valorile unei zile.</li>
+      </ul>
       <h3>Căutare și filtre</h3>
       <p>Caseta de căutare și lista de ingrediente (separate prin virgulă) restrâng ce se arată — bun pentru un plan lung de zile.</p>
       <h3>Salvare</h3>
@@ -2724,6 +2851,39 @@ const I18N = {
     tgImplied:k => "The three macros come to " + k + " kcal.",
     tgImpliedOff:(k, d) => "The three macros come to " + k + " kcal, " + d + " off the energy target.",
     tgGoals:"Against the targets",
+    jrOpen:"Food & exercise diary",
+    jrTitle:"Diary: food and exercise",
+    jrFile:"Open .md",
+    jrFind:"Find a chapter",
+    jrClose:"Close the diary",
+    jrFindPh:"Search the chapters in the workbooks and the markdown folder…",
+    jrSearching:"Looking for chapters…",
+    jrNoMatch:"No chapter matches.",
+    jrFromWb:n => "Workbook · " + n,
+    jrFromDir:p => "Folder · " + p,
+    jrBadge:"diary",
+    jrNothing:"No diary day found. A day starts with a line like “@03/12/2026”.",
+    jrLoaded:(n, name) => (n === 1 ? "One diary day" : n + " diary days") + (name ? " from “" + name + "”" : "") + ".",
+    jrMeal:"Meal",
+    jrMove:"Exercise",
+    jrSteps:"steps",
+    jrZone:"zone min",
+    jrBurned:"kcal burned",
+    jrWeight:"Weight",
+    jrEaten:"Eaten",
+    jrChartLabel:"Weight, exercise, calories and macronutrients, day by day",
+    jrPWeight:"Weight · kg",
+    jrPSteps:"Exercise · steps",
+    jrPMin:"Exercise · minutes",
+    jrPKcal:"Calories · kcal",
+    jrPMacro:"Macronutrients · g",
+    jrSIn:"eaten",
+    jrSOut:"burned (Fitbit)",
+    jrSTarget:"target",
+    jrSP:"protein",
+    jrSC:"carbohydrate",
+    jrSF:"fat",
+    jrMin:"min",
     tgLeft:v => v + " to go",
     tgOver:v => v + " over",
     tgMet:"on target",
@@ -2887,6 +3047,14 @@ const I18N = {
       </ul>
       <h3>Daily targets</h3>
       <p>Write what you want a day to come to under “Daily targets” — calories, protein, carbohydrate, fat — and every day compares itself against them: what it has gathered of each, what is still missing, or what it went over by. A field left empty is not a target of zero; it means nothing is compared for that macro. A collapsed day shows the energy verdict alone, so a long plan can be scanned at a glance. The targets reach the .md and the .html page too, as two rows under the day total.</p>
+      <h3>Diary: food and exercise</h3>
+      <p><b>“Food & exercise diary”</b> (in the Source card) opens card 7. There <b>Open .md</b> reads a file from the device, and <b>Find a chapter</b> searches by name or content through the Markdown editor's chapters and the <code>markdown</code> folder of the chosen folder; chapters that look like a diary come first. A diary-shaped .md dropped on the Source card lands here too.</p>
+      <ul>
+        <li>A day starts with <code>@03/12/2026</code>. The lines before “Mancare” are the exercise: <code>de la 9:30 - 11:10</code> becomes a duration, and <code>Fitbit: 6182 pasi, 73 zone fatburn, 3.85 km, 1394 cal</code> and <code>Greutate 92 kg</code> are read as numbers.</li>
+        <li>Under “Mancare”, every time (<code>11:40</code>) opens a meal. One line can hold several foods: each starts at its own quantity — <code>100 g feta 1 pumn caju 2 oua</code>.</li>
+        <li>Every food is matched against the USDA table, as recipes are: the total per meal, per day, and the comparison with the daily targets. The food can be changed in the field beside the name, and the choice is remembered in the ingredient book.</li>
+        <li>The chart has four bands over the same days: weight, exercise (steps or minutes), calories eaten against those burned and the target, and the macronutrients. Hover it, or use the arrow keys, to see every value of one day.</li>
+      </ul>
       <h3>Search and filters</h3>
       <p>The search box and the ingredient list (comma-separated) narrow what's shown — handy for a long book of days.</p>
       <h3>Saving</h3>
@@ -2931,6 +3099,7 @@ function applyUILang(){
   if(typeof paintOcrState === "function") paintOcrState();
   // Built in script, so the data-i loop above cannot reach it.
   if(typeof paintTargetNote === "function" && booted) paintTargetNote();
+  if(typeof renderJournal === "function" && booted && jr.days.length) renderJournal();
 }
 
 /* ============================================================
@@ -6044,6 +6213,7 @@ const USDA_FOODS = [
   ["L60","Rozmarin / ierburi uscate",331,4.9,15.2,64.1,0,0,1.2],
   ["L61","Crackers integrali",418,9.1,16.4,60.6],
   ["L62","Gorgonzola / brânză albastră",353,21.4,28.7,2.3],
+  ["L63","Plăcintă cu brânză",290,9.5,16,27],
 ];
 
   /* ---------- everything else the same dataset knows ----------
@@ -6597,7 +6767,7 @@ const RO_ALIAS = {
   "polac":333476,"polenta":"L07","porc":2646168,"pork":2646168,"portobello":2003598,
   "portocala":746771,"portocale":746771,"porumb":2710826,"potato":2346403,"potatoes":2346403,
   "praz":2727584,"prosciutto":332397,"proteina":"L20","provolone":2647440,"pruna":2710837,
-  "prune":2710837,"pui":2646170,"pumpkin":2727578,"quinoa":2512372,"radicchio":2747664,
+  "prune":2710837,"placinta":"L63","pui":2646170,"pumpkin":2727578,"quinoa":2512372,"radicchio":2747664,
   "radishes":2747665,"raspberries":2346410,"rice":2512381,"ricotta":746766,"ridichi":2747665,
   "rosie":1999634,"rosii":1999634,"rozmarin":"L60","rucola":2710822,"salata":2346391,
   "salau":2684444,"salmon":2684441,"salota":2727586,"salsa":746777,"salt":746775,
@@ -6813,13 +6983,17 @@ const RO_ALIAS = {
     catel:3, catei:3, clove:3, cloves:3,
     plic:7, praf:0.5, varf:0.5, pinch:0.36,
     cutie:150, cutii:150, conserva:150, can:150, cans:150,
-    scoop:30, scoops:30, oz:28.35, lb:453.6, lbs:453.6
+    scoop:30, scoops:30, oz:28.35, lb:453.6, lbs:453.6,
+    pumn:30, pumni:30
   };
   // A can and a slice are things, not measures, and go the same way.
   const PIECE_UNIT = new RegExp("^(buc|bucata|bucati|piece|pieces|felie|felii|slice|" +
                                "slices|cutie|cutii|conserva|can|cans)$");
   const CUP_UNIT   = /^(cana|cani|cup|cups|ceasca|cesti|pahar|pahare)$/;
   const TBSP_UNIT  = /^(lingura|linguri|tbsp|tbs|tblsp)$/;
+  // A handful is how a diary weighs nuts (docs/RECIPES.md § K): a weight,
+  // but never one anybody measured, so it always carries the ~.
+  const HAND_UNIT  = /^(pumn|pumni)$/;
   const PIECE_ANY  = 100;      // "1 mozzarella light" — a thing of no known weight
 
   const FRACTION = { "½":0.5, "¼":0.25, "¾":0.75, "⅓":1/3, "⅔":2/3, "⅛":0.125 };
@@ -6857,6 +7031,7 @@ const RO_ALIAS = {
     if(PIECE_UNIT.test(u)){ const p = f && f.piece; return { g:n * (p || UNIT_G[u]), guess:!p }; }
     if(CUP_UNIT.test(u)){ const c = f && f.cup; return { g:n * (c || UNIT_G[u]), guess:!c }; }
     if(TBSP_UNIT.test(u)){ const b = f && f.tbsp; return { g:n * (b || UNIT_G[u]), guess:!b }; }
+    if(HAND_UNIT.test(u)) return { g:n * UNIT_G[u], guess:true };
     if(Object.prototype.hasOwnProperty.call(UNIT_G, u)) return { g:n * UNIT_G[u], guess:false };
     return { g:0, guess:true };                  // a unit nothing here knows
   }
@@ -7280,6 +7455,7 @@ function nutRow(ing){
     Nutrition.remember(ing.item, ing.fdc);
     saveBook();
     renderDays(); renderMarkdown();
+    if(jr.days.length) renderJournal();
   });
   wrap.appendChild(pick);
 
@@ -9687,7 +9863,11 @@ async function handleFile(file, opts){
       await readBookFile(file);
       return;
     }
-    ingest(await file.text(), file.name, o.append);
+    const text = await file.text();
+    // A diary is not a recipe book: dated days of what was eaten and what
+    // the body did go to card 7 rather than to the recipe parser.
+    if(Journal.looks(text) && !Recipes.looksLikeMarkdown(text)){ await loadJournal(text, file.name); return; }
+    ingest(text, file.name, o.append);
   }catch(e){
     setStatus(String(e && e.message || e), "err");
   }
@@ -10234,6 +10414,7 @@ TARGET_MACROS.forEach(m => {
     // markdown and the shareable page — all three follow the same numbers.
     renderDays();
     renderMarkdown();
+    if(jr.days.length) renderJournal();
     savePrefs();
   });
 });
@@ -10241,6 +10422,7 @@ els.btnTgClear.addEventListener("click", () => {
   TARGET_MACROS.forEach(m => { targets[m.key] = null; });
   paintTargets();
   renderDays(); renderMarkdown(); savePrefs();
+  if(jr.days.length) renderJournal();
 });
 
 /* ---- the meal picker ---- */
@@ -10423,12 +10605,690 @@ window.addEventListener("scula-ui-lang", ev => {
   }
 });
 
+/* ============================================================
+   11. Jurnal — mâncare și mișcare
+
+   A diary, not a recipe book: a day opens with "@03/12/2026", the lines
+   before "Mancare" say what the body did (the gym, a Fitbit line, the
+   scale), and under it every "HH:MM" opens a meal whose food is written
+   the way a person writes it on a phone — several items on one line,
+   each one starting at its own quantity:
+
+     11:40
+     100 g feta 100 g masline verzi 1 pumn caju
+
+   Parsing is the only new thing here. What a food is, and what it is
+   worth, is asked of Nutrition exactly as a recipe asks it, so a name
+   corrected in either place is corrected in both (docs/RECIPES.md § K).
+   ============================================================ */
+const Journal = (function(){
+
+  // Lowercase and without diacritics, but — unlike Nutrition.nfold() —
+  // keeping commas and colons, because "3,85 km" and "9:30" are numbers.
+  function lf(s){
+    return String(s == null ? "" : s).toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }
+
+  const DAY_RE = /^\s*@\s*(?:(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})|(\d{4})-(\d{1,2})-(\d{1,2}))\b\s*(.*)$/;
+  const TIME_RE = /^(\d{1,2}):(\d{2})\b\s*(.*)$/;
+  const FOOD_HEAD = /^(mancare|mancarea|masa|mese|alimentatie|food|meals?)\s*:?$/;
+  const MOVE_HEAD = /^(miscare|sport|activitate|exercitii|exercitiu|exercise|activity)\s*:?$/;
+  const MOVE_WORDS = /\b(fitbit|greutate|cantar|weight|pasi|steps|sala|alergat|mers|bicicleta|inot|antrenament|workout)\b/;
+
+  function looks(text){
+    return String(text || "").split(/\r?\n/).some(l => DAY_RE.test(l));
+  }
+
+  function isoOf(m){
+    let d, mo, y;
+    if(m[4]){ y = +m[4]; mo = +m[5]; d = +m[6]; }
+    else{ d = +m[1]; mo = +m[2]; y = +m[3]; if(y < 100) y += 2000; }
+    if(!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return "";
+    return y + "-" + String(mo).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  }
+
+  /* ---------- the food line ----------
+     One line, many foods. A new item starts at every quantity — a number
+     (60, 1,5, 1/2, ½, 2-3), "100g" glued, or a word one (o, un, două) —
+     except a number followed by "%", which belongs to the name ("lapte
+     1.5%"). A quantity with nothing after it ("cola 0,5 l") is the
+     amount of the name before it. */
+  const UNITS = new Set(("g gr gram grame kg mg ml cl dl l litru litri lingura linguri " +
+    "lingurita lingurite cana cani ceasca cesti pahar pahare felie felii buc bucata " +
+    "bucati catel catei plic plicuri praf cutie cutii conserva pumn pumni scoop scoops " +
+    "oz lb").split(" "));
+  const WORD_QTY = { un:1, o:1, una:1, unu:1, doi:2, doua:2, trei:3, patru:4, cinci:5, sase:6,
+                     jumatate:0.5 };
+  const NUM_TOK = /^(\d+(?:[.,]\d+)?(?:\/\d+)?(?:[-–]\d+(?:[.,]\d+)?)?|\d*[½¼¾⅓⅔⅛])$/;
+  const GLUED = /^(\d+(?:[.,]\d+)?)(g|gr|kg|mg|ml|cl|dl|l)$/i;
+
+  function bare(tok){ return lf(tok).replace(/^[(\[]+|[.,;:)\]]+$/g, ""); }
+
+  function splitFoods(line){
+    const toks = String(line).replace(/^\s*[-*•]\s+/, "").replace(/\*\*/g, "")
+      .split(/\s+/).filter(Boolean);
+    const out = [];
+    let cur = null;
+    const close = () => {
+      if(!cur) return;
+      cur.item = cur.words.join(" ").replace(/^[,;:\s]+|[,;:\s]+$/g, "");
+      delete cur.words;
+      // "cola zero 0,5 l": the amount came after the name it belongs to.
+      const prev = out[out.length - 1];
+      if(!cur.item && prev && !prev.qty){ prev.qty = cur.qty; prev.unit = cur.unit; }
+      else if(cur.item || cur.qty) out.push(cur);
+      cur = null;
+    };
+    for(let i = 0; i < toks.length; i++){
+      const tok = toks[i], b = bare(tok), next = toks[i + 1];
+      const nextB = next == null ? "" : bare(next);
+      let qty = "", unit = "", skip = 0;
+      const glued = b.match(GLUED);
+      if(glued){ qty = glued[1]; unit = glued[2]; }
+      else if(NUM_TOK.test(b) && !/^%/.test(nextB) && !/%$/.test(tok)){
+        qty = b;
+        if(UNITS.has(nextB)){ unit = next.replace(/[.,;:]+$/, ""); skip = 1; }
+      }else if(Object.prototype.hasOwnProperty.call(WORD_QTY, b) && next != null &&
+               (!cur || cur.words.length || !cur.qty)){
+        qty = String(WORD_QTY[b]);
+        if(UNITS.has(nextB)){ unit = next.replace(/[.,;:]+$/, ""); skip = 1; }
+      }
+      if(qty){
+        close();
+        cur = { qty, unit, words: [] };
+        i += skip;
+        continue;
+      }
+      if(!cur) cur = { qty: "", unit: "", words: [] };
+      cur.words.push(tok.replace(/[;]+$/, ""));
+    }
+    close();
+    // A line with no quantity at all ("cafea, apă") is a list.
+    if(out.length === 1 && !out[0].qty && /[,;]/.test(out[0].item)){
+      return out[0].item.split(/\s*[,;]\s*/).filter(Boolean)
+        .map(item => ({ qty: "", unit: "", item }));
+    }
+    return out;
+  }
+
+  /* ---------- the body line ----------
+     "Am fost la sala de la 9:30 - 11:10. Fitbit: 6182 pasi, 73 zone
+     fatburn, 3.85 km, 1394 cal Greutate 92 kg" — every number named by
+     the word beside it. Anything with a time range is a session, and its
+     length is worked out rather than asked for. */
+  const n = s => parseFloat(String(s).replace(",", "."));
+  const int = s => parseInt(String(s).replace(/[.,\s]/g, ""), 10);
+
+  function readMove(day, line){
+    const s = lf(line);
+    let m;
+    if((m = s.match(/\b(?:greutate|cantar|weight)\b\D{0,12}?(\d{2,3}(?:[.,]\d+)?)/))) day.weight = n(m[1]);
+    if((m = s.match(/(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(?:de\s+)?(?:pasi|steps)\b/))) day.steps = (day.steps || 0) + int(m[1]);
+    if((m = s.match(/(\d+(?:[.,]\d+)?)\s*km\b/))) day.km = (day.km || 0) + n(m[1]);
+    const zre = /(\d+)\s*(?:min(?:ute)?\s+)?(?:(?:de|in)\s+)?(?:zone|zona|zonei|azm)\b\s*(fat\s*burn|fatburn|ardere|cardio|peak|maxim)?/g;
+    while((m = zre.exec(s))){
+      const k = (m[2] || "").replace(/\s+/g, "") || "zone";
+      day.zones[k] = (day.zones[k] || 0) + int(m[1]);
+      day.zoneMin = (day.zoneMin || 0) + int(m[1]);
+    }
+    if((m = s.match(/(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(?:kcal|cal|calorii)\b/))) day.burned = (day.burned || 0) + int(m[1]);
+    // What was done: the words before the device's numbers.
+    let what = line.split(/\bfitbit\b|\bgreutate\b|\bcântar\b|\bcantar\b/i)[0]
+      .replace(/[\s.,;:]+$/, "").trim();
+    if(what){
+      let min = null;
+      const r = lf(what).match(/(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/);
+      if(r){
+        min = (+r[3] * 60 + +r[4]) - (+r[1] * 60 + +r[2]);
+        if(min < 0) min += 1440;
+      }else if((m = lf(what).match(/(\d+)\s*(?:min|minute)\b/))) min = int(m[1]);
+      day.sessions.push({ text: what, min });
+      if(min) day.moveMin = (day.moveMin || 0) + min;
+    }
+  }
+
+  function blankDay(iso, label){
+    return { date: iso, label, title: "", weight: null, steps: null, km: null, zoneMin: null,
+             zones: {}, burned: null, moveMin: null, sessions: [], meals: [] };
+  }
+
+  /* text → { days } — days in date order, one per date (a date written
+     twice is one day read in two places). */
+  function parse(text){
+    const byDate = new Map();
+    let day = null, mode = "move", meal = null;
+    String(text || "").split(/\r?\n/).forEach(raw => {
+      const line = raw.replace(/\s+$/, "");
+      const dm = line.match(DAY_RE);
+      if(dm){
+        const iso = isoOf(dm);
+        if(!iso){ day = null; return; }
+        day = byDate.get(iso);
+        if(!day){ day = blankDay(iso, line.replace(/^\s*@\s*/, "").split(/\s/)[0]); byDate.set(iso, day); }
+        if(dm[7] && !day.title) day.title = dm[7].trim();
+        mode = "move"; meal = null;
+        return;
+      }
+      if(!day) return;
+      const clean = line.replace(/^\s*(?:#+|[-*•])\s*/, "").replace(/\*\*|__/g, "").trim();
+      if(!clean || /^(-{3,}|\*{3,})$/.test(clean)) return;
+      const head = lf(clean);
+      if(FOOD_HEAD.test(head)){ mode = "food"; meal = null; return; }
+      if(MOVE_HEAD.test(head)){ mode = "move"; meal = null; return; }
+      if(mode === "food"){
+        const tm = clean.match(TIME_RE);
+        if(tm && +tm[1] < 24 && +tm[2] < 60){
+          meal = { time: tm[1].padStart(2, "0") + ":" + tm[2], ingredients: [] };
+          day.meals.push(meal);
+          if(tm[3]) splitFoods(tm[3]).forEach(i => meal.ingredients.push(i));
+          return;
+        }
+        // The scale read after breakfast is still the scale.
+        if(MOVE_WORDS.test(head) && !/^\d/.test(head)){ readMove(day, clean); return; }
+        if(!meal){ meal = { time: "", ingredients: [] }; day.meals.push(meal); }
+        splitFoods(clean).forEach(i => meal.ingredients.push(i));
+        return;
+      }
+      readMove(day, clean);
+    });
+    const days = Array.from(byDate.values()).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    return { days };
+  }
+
+  return { looks, parse, splitFoods, fold: lf };
+})();
+
+/* ---- what the diary looks like on screen ----
+   The parsed days, their place on the chart, and which of them is open.
+   The text is kept too, so the diary is still there on the next visit
+   (JR_KEY) — it is the reader's own file, read here, never sent. */
+const JR_KEY = "scula:journal";
+const jr = { days: [], name: "", open: new Set(), list: null, hover: -1 };
+const jrEls = {
+  card:$("jrCard"), btnOpen:$("btnJournal"), btnFile:$("btnJrFile"), file:$("jrFile"),
+  btnFind:$("btnJrFind"), findBox:$("jrFindBox"), q:$("jrQ"), list:$("jrList"),
+  btnClose:$("btnJrClose"), src:$("jrSrc"), chart:$("jrChart"), days:$("jrDays")
+};
+
+function jrDate(iso, short){
+  const p = String(iso).split("-");
+  return short ? p[2] + "." + p[1] : p[2] + "." + p[1] + "." + p[0];
+}
+
+// Every number one day has, worked out once per render: the chart, the
+// tooltip and the day list all read this rather than asking Nutrition again.
+function jrRows(){
+  return jr.days.map(d => {
+    const tot = Nutrition.forDay(d).sum;
+    return { day:d, ms:Date.parse(d.date + "T00:00:00Z"), eat:tot.total ? tot : null,
+             weight:d.weight, steps:d.steps, km:d.km, zone:d.zoneMin, burned:d.burned, min:d.moveMin };
+  });
+}
+
+async function loadJournal(text, name, quiet){
+  const res = Journal.parse(text);
+  if(!res.days.length){ say(t("jrNothing"), "err"); return false; }
+  jr.days = res.days;
+  jr.name = String(name || "").replace(/\.(md|markdown|txt)$/i, "");
+  jr.open = new Set([res.days[res.days.length - 1].date]);
+  jrEls.card.hidden = false;
+  jrEls.findBox.hidden = true;
+  // Same road as every other way in: the book learns the names first, so
+  // the day cards and the chart ask it rather than the matcher.
+  await learnFrom(res.days, true);
+  renderJournal();
+  if(!quiet){
+    try{ await store.set(JR_KEY, JSON.stringify({ name: jr.name, text: String(text) })); }catch(e){}
+    say(t("jrLoaded", res.days.length, jr.name));
+    jrEls.card.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+  return true;
+}
+async function loadJournalStored(){
+  let saved = null;
+  try{ saved = JSON.parse((await store.get(JR_KEY)) || "null"); }catch(e){}
+  if(saved && saved.text) await loadJournal(saved.text, saved.name, true);
+}
+async function closeJournal(){
+  jr.days = []; jr.name = ""; jr.open.clear();
+  try{ await store.set(JR_KEY, ""); }catch(e){}
+  jrEls.card.hidden = true;
+}
+
+function renderJournal(){
+  if(!jrEls.card) return;
+  jrEls.src.hidden = !jr.name;
+  jrEls.src.textContent = jr.name;
+  const rows = jrRows();
+  jrChart(jrEls.chart, rows);
+  jrEls.days.textContent = "";
+  // Newest first: a diary is read from today backwards. Each body is built
+  // the first time it is opened — a year of days is a lot of rows nobody
+  // asked to see.
+  for(let i = rows.length - 1; i >= 0; i--) jrEls.days.appendChild(jrDayCard(rows[i]));
+}
+
+function jrMoveBits(d){
+  const bits = [];
+  d.sessions.forEach(s => bits.push(s.text + (s.min ? " (" + s.min + " " + t("jrMin") + ")" : "")));
+  if(d.steps != null) bits.push(d.steps + " " + t("jrSteps"));
+  if(d.km != null) bits.push(Nutrition.num(d.km, 2) + " km");
+  if(d.zoneMin != null){
+    const kinds = Object.keys(d.zones).filter(k => k !== "zone");
+    bits.push(d.zoneMin + " " + t("jrZone") + (kinds.length ? " (" + kinds.join(", ") + ")" : ""));
+  }
+  if(d.burned != null) bits.push(d.burned + " " + t("jrBurned"));
+  if(d.weight != null) bits.push(t("jrWeight") + " " + Nutrition.num(d.weight, 1) + " kg");
+  return bits;
+}
+
+function jrDayCard(r){
+  const d = r.day;
+  const box = document.createElement("details");
+  box.className = "jday";
+  box.dataset.date = d.date;
+  const sum = document.createElement("summary");
+  const part = (text, cls) => {
+    const s = document.createElement("span");
+    s.textContent = text;
+    if(cls) s.className = cls;
+    sum.appendChild(s);
+  };
+  part(jrDate(d.date) + (d.title ? " · " + d.title : ""), "jd");
+  if(d.weight != null) part(Nutrition.num(d.weight, 1) + " kg");
+  if(d.steps != null) part(d.steps + " " + t("jrSteps"));
+  else if(d.moveMin) part(d.moveMin + " " + t("jrMin"));
+  if(r.eat) part(Nutrition.num(r.eat.kcal, 0) + " kcal", "kcal");
+  const chip = r.eat ? goalChip(r.eat) : null;
+  if(chip) sum.appendChild(chip);
+  box.appendChild(sum);
+  let built = false;
+  const build = () => {
+    if(built) return;
+    built = true;
+    const body = document.createElement("div");
+    body.className = "daybody";
+    const bits = jrMoveBits(d);
+    if(bits.length){
+      const mv = document.createElement("div");
+      mv.className = "jmove";
+      const l = document.createElement("span");
+      l.className = "lbl";
+      l.textContent = t("jrMove");
+      mv.appendChild(l);
+      bits.forEach(b => { const s = document.createElement("span"); s.textContent = b; mv.appendChild(s); });
+      body.appendChild(mv);
+    }
+    const all = [];
+    d.meals.forEach(meal => {
+      const m = document.createElement("div");
+      m.className = "meal jmeal";
+      const h = document.createElement("div");
+      h.className = "mealhead";
+      h.textContent = meal.time || t("jrMeal");
+      m.appendChild(h);
+      meal.ingredients.forEach(ing => {
+        const row = document.createElement("div");
+        row.className = "jing";
+        const nm = document.createElement("span");
+        nm.textContent = [ing.qty, ing.unit, ing.item].filter(Boolean).join(" ");
+        row.appendChild(nm);
+        row.appendChild(nutRow(ing));
+        m.appendChild(row);
+      });
+      const mn = Nutrition.forMeal(meal);
+      mn.rows.forEach(x => all.push(x));
+      m.appendChild(totalsBlock("nMealTotal", mn.rows, mn.sum, meal));
+      body.appendChild(m);
+    });
+    if(r.eat){
+      body.appendChild(totalsBlock("mdTotals", all, r.eat, d));
+      const goals = goalsBlock(r.eat);
+      if(goals) body.appendChild(goals);
+    }
+    box.appendChild(body);
+  };
+  box.addEventListener("toggle", () => {
+    if(box.open){ jr.open.add(d.date); build(); } else jr.open.delete(d.date);
+  });
+  if(jr.open.has(d.date)){ box.open = true; build(); }
+  return box;
+}
+
+/* ---- the chart ----
+   Four bands over one date axis, not four lines over one: weight in kg,
+   steps, kcal and grams have nothing in common but the day, and a second
+   y-scale on one plot makes any two of them look related at whatever
+   point the scales happen to cross. Stacked on the same x, one crosshair
+   reads all four at once — the comparison the diary is for. */
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, parent){
+  const el = document.createElementNS(SVGNS, tag);
+  Object.keys(attrs || {}).forEach(k => el.setAttribute(k, attrs[k]));
+  if(parent) parent.appendChild(el);
+  return el;
+}
+function niceTicks(lo, hi, count){
+  if(!(hi > lo)){ hi = lo + 1; }
+  const raw = (hi - lo) / count;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+  const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step;
+  const out = [];
+  for(let v = a; v <= b + step / 2; v += step) out.push(Math.round(v * 1000) / 1000);
+  return out;
+}
+
+function jrBands(rows){
+  const has = k => rows.some(r => r[k] != null && r[k] > 0);
+  const eat = rows.some(r => r.eat);
+  const bands = [];
+  if(has("weight")) bands.push({ key:"weight", title:"jrPWeight", h:80, fit:true,
+    series:[{ get:r => r.weight, color:"--viz-weight", line:true, dp:1, unit:"kg" }] });
+  if(has("steps")) bands.push({ key:"move", title:"jrPSteps", h:70,
+    series:[{ get:r => r.steps, color:"--viz-move", bar:true, dp:0 }] });
+  else if(has("min")) bands.push({ key:"move", title:"jrPMin", h:70,
+    series:[{ get:r => r.min, color:"--viz-move", bar:true, dp:0 }] });
+  if(eat || has("burned")) bands.push({ key:"kcal", title:"jrPKcal", h:110, target:targets.kcal,
+    series:[
+      { name:"jrSIn", get:r => r.eat ? r.eat.kcal : null, color:"--viz-kcal", line:true, dp:0 },
+      { name:"jrSOut", get:r => r.burned, color:"--viz-move", line:true, square:true, dp:0 }
+    ].filter(s => rows.some(r => s.get(r) != null)) });
+  if(eat) bands.push({ key:"macro", title:"jrPMacro", h:110,
+    series:[
+      { name:"jrSP", get:r => r.eat ? r.eat.prot : null, color:"--viz-prot", line:true, dp:0 },
+      { name:"jrSC", get:r => r.eat ? r.eat.carb : null, color:"--viz-carb", line:true, dp:0 },
+      { name:"jrSF", get:r => r.eat ? r.eat.fat : null, color:"--viz-fat", line:true, dp:0 }
+    ] });
+  return bands;
+}
+
+function jrChart(host, rows){
+  host.textContent = "";
+  const bands = jrBands(rows);
+  if(!rows.length || !bands.length) return;
+  const W = Math.max(320, Math.round(host.clientWidth || 720));
+  // A phone has no room beside a band title for its legend, nor for names
+  // at the end of each line: the legend gets a row of its own there and
+  // the end labels keep only their numbers.
+  const narrow = W < 560;
+  const L = 46, R = narrow ? 40 : 64, HEAD = narrow ? 38 : 22, GAP = 16, AXIS = 22;
+  const day = 864e5;
+  const t0 = rows[0].ms - day / 2, t1 = rows[rows.length - 1].ms + day / 2;
+  const x = ms => L + (ms - t0) / (t1 - t0) * (W - L - R);
+  const dayW = (W - L - R) / ((t1 - t0) / day);
+  let H = 0;
+  bands.forEach(b => { b.top = H + HEAD; H = b.top + b.h + GAP; });
+  H += AXIS - GAP;
+  const svg = svgEl("svg", { viewBox:"0 0 " + W + " " + H, width:W, height:H, role:"img",
+                             tabindex:"0", "aria-label":t("jrChartLabel") }, host);
+  const colorOf = c => "var(" + c + ")";
+
+  bands.forEach(b => {
+    const vals = [];
+    b.series.forEach(s => rows.forEach(r => { const v = s.get(r); if(v != null) vals.push(v); }));
+    if(b.target > 0) vals.push(b.target);
+    let lo = b.fit ? Math.min.apply(null, vals) : 0, hi = Math.max.apply(null, vals);
+    if(b.fit){ const pad = Math.max(0.5, (hi - lo) * 0.15); lo -= pad; hi += pad; }
+    const ticks = niceTicks(lo, hi, 3);
+    lo = ticks[0]; hi = ticks[ticks.length - 1];
+    b.y = v => b.top + b.h - (v - lo) / (hi - lo || 1) * b.h;
+    // Title and legend share one row above the band, in text inks; the
+    // swatch beside a name carries the identity, never the name's colour.
+    svgEl("text", { x:L, y:b.top - (narrow ? 24 : 8), class:"pt" }, svg).textContent = t(b.title);
+    if(b.series.length > 1 || b.target > 0){
+      let lx = narrow ? L : L + t(b.title).length * 7.4 + 18;
+      const item = (label, draw) => {
+        draw(lx);
+        svgEl("text", { x:lx + 16, y:b.top - 8, class:"lg" }, svg).textContent = label;
+        lx += 16 + label.length * 6.4 + 14;
+      };
+      b.series.forEach(s => item(t(s.name), px =>
+        svgEl("rect", { x:px, y:b.top - 17, width:10, height:10, rx:s.square ? 1 : 5,
+                        style:"fill:" + colorOf(s.color) }, svg)));
+      if(b.target > 0) item(t("jrSTarget"), px =>
+        svgEl("line", { x1:px, x2:px + 12, y1:b.top - 12, y2:b.top - 12, class:"tgt" }, svg));
+    }
+    ticks.forEach(v => {
+      svgEl("line", { x1:L, x2:W - R, y1:b.y(v), y2:b.y(v), class:"grid" }, svg);
+      svgEl("text", { x:L - 6, y:b.y(v) + 4, "text-anchor":"end" }, svg).textContent =
+        v >= 10000 ? Math.round(v / 1000) + "k" : String(v);
+    });
+    if(b.target > 0){
+      svgEl("line", { x1:L, x2:W - R, y1:b.y(b.target), y2:b.y(b.target), class:"tgt" }, svg);
+    }
+    const ends = [];
+    b.series.forEach(s => {
+      const pts = rows.map(r => ({ r, v:s.get(r) })).filter(p => p.v != null);
+      if(s.bar){
+        const bw = Math.max(3, Math.min(28, dayW * 0.6));
+        pts.forEach(p => {
+          const top = b.y(p.v), base = b.y(0), cx = x(p.r.ms);
+          const rr = Math.min(4, bw / 2, base - top);
+          // Rounded where the value ends, square on the baseline.
+          svgEl("path", { d:"M" + (cx - bw / 2) + "," + base + "V" + (top + rr) +
+            "Q" + (cx - bw / 2) + "," + top + " " + (cx - bw / 2 + rr) + "," + top +
+            "H" + (cx + bw / 2 - rr) + "Q" + (cx + bw / 2) + "," + top + " " + (cx + bw / 2) + "," + (top + rr) +
+            "V" + base + "Z", style:"fill:" + colorOf(s.color) }, svg);
+        });
+        return;
+      }
+      if(pts.length > 1){
+        svgEl("polyline", { points:pts.map(p => x(p.r.ms) + "," + b.y(p.v)).join(" "),
+          fill:"none", "stroke-width":2, "stroke-linejoin":"round", "stroke-linecap":"round",
+          style:"stroke:" + colorOf(s.color) }, svg);
+      }
+      pts.forEach(p => {
+        const cx = x(p.r.ms), cy = b.y(p.v);
+        const st = "fill:" + colorOf(s.color) + ";stroke:var(--surface)";
+        if(s.square) svgEl("rect", { x:cx - 4, y:cy - 4, width:8, height:8, rx:1, "stroke-width":2, style:st }, svg);
+        else svgEl("circle", { cx, cy, r:4, "stroke-width":2, style:st }, svg);
+      });
+      const last = pts[pts.length - 1];
+      if(last) ends.push({ y:b.y(last.v), x:x(last.r.ms),
+        text:Nutrition.num(last.v, s.dp) + (narrow ? "" : b.series.length > 1 ? " " + t(s.name) : (s.unit ? " " + s.unit : "")) });
+    });
+    // The last value of each line, written at its end, nudged apart when
+    // two land on top of each other.
+    ends.sort((a, c) => a.y - c.y);
+    for(let i = 1; i < ends.length; i++) if(ends[i].y - ends[i - 1].y < 12) ends[i].y = ends[i - 1].y + 12;
+    ends.forEach(e => {
+      svgEl("text", { x:e.x + 8, y:e.y + 4, class:"end" }, svg).textContent = e.text;
+    });
+  });
+
+  // One date axis for all four, under the last band.
+  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - L - R) / 56))));
+  rows.forEach((r, i) => {
+    if(i % every) return;
+    svgEl("text", { x:x(r.ms), y:H - 6, "text-anchor":"middle" }, svg).textContent = jrDate(r.day.date, true);
+  });
+
+  /* Hover: one crosshair through every band, and one card with every
+     number that day has — the same reading whichever band is pointed at. */
+  const cross = svgEl("line", { x1:0, x2:0, y1:bands[0].top, y2:H - AXIS, class:"cross", visibility:"hidden" }, svg);
+  const tip = document.createElement("div");
+  tip.className = "jtip";
+  tip.hidden = true;
+  host.appendChild(tip);
+  const show = i => {
+    jr.hover = i;
+    if(i < 0){ cross.setAttribute("visibility", "hidden"); tip.hidden = true; return; }
+    const r = rows[i], cx = x(r.ms);
+    cross.setAttribute("x1", cx); cross.setAttribute("x2", cx);
+    cross.setAttribute("visibility", "visible");
+    tip.textContent = "";
+    const b = document.createElement("b");
+    b.textContent = jrDate(r.day.date);
+    tip.appendChild(b);
+    const line = (color, text) => {
+      const div = document.createElement("div");
+      if(color){ const sw = document.createElement("i"); sw.style.background = "var(" + color + ")"; div.appendChild(sw); }
+      div.appendChild(document.createTextNode(text));
+      tip.appendChild(div);
+    };
+    if(r.weight != null) line("--viz-weight", t("jrWeight") + " " + Nutrition.num(r.weight, 1) + " kg");
+    const mv = [];
+    if(r.steps != null) mv.push(r.steps + " " + t("jrSteps"));
+    if(r.km != null) mv.push(Nutrition.num(r.km, 2) + " km");
+    if(r.zone != null) mv.push(r.zone + " " + t("jrZone"));
+    if(r.min) mv.push(r.min + " " + t("jrMin"));
+    if(mv.length) line("--viz-move", mv.join(" · "));
+    if(r.burned != null) line("--viz-move", r.burned + " " + t("jrBurned"));
+    if(r.eat){
+      const g = goalOf("kcal", r.eat.kcal);
+      line("--viz-kcal", t("jrEaten") + " " + Nutrition.num(r.eat.kcal, 0) + " kcal" +
+           (g ? " / " + Nutrition.num(g.target, 0) : ""));
+      line("--viz-prot", "P " + Nutrition.num(r.eat.prot, 1) + " g");
+      line("--viz-carb", "C " + Nutrition.num(r.eat.carb, 1) + " g");
+      line("--viz-fat", "G " + Nutrition.num(r.eat.fat, 1) + " g");
+      if(r.eat.known < r.eat.total) line("", t("nHave", r.eat.known, r.eat.total));
+    }
+    tip.hidden = false;
+    const scale = host.clientWidth / W || 1;
+    const px = cx * scale, tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(host.clientWidth - tw, px + 12 + tw > host.clientWidth ? px - tw - 12 : px + 12)) + "px";
+    tip.style.top = (bands[0].top * scale) + "px";
+  };
+  const nearest = clientX => {
+    const box = svg.getBoundingClientRect();
+    const ms = t0 + ((clientX - box.left) * (W / box.width) - L) / (W - L - R) * (t1 - t0);
+    let best = 0;
+    rows.forEach((r, i) => { if(Math.abs(r.ms - ms) < Math.abs(rows[best].ms - ms)) best = i; });
+    return best;
+  };
+  svg.addEventListener("pointermove", e => show(nearest(e.clientX)));
+  svg.addEventListener("pointerleave", () => show(-1));
+  svg.addEventListener("blur", () => show(-1));
+  svg.addEventListener("keydown", e => {
+    if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const i = jr.hover < 0 ? rows.length - 1 : jr.hover + (e.key === "ArrowLeft" ? -1 : 1);
+    show(Math.max(0, Math.min(rows.length - 1, i)));
+  });
+  host._jrW = host.clientWidth;
+}
+if(typeof ResizeObserver === "function" && jrEls.chart){
+  new ResizeObserver(() => {
+    if(jr.days.length && Math.abs((jrEls.chart._jrW || 0) - jrEls.chart.clientWidth) > 8) jrChart(jrEls.chart, jrRows());
+  }).observe(jrEls.chart);
+}
+
+/* ---- finding the diary among the chapters ----
+   Two places a chapter lives: the Markdown editor's own store on this
+   device, and the markdown/ folder inside the folder chosen in the nav
+   (its disk mirror, or files put there by hand). Both are listed, a file
+   that is word for word a chapter already listed is listed once, and the
+   ones shaped like a diary come first. */
+async function jrWalk(dir, path, out, seen, depth){
+  if(depth > 3 || out.length > 600) return;
+  for await (const [name, h] of dir.entries()){
+    if(name.charAt(0) === ".") continue;
+    if(h.kind === "directory"){ await jrWalk(h, path + "/" + name, out, seen, depth + 1); continue; }
+    if(!/\.(md|markdown|txt)$/i.test(name)) continue;
+    try{
+      const f = await h.getFile();
+      if(f.size > 2e6) continue;
+      const text = await f.text();
+      if(seen.has(text)) continue;
+      seen.add(text);
+      out.push({ title:name.replace(/\.[^.]+$/, ""), dir:path + "/" + name, text, at:f.lastModified || 0 });
+    }catch(e){}
+  }
+}
+async function jrCollect(){
+  const out = [];
+  try{
+    const books = await wbAll(WB_BOOKS);
+    const names = new Map(books.map(b => [b.id, b.name || ""]));
+    (await wbAll(WB_CHAPTERS)).forEach(c => out.push({
+      title:c.title || c.file || "", wb:names.get(c.workbookId) || "",
+      text:String(c.content || ""), at:c.updated || 0 }));
+  }catch(e){}
+  const seen = new Set(out.map(c => c.text));
+  const root = typeof ScuLaFolder !== "undefined" ? await ScuLaFolder.rootDir(true) : null;
+  if(root){
+    let md = null;
+    try{ md = await root.getDirectoryHandle("markdown"); }catch(e){}
+    if(md){ try{ await jrWalk(md, "markdown", out, seen, 0); }catch(e){} }
+  }
+  out.forEach(c => {
+    c.diary = Journal.looks(c.text);
+    c.hay = Journal.fold(c.title + " " + (c.wb || c.dir || "") + " " + c.text);
+  });
+  out.sort((a, b) => (b.diary - a.diary) || (b.at - a.at) || a.title.localeCompare(b.title));
+  return out;
+}
+function jrPaintList(){
+  const box = jrEls.list;
+  box.textContent = "";
+  if(!jr.list){
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = t("jrSearching");
+    box.appendChild(p);
+    return;
+  }
+  const terms = Journal.fold(jrEls.q.value).split(/\s+/).filter(Boolean);
+  const hits = jr.list.filter(c => terms.every(w => c.hay.indexOf(w) >= 0)).slice(0, 60);
+  if(!hits.length){
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = t("jrNoMatch");
+    box.appendChild(p);
+    return;
+  }
+  hits.forEach(c => {
+    const row = document.createElement("div");
+    row.className = "libmeal";
+    const go = document.createElement("button");
+    go.type = "button";
+    go.className = "go";
+    if(c.diary){ const k = document.createElement("span"); k.className = "kind"; k.textContent = t("jrBadge"); go.appendChild(k); }
+    const d = document.createElement("span");
+    d.className = "dish";
+    d.textContent = c.title || t("unnamed");
+    go.appendChild(d);
+    const s = document.createElement("span");
+    s.className = "src";
+    s.textContent = c.dir ? t("jrFromDir", c.dir) : t("jrFromWb", c.wb);
+    go.appendChild(s);
+    go.addEventListener("click", () => loadJournal(c.text, c.title));
+    row.appendChild(go);
+    box.appendChild(row);
+  });
+}
+
+jrEls.btnOpen.addEventListener("click", () => {
+  jrEls.card.hidden = false;
+  jrEls.card.scrollIntoView({ behavior:"smooth", block:"start" });
+});
+jrEls.btnFile.addEventListener("click", () => jrEls.file.click());
+jrEls.file.addEventListener("change", async () => {
+  const f = jrEls.file.files && jrEls.file.files[0];
+  jrEls.file.value = "";
+  if(f) await loadJournal(await f.text(), f.name);
+});
+jrEls.btnFind.addEventListener("click", async () => {
+  if(!jrEls.findBox.hidden){ jrEls.findBox.hidden = true; return; }
+  jrEls.findBox.hidden = false;
+  jr.list = null;
+  jrPaintList();
+  jrEls.q.focus();
+  jr.list = await jrCollect();
+  jrPaintList();
+});
+jrEls.q.addEventListener("input", jrPaintList);
+jrEls.btnClose.addEventListener("click", closeJournal);
+
 /* ---- init ---- */
 (async function(){
   try{ UI = (await store.get(LANG_KEY)) === "en" ? "en" : "ro"; }catch(e){}
   await loadPrefs();
   await loadBook();
   await loadLibrary();
+  await loadJournalStored();
   booted = true;
   applyUILang();
   paintOcrState();
@@ -10449,7 +11309,8 @@ window.ScuLaRecipes = { Recipes, PdfText, Jpx, Nutrition, model, analyse, allMar
                         buildDayMarkdown, buildHtmlDoc, renderDays, renderMarkdown,
                         prepImage, OCR, saveBookFile, readBookFile, learnFrom,
                         openPicker, closePicker, libAdd, saveLibrary, renderLibrary, paintFlow,
-                        targets, readTargets, paintTargets, goalOf, targetsSet };
+                        targets, readTargets, paintTargets, goalOf, targetsSet,
+                        Journal, loadJournal, renderJournal, closeJournal, jr };
 
 })();
 </script>
