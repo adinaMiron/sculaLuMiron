@@ -224,10 +224,8 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 - **🔗 Connect Google** links the account and syncs; it then reads
   **⏏ Disconnect Google**. **📥 From Drive…** brings in folders and `.md`/`.txt`
   files put into the "Scula Markdown" Drive folder by hand, chosen in Google's
-  own window, so the page gets access only to those items.
-  **📥 Everything from Drive** (shown until the first Drive sync on a device)
-  brings in all of "Scula Markdown" at once, after asking for access to the
-  whole Drive.
+  own window, so the page gets access only to those items. The page asks
+  Google only for `drive.file`: it never sees the rest of your Drive.
 - With a [NAS folder](#nas-sync-every-page) chosen, the NAS sync also runs by
   itself when the page opens at home, when you come home and after **Save to
   workbook**; the row under the top bar shows its state beside Drive's.

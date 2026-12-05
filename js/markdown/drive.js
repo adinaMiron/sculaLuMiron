@@ -27,11 +27,9 @@
 
 const GSYNC = {
   CLIENT_ID: "766100323605-bv0ot1d4tj6kttem6b3hacrfplohlec1.apps.googleusercontent.com",
+  // The only scope ever asked for: the page sees just what it made and what
+  // the person hands it in Google's Picker (cloudPick), never the whole Drive.
   SCOPE: "https://www.googleapis.com/auth/drive.file",
-  // Asked for only by 📥 Everything from Drive (cloudPickAll), once: Google
-  // keeps the grant, so later silent sign-ins carry it and edits to files put
-  // into Drive by hand can be written back to those same files.
-  FULL_SCOPE: "https://www.googleapis.com/auth/drive",
   APP_ID: "766100323605",      // the Cloud project number — what ties a Picker choice to this app
   API_KEY: "",                 // optional; the Picker is shown without one (cloudPick)
   FOLDER_NAME: "Scula Markdown",
@@ -47,7 +45,6 @@ const gsDirOk = new Set();            // workbook folder ids confirmed the same 
 let gsBusy = false, gsInteractive = false, gsTimer = 0, gsLastAt = 0;
 let gsPicking = false;                // Google's file window is open (cloudPick)
 let gsGraves = {};                    // id → deleted-at, books and chapters alike
-let gsFull = false;                   // full Drive access was granted here (cloudPickAll)
 // 📥 From Drive… belongs to a browser's first sign-in only. Whether this
 // browser had already finished a Drive sync before this page loaded is kept
 // in IndexedDB (GS_SYNCED_KEY), which Disconnect does not clear, so linking
@@ -63,7 +60,6 @@ try {
   if (tk && ex > Date.now() + 60000) { gsToken = tk; gsTokenExp = ex; }
   gsFolder = JSON.parse(localStorage.getItem('gdrive_md_folder') || 'null');
   gsLastAt = Number(localStorage.getItem('gdrive_md_at')) || 0;
-  gsFull = localStorage.getItem('gdrive_md_full') === '1';
 } catch (e) {}
 if (gsLastAt) gsPickRetired = true;   // a stamp from before the IndexedDB flag existed
 wbMetaGet(GS_SYNCED_KEY).then(v => {
@@ -103,23 +99,17 @@ function gsForget(tokenOnly) {
     localStorage.removeItem('gdrive_token_exp');
     if (!tokenOnly) {
       localStorage.removeItem('gdrive_md_folder'); localStorage.removeItem('gdrive_md_at');
-      localStorage.removeItem('gdrive_md_full');
     }
   } catch (e) {}
-  if (!tokenOnly) { gsFolder = null; gsFolderOk = false; gsLastAt = 0; gsDirOk.clear(); gsFull = false; }
+  if (!tokenOnly) { gsFolder = null; gsFolderOk = false; gsLastAt = 0; gsDirOk.clear(); }
 }
 
 /* A background sync must never open a popup — nobody asked for one, and a
    popup blocker would eat it anyway. So the interactive flag travels with the
    call: without it an expired token is an error to report quietly, not a
-   sign-in to demand.
-
-   { full } asks for the whole Drive on top of drive.file (cloudPickAll). Once
-   granted it is asked for again with every sign-in, which Google answers
-   without a consent screen. A person who unticks it in Google's window gets
-   a working drive.file token and an error saying the access was not given. */
-async function gsAuth(interactive, full) {
-  if (gsLive() && !full) return gsToken;
+   sign-in to demand. */
+async function gsAuth(interactive) {
+  if (gsLive()) return gsToken;
   if (!interactive) throw new Error('stale');
   await gsLoadScript('https://accounts.google.com/gsi/client');
   return new Promise((resolve, reject) => {
@@ -136,14 +126,11 @@ async function gsAuth(interactive, full) {
         localStorage.setItem('gdrive_token', gsToken);
         localStorage.setItem('gdrive_token_exp', String(gsTokenExp));
       } catch (e) {}
-      if (full && !google.accounts.oauth2.hasGrantedAllScopes(resp, GSYNC.FULL_SCOPE))
-        return reject(new Error(t('cloudAllDenied')));
       resolve(gsToken);
     };
     // Closing the popup is an answer, not a failure to shout about.
     gsClient.error_callback = (err) => reject(new Error((err && err.type) || 'cancelled'));
-    const scope = GSYNC.SCOPE + (full || gsFull ? ' ' + GSYNC.FULL_SCOPE : '');
-    gsClient.requestAccessToken({ prompt: '', scope: scope });
+    gsClient.requestAccessToken({ prompt: '' });
   });
 }
 
@@ -171,8 +158,7 @@ const GS_DIR_MIME = 'application/vnd.google-apps.folder';
 
 /* drive.file only ever lists what this page itself made, so a name search is
    already scoped to our own files — it cannot see, or collide with, anything
-   else in the account. With full access (cloudPickAll) every search here is
-   still limited to one parent folder, except the root's own (gsFindRoot). */
+   else in the account. */
 async function gsChild(name, parentId, isFolder) {
   const q = "name='" + String(name).replace(/'/g, "\\'") + "' and trashed=false"
           + (parentId ? " and '" + parentId + "' in parents" : '')
@@ -678,11 +664,6 @@ function paintCloud() {
   // after one in which a Drive sync finished (gsPickRetired).
   const pick = document.getElementById('btn-wb-pick');
   if (pick) pick.hidden = !on || gsPickRetired !== false;
-  // Everything from Drive is a first-time door only: shown until this browser
-  // has finished one Drive sync (with or without an account linked yet — it
-  // links one itself), and again after Disconnect forgets that sync.
-  const all = document.getElementById('btn-wb-pick-all');
-  if (all) all.hidden = !!gsLastAt;
   const link = document.getElementById('btn-wb-connect');
   if (link) {
     link.textContent = t(on ? 'cloudDisconnectBtn' : 'cloudConnectBtn');
@@ -876,39 +857,6 @@ async function cloudPick() {
     paintCloud();
   }
   await syncNow({ note: left ? t('cloudPickLeft', left) : '' });
-}
-
-/* ── Everything in "Scula Markdown", nothing to choose ──
-   Google's Picker is a docs.google.com frame: the page cannot add a "select
-   all" to it. 📥 Everything from Drive asks once for the whole Drive instead
-   (GSYNC.FULL_SCOPE). With it the listing in step 3b sees every workbook
-   folder under the root and every chapter file in them, and step 4 can
-   overwrite those same files when they are edited here — so the ordinary
-   adopting sync is the whole import, and later saves sync both ways. Like
-   cloudPick, a workbook is a folder directly under the root and a chapter a
-   .md/.txt file directly in one; anything deeper is left where it is.
-   It is offered only before this browser's first Drive sync (paintCloud),
-   so on a device with no account linked yet the press is also the Connect. */
-async function cloudPickAll() {
-  if (location.protocol === 'file:') { ScuLaFolder.toast(t('cloudNoFile')); return; }
-  if (gsPicking || gsBusy || wbSyncBusy) return;
-  gsPicking = true;
-  try {
-    gsInteractive = true;
-    const linked = gsConnected();
-    await gsAuth(true, true);
-    gsFull = true;
-    try { localStorage.setItem('gdrive_md_full', '1'); } catch (e) {}
-    const f = await gsRoot();
-    if (!linked) ScuLaFolder.toast(t('cloudConnected', f.name));
-  } catch (err) {
-    cloudError(err);
-    return;
-  } finally {
-    gsPicking = false; gsInteractive = false;
-    paintCloud();
-  }
-  await syncNow();
 }
 
 // An explicit chapter save also syncs a remembered connection, including
