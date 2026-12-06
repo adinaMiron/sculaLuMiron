@@ -1164,20 +1164,29 @@ function parseMarkdownBlocks(md, opts) {
     const isSep = sepRow.every(c => /^:?-+:?$/.test(c));
     if (!isSep) { rows.forEach(r => out.push(`<p>${applyInline(r, opts)}</p>`)); return; }
     const aligns = sepRow.map(c => c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : 'left');
+    const body = rows.slice(2).map(mdTableCells);
+    // "=B2*C2", "=SUM(D2:D4)": a formula cell shows its result
+    // (js/markdown/sheet.js, docs/FEATURES.md § Y); "\=" keeps the text.
+    const calc = typeof shTable === 'function' ? shTable([headers].concat(body)) : null;
+    const cellHtml = (c, r, i) => {
+      const f = calc && calc[r][i];
+      if (!f) return [applyInline(c.replace(/^\\(?==)/, ''), opts), ''];
+      return [f.html, ` class="md-calc" title="${attrEsc(f.title)}"`];
+    };
     // Dates down the first column and numbers beside them: drawn as a chart
     // above the table (js/markdown/chart.js, docs/FEATURES.md § W).
     if (typeof chTableHtml === 'function') {
-      const chart = chTableHtml(headers, rows.slice(2).map(mdTableCells), opts);
+      const shown = calc ? body.map((cells, r) => cells.map((c, i) => calc[r + 1][i] ? calc[r + 1][i].text : c)) : body;
+      const chart = chTableHtml(headers, shown, opts);
       if (chart) out.push(chart);
     }
     out.push('<table>');
-    out.push('<thead><tr>' + headers.map((h,i) => `<th style="text-align:${aligns[i]}">${applyInline(h, opts)}</th>`).join('') + '</tr></thead>');
-    if (rows.length > 2) {
+    out.push('<thead><tr>' + headers.map((h,i) => { const [x, a] = cellHtml(h, 0, i); return `<th style="text-align:${aligns[i]}"${a}>${x}</th>`; }).join('') + '</tr></thead>');
+    if (body.length) {
       out.push('<tbody>');
-      for (let r = 2; r < rows.length; r++) {
-        const cells = mdTableCells(rows[r]);
-        out.push('<tr>' + cells.map((c,i) => `<td style="text-align:${aligns[i]||'left'}">${applyInline(c, opts)}</td>`).join('') + '</tr>');
-      }
+      body.forEach((cells, r) => {
+        out.push('<tr>' + cells.map((c,i) => { const [x, a] = cellHtml(c, r + 1, i); return `<td style="text-align:${aligns[i]||'left'}"${a}>${x}</td>`; }).join('') + '</tr>');
+      });
       out.push('</tbody>');
     }
     out.push('</table>');

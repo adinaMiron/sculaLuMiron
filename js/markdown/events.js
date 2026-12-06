@@ -50,7 +50,6 @@ document.addEventListener('keydown', e => {
   // Do not also dismiss the ordinary dialog underneath it.
   if (e.key === 'Escape' && e.defaultPrevented) return;
   if (typeof dgIsOpen === 'function' && dgIsOpen()) return;   // the diagram modal owns every key
-  if (typeof skIsOpen === 'function' && skIsOpen()) return;   // so does the sketch modal
   if (e.key === 'Escape') {
     // Innermost first: the graph and the garden toolbox cover everything,
     // so they close on their own

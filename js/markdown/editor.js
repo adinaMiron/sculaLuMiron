@@ -728,7 +728,7 @@ function refreshOrdinaryDialogs() {
   const open = ordinaryDialogs.filter(entry => entry.modal.classList.contains('open'));
   let top = open.length ? open[open.length - 1].modal : null;
   if (top) {
-    // Follow the visible stacking order, including graph/diagram/sketch UI.
+    // Follow the visible stacking order, including graph/diagram UI.
     for (const layer of document.body.children) {
       if (layer.matches('[role="dialog"][aria-modal="true"]') && layer.getClientRects().length &&
           +getComputedStyle(layer).zIndex > +getComputedStyle(top).zIndex) top = layer;

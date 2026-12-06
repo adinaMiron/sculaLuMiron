@@ -2450,7 +2450,7 @@ const I18N = {
       <ul>
         <li><b>Deschide imagine</b> — încarcă un JPG, PNG sau SVG existent. Un SVG se deschide ca forme și text pe care le poți selecta și modifica (culoare, umplere, contur, font, grupare). Ce nu se poate edita (degradeuri, filtre, măști…) se aproximează și un mesaj spune ce anume. Un SVG cu peste 3000 de elemente se deschide ca imagine needitabilă.</li>
         <li><b>Canvas nou</b> — alege o mărime presetată sau scrie lățimea × înălțimea (16–8192 px), ori <b>∞ Infinit</b>, unde poți desena oriunde, fără margini — exportul se decupează automat pe desen, cu 10 px margine.</li>
-        <li><b>↩ În Markdown</b> — apare când ai venit din butonul ✏ Schiță al paginii Markdown: pune desenul în capitol, ca imagine, unde era cursorul.</li>
+        <li><b>↩ În Markdown</b> — apare când ai venit din butonul ✏ Schiță al paginii Markdown: pune desenul în capitol, ca imagine, unde era cursorul. Venit din ✎ de pe o imagine a capitolului, imaginea se deschide aici, iar desenul o înlocuiește.</li>
       </ul>
       <h3>Unelte</h3>
       <p>Panoul flotant „Unelte” are trei grupe: Bază (selectare, text, creion, evidențiere), Forme (dreptunghi, elipsă, romb, linie) și Săgeți (săgeată, săgeată curbă, curbă spline, polilinie). Panourile se pot muta prin tragere; butonul ⤢ din bara de sus le pune la loc.</p>
@@ -2599,7 +2599,7 @@ const I18N = {
       <ul>
         <li><b>Open image</b> — load an existing JPG, PNG or SVG. An SVG opens as shapes and text you can select and change (colour, fill, stroke, font, grouping). What can't be edited (gradients, filters, masks…) is approximated, and a message says what. An SVG with more than 3000 elements opens as a picture that can't be edited.</li>
         <li><b>New canvas</b> — pick a preset size or type the width × height (16–8192 px), or <b>∞ Infinite</b>, where you can draw anywhere with no edges — the export crops itself to your drawing, with a 10 px margin.</li>
-        <li><b>↩ To Markdown</b> — shown when you came from the Markdown page's ✏ Sketch button: puts the drawing into the chapter as a picture, where the cursor was.</li>
+        <li><b>↩ To Markdown</b> — shown when you came from the Markdown page's ✏ Sketch button: puts the drawing into the chapter as a picture, where the cursor was. Coming from the ✎ on a chapter picture, that picture opens here and the drawing replaces it.</li>
       </ul>
       <h3>Tools</h3>
       <p>The floating "Tools" panel has three groups: Basic (select, text, pencil, highlight), Shapes (rectangle, ellipse, rhombus, line) and Arrows (arrow, curved arrow, spline curve, polyline). Panels can be dragged around; the ⤢ button in the top bar puts them back.</p>
@@ -4330,7 +4330,9 @@ document.getElementById('newCanvasCreate').addEventListener('click', () => {
    index.html's ✏ Schiță button leaves a ticket in sessionStorage (chapter +
    caret) and opens editor.html?schita. Here the New canvas modal opens, every
    tool works as usual, and ↩ În Markdown puts the PNG on the ticket and goes
-   back; index.html inserts it at the caret (js/markdown/sketch.js). */
+   back; index.html inserts it at the caret (js/markdown/sketch.js). The ✎ on
+   a preview picture adds that picture as `base`: it opens here instead of the
+   modal, and the PNG comes back over it. */
 const SCHITA_KEY = 'scula:schita';
 const schitaTicket = (() => {
   if (!new URLSearchParams(location.search).has('schita')) return null;
@@ -4342,13 +4344,14 @@ const schitaTicket = (() => {
 const toMdBtn = document.getElementById('toMdBtn');
 if (schitaTicket){
   toMdBtn.style.display = '';
-  openNewCanvasModal();
+  if (typeof schitaTicket.base === 'string' && schitaTicket.base.startsWith('data:image/')) openFlatPicture(schitaTicket.base);
+  else openNewCanvasModal();
 }
 toMdBtn.addEventListener('click', () => {
   if (!state.canvasReady){ openNewCanvasModal(); return; }
   const rect = exportRect();
   const png = renderComposite(Math.max(1, Math.round(rect.w)), Math.max(1, Math.round(rect.h)), { rect }).toDataURL('image/png');
-  try { sessionStorage.setItem(SCHITA_KEY, JSON.stringify({ ...schitaTicket, png })); }
+  try { sessionStorage.setItem(SCHITA_KEY, JSON.stringify({ ...schitaTicket, base: undefined, png })); }
   catch (e){ ScuLaFolder.toast(t('toMarkdownTooBig')); return; }
   location.href = 'index.html';
 });

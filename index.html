@@ -956,6 +956,9 @@
   }
   #preview th { background: var(--surface-2); color: var(--accent-2); font-weight: 600; }
   #preview tr:nth-child(even) td { background: #ffffff06; }
+  /* A formula cell (js/markdown/sheet.js): the result, the formula in its title. */
+  #preview .md-calc { font-variant-numeric: tabular-nums; cursor: help; }
+  #preview .md-calc-err { color: var(--danger); font-weight: 600; }
 
   /* ── Navigation panel ── */
   #nav-panel {
@@ -1900,11 +1903,7 @@
   .dg-seq-part { cursor: ew-resize; }
   .dg-seq-life-hit { cursor: crosshair; }
   .dg-seq-msg, .dg-seq-note-g { cursor: text; }
-  /* The sketch modal (js/markdown/sketch.js) reuses the diagram bar */
-  .sk-stage { flex: 1; position: relative; min-height: 0; background: var(--surface); touch-action: none; outline: none;
-    display: flex; align-items: center; justify-content: center; }
-  .sk-stage canvas { position: absolute; display: block; }
-  #sk-ink { cursor: crosshair; }
+  /* ✎ on a preview picture: draw on it in Mazgaleste (js/markdown/sketch.js) */
   .img-draw-btn { position: fixed; z-index: 60; font-size: 14px; line-height: 1; padding: 5px 8px; border-radius: 4px; cursor: pointer;
     color: var(--text); background: var(--surface-2); border: 1px solid var(--border); }
   .img-draw-btn[hidden] { display: none; }
@@ -4839,29 +4838,7 @@ Use the toolbar above to insert formatting.
   </div>
 </div>
 
-<!-- Sketch modal — drawing on a chapter picture (✎), js/markdown/sketch.js, docs/FEATURES.md § U -->
-<div id="sketch-modal" class="dg-modal sk-modal" role="dialog" aria-modal="true" aria-labelledby="sk-title" hidden>
-  <div class="dg-bar">
-    <span class="dg-title" id="sk-title" data-i="skTitleEdit"></span>
-    <div class="dg-seg" id="sk-tools">
-      <button type="button" data-sktool="pen"  data-i-title="skPen"  data-i-aria="skPen">✎</button>
-      <button type="button" data-sktool="hl"   data-i-title="skHl"   data-i-aria="skHl">▮</button>
-      <button type="button" data-sktool="eraser" data-i-title="skEraser" data-i-aria="skEraser">⌫</button>
-    </div>
-    <div class="dg-colors" id="sk-colors"></div>
-    <div class="dg-seg" id="sk-sizes">
-      <button type="button" data-sksize="1" data-i-title="skThin">·</button>
-      <button type="button" data-sksize="2" data-i-title="skMedium">•</button>
-      <button type="button" data-sksize="3" data-i-title="skThick">●</button>
-    </div>
-    <button type="button" class="dg-btn" id="sk-undo" data-i-title="dgUndoTip" data-i-aria="dgUndoTip">↶</button>
-    <button type="button" class="dg-btn" id="sk-redo" data-i-title="dgRedoTip" data-i-aria="dgRedoTip">↷</button>
-    <span class="dg-spacer"></span>
-    <button type="button" class="btn" id="sk-cancel" data-i="dgCancel">Cancel</button>
-    <button type="button" class="btn btn-primary" id="sk-apply" data-i="dgUpdate">Update note</button>
-  </div>
-  <div class="sk-stage" id="sk-stage" tabindex="0"><canvas id="sk-base"></canvas><canvas id="sk-ink"></canvas></div>
-</div>
+<!-- ✎ on a preview picture: draw on it in Mazgaleste — js/markdown/sketch.js, docs/FEATURES.md § U -->
 <button type="button" id="img-draw-btn" class="img-draw-btn" data-i-title="skDrawOnTip" hidden>✎</button>
 
 <!-- Link modal -->
@@ -5178,6 +5155,7 @@ Use the toolbar above to insert formatting.
 <script src="js/markdown/multicursor.js"></script>
 <script src="js/markdown/markdown.js"></script>
 <script src="js/markdown/math.js"></script>
+<script src="js/markdown/sheet.js"></script>
 <script src="js/markdown/chart.js"></script>
 <script src="js/markdown/diagram.js"></script>
 <script src="js/markdown/sketch.js"></script>

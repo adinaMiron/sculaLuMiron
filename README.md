@@ -9,7 +9,7 @@ Markdown page and link back to the chapter you came from.
 
 | Nav bar | File | What it does |
 |---|---|---|
-| **Markdown** | `index.html` | Markdown notes in workbooks of chapters, with live preview, `[[wikilinks]]` and `#tags`, an Obsidian-style knowledge graph, tasks, dates, places, timelines, charts from tables, diagrams, docx import and HTML export, a garden journal, and a photo/film folder reader. |
+| **Markdown** | `index.html` | Markdown notes in workbooks of chapters, with live preview, `[[wikilinks]]` and `#tags`, an Obsidian-style knowledge graph, tasks, dates, places, timelines, LaTeX equations, spreadsheet formulas in tables (with dates and times), charts from tables, diagrams, docx import and HTML export, a garden journal, and a photo/film folder reader. |
 | **Caiet vocal** | `voice.html` | Voice dictation → text, in Romanian and English, through Groq Whisper (or OpenAI or your own server) or the browser's own speech recognition. It can also turn a sung recording into a melody (WAV/MIDI). |
 | **Rețete** | `recipes.html` | Reads a meal plan or a recipe book from a PDF, a photo or pasted text and writes it as recipe Markdown. Matches every ingredient against USDA nutrition data, builds days from a recipe library, compares days with daily targets and keeps a food & exercise diary. |
 | **Mazgaleste** | `editor.html` | Drawing and annotation canvas: shapes, arrows, curves, freehand, text, editable SVG, screenshots and screen recording. It is also the Markdown page's ✏ Sketch tool. |
@@ -313,11 +313,121 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
   be `#1969`, `#2026-09`, `#2026-09-21` or `#21.09.2026`; after `!` write text,
   an image or a link. **⏳ Timeline** inserts three example lines.
 
+#### Equations
+
+- Equations are written in LaTeX and drawn by the browser itself (MathML): no
+  library and no network, so they work offline and from `file://`.
+  `$E = mc^2$` or `\(…\)` sits in the line; `$$\frac{a}{b}$$` or `\[…\]` alone
+  on a line is centred. For several lines write `$$` on a line, the equation
+  below, and `$$` again; a ` ```math ` block works too. Equations also work in
+  headings, lists and table cells.
+- **∑ Equation** wraps the selected text in `$…$`; with nothing selected it
+  inserts a `$$` block with an example to write over (one undo step).
+- Supported: fractions `\frac{}{}` and `\binom{}{}`, roots `\sqrt{}` and
+  `\sqrt[3]{}`, powers `x^2` and indices `a_i`, Greek letters, sums and
+  integrals with limits (`\sum_{i=1}^n`, `\int_0^1`), `\lim_{x \to 0}`,
+  functions (`\sin`, `\log`, `\operatorname{}`), growing brackets
+  `\left( \middle| \right)`, relations, arrows and set signs by name, accents
+  (`\hat`, `\vec`, `\bar`, `\overline`, `\underbrace`, `\overbrace`),
+  `\overset`, `\underset`, `\text{}`, `\color{red}{}`, `\boxed{}`, `\not`,
+  `\pmod`, spaces (`\,` `\;` `\quad`), fonts (`\mathbb`, `\mathcal`,
+  `\mathfrak`, `\mathbf`, `\mathsf`, `\mathtt`), matrices (`matrix`,
+  `pmatrix`, `bmatrix`, `vmatrix`, `smallmatrix`, `array`), `cases`, and rows
+  aligned with `&` and `\\` (`aligned`, `align`, `split`, `gathered`). `3,14`
+  stays one number. An unknown command shows in red, as written.
+- A `$` followed by a space does not open an equation, so "costs $5 or $10"
+  stays text; `\$` is a dollar sign; `` `$x$` `` in code stays code.
+- **Export HTML** keeps the equations; it uses the reader's own math font
+  (Latin Modern Math, STIX Two Math, Cambria Math …). Not supported: numbering
+  (`\tag`), `\newcommand`, chemistry.
+
+#### Calculations in tables
+
+A table cell that starts with `=` is a formula, as in Excel. The preview shows
+the result; hovering over the cell shows its address and formula. The file
+keeps the formula, **Export HTML** shows the results, and a chart above a
+dated table reads the results.
+
+```
+| Produs | Cantitate | Preț    | Total       |
+|--------|----------:|--------:|------------:|
+| Mere   | 3         | 2,5 lei | =B2*C2      |   → 7,5
+| Pere   | 2         | 4 lei   | =B3*C3      |   → 8
+| Total  | =SUM(B:B) |         | =SUM(D2:D3) |   → 5 and 15,5
+```
+
+- **Addresses:** columns are letters (`A` is the first), rows are numbers, and
+  the header is row 1, so the first data row is row 2. `$A$1` is the same as
+  `A1`. `B2:B5` is a range, `B2:D5` a rectangle; `B:B` (or `B:D`) is
+  everything typed under the header, without formulas, so a total row may sum
+  its own column and stays right when **⊞+ Row** adds rows. A formula sees only
+  its own table.
+- **Operators**, in Excel's order: `+ - * / ^ %`, brackets, `&` to join text,
+  comparisons `= <> < > <= >=` (also `×` `÷` `≤` `≥` `≠`); `=-2^2` is 4.
+  Text goes in quotes (`"mere"`); `TRUE` and `FALSE` are logical values.
+  Arguments are separated by `,` or `;`; inside formulas decimals use a point.
+- **Functions** (any case): `SUM`, `AVERAGE` (`AVG`), `MIN`, `MAX`, `COUNT`,
+  `COUNTA`, `MEDIAN`, `PRODUCT`, `ROUND`, `ROUNDUP`, `ROUNDDOWN`, `INT`, `ABS`,
+  `SQRT`, `POWER`, `MOD`, `EXP`, `LN`, `LOG`, `PI`, `IF`, `IFERROR`, `AND`,
+  `OR`, `NOT`, `COUNTIF`, `SUMIF`. Conditions for `COUNTIF`/`SUMIF` look like
+  `">5"`, `"<>0"`, `"mere"`, a number or a date:
+  `=SUMIF(A2:A9, "mere", C2:C9)`.
+- **Numbers in cells** may use a comma or a point, a short unit or currency
+  (`12,5 lei`, `€ 3`, `3 kg`); `20%` is 0.2. Thousands separators are not read.
+  When the table's numbers use a comma, so do the results.
+- **Errors** show in red and pass on to the cells that use them; hovering
+  explains them: `#DIV/0!` division by zero, `#REF!` the cell is not in the
+  table, `#NAME?` unknown function, `#VALUE!` a number is needed,
+  `#NUM!` the result is not a number, `#CIRC!` the formula uses itself,
+  `#ERR!` the formula cannot be read. `=IFERROR(B2/C2, 0)` replaces an error.
+- `\=` at the start of a cell keeps the text as written; `==` and `=>` stay
+  text. Not supported: references to other tables or chapters, `VLOOKUP`,
+  named ranges. Search and the graph see the formula, not the result.
+
+**Dates and times.** A cell with a date (`2026-12-01`, `01.12.2026`,
+`01/12/2026` — day first —, `@2026-12-01 08:30`) or a time (`9:00`, `7:30`,
+`51:15`, or a range `9:00 - 12:30`, which counts as 3:30) is a date or a time
+in calculations. A day that does not exist (`31.02.2026`) stays text.
+
+```
+| Zi         | Intrare      | Ieșire        | Ore           |
+|------------|--------------|---------------|---------------|
+| 01.12.2026 | 8:30         | 17:15         | =C2-B2        |   → 8:45
+| 02.12.2026 | 22:00        | 6:00          | =MOD(C3-B3,1) |   → 8:00
+| 03.12.2026 | 9:00 - 12:30 | 13:00 - 17:00 | =B4+C4        |   → 7:30
+| Total      |              |               | =SUM(D2:D4)   |   → 24:15
+| Plată      |              |               | =HOURS(D5)*25 |   → 606.25
+```
+
+- **Differences:** date − date is days (`=B2-A2` → `24`); times, or dates
+  with times, give hours:minutes (`8:45`, past a day `32:30`). Date + number is
+  that many days later (`=A2+30`); date + time is the date with that time.
+- A number beside a date or a time means **days**, as in Excel; add hours with
+  `+"2:30"` or `+TIME(2,30,0)`. A time × or ÷ a number is a time (`=D2*2` →
+  `17:00`); a time ÷ a time is a number (`="8:00"/"0:30"` → 16).
+- `SUM` adds times past 24 hours; `AVERAGE`, `MIN`, `MAX`, `MEDIAN` take times
+  or dates; `COUNT` counts them. `HOURS(x)` and `MINUTES(x)` turn a time into
+  a plain number for a rate (`=HOURS(D5)*25`) — they are this app's own, not
+  Excel's. For a night shift `=MOD(C2-B2, 1)` gives 8:00 from 22:00 to 6:00.
+- **Date functions:** `TODAY`, `NOW`, `DATE(year, month, day)`,
+  `TIME(h, m, s)`, `YEAR`, `MONTH`, `DAY`, `HOUR`, `MINUTE`, `SECOND`,
+  `DAYS(end, start)`, `DATEDIF(start, end, unit)` with `"Y"` years, `"M"`
+  months, `"D"` days, `"YM"`, `"MD"`, `"YD"`; `EDATE` (31 January + 1 month is
+  28 February), `EOMONTH`, `WEEKDAY` (`WEEKDAY(d, 2)`: Monday = 1),
+  `ISOWEEKNUM`, `NETWORKDAYS(start, end, holidays)` and
+  `WORKDAY(start, days, holidays)` — Monday to Friday, holidays as a range of
+  date cells.
+- A date inside a formula goes in quotes: `="2026-12-25"-TODAY()`,
+  `=IF(B2>"2026-12-10", "late", "on time")`, `=COUNTIF(A2:A9, ">=2026-12-01")`.
+  Results take the shape of the table's first date (`01.12.2026` or
+  `2026-12-01`). `TODAY()` changes daily; an exported page keeps the day it was
+  exported. Not supported: month names and American month-first dates.
+
 #### Charts, diagrams and sketches
 
 - A table with dates in its first column and numbers in the others gets a line
-  chart above it (up to five lines). **⊞+ Row** adds a row with the current date
-  and time. Hover or touch the chart for values; <kbd>Tab</kbd> reaches it and
+  chart above it (up to five lines); cells computed by formulas count too.
+  **⊞+ Row** adds a row with the current date and time. Hover or touch the chart for values; <kbd>Tab</kbd> reaches it and
   <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> move between points.
 - **◇ Diagram** opens a full-screen editor for a **flowchart** (` ```flow `), a
   **mind map** (` ```mindmap `) or a **sequence diagram** (` ```sequence `);
@@ -325,9 +435,8 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
   drawing reopens it; **⤓ SVG** / **⤓ PNG** download it; **Margin** sets the
   frame space.
 - **✏ Sketch** opens Mazgaleste; **↩ To Markdown** brings the drawing back
-  where the cursor was. Every picture in the preview has a ✎ to draw over it
-  with pen (<kbd>P</kbd>), highlighter (<kbd>H</kbd>) or eraser (<kbd>E</kbd>);
-  **Update note** replaces it.
+  where the cursor was. Every picture in the preview has a ✎ that opens it in
+  Mazgaleste; **↩ To Markdown** puts the drawing in its place.
 
 #### Other Markdown tools
 
@@ -480,7 +589,8 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
   **∞ Infinite**, whose export crops to the drawing with a 10 px margin.
 - From the Markdown page's **✏ Sketch**, **↩ To Markdown** puts the drawing into
   the chapter where the cursor was — with a 📁 folder, as a `schita-….png` file
-  beside the chapter and a link to it.
+  beside the chapter and a link to it. From the ✎ on a chapter picture, that
+  picture opens here and the drawing replaces it.
 - The floating **Tools** panel: Basic (select, text, pencil, highlight), Shapes
   (rectangle, ellipse, rhombus, line) and Arrows (arrow, curved arrow, spline,
   polyline). Drag panels to move them; ⤢ puts them back.

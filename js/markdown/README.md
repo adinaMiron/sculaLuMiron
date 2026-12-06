@@ -14,9 +14,10 @@ behavior. All paths are relative, so opening `index.html` with `file://` works.
 | `multicursor.js` | Extra cursors from Ctrl+Alt+↑/↓ and Alt+Click: typing, deleting, paste/copy/cut and caret moves at every cursor, painted in an overlay |
 | `markdown.js` | Wikilink/date/place/importance/timeline rendering, Markdown parser, preview, navigation |
 | `math.js` | Equations: `$…$` / `\(…\)` in the line, `$$…$$` / `\[…\]` / ` ```math ` on their own — a small LaTeX → MathML converter, no library — loaded right after `markdown.js` ([FEATURES § X](../../docs/FEATURES.md)) |
+| `sheet.js` | Formulas in table cells (`=B2*C2`, `=SUM(B:B)`, `IF`, `COUNTIF` …, dates and times: `=B2-A2`, `DATEDIF`, `NETWORKDAYS` …): a cell starting with `=` shows its result, the formula in its title; header is row 1, columns are letters — loaded right after `math.js`, called by `flushTable()` in `markdown.js` ([FEATURES § Y](../../docs/FEATURES.md)) |
 | `chart.js` | Line chart above a table with dates in its first column and numbers beside them, with its tooltip and keyboard — loaded right after `markdown.js` ([FEATURES § W](../../docs/FEATURES.md)) |
 | `diagram.js` | ` ```flow ` / ` ```mindmap ` / ` ```sequence ` diagrams: parsers, serializers, ports, SVG layout, SVG/PNG download and the diagram modal — loaded right after `markdown.js` ([FEATURES § U](../../docs/FEATURES.md)) |
-| `sketch.js` | Freehand sketch modal and the ✎ on preview pictures — loaded right after `diagram.js` ([FEATURES § U](../../docs/FEATURES.md)) |
+| `sketch.js` | ✏ Schiță and the ✎ on preview pictures, both drawn in Mazgaleste — loaded right after `diagram.js` ([FEATURES § U](../../docs/FEATURES.md)) |
 | `gantt.js` | Chapter Gantt task/date/dependency parsing, chart rendering and dialog |
 | `workbooks.js` | IndexedDB, workbooks and chapters, folder mirroring, pending edits, autosave and restore |
 | `idea.js` | Quick idea capture and chapter routing |

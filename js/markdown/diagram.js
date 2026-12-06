@@ -784,7 +784,6 @@ function dgTrapTab(modal, e) {
 
 function openDiagram(opts) {
   if (dg.open) return;
-  if (typeof skIsOpen === 'function' && skIsOpen()) return;   // one full-screen modal at a time
   dg.caret = [editor.selectionStart, editor.selectionEnd];
   let blk = null;
   if (opts && Number.isInteger(opts.line)) blk = dgBlockAt(editor.value, opts.line, true);
