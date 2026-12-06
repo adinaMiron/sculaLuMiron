@@ -440,8 +440,11 @@
     return storeAddress({ url:a.url }).then(function(ok){
       if(!ok) return { ok:false, message:tx("storeFailed") };
       address = a; storedUrl = a.url;
-      return { ok:true, hadPassword:a.hadPassword,
-               message:(a.hadPassword ? tx("passwordDropped") + " " : "") + tx("saved") };
+      // A folder chosen with no address noted takes the first one as its own.
+      return (nas && !nas.url ? keepFolderUrl(a.url) : Promise.resolve()).then(function(){
+        return { ok:true, hadPassword:a.hadPassword,
+                 message:(a.hadPassword ? tx("passwordDropped") + " " : "") + tx("saved") };
+      });
     });
   }
 
@@ -452,6 +455,9 @@
   }).then(function(rec){
     nas = rec;
     paintButton();
+    // A folder remembered before its address was kept with it: the noted
+    // address is the one it was chosen with.
+    if(rec && rec.url === null) return keepFolderUrl(address ? address.url : "");
   }).catch(function(){});
   var ready = loaded.then(function(){
     // Home or away is part of being ready, so a page that waits for `ready`
@@ -548,11 +554,23 @@
   var presence = { home:false, why:"off" };
   var shown = "";             // the folder the sheet was last painted for
 
+  // `url`: the address the folder was chosen with ("" for none, null when
+  // it was remembered before that was kept).
   function loadFolder(){
     return dbRun("readonly", function(s){ return s.get(FOLDER_KEY); }).then(function(v){
       return v && v.handle && typeof v.storeId === "string" && ID_RE.test(v.storeId)
-        ? { handle:v.handle, storeId:v.storeId, name:String(v.handle.name || "") } : null;
+        ? { handle:v.handle, storeId:v.storeId, name:String(v.handle.name || ""),
+            url:typeof v.url === "string" ? v.url : null } : null;
     });
+  }
+  function keepFolderUrl(url){
+    var rec = nas;
+    if(!rec) return Promise.resolve(false);
+    return dbRun("readwrite", function(s){ return s.put({ handle:rec.handle, storeId:rec.storeId, url:url }, FOLDER_KEY); }).then(function(){
+      rec.url = url;
+      if(nas && nas.storeId === rec.storeId) nas.url = url;
+      return true;
+    }, function(){ return false; });
   }
 
   // requestPermission() needs a user gesture: request only from a click.
@@ -994,10 +1012,12 @@
 
   /* ---- choosing and forgetting the folder ---- */
 
-  function remember(handle, id, how){
+  // `url`: the address the folder is chosen with.
+  function remember(handle, id, how, url){
     var name = String(handle.name || "");
-    return dbRun("readwrite", function(s){ return s.put({ handle:handle, storeId:id }, FOLDER_KEY); }).then(function(){
-      nas = { handle:handle, storeId:id, name:name };
+    url = typeof url === "string" ? url : address ? address.url : "";
+    return dbRun("readwrite", function(s){ return s.put({ handle:handle, storeId:id, url:url }, FOLDER_KEY); }).then(function(){
+      nas = { handle:handle, storeId:id, name:name, url:url };
       pending = null;
       // From here on files wait on this device for the NAS: ask the browser
       // not to clear them on its own. It answers without a prompt.
@@ -1011,32 +1031,33 @@
   // A folder that carries an identity is joined as it is. Otherwise this is
   // its first use: the page subfolders first, the identity last, so that an
   // identity always means a finished first use.
-  function adopt(handle){
+  function adopt(handle, url){
     return readIdentity(handle).then(function(idf){
       if(idf.found){
         if(idf.bad) return { ok:false, message:tx("badIdentity") };
         if(idf.v > FORMAT) return { ok:false, message:tx("newerIdentity") };
-        return remember(handle, idf.id, "joined");
+        return remember(handle, idf.id, "joined", url);
       }
       var id = newId(), chain = Promise.resolve();
       SUBDIRS.forEach(function(name){
         chain = chain.then(function(){ return handle.getDirectoryHandle(name, { create:true }); });
       });
       return chain.then(function(){ return writeIdentity(handle, id); })
-        .then(function(){ return remember(handle, id, "picked"); });
+        .then(function(){ return remember(handle, id, "picked", url); });
     }).catch(function(){ return { ok:false, message:tx("pickFailed") }; });
   }
 
   // Resolves { ok, message } and never throws; { cancelled:true } when the
-  // chooser was closed. Must be called from a click.
-  function pickFolder(){
+  // chooser was closed. Must be called from a click. `url`: the address the
+  // folder is chosen with; the noted one when left out.
+  function pickFolder(url){
     if(typeof window.showDirectoryPicker !== "function") return Promise.resolve({ ok:false, message:tx("pickerNo") });
     pending = null;
     return window.showDirectoryPicker({ id:"scula-nas", mode:"readwrite" }).then(function(h){
       return permitted(h, true).then(function(ok){
         if(!ok) return { ok:false, message:tx("denied") };
         return sameAsFolder(h).then(function(same){
-          if(!same) return adopt(h);
+          if(!same) return adopt(h, url);
           pending = h;
           return { ok:false, clash:true, message:tx("clash")(String(h.name || "")) };
         });
@@ -1724,6 +1745,7 @@
     "#scula-nas small{display:block;margin-top:4px;font-size:12px;color:#9FB3A5;}",
     "#scula-nas .act{display:block;width:100%;margin-top:12px;min-height:44px;padding:10px 14px;",
     "background:#C1BB45;color:#1A2117;border:0;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;}",
+    "#scula-nas .act[hidden]{display:none;}",
     "#scula-nas .act.quiet{background:transparent;color:#F3EEE1;border:1px solid #2E4739;font-weight:400;}",
     "#scula-nas .msg{margin:10px 0 0;min-height:1.5em;color:#F3EEE1;}",
     "#scula-nas .msg.bad{color:#C1BB45;}",
@@ -1818,6 +1840,7 @@
 
     sheet.textContent = "";
     sheet.appendChild(card);
+    syncButtons();
     if(notice && notice.bad){
       var bad = sheet.querySelector("#nasAddr");
       if(bad){ bad.setAttribute("aria-invalid", "true"); bad.setAttribute("aria-errormessage", "nasMsg"); }
@@ -1837,7 +1860,7 @@
         if(r && r.cancelled) return;
         folderNote = r && r.message ? { text:r.message, bad:!r.ok } : null;
         render();
-        var again = sheet.querySelector("#" + id) || sheet.querySelector("#nasPick") || sheet.querySelector("#nasClose");
+        var again = sheet.querySelector("#" + id + ":not([hidden])") || sheet.querySelector("#nasPick:not([hidden])") || sheet.querySelector("#nasClose");
         if(again) again.focus();
       });
     });
@@ -1894,8 +1917,8 @@
       box.appendChild(again);
     }
     if(pending || clash) box.appendChild(action("nasRelease", tx("release"), false, release));
-    if(can) box.appendChild(action("nasPick", tx(nas ? "pickOther" : "pick"), !!nas, pickFolder));
-    if(nas) box.appendChild(action("nasForget", tx("forget"), true, forgetFolder));
+    // Once a folder is chosen, another is chosen from the address (addressBox()).
+    if(can && !nas) box.appendChild(action("nasPick", tx("pick"), false, function(){ return pickFolder(); }));
     var msg = el("p", "msg" + (folderNote && folderNote.bad ? " bad" : ""), folderNote ? folderNote.text : "");
     msg.id = "nasFolderMsg";
     msg.setAttribute("role", "status");
@@ -2079,19 +2102,34 @@
     var save = el("button", "act quiet", tx("save"));
     save.id = "nasSave"; save.type = "submit";
     form.appendChild(save);
+    if(nas){
+      // A different NAS: the address typed is not the one the folder was
+      // chosen with. One press keeps it and opens the chooser.
+      if(typeof window.showDirectoryPicker === "function") form.appendChild(action("nasPick", tx("pickOther"), false, function(){
+        var typed = form.querySelector("#nasAddr").value, a = parseAddress(typed);
+        if(!a.ok) return Promise.resolve({ ok:false, message:tx(a.error) });
+        var chosen = pickFolder(a.url);          // first: the chooser needs this click
+        return setAddress(typed).then(function(r){
+          if(r.ok) draft = null;
+          return chosen;
+        });
+      }));
+      form.appendChild(action("nasForget", tx("forget"), true, forgetFolder));
+    }
     // A stored address the checks now refuse is shown as stored, with why.
     var note = notice || (draft === null && !address && storedUrl ? { text:tx(parseAddress(storedUrl).error), bad:true } : null);
     var msg = el("p", "msg" + (note && note.bad ? " bad" : ""), note ? note.text : "");
     msg.id = "nasMsg";
     msg.setAttribute("role", "status");
     form.appendChild(msg);
-    form.addEventListener("input", function(){ draft = form.querySelector("#nasAddr").value; });
+    form.addEventListener("input", function(){ draft = form.querySelector("#nasAddr").value; syncButtons(); });
     // A valid address is kept as soon as the field is left, so closing the
     // sheet without pressing the button does not lose it.
     form.addEventListener("change", function(){
       keepDraft().then(function(kept){
         var name = kept && sheet && sheet.querySelector("#nasFolderName");
         if(name && nas) name.textContent = folderText();
+        syncButtons();
       });
     });
     form.addEventListener("submit", function(ev){
@@ -2109,6 +2147,24 @@
     });
     box.appendChild(form);
     return box;
+  }
+
+  // Is the address in the field another NAS than the folder's? Only a valid
+  // address can be; a folder chosen with no address noted has none to differ from.
+  function differs(){
+    if(!nas || !nas.url) return false;
+    var f = sheet && sheet.querySelector("#nasAddr");
+    var t = String(f ? f.value : draft !== null ? draft : address ? address.url : "").trim();
+    if(!t) return false;
+    var a = parseAddress(t);
+    return a.ok && a.url !== nas.url;
+  }
+  // "Choose another folder" for another NAS; "Check again" for the same one.
+  function syncButtons(){
+    if(!sheet || !nas) return;
+    var d = differs(), pick = sheet.querySelector("#nasPick"), again = sheet.querySelector("#nasRefresh");
+    if(pick) pick.hidden = !d;
+    if(again) again.hidden = d && !checking;
   }
 
   // Keeps the typed address when it is valid and new; resolves whether it did.
@@ -2135,7 +2191,7 @@
     // The focus goes to what there is to do - reopen or choose the folder -
     // and not to the address: on a phone a focused field raises the keyboard
     // over the very thing the sheet is opened to show.
-    var first = sheet.querySelector("#nasGrant") || sheet.querySelector("#nasPick") || sheet.querySelector("#nasClose");
+    var first = sheet.querySelector("#nasGrant") || sheet.querySelector("#nasPick:not([hidden])") || sheet.querySelector("#nasClose");
     if(first) first.focus();
     // Asking for the sheet is asking how things stand now: the folder, and
     // the stored address (another tab may have kept one meanwhile).
