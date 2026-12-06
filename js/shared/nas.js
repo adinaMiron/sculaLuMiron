@@ -67,6 +67,9 @@
       pickOther:"Alege alt dosar",
       forget:"Uită dosarul",
       refresh:"Verifică din nou",
+      checking:"Se verifică…",
+      checkedHome:"Dosarul răspunde.",
+      checkedGone:function(t){ return "Tot nu răspunde (verificat la " + t + ")."; },
       grant:"Redeschide dosarul",
       release:"Eliberează-l ca 📁 și folosește-l pentru NAS",
       picked:function(n){ return "„" + n + "” este acum dosarul NAS. În el au fost create dosarele paginilor și un fișier de identitate."; },
@@ -160,6 +163,9 @@
       pickOther:"Choose another folder",
       forget:"Forget the folder",
       refresh:"Check again",
+      checking:"Checking…",
+      checkedHome:"The folder answers.",
+      checkedGone:function(t){ return "Still no answer (checked at " + t + ")."; },
       grant:"Reopen the folder",
       release:"Release it as 📁 and use it for the NAS",
       picked:function(n){ return "“" + n + "” is now the NAS folder. The page folders and an identity file were created in it."; },
@@ -386,6 +392,21 @@
   // of the folder that was chosen; the sheet shows the two as one address
   // (folderText(), below).
   var address = null;       // parseAddress() result, or null
+  var storedUrl = "";       // the address as stored, even one the checks now refuse
+
+  // Reads the stored address again; resolves the url as stored ("" for none).
+  function readAddress(){
+    return loadAddress().then(function(v){
+      // What was stored is read back through the same validation as what is
+      // typed. Only `url` is read: the "default folder" and the "same folder"
+      // answer that earlier sheets kept beside it are no longer part of it.
+      var url = v && typeof v.url === "string" ? v.url : "";
+      var a = url ? parseAddress(url) : null;
+      storedUrl = url;
+      address = a && a.ok ? a : null;
+      return url;
+    });
+  }
 
   // Names as a share compares them: neither case nor the Unicode form tells
   // two folders apart.
@@ -410,7 +431,7 @@
     var typed = String(addrText == null ? "" : addrText).trim();
     if(!typed){
       return storeAddress(null).then(function(ok){
-        if(ok) address = null;
+        if(ok){ address = null; storedUrl = ""; }
         return { ok:ok, cleared:ok, message:tx(ok ? "cleared" : "storeFailed") };
       });
     }
@@ -418,7 +439,7 @@
     if(!a.ok) return Promise.resolve({ ok:false, field:"address", message:tx(a.error) });
     return storeAddress({ url:a.url }).then(function(ok){
       if(!ok) return { ok:false, message:tx("storeFailed") };
-      address = a;
+      address = a; storedUrl = a.url;
       return { ok:true, hadPassword:a.hadPassword,
                message:(a.hadPassword ? tx("passwordDropped") + " " : "") + tx("saved") };
     });
@@ -426,13 +447,7 @@
 
   // `loaded`: what this device remembers has been read. `ready`: home or
   // away has been decided as well, and the waiting files counted.
-  var loaded = loadAddress().then(function(v){
-    // What was stored is read back through the same validation as what is
-    // typed. Only `url` is read: the "default folder" and the "same folder"
-    // answer that earlier sheets kept beside it are no longer part of it.
-    var a = v && typeof v.url === "string" ? parseAddress(v.url) : null;
-    if(a && a.ok) address = a;
-  }).catch(function(){}).then(function(){
+  var loaded = readAddress().catch(function(){}).then(function(){
     return loadFolder().catch(function(){ return null; });
   }).then(function(rec){
     nas = rec;
@@ -458,6 +473,9 @@
     if(!ms) return "";
     var d = new Date(ms);
     return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+  function clockSec(ms){
+    return clock(ms) + ":" + ("0" + new Date(ms).getSeconds()).slice(-2);
   }
   function statusText(){
     switch(status.state){
@@ -1680,6 +1698,7 @@
   var notice = null;        // { text, bad } shown under the address
   var folderNote = null;    // { text, bad } shown under the folder buttons
   var busy = false;         // a folder or queue action is running
+  var checking = false;     // "Verifică din nou" is asking the folder
   var confirming = 0;       // the waiting file whose removal is being confirmed
   var outNote = null;       // { text, bad } shown under the waiting files
   var outFocus = "";        // the control to focus once the list is painted
@@ -1855,10 +1874,24 @@
       return regrant().then(function(ok){ return { ok:ok, message:ok ? "" : tx("denied") }; });
     }));
     // The NAS may have come back since the sheet was opened.
-    if(nas && !presence.home && (presence.why === "gone" || presence.why === "timeout")){
-      box.appendChild(action("nasRefresh", tx("refresh"), false, function(){
-        return probe().then(function(){ return { ok:true }; });
-      }));
+    // The NAS may have come back since the sheet was opened. While it is
+    // asked the button says so; then the line under it says what it found.
+    if(nas && (checking || (!presence.home && (presence.why === "gone" || presence.why === "timeout")))){
+      var again = action("nasRefresh", tx(checking ? "checking" : "refresh"), false, function(){
+        checking = true;
+        folderNote = { text:tx("checking"), bad:false };
+        render();
+        return probe().then(function(r){
+          checking = false;
+          return r && r.home ? { ok:true, message:tx("checkedHome") }
+                             : { ok:false, message:tx("checkedGone")(clockSec(Date.now())) };
+        }, function(){
+          checking = false;
+          return { ok:false, message:tx("checkedGone")(clockSec(Date.now())) };
+        });
+      });
+      if(checking){ again.setAttribute("aria-disabled", "true"); again.setAttribute("aria-busy", "true"); }
+      box.appendChild(again);
     }
     if(pending || clash) box.appendChild(action("nasRelease", tx("release"), false, release));
     if(can) box.appendChild(action("nasPick", tx(nas ? "pickOther" : "pick"), !!nas, pickFolder));
@@ -2042,11 +2075,13 @@
     box.id = "nasAddrBox";
     var form = el("form");
     form.noValidate = true;
-    form.appendChild(field("nasAddr", tx("addrLabel"), draft !== null ? draft : (address ? address.url : ""), EXAMPLE, tx("addrHint")));
+    form.appendChild(field("nasAddr", tx("addrLabel"), draft !== null ? draft : (address ? address.url : storedUrl), EXAMPLE, tx("addrHint")));
     var save = el("button", "act quiet", tx("save"));
     save.id = "nasSave"; save.type = "submit";
     form.appendChild(save);
-    var msg = el("p", "msg" + (notice && notice.bad ? " bad" : ""), notice ? notice.text : "");
+    // A stored address the checks now refuse is shown as stored, with why.
+    var note = notice || (draft === null && !address && storedUrl ? { text:tx(parseAddress(storedUrl).error), bad:true } : null);
+    var msg = el("p", "msg" + (note && note.bad ? " bad" : ""), note ? note.text : "");
     msg.id = "nasMsg";
     msg.setAttribute("role", "status");
     form.appendChild(msg);
@@ -2092,7 +2127,7 @@
   function open(){
     if(!sheet) build();
     opener = document.activeElement;
-    draft = null; notice = null; folderNote = null; pending = null;
+    draft = null; notice = null; folderNote = null; pending = null; checking = false;
     confirming = 0; outNote = null; outFocus = "";
     howOpen = null;
     render();
@@ -2102,8 +2137,13 @@
     // over the very thing the sheet is opened to show.
     var first = sheet.querySelector("#nasGrant") || sheet.querySelector("#nasPick") || sheet.querySelector("#nasClose");
     if(first) first.focus();
-    // Asking for the sheet is asking how things stand now.
+    // Asking for the sheet is asking how things stand now: the folder, and
+    // the stored address (another tab may have kept one meanwhile).
     if(nas) probe();
+    var shownUrl = storedUrl;
+    readAddress().catch(function(){}).then(function(){
+      if(storedUrl !== shownUrl && draft === null && sheet.classList.contains("open")) render();
+    });
   }
   function close(){
     if(!sheet || !sheet.classList.contains("open")) return;
