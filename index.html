@@ -4452,6 +4452,7 @@
   </select>
   <div class="toolbar-sep"></div>
   <button class="tb-btn" data-tbg="insert" onclick="openLinkModal()" data-i="linkBtn" data-i-title="linkTip" title="Insert hyperlink (Ctrl+K)">🔗 Link</button>
+  <button class="tb-btn" data-tbg="insert" onclick="openWikiModal()" data-i="wikilinkBtn" data-i-title="wikilinkTip" title="Link to a note or a section (Ctrl+Shift+L)">⟦⟧ Note link</button>
   <button class="tb-btn" data-tbg="insert" onclick="openImageModal()" data-i="imageBtn">⬛ Image</button>
 
   <div class="toolbar-sep"></div>
@@ -4461,18 +4462,17 @@
   <button class="tb-btn" data-tbg="insert" onclick="insertTimeline()" data-i="timelineBtn" data-i-title="timelineTip" title="Insert a timeline (#date - !what happened)">⏳ Timeline</button>
   <button class="tb-btn" data-tbg="insert" id="btn-diagram" onclick="openDiagram()" data-i="diagramBtn" data-i-title="diagramTip" title="Draw a flowchart or a mind map">◇ Diagram</button>
   <button class="tb-btn" data-tbg="insert" id="btn-sketch" onclick="skToMazgaleste()" data-i="sketchBtn" data-i-title="sketchTip" title="Draw in Mazgaleste; the drawing comes back here, at the cursor">✏ Sketch</button>
+  <button class="tb-btn" data-tbg="tools" onclick="toggleGraph()" data-i="graphBtn" data-i-title="graphTip" title="Knowledge graph (Ctrl+3)">🕸 Graph</button>
   <button class="tb-btn" data-tbg="insert" id="btn-dictate" onclick="toggleDictation()" data-i="dictateBtn" data-i-title="dictateTip" title="Voice dictation">🎤 Dictate</button>
 
   <div class="toolbar-sep"></div>
-  <button class="tb-btn" data-tbg="insert" onclick="openWikiModal()" data-i="wikilinkBtn" data-i-title="wikilinkTip" title="Link to a note or a section (Ctrl+Shift+L)">⟦⟧ Note link</button>
-  <button class="tb-btn" data-tbg="tools" onclick="toggleGraph()" data-i="graphBtn" data-i-title="graphTip" title="Knowledge graph (Ctrl+3)">🕸 Graph</button>
   <button class="tb-btn" data-tbg="tools" id="btn-garden" onclick="toggleGarden()" data-i="gardenBtn" data-i-title="gardenTip" title="Garden toolbox (Ctrl+5)" hidden>🌱 Garden</button>
   <button class="tb-btn" data-tbg="tools" id="btn-media" onclick="toggleMedia()" data-i="mediaBtn" data-i-title="mediaTip" title="Photos and films from a folder (Ctrl+6)">📸 Photos</button>
 
   <div class="toolbar-sep"></div>
+  <button class="tb-btn active" data-tbg="tools" id="btn-nav" onclick="toggleNav()" data-i="navBtn" data-i-title="navTip" title="Navigation (Ctrl+1)">☰ Nav</button>
   <button class="tb-btn" data-tbg="tools" id="btn-find" onclick="toggleFind(true)" data-i="findBtn" data-i-title="findTip" title="Search and filter (Ctrl+4)">🔍 Find</button>
   <button class="tb-btn active" data-tbg="tools" id="btn-explorer" onclick="togglePanel()" data-i="explorerBtn" data-i-title="explorerTip" title="Image Explorer">🖼 Explorer</button>
-  <button class="tb-btn active" data-tbg="tools" id="btn-nav" onclick="toggleNav()" data-i="navBtn" data-i-title="navTip" title="Navigation (Ctrl+1)">☰ Nav</button>
   <!-- Display only: the text size of the editor and the preview in this
        browser, kept in IndexedDB — setTextSize() in js/markdown/startup.js. -->
   <select class="tb-select" data-tbg="tools" id="text-size-select" onchange="setTextSize(this.value)"
