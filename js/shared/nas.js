@@ -66,6 +66,7 @@
       pick:"Alege dosarul de pe NAS",
       pickOther:"Alege alt dosar",
       forget:"Uită dosarul",
+      refresh:"Verifică din nou",
       grant:"Redeschide dosarul",
       release:"Eliberează-l ca 📁 și folosește-l pentru NAS",
       picked:function(n){ return "„" + n + "” este acum dosarul NAS. În el au fost create dosarele paginilor și un fișier de identitate."; },
@@ -158,6 +159,7 @@
       pick:"Choose the NAS folder",
       pickOther:"Choose another folder",
       forget:"Forget the folder",
+      refresh:"Check again",
       grant:"Reopen the folder",
       release:"Release it as 📁 and use it for the NAS",
       picked:function(n){ return "“" + n + "” is now the NAS folder. The page folders and an identity file were created in it."; },
@@ -1852,6 +1854,12 @@
     if(nas && status.state === "ask") box.appendChild(action("nasGrant", tx("grant"), false, function(){
       return regrant().then(function(ok){ return { ok:ok, message:ok ? "" : tx("denied") }; });
     }));
+    // The NAS may have come back since the sheet was opened.
+    if(nas && !presence.home && (presence.why === "gone" || presence.why === "timeout")){
+      box.appendChild(action("nasRefresh", tx("refresh"), false, function(){
+        return probe().then(function(){ return { ok:true }; });
+      }));
+    }
     if(pending || clash) box.appendChild(action("nasRelease", tx("release"), false, release));
     if(can) box.appendChild(action("nasPick", tx(nas ? "pickOther" : "pick"), !!nas, pickFolder));
     if(nas) box.appendChild(action("nasForget", tx("forget"), true, forgetFolder));
@@ -2043,6 +2051,14 @@
     msg.setAttribute("role", "status");
     form.appendChild(msg);
     form.addEventListener("input", function(){ draft = form.querySelector("#nasAddr").value; });
+    // A valid address is kept as soon as the field is left, so closing the
+    // sheet without pressing the button does not lose it.
+    form.addEventListener("change", function(){
+      keepDraft().then(function(kept){
+        var name = kept && sheet && sheet.querySelector("#nasFolderName");
+        if(name && nas) name.textContent = folderText();
+      });
+    });
     form.addEventListener("submit", function(ev){
       ev.preventDefault();
       var typed = form.querySelector("#nasAddr").value;
@@ -2058,6 +2074,19 @@
     });
     box.appendChild(form);
     return box;
+  }
+
+  // Keeps the typed address when it is valid and new; resolves whether it did.
+  // An empty or invalid field is left alone (only the button clears or reports).
+  function keepDraft(){
+    var typed = draft === null ? "" : String(draft).trim();
+    if(!typed) return Promise.resolve(false);
+    var a = parseAddress(typed);
+    if(!a.ok || (address && address.url === a.url)) return Promise.resolve(false);
+    return setAddress(typed).then(function(r){
+      if(r.ok){ draft = null; var box = sheet && sheet.querySelector("#nasAddr"); if(box) box.value = address.url; }
+      return r.ok;
+    });
   }
 
   function open(){
@@ -2078,6 +2107,7 @@
   }
   function close(){
     if(!sheet || !sheet.classList.contains("open")) return;
+    keepDraft();
     sheet.classList.remove("open");
     if(opener && typeof opener.focus === "function") opener.focus();
     opener = null;
