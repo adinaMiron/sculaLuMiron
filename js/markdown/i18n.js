@@ -588,7 +588,7 @@ const I18N = {
       </ul>
       <h3>Diagrame</h3>
       <ul>
-        <li>Butonul ◇ Diagramă deschide un editor pe tot ecranul pentru o <b>schemă logică</b> sau o <b>hartă mentală</b>; „Inserează în notă” scrie diagrama ca bloc de text în capitol. <code>✎ Editează</code> sau dublu-clic pe desenul din previzualizare o redeschide.</li>
+        <li>Butonul ◇ Diagramă deschide un editor pe tot ecranul pentru o <b>schemă logică</b>, o <b>hartă mentală</b>, o <b>diagramă de secvență</b> sau <b>carduri</b>; „Inserează în notă” scrie diagrama ca bloc de text în capitol. <code>✎ Editează</code> sau dublu-clic pe desenul din previzualizare o redeschide.</li>
         <li>Schemă logică: <code>\`\`\`flow</code>, apoi rânduri ca <code>start: pill 40,40 160x60 | Început</code>, <code>pas: rect | Pas</code>, <code>start -> pas | da</code> (<code>-></code> săgeată, <code>--></code> punctată, <code>--</code> linie, <code>&lt;-></code> dublă).</li>
         <li>Hartă mentală: <code>\`\`\`mindmap</code>, apoi o listă indentată — <code>Idee</code>, <code>&nbsp;&nbsp;Ramura 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detaliu</code>. Așezarea e automată.</li>
         <li>În schemă: <kbd>V</kbd> selectează, <kbd>A</kbd> conector, <kbd>R</kbd> dreptunghi, <kbd>D</kbd> decizie, <kbd>E</kbd> elipsă, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> sau dublu-clic scrie eticheta; <kbd>Del</kbd> șterge.</li>
@@ -598,13 +598,95 @@ const I18N = {
         <li>Harta mentală e liberă: trage un nod și ramura lui vine cu el (<code>{140,-80 #C4643C}</code> în text); o culoare aleasă e doar a nodului; <code>↺ Aranjare automată</code> le readuce pe toate.</li>
         <li>Diagramă de secvență: <code>\`\`\`sequence</code>, apoi <code>participant Ana</code>, <code>Ana -> Bogdan | trimite</code>, <code>Bogdan --> Ana | răspunde</code> (punctată), <code>note Bogdan | text</code>. Pașii se numerotează singuri. În editor: clic pe un participant, mesaj sau notă ca să-l rescrii; trage un participant ca să-i schimbi locul; trage de pe o linie de viață pe alta ca să adaugi un mesaj; <b>+ Participant</b>, <b>+ Mesaj</b>, <b>+ Notă</b> adaugă elemente; la un mesaj selectat alegi De la / Către, săgeata plină sau punctată, ⇄ sensul și ↑ ↓ ordinea; Del șterge.</li>
         <li>Un rând al unei forme scris ca lanț cauză-efect — <code>stres -&gt; insomnie</code>, <code>efort ~| oboseală</code>, <code>Cumpărători -[cumpără]&gt; acțiuni</code> — se desenează în formă, cu cuvintele-cheie și săgețile dintre ele, în toate diagramele.</li>
-        <li><b>Carduri</b>: <code>\`\`\`cards</code> — casete colorate cu text care se poate căuta și selecta. <code>card bid #green | Cumpărători</code> începe un card (id, culoare <code>#green #red #amber #blue #violet #teal #gray #navy</code> sau <code>#RRGGBB</code>, <code>solid</code> = plin, <code>wide</code> = pe tot rândul; după <code>|</code> eticheta mică de sus). În card: <code># Titlu</code>, text cu <b>**bold**</b> și ecuații <code>$…$</code>, <code>$$…$$</code> pe un rând, <code>&gt; notă</code>, <code>- listă</code>, <code>---</code>, tabele (primul rând e capul; <code>!|</code> evidențiază un rând; celulele pot fi formule <code>=B2*2</code>). <code>%% columns: 3</code> fixează numărul de coloane.</li>
-        <li>Calcule în carduri: <code>input n = 20 | Număr acțiuni</code> face un câmp în care poți scrie (totul se recalculează pe loc; ↺ Resetează revine la valorile din bloc), <code>let mid = (bid + ask) / 2</code> un nume calculat, <code>value cost = n * ask : lei #FB7185 | Cost | notă</code> o casetă cu rezultatul, <code>tile | Etichetă | text mare | notă</code> o casetă liberă. Oriunde în text, <code>{=n * ask : lei}</code> scrie un rezultat (<code>: 2</code> zecimale, <code>: %</code> procent, <code>: lei</code> unitate). Formulele sunt cele din tabele (<code>SUM</code>, <code>AVERAGE</code>, <code>IF</code>, <code>ROUND</code> …); <code>bids.B2</code>, <code>bids.B2:B4</code> și <code>bids.B</code> citesc tabelul cardului <code>bids</code>. În editor, „Exemplu…” pune un model gata făcut.</li>
+        <li><b>Carduri</b> (<code>\`\`\`cards</code>): casete colorate cu text, tabele, câmpuri și calcule — vezi „Carduri” și „Calcule în carduri” mai jos.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> descarcă diagrama pe fond alb, din editor sau de pe desenul din previzualizare.</li>
         <li><b>Margine</b> din bara editorului alege spațiul (în px) dintre desen și chenarul lui din previzualizare: un număr mic strânge chenarul pe desen și îl lasă mai mare. Se scrie în bloc ca <code>%% margin: 4</code>; câmpul gol revine la spațiul obișnuit. În editor, chenarul punctat arată unde va fi chenarul din previzualizare.</li>
         <li>Butonul ✏ Schiță deschide Mazgaleste: alegi mărimea canvasului (presetată sau lățime × înălțime), desenezi cu toate uneltele paginii, apoi „↩ În Markdown” aduce desenul înapoi în capitol, ca imagine, unde era cursorul; cu un dosar 📁 ales, desenul se salvează ca fișier lângă capitol, iar în text rămâne doar legătura, ca la o imagine lipită. Pe orice imagine din previzualizare apare ✎: deschide Mazgaleste cu imaginea aceea, iar „↩ În Markdown” o înlocuiește cu desenul; dacă imaginea e un fișier din dosar, fișierul e suprascris.</li>
         <li>În ambele: <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> anulare și refacere în diagramă, rotița mărește, două degete fac zoom, <kbd>Esc</kbd> renunță.</li>
       </ul>
+      <h3>Carduri</h3>
+      <p>Casete colorate puse una lângă alta — o etichetă mică sus, un titlu, text, ecuații, tabele, câmpuri în care scrii și rezultate calculate. Textul rămâne text: îl găsești cu căutarea paginii (🔍) și cu cea a browserului și îl poți selecta și copia.</p>
+      <ul>
+        <li>Le deschizi din <b>◇ Diagramă</b> → <b>Carduri</b>: în stânga vezi cardurile, în dreapta textul lor, care se redesenează cât scrii. <b>Exemplu…</b> pune un model gata făcut (carduri alăturate, tabele comparative sau calculator) și se anulează cu <kbd>Ctrl+Z</kbd>. „Inserează în notă” scrie un bloc <code>\`\`\`cards</code> în capitol; îl poți scrie și direct în editor. <code>✎ Editează</code>, sub carduri, le redeschide; dublu-clicul doar selectează un cuvânt. Lângă text, butonul <b>A</b> colorează textul selectat, iar <b>A B</b> (sau <kbd>Ctrl+Shift+B</kbd>) pune culoarea aleasă și bold, dintr-o dată; <kbd>Ctrl+B</kbd> face bold — ca în bara notei.</li>
+        <li><code>card bid #green solid wide | Cumpărători</code> începe un card. Toate părțile sunt opționale: un nume (<code>bid</code>, pentru calcule), o culoare — <code>#green</code> <code>#red</code> <code>#amber</code> <code>#yellow</code> <code>#blue</code> <code>#violet</code> <code>#teal</code> <code>#gray</code> <code>#navy</code> <code>#olive</code> sau orice <code>#RRGGBB</code> —, <code>solid</code> (cardul plin, cu text deschis sau închis, după culoare), <code>wide</code> (pe tot rândul), iar după <code>|</code> eticheta mică de sus.</li>
+        <li>În card: <code># Titlu</code> (<code>##</code> și <code>###</code> mai mici), rânduri de text cu <code>**bold**</code>, <code>*italic*</code>, legături și ecuații <code>$x^2$</code> — fiecare rând rămâne rând, iar un rând gol începe un paragraf nou. <code>&gt; text</code> face o casetă de notă, <code>- text</code> o listă, <code>---</code> o linie, iar <code>$$…$$</code> pe un rând o ecuație centrată.</li>
+        <li>Tabel: primul rând e capul, colorat cu culoarea cardului; rândul <code>|---|---:|</code> e opțional (<code>---:</code> aliniază la dreapta, <code>:---:</code> la centru); <code>!|</code> la începutul unui rând îl evidențiază. Coloanele cu numere se aliniază singure la dreapta, iar un card care are doar un tabel îl arată până la margini.</li>
+        <li><code>%% columns: 3</code> fixează numărul de coloane; altfel intră câte încap, iar în previzualizarea îngustă cardurile vin unul sub altul. Textul de dinaintea primului <code>card</code> face un card fără titlu.</li>
+      </ul>
+      <h3>Calcule în carduri</h3>
+      <ul>
+        <li><code>input n = 20 | Număr acțiuni</code> — un câmp în care poți scrie; numărul din text e cel de pornire. Cât scrii în câmp, toate rezultatele blocului se recalculează pe loc, iar nota nu se schimbă. <b>↺ Resetează</b> pune câmpurile cardului înapoi la valorile din text. Merge virgula sau punctul (<code>49,80</code>).</li>
+        <li><code>let mid = (bid + ask) / 2</code> — un nume calculat, care nu apare pe card.</li>
+        <li><code>value cost = n * ask : lei #FB7185 | Cost | notă</code> — un nume calculat arătat într-o casetă: eticheta, rezultatul mare (în culoarea dată) și o notă mică. Casetele de pe rânduri vecine stau una lângă alta.</li>
+        <li><code>tile #blue | Etichetă | {=a} ({=b : %}) | notă</code> — o casetă cu orice text în locul rezultatului mare.</li>
+        <li><code>{=n * ask : lei}</code> scrie un rezultat oriunde în text: în titluri, etichete, note, liste, celule. Formatul vine după un spațiu și <code>:</code> — <code>: lei</code> dă <code>1.020,00 lei</code>, <code>: 1</code> o zecimală, <code>: %</code> un procent (<code>0,0235</code> → <code>2,35%</code>), <code>: 0 buc</code> fără zecimale; fără format, numărul apare cât e de lung. Numerele se scriu ca în limba paginii (<code>1.020,00</code> în română, <code>1,020.00</code> în engleză), negativele cu <code>−</code>.</li>
+        <li>Formulele sunt cele din tabele: <code>+ - * / ^ %</code>, comparații, <code>SUM</code>, <code>AVERAGE</code>, <code>MIN</code>, <code>MAX</code>, <code>ROUND</code>, <code>IF</code>, <code>IFERROR</code>, datele și orele. Numele se scriu cu litere fără diacritice, cifre și <code>_</code>; literele mari sau mici nu contează.</li>
+        <li>Într-un tabel din card, o celulă <code>=B2*C2 : lei</code> e o formulă (antetul e rândul 1) și poate folosi și nume (<code>=D2*(1+tva)</code>). Din alt loc, tabelul cardului cu numele <code>bids</code> se citește ca <code>bids.B2</code> (o celulă), <code>bids.B2:B4</code> (un interval) sau <code>bids.B</code> (coloana B sub antet, fără formule): <code>{=asks.B2 - bids.B2 : lei}</code>, <code>{=AVERAGE(bids.B) : lei}</code>.</li>
+        <li>Ținând mouse-ul pe un rezultat îi vezi formula. Erorile apar cu roșu, cu explicația la mouse: <code>#NAME?</code> nume necunoscut, <code>#CIRC!</code> se folosește pe sine, <code>#DIV/0!</code> împărțire la zero, <code>#REF!</code> celulă sau tabel care nu există, <code>#ERR!</code> formula nu poate fi citită.</li>
+        <li>„Export HTML” păstrează cardurile cu valorile din text; câmpurile nu se mai pot schimba acolo. Nu merg: mutarea cardurilor cu mouse-ul, carduri în carduri, <code>{=…}</code> în interiorul unei ecuații, descărcarea ca SVG/PNG.</li>
+      </ul>
+      <p>Exemplul 1 — trei carduri alăturate (ca o explicație „Bid / Ask / Spread”):</p>
+      <pre>\`\`\`cards
+card bid #green | Cumpărători / Cerere
+# BID
+Cel mai mare preț pe care îl plătește un cumpărător **acum**.
+Dacă apeși **Vinde la piață**, vinzi la Bid.
+
+card ask #red | Vânzători / Ofertă
+# ASK
+Cel mai mic preț cerut de un vânzător **acum**.
+
+card spread #amber | Diferența (Ask − Bid)
+# SPREAD
+Regula de bază: **Ask &gt; Bid** mereu.
+\`\`\`</pre>
+      <p>Exemplul 2 — două tabele comparative și un calcul între ele:</p>
+      <pre>\`\`\`cards
+card bids #059669
+| Cumpărători (BID) | Preț |
+|---|---:|
+!| 3 acțiuni (cel mai bun Bid) | 9,90 lei |
+| 10 acțiuni | 9,80 lei |
+| 25 acțiuni | 9,50 lei |
+
+card asks #E11D48
+| Vânzători (ASK) | Preț |
+|---|---:|
+!| 4 acțiuni (cel mai ieftin Ask) | 10,00 lei |
+| 12 acțiuni | 10,10 lei |
+| 30 acțiuni | 10,50 lei |
+
+card #amber wide | Calculat din cele două tabele
+Spread: **{=asks.B2 - bids.B2 : lei}**
+Bid mediu: {=AVERAGE(bids.B) : lei} · Ask mediu: {=AVERAGE(asks.B) : lei}
+\`\`\`</pre>
+      <p>Exemplul 3 — un calculator: scrie în câmpuri și rezultatele se schimbă pe loc:</p>
+      <pre>\`\`\`cards
+card sim #navy solid wide | Simulator interactiv
+# Exemplu numeric: Acțiunea fictivă ABC
+---
+input bid = 49.80 | Preț BID (lei)
+input ask = 51.00 | Preț ASK (lei)
+input n = 20 | Număr acțiuni
+let mid = (bid + ask) / 2
+value spread = ask - bid : lei #FACC15 | Spread | {=spread / ask : %} din Ask
+value buy = n * ask : lei #FB7185 | Cumpărare la Ask | {=n} × {=ask : lei}
+value sell = n * bid : lei #34D399 | Vânzare la Bid | Pierdere: {=sell - buy : lei}
+&gt; **Ordin limită** la mijloc (**{=mid : lei}**): plătești **{=n * mid : lei}**,
+&gt; economisești {=buy - n * mid : lei}.
+$$\\text{economie} = n \\cdot \\left(ask - \\frac{bid + ask}{2}\\right)$$
+\`\`\`</pre>
+      <p>Exemplul 4 — formule în tabel, cu un nume și un total folosit în text:</p>
+      <pre>\`\`\`cards
+card cos #blue | Coș de cumpărături
+let tva = 19%
+| Produs | Cantitate | Preț | Total |
+|---|---:|---:|---:|
+| Mere | 3 | 2,50 | =B2*C2 : lei |
+| Pere | 2 | 4 | =B3*C3 : lei |
+| Total | | | =SUM(D2:D3) : lei |
+Cu TVA: **{=cos.D4 * (1 + tva) : lei}**
+\`\`\`</pre>
       <h3>Anulare / Refă</h3>
       <p><kbd>Ctrl+Z</kbd> anulează, <kbd>Ctrl+Shift+Z</kbd> sau <kbd>Ctrl+Y</kbd> reface — un istoric propriu al editorului, separat de cel al browserului, care ține pasul cu orice acțiune din bară.</p>
       <h3>Import / Export</h3>
@@ -1212,7 +1294,7 @@ const I18N = {
       </ul>
       <h3>Diagrams</h3>
       <ul>
-        <li>The ◇ Diagram button opens a full-screen editor for a <b>flowchart</b> or a <b>mind map</b>; "Insert into note" writes the diagram into the chapter as a block of text. <code>✎ Edit</code> or a double-click on the drawing in the preview reopens it.</li>
+        <li>The ◇ Diagram button opens a full-screen editor for a <b>flowchart</b>, a <b>mind map</b>, a <b>sequence diagram</b> or <b>cards</b>; "Insert into note" writes the diagram into the chapter as a block of text. <code>✎ Edit</code> or a double-click on the drawing in the preview reopens it.</li>
         <li>Flowchart: <code>\`\`\`flow</code>, then lines like <code>start: pill 40,40 160x60 | Start</code>, <code>step: rect | Step</code>, <code>start -> step | yes</code> (<code>-></code> arrow, <code>--></code> dashed, <code>--</code> line, <code>&lt;-></code> both ways).</li>
         <li>Mind map: <code>\`\`\`mindmap</code>, then an indented outline — <code>Idea</code>, <code>&nbsp;&nbsp;Branch 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detail</code>. The layout is automatic.</li>
         <li>In a flowchart: <kbd>V</kbd> select, <kbd>A</kbd> connector, <kbd>R</kbd> rectangle, <kbd>D</kbd> decision, <kbd>E</kbd> ellipse, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> or a double-click writes the label; <kbd>Del</kbd> deletes.</li>
@@ -1222,13 +1304,95 @@ const I18N = {
         <li>Mind maps are free: drag a node and its branch comes with it (<code>{140,-80 #C4643C}</code> in the text); a colour you pick belongs to that node only; <code>↺ Auto layout</code> puts everything back.</li>
         <li>Sequence diagram: <code>\`\`\`sequence</code>, then <code>participant Ana</code>, <code>Ana -> Bogdan | sends</code>, <code>Bogdan --> Ana | replies</code> (dashed), <code>note Bogdan | text</code>. Steps are numbered for you. In the editor: click a participant, message or note to rewrite it; drag a participant to move it; drag from one lifeline to another to add a message; <b>+ Participant</b>, <b>+ Message</b>, <b>+ Note</b> add elements; for a selected message pick From / To, a solid or dashed arrow, ⇄ the direction and ↑ ↓ the order; Del deletes.</li>
         <li>A line of a shape written as a cause-and-effect chain — <code>stress -&gt; insomnia</code>, <code>effort ~| fatigue</code>, <code>Buyers -[buy]&gt; shares</code> — is drawn inside the shape, with its key words and the arrows between them, in every diagram.</li>
-        <li><b>Cards</b>: <code>\`\`\`cards</code> — coloured boxes whose text can be searched and selected. <code>card bid #green | Buyers</code> starts a card (an id, a colour <code>#green #red #amber #blue #violet #teal #gray #navy</code> or <code>#RRGGBB</code>, <code>solid</code> = filled, <code>wide</code> = the whole row; after <code>|</code> the small caption on top). In a card: <code># Title</code>, text with <b>**bold**</b> and equations <code>$…$</code>, <code>$$…$$</code> on a line, <code>&gt; note</code>, <code>- list</code>, <code>---</code>, tables (the first row is the header; <code>!|</code> highlights a row; cells may be formulas <code>=B2*2</code>). <code>%% columns: 3</code> fixes the number of columns.</li>
-        <li>Calculations in cards: <code>input n = 20 | Number of shares</code> makes a field you can type in (everything is worked out again at once; ↺ Reset goes back to the values in the block), <code>let mid = (bid + ask) / 2</code> a computed name, <code>value cost = n * ask : lei #FB7185 | Cost | note</code> a box with the result, <code>tile | Label | big text | note</code> a free box. Anywhere in the text, <code>{=n * ask : lei}</code> writes a result (<code>: 2</code> decimals, <code>: %</code> percent, <code>: lei</code> a unit). Formulas are the tables' ones (<code>SUM</code>, <code>AVERAGE</code>, <code>IF</code>, <code>ROUND</code> …); <code>bids.B2</code>, <code>bids.B2:B4</code> and <code>bids.B</code> read the table of the card <code>bids</code>. In the editor, "Example…" puts in a ready-made model.</li>
+        <li><b>Cards</b> (<code>\`\`\`cards</code>): coloured boxes with text, tables, fields and calculations — see "Cards" and "Calculations in cards" below.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> download the diagram on a white background, from the editor or from the drawing in the preview.</li>
         <li><b>Margin</b> in the editor's bar sets the space (in px) between the drawing and its frame in the preview: a small number pulls the frame in around the drawing and leaves it larger. It is written into the block as <code>%% margin: 4</code>; an empty field goes back to the usual space. In the editor, the dashed outline shows where the preview's frame will be.</li>
         <li>The ✏ Sketch button opens Mazgaleste: choose the canvas size (a preset or width × height), draw with every tool on that page, then "↩ To Markdown" brings the drawing back into the chapter as a picture, where the cursor was; with a 📁 folder chosen, the drawing is saved as a file beside the chapter and the text keeps only its link, as for a pasted picture. Every picture in the preview shows a ✎: it opens Mazgaleste on that picture, and "↩ To Markdown" replaces it with the drawing; a picture that is a file in the folder is written over.</li>
         <li>In both: <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> undo and redo inside the diagram, the wheel zooms, two fingers pinch-zoom, <kbd>Esc</kbd> cancels.</li>
       </ul>
+      <h3>Cards</h3>
+      <p>Coloured boxes side by side — a small caption on top, a title, text, equations, tables, fields you type in and computed results. The text stays text: the page's search (🔍) and the browser's find see it, and it can be selected and copied.</p>
+      <ul>
+        <li>Open them from <b>◇ Diagram</b> → <b>Cards</b>: the cards on the left, their text on the right, redrawn as you type. <b>Example…</b> puts in a ready-made model (cards side by side, comparison tables or a calculator) and <kbd>Ctrl+Z</kbd> takes it back. "Insert into note" writes a <code>\`\`\`cards</code> block into the chapter; it can also be typed straight into the editor. <code>✎ Edit</code>, under the cards, reopens them; a double-click only selects a word. Beside the text, the <b>A</b> button colours the selected text and <b>A B</b> (or <kbd>Ctrl+Shift+B</kbd>) applies the chosen colour and bold in one go; <kbd>Ctrl+B</kbd> makes it bold — as in the note's toolbar.</li>
+        <li><code>card bid #green solid wide | Buyers</code> starts a card. Every part is optional: a name (<code>bid</code>, for calculations), a colour — <code>#green</code> <code>#red</code> <code>#amber</code> <code>#yellow</code> <code>#blue</code> <code>#violet</code> <code>#teal</code> <code>#gray</code> <code>#navy</code> <code>#olive</code> or any <code>#RRGGBB</code> —, <code>solid</code> (the card filled, with light or dark text to suit the colour), <code>wide</code> (the whole row), and after <code>|</code> the small caption on top.</li>
+        <li>In a card: <code># Title</code> (<code>##</code> and <code>###</code> smaller), lines of text with <code>**bold**</code>, <code>*italic*</code>, links and equations <code>$x^2$</code> — each line stays a line, and a blank line starts a new paragraph. <code>&gt; text</code> makes a note box, <code>- text</code> a list, <code>---</code> a rule, and <code>$$…$$</code> on a line a centred equation.</li>
+        <li>Table: the first row is the header, in the card's colour; the <code>|---|---:|</code> row is optional (<code>---:</code> aligns right, <code>:---:</code> centre); <code>!|</code> at the start of a row highlights it. Number columns align right by themselves, and a card holding only a table shows it edge to edge.</li>
+        <li><code>%% columns: 3</code> fixes the number of columns; otherwise as many fit as there is room for, and in a narrow preview the cards stack. Text before the first <code>card</code> makes a card without a caption.</li>
+      </ul>
+      <h3>Calculations in cards</h3>
+      <ul>
+        <li><code>input n = 20 | Number of shares</code> — a field you can type in; the number in the text is where it starts. As you type, every result of the block is worked out again at once, and the note does not change. <b>↺ Reset</b> puts the card's fields back to the values in the text. A decimal comma or point both work (<code>49,80</code>).</li>
+        <li><code>let mid = (bid + ask) / 2</code> — a computed name, not shown on the card.</li>
+        <li><code>value cost = n * ask : lei #FB7185 | Cost | note</code> — a computed name shown in a box: the label, the result in large type (in the colour given) and a small note. Boxes on neighbouring lines sit side by side.</li>
+        <li><code>tile #blue | Label | {=a} ({=b : %}) | note</code> — a box with any text in place of the large result.</li>
+        <li><code>{=n * ask : lei}</code> writes a result anywhere in the text: titles, labels, notes, lists, cells. The format comes after a space and <code>:</code> — <code>: lei</code> gives <code>1,020.00 lei</code>, <code>: 1</code> one decimal, <code>: %</code> a percentage (<code>0.0235</code> → <code>2.35%</code>), <code>: 0 pcs</code> no decimals; without a format the number shows in full. Numbers follow the page language (<code>1.020,00</code> in Romanian, <code>1,020.00</code> in English), negatives with <code>−</code>.</li>
+        <li>The formulas are the tables' ones: <code>+ - * / ^ %</code>, comparisons, <code>SUM</code>, <code>AVERAGE</code>, <code>MIN</code>, <code>MAX</code>, <code>ROUND</code>, <code>IF</code>, <code>IFERROR</code>, dates and times. Names use letters without diacritics, digits and <code>_</code>; upper or lower case does not matter.</li>
+        <li>In a card's table a cell <code>=B2*C2 : lei</code> is a formula (the header is row 1) and may use names too (<code>=D2*(1+vat)</code>). From anywhere else, the table of the card named <code>bids</code> is read as <code>bids.B2</code> (a cell), <code>bids.B2:B4</code> (a range) or <code>bids.B</code> (column B under the header, without formulas): <code>{=asks.B2 - bids.B2 : lei}</code>, <code>{=AVERAGE(bids.B) : lei}</code>.</li>
+        <li>Hovering over a result shows its formula. Errors are red, with the reason on hover: <code>#NAME?</code> unknown name, <code>#CIRC!</code> uses itself, <code>#DIV/0!</code> division by zero, <code>#REF!</code> a cell or table that does not exist, <code>#ERR!</code> the formula cannot be read.</li>
+        <li>"Export HTML" keeps the cards with the values in the text; the fields cannot be changed there. Not supported: moving cards with the mouse, cards inside cards, <code>{=…}</code> inside an equation, SVG/PNG download.</li>
+      </ul>
+      <p>Example 1 — three cards side by side (a "Bid / Ask / Spread" explainer):</p>
+      <pre>\`\`\`cards
+card bid #green | Buyers / Demand
+# BID
+The highest price a buyer pays **now**.
+If you press **Sell at market**, you sell at the Bid.
+
+card ask #red | Sellers / Supply
+# ASK
+The lowest price a seller asks **now**.
+
+card spread #amber | The difference (Ask − Bid)
+# SPREAD
+The basic rule: **Ask &gt; Bid**, always.
+\`\`\`</pre>
+      <p>Example 2 — two comparison tables and a calculation across them:</p>
+      <pre>\`\`\`cards
+card bids #059669
+| Buyers (BID) | Price |
+|---|---:|
+!| 3 shares (best Bid) | 9.90 lei |
+| 10 shares | 9.80 lei |
+| 25 shares | 9.50 lei |
+
+card asks #E11D48
+| Sellers (ASK) | Price |
+|---|---:|
+!| 4 shares (cheapest Ask) | 10.00 lei |
+| 12 shares | 10.10 lei |
+| 30 shares | 10.50 lei |
+
+card #amber wide | Worked out from both tables
+Spread: **{=asks.B2 - bids.B2 : lei}**
+Average Bid: {=AVERAGE(bids.B) : lei} · average Ask: {=AVERAGE(asks.B) : lei}
+\`\`\`</pre>
+      <p>Example 3 — a calculator: type in the fields and the results change at once:</p>
+      <pre>\`\`\`cards
+card sim #navy solid wide | Interactive simulator
+# Worked example: the fictional share ABC
+---
+input bid = 49.80 | BID price (lei)
+input ask = 51.00 | ASK price (lei)
+input n = 20 | Number of shares
+let mid = (bid + ask) / 2
+value spread = ask - bid : lei #FACC15 | Spread | {=spread / ask : %} of the Ask
+value buy = n * ask : lei #FB7185 | Buy at the Ask | {=n} × {=ask : lei}
+value sell = n * bid : lei #34D399 | Sell at the Bid | Lost: {=sell - buy : lei}
+&gt; **Limit order** in the middle (**{=mid : lei}**): you pay **{=n * mid : lei}**,
+&gt; saving {=buy - n * mid : lei}.
+$$\\text{saving} = n \\cdot \\left(ask - \\frac{bid + ask}{2}\\right)$$
+\`\`\`</pre>
+      <p>Example 4 — formulas in a table, with a name and a total used in the text:</p>
+      <pre>\`\`\`cards
+card cart #blue | Shopping cart
+let vat = 19%
+| Item | Quantity | Price | Total |
+|---|---:|---:|---:|
+| Apples | 3 | 2.50 | =B2*C2 : lei |
+| Pears | 2 | 4 | =B3*C3 : lei |
+| Total | | | =SUM(D2:D3) : lei |
+With VAT: **{=cart.D4 * (1 + vat) : lei}**
+\`\`\`</pre>
       <h3>Undo / redo</h3>
       <p><kbd>Ctrl+Z</kbd> undoes, <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd> redoes — the editor's own history, separate from the browser's, which keeps up with every toolbar action too.</p>
       <h3>Import / export</h3>

@@ -914,6 +914,7 @@ function dgChrome() {
   dgEl('dg-stage').hidden = cards;
   dgEl('dg-cards-view').hidden = !cards;
   dgEl('dg-cd-tpl').hidden = !cards;
+  dgCdFmtShow();
   ['dg-delete', 'dg-zoom-out', 'dg-zoom-in', 'dg-fit', 'dg-dl-svg', 'dg-dl-png'].forEach(id => { dgEl(id).hidden = cards; });
   dgEl('dg-margin').closest('label').hidden = cards;
 }
@@ -1265,6 +1266,63 @@ function dgSourceShow(show) {
   src.hidden = !show;
   dgEl('dg-source-btn').setAttribute('aria-pressed', String(show));
   if (show) src.value = dgCanon();
+  dgCdFmtShow();
+}
+
+/* Cards: text colour and colour + bold on the source selection, as the note's toolbar does
+   (mdStyleEdit / mdEmphasisEdit in js/markdown/editor.js). Only with the source shown. */
+function dgCdFmtShow() {
+  const bar = dgEl('dg-cd-fmt');
+  if (bar) bar.hidden = dg.kind !== 'cards' || dgEl('dg-source').hidden;
+}
+// One replacement of the changed middle, through insertText, so the source's own Ctrl+Z
+// undoes it and its input event takes the modal's undo step and re-renders the cards.
+function dgCdEdit(edit) {
+  const src = dgEl('dg-source');
+  if (dg.kind !== 'cards' || src.hidden) return;
+  src.focus();      // first, so the pending parse below leaves the text (and selection) alone
+  dgSourceFlush();
+  const val = src.value;
+  const r = edit(val, src.selectionStart, src.selectionEnd);
+  if (!r) return;
+  if (r.value === val) { src.setSelectionRange(r.selStart, r.selEnd); return; }
+  let p = 0, q = 0;
+  while (p < val.length && p < r.value.length && val[p] === r.value[p]) p++;
+  while (q < val.length - p && q < r.value.length - p && val[val.length - 1 - q] === r.value[r.value.length - 1 - q]) q++;
+  src.setSelectionRange(p, val.length - q);
+  dg.srcLast = 0;   // its own undo step
+  const mid = r.value.slice(p, r.value.length - q);
+  let ok = false;
+  try { ok = document.execCommand('insertText', false, mid); } catch (e) { /* no execCommand */ }
+  if (!ok || src.value !== r.value) {
+    src.value = r.value;
+    src.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  dg.srcLast = 0;   // and the typing after it its own
+  src.setSelectionRange(r.selStart, r.selEnd);
+}
+const dgCdApply = (val, r) => ({ value: val.slice(0, r.start) + r.text + val.slice(r.end), selStart: r.selStart, selEnd: r.selEnd });
+function dgCdStyle(val, a, b, color) {
+  return /^#[0-9a-f]{6}$/i.test(color) ? dgCdApply(val, mdStyleEdit(val, a, b, [['color', color]])) : null;
+}
+function dgCdBold(val, a, b, onlyAdd) {
+  const r = mdEmphasisEdit(val, a, b, 2, onlyAdd);
+  if (r && r.noop) return { value: val, selStart: a, selEnd: b };
+  if (r) return dgCdApply(val, r);
+  if (onlyAdd) return null;
+  // No text to toggle on: wrap the selection (or "text"), as wrapSelection does.
+  const sel = val.slice(a, b);
+  return { value: val.slice(0, a) + '**' + (sel || 'text') + '**' + val.slice(b),
+    selStart: a + 2, selEnd: a + 2 + (sel || 'text').length };
+}
+const dgCdColor = () => dgEl('dg-cd-color-input').value;
+function dgCdTextColor(color) { dgCdEdit((v, a, b) => dgCdStyle(v, a, b, color)); }
+function dgCdToggleBold() { dgCdEdit((v, a, b) => dgCdBold(v, a, b, false)); }
+function dgCdColorBold() {
+  dgCdEdit((v, a, b) => {
+    const c = dgCdStyle(v, a, b, dgCdColor());
+    return c && (dgCdBold(c.value, c.selStart, c.selEnd, true) || c);
+  });
 }
 function dgSourceInput() {
   const now = Date.now();
@@ -1686,7 +1744,13 @@ function dgKeyDown(e) {
     else if (e.key === 'Enter' && (!e.shiftKey || dg.kind === 'mindmap')) { e.preventDefault(); dgLabelEnd(true); }
     return;
   }
-  if (e.target === dgEl('dg-source')) return;
+  if (e.target === dgEl('dg-source')) {
+    // Cards: the note's shortcuts, Ctrl+Shift+B colour + bold (e.code, as there) and Ctrl+B bold.
+    const m = (e.ctrlKey || e.metaKey) && !e.altKey;
+    if (dg.kind === 'cards' && m && e.shiftKey && e.code === 'KeyB') { e.preventDefault(); dgCdColorBold(); }
+    else if (dg.kind === 'cards' && m && !e.shiftKey && e.key === 'b') { e.preventDefault(); dgCdToggleBold(); }
+    return;
+  }
   // A card's own fields keep their keys (their undo is the browser's); Esc still closes.
   if (e.key !== 'Escape' && e.target.closest && e.target.closest('#dg-cards-view')) return;
   const mod = e.ctrlKey || e.metaKey;
@@ -1796,6 +1860,13 @@ function dgInit() {
     dgRender();
     dgFocusMain();
   });
+  const cdColor = dgEl('dg-cd-color');
+  if (cdColor && window.ScuLaColorCodes) {
+    ScuLaColorCodes.wrap(cdColor, cdColor.nextElementSibling,
+      (copied, code) => ScuLaFolder.toast(t(copied ? 'colorCopied' : 'colorCopyFailed', code)));
+    dgEl('dg-cd-color-input').addEventListener('change', e => dgCdTextColor(e.target.value));
+    dgEl('dg-cd-colorbold').addEventListener('click', dgCdColorBold);
+  }
   window.addEventListener('scula-ui-lang', () => { if (dg.open) { dgChrome(); if (dg.kind === 'cards') dgRender(); } });
 }
 dgInit();

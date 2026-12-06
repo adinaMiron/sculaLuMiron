@@ -1108,6 +1108,19 @@ function mdTableCells(row) {
   return cells.slice(1, -1).map(c => c.trim());
 }
 
+// The toolbar's escaped <span style="…"> markup back as spans, with only the
+// safe styles (mdSpanStyle). Innermost spans first so overlapping toolbar
+// selections render together in the preview, the exported HTML and cards.
+function mdRestoreSpans(html) {
+  let previous;
+  do {
+    previous = html;
+    html = html.replace(/&lt;span\b((?:(?!&gt;)[\s\S])*?)&gt;((?:(?!&lt;span\b)[\s\S])*?)&lt;\/span&gt;/gi,
+      (_, attrs, content) => `<span${mdSpanStyle(attrs)}>${content}</span>`);
+  } while (html !== previous);
+  return html;
+}
+
 function parseMarkdown(md, opts) {
   const outer = mdDurSink;
   mdDurSink = { min: 0, n: 0 };
@@ -1116,15 +1129,7 @@ function parseMarkdown(md, opts) {
 
 function parseMarkdownBlocks(md, opts) {
   const forExport = !!(opts && opts.forExport);
-  let html = md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  // Restore innermost spans first so overlapping toolbar selections can
-  // render together in both the preview and the exported HTML.
-  let previous;
-  do {
-    previous = html;
-    html = html.replace(/&lt;span\b((?:(?!&gt;)[\s\S])*?)&gt;((?:(?!&lt;span\b)[\s\S])*?)&lt;\/span&gt;/gi,
-      (_, attrs, content) => `<span${mdSpanStyle(attrs)}>${content}</span>`);
-  } while (html !== previous);
+  let html = mdRestoreSpans(md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
 
   const lines = html.split('\n');
   const out = []; let inUL = false; let inOL = false;

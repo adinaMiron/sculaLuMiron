@@ -298,13 +298,24 @@ function wrapSelection(before, after) {
 // spans that enclose it, so styles combine in any order without "****".
 // With onlyAdd, text that already has the style is left as it is.
 function toggleEmphasis(k, onlyAdd) {
-  const val = editor.value;
-  const start = editor.selectionStart, end = editor.selectionEnd;
+  const r = mdEmphasisEdit(editor.value, editor.selectionStart, editor.selectionEnd, k, onlyAdd);
+  if (!r) return false;
+  if (r.noop) return true;
+  editor.setRangeText(r.text, r.start, r.end, 'preserve');
+  editor.setSelectionRange(r.selStart, r.selEnd);
+  updatePreview(); updateStatus();
+  return true;
+}
+
+// The edit toggleEmphasis makes, on any text (the diagram's cards source uses
+// it too): null when the selection cannot take it, {noop} when onlyAdd finds
+// the style already there, else the range to replace and the new selection.
+function mdEmphasisEdit(val, start, end, k, onlyAdd) {
   let s = start, e = end;
   while (s < e && val[s] === '*') s++;
   while (e > s && val[e - 1] === '*') e--;
   const text = val.slice(s, e);
-  if (!text || text.includes('*')) return false;
+  if (!text || text.includes('*')) return null;
   let a = start, b = end;
   for (;;) {
     while (a > 0 && val[a - 1] === '*') a--;
@@ -317,7 +328,7 @@ function toggleEmphasis(k, onlyAdd) {
   const stars = str => (str.match(/\*/g) || []).length;
   const n = Math.min(stars(left), stars(right));
   const on = k === 2 ? n >= 2 : n % 2 === 1;
-  if (on && onlyAdd) return true;
+  if (on && onlyAdd) return { noop: true };
   if (on) {
     // Drop the k stars nearest the text on each side.
     for (let i = 0; i < k; i++) {
@@ -328,13 +339,11 @@ function toggleEmphasis(k, onlyAdd) {
   } else {
     left += '*'.repeat(k); right = '*'.repeat(k) + right;
   }
-  editor.setRangeText(left + text + right, a, b, 'preserve');
   // Select the text with the star runs directly around it, as wrapSelection does.
   const textStart = a + left.length;
   const lead = left.match(/\**$/)[0].length, trail = right.match(/^\**/)[0].length;
-  editor.setSelectionRange(textStart - lead, textStart + text.length + trail);
-  updatePreview(); updateStatus();
-  return true;
+  return { start: a, end: b, text: left + text + right,
+    selStart: textStart - lead, selEnd: textStart + text.length + trail };
 }
 
 function applyTextColor(color) {
@@ -376,8 +385,15 @@ function applyColorAndBold() {
 function applyInlineStyle(property, value) {
   const props = Array.isArray(property) ? property : [[property, value]];
   editor.focus();
-  let start = editor.selectionStart, end = editor.selectionEnd;
-  const source = editor.value;
+  const r = mdStyleEdit(editor.value, editor.selectionStart, editor.selectionEnd, props);
+  editor.setRangeText(r.text, r.start, r.end, 'select');
+  editor.setSelectionRange(r.selStart, r.selEnd);
+  updatePreview(); updateStatus();
+}
+
+// The edit applyInlineStyle makes, on any text: props ([[property, value]…])
+// set on the span around the selection, or on a new one.
+function mdStyleEdit(source, start, end, props) {
   let selected = source.slice(start, end) || 'text';
   let existing = null;
   // A second toolbar action on the same selected text updates its span.
@@ -398,10 +414,8 @@ function applyInlineStyle(property, value) {
     styles.push(`${p}:${v}`);
   }
   const replacement = `<span style="${styles.join(';')}">${selected}</span>`;
-  editor.setRangeText(replacement, start, end, 'select');
   const textStart = start + replacement.indexOf('>') + 1;
-  editor.setSelectionRange(textStart, textStart + selected.length);
-  updatePreview(); updateStatus();
+  return { start, end, text: replacement, selStart: textStart, selEnd: textStart + selected.length };
 }
 
 function insertHeading(level) {

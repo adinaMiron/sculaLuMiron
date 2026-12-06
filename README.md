@@ -434,16 +434,152 @@ in calculations. A day that does not exist (`31.02.2026`) stays text.
   **Insert into note** writes it as text. **✎ Edit** or a double-click on the
   drawing reopens it; **⤓ SVG** / **⤓ PNG** download it; **Margin** sets the
   frame space.
-- The same editor draws **cards** (` ```cards `): coloured boxes with a small
-  caption, a title, text, equations and tables, laid side by side — the text
-  stays real text, so 🔍 and the browser's find see it. `input n = 20 | Shares`
-  makes a field you can type in, `value cost = n * ask : lei | Cost` a box with
-  the result, and `{=n * ask : lei}` puts a result anywhere in the text; tables
-  in other cards are read as `bids.B2` or `bids.B`. **Example…** in the editor
-  puts in side-by-side cards, comparison tables or a calculator.
+- The same editor draws **cards** (` ```cards `): coloured boxes with text,
+  tables, fields and calculations — see [Cards](#cards) below.
 - **✏ Sketch** opens Mazgaleste; **↩ To Markdown** brings the drawing back
   where the cursor was. Every picture in the preview has a ✎ that opens it in
   Mazgaleste; **↩ To Markdown** puts the drawing in its place.
+
+#### Cards
+
+Coloured boxes laid side by side — a small caption on top, a title, text,
+equations, tables, fields you type in and computed results — for explainers,
+comparisons and small calculators. The text stays text: 🔍 search and the
+browser's find see it, and it can be selected and copied.
+
+- Open **◇ Diagram** → **Cards**: the cards on the left, their text on the
+  right, redrawn as you type. **Example…** puts in a ready-made model (cards side
+  by side, comparison tables or a calculator); <kbd>Ctrl+Z</kbd> takes it back.
+  **Insert into note** writes a ` ```cards ` block into the chapter — it can
+  also be typed straight into the editor. **✎ Edit** under the cards reopens
+  them; a double-click only selects a word. Beside the text, **A** colours the
+  selected text and **A B** (or <kbd>Ctrl+Shift+B</kbd>) applies the chosen
+  colour and bold in one go; <kbd>Ctrl+B</kbd> makes it bold — as in the note's
+  toolbar.
+- **A card** starts with `card [name] [#colour] [solid] [wide] [| caption]`,
+  every part optional: a name for calculations, a colour (`#green` `#red`
+  `#amber` `#yellow` `#blue` `#violet` `#teal` `#gray` `#navy` `#olive` or any
+  `#RRGGBB`), `solid` for a filled card (light or dark text to suit the colour),
+  `wide` for the whole row, and after `|` the small caption.
+- **Inside a card:** `# Title` (`##`, `###` smaller); lines of text with
+  `**bold**`, `*italic*`, links and `$x^2$` equations — each line stays a line,
+  a blank line starts a new paragraph; `> text` a note box; `- text` a list;
+  `---` a rule; `$$…$$` on a line a centred equation.
+- **Tables:** the first row is the header, in the card's colour; the
+  `|---|---:|` row is optional (`---:` right, `:---:` centre); `!|` at the start
+  of a row highlights it. Number columns align right by themselves; a card
+  holding only a table shows it edge to edge.
+- **Layout:** as many cards per row as fit, stacked in a narrow preview;
+  `%% columns: 3` fixes the number. Text before the first `card` makes a card
+  without a caption.
+
+**Calculations**
+
+| Line | What it does |
+|---|---|
+| `input n = 20 \| Number of shares` | A field you can type in, starting at 20. Typing works every result of the block out again at once; the note does not change. **↺ Reset** puts the card's fields back. A decimal comma or point both work. |
+| `let mid = (bid + ask) / 2` | A computed name, not shown. |
+| `value cost = n * ask : lei #FB7185 \| Cost \| note` | A computed name shown in a box: label, the result in large type (in that colour), a small note. Boxes on neighbouring lines sit side by side. |
+| `tile #blue \| Label \| {=a} ({=b : %}) \| note` | A box with any text in place of the large result. |
+| `{=n * ask : lei}` | A result anywhere in the text: titles, captions, labels, notes, lists, cells. |
+| `=B2*C2 : lei` in a table cell | A formula over the card's own table (the header is row 1); names work too: `=D2*(1+vat)`. |
+| `bids.B2`, `bids.B2:B4`, `bids.B` | The table of the card named `bids`: a cell, a range, or column B under the header (without formulas) — `{=AVERAGE(bids.B) : lei}`. |
+
+- **Formats** come after a space and `:` — `: lei` gives `1.020,00 lei`, `: 1`
+  one decimal, `: %` a percentage (`0.0235` → `2,35%`), `: 0 pcs` no decimals;
+  with no format the number shows in full. Numbers follow the page language
+  (`1.020,00` in Romanian, `1,020.00` in English), negatives with `−`.
+- **Formulas** are the tables' ones ([Calculations in tables](#calculations-in-tables)):
+  `+ - * / ^ %`, comparisons, `SUM`, `AVERAGE`, `MIN`, `MAX`, `ROUND`, `IF`,
+  `IFERROR`, dates and times. Names use letters without diacritics, digits and
+  `_`, in any case.
+- Hovering over a result shows its formula. Errors are red with the reason on
+  hover: `#NAME?` unknown name, `#CIRC!` uses itself, `#DIV/0!`, `#REF!` a cell
+  or table that does not exist, `#ERR!` the formula cannot be read.
+- **Export HTML** keeps the cards with the values in the text; the fields
+  cannot be changed there. Not supported: moving cards with the mouse, cards
+  inside cards, `{=…}` inside an equation, SVG/PNG download.
+
+**Example 1 — three cards side by side:**
+
+````
+```cards
+card bid #green | Buyers / Demand
+# BID
+The highest price a buyer pays **now**.
+If you press **Sell at market**, you sell at the Bid.
+
+card ask #red | Sellers / Supply
+# ASK
+The lowest price a seller asks **now**.
+
+card spread #amber | The difference (Ask − Bid)
+# SPREAD
+The basic rule: **Ask > Bid**, always.
+```
+````
+
+**Example 2 — two comparison tables and a calculation across them:**
+
+````
+```cards
+card bids #059669
+| Buyers (BID) | Price |
+|---|---:|
+!| 3 shares (best Bid) | 9.90 lei |
+| 10 shares | 9.80 lei |
+| 25 shares | 9.50 lei |
+
+card asks #E11D48
+| Sellers (ASK) | Price |
+|---|---:|
+!| 4 shares (cheapest Ask) | 10.00 lei |
+| 12 shares | 10.10 lei |
+| 30 shares | 10.50 lei |
+
+card #amber wide | Worked out from both tables
+Spread: **{=asks.B2 - bids.B2 : lei}**
+Average Bid: {=AVERAGE(bids.B) : lei} · average Ask: {=AVERAGE(asks.B) : lei}
+```
+````
+
+**Example 3 — a calculator.** Type in the fields and the results change at
+once; as written it shows (in Romanian) spread 1,20 lei (2,35%), buy
+1.020,00 lei, sell 996,00 lei, lost −24,00 lei:
+
+````
+```cards
+card sim #navy solid wide | Interactive simulator
+# Worked example: the fictional share ABC
+---
+input bid = 49.80 | BID price (lei)
+input ask = 51.00 | ASK price (lei)
+input n = 20 | Number of shares
+let mid = (bid + ask) / 2
+value spread = ask - bid : lei #FACC15 | Spread | {=spread / ask : %} of the Ask
+value buy = n * ask : lei #FB7185 | Buy at the Ask | {=n} × {=ask : lei}
+value sell = n * bid : lei #34D399 | Sell at the Bid | Lost: {=sell - buy : lei}
+> **Limit order** in the middle (**{=mid : lei}**): you pay **{=n * mid : lei}**,
+> saving {=buy - n * mid : lei}.
+$$\text{saving} = n \cdot \left(ask - \frac{bid + ask}{2}\right)$$
+```
+````
+
+**Example 4 — formulas in a table, with a name and a total used in the text**
+(7,50 and 8,00 lei, total 15,50 lei, with VAT 18,45 lei):
+
+````
+```cards
+card cart #blue | Shopping cart
+let vat = 19%
+| Item | Quantity | Price | Total |
+|---|---:|---:|---:|
+| Apples | 3 | 2.50 | =B2*C2 : lei |
+| Pears | 2 | 4 | =B3*C3 : lei |
+| Total | | | =SUM(D2:D3) : lei |
+With VAT: **{=cart.D4 * (1 + vat) : lei}**
+```
+````
 
 #### Other Markdown tools
 

@@ -305,7 +305,8 @@ function cdCalcHtml(R, calc) {
   const why = r.err ? ' — ' + t(SH_ERR_TIP[r.err]) : '';
   return `<span class="cd-calc${r.err ? ' cd-err' : ''}" data-cdk="${k}" title="${attrEsc(calc.title + why)}">${attrEsc(r.text)}</span>`;
 }
-// Inline text: {= … } first (set aside), then the preview's own inline rules and equations.
+// Inline text: {= … } first (set aside), then the toolbar's colour spans and the preview's
+// own inline rules and equations.
 function cdInline(raw, R) {
   const parts = [];
   const s = String(raw || '').replace(CD_TPL_RE, (m, inner) => {
@@ -314,7 +315,7 @@ function cdInline(raw, R) {
     return '\u0001' + (parts.length - 1) + '\u0001';
   });
   const esc = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');   // as parseMarkdown escapes
-  return applyInline(esc, R.opts).replace(/\u0001(\d+)\u0001/g, (m, k) => parts[+k] || '');
+  return applyInline(mdRestoreSpans(esc), R.opts).replace(/\u0001(\d+)\u0001/g, (m, k) => parts[+k] || '');
 }
 const cdLines = (raw, R) => String(raw).split('\n').map(l => cdInline(l, R)).join('<br>');
 
