@@ -914,6 +914,15 @@
     .align-select { min-width: 44px; }
   }
 
+  /* ── Equations ($…$, $$…$$, ```math — js/markdown/math.js) ── */
+  /* Bundled (fonts/, OFL) so every device draws brackets and big operators
+     the same; an installed copy is used first. Fetched only when an equation
+     is shown. The exported HTML keeps to the reader's own fonts. */
+  @font-face { font-family: 'Noto Sans Math'; src: local('Noto Sans Math'), local('NotoSansMath-Regular'), url('fonts/NotoSansMath-Regular.ttf') format('truetype'); font-weight: 400; }
+  #preview math { font-family: 'Noto Sans Math', math; font-size: 1.1em; }
+  #preview .md-math { margin: 0.4em 0 0.8em; overflow-x: auto; overflow-y: hidden; }
+  #preview merror { color: var(--danger); border: 1px dashed var(--danger); background: none; }
+
   /* ── Code block preview ── */
   #preview code { cursor: copy; }
   #preview pre {
@@ -4385,6 +4394,7 @@
   <div class="toolbar-sep"></div>
   <button class="tb-btn" data-tbg="insert" onclick="openTableModal()" data-i="tableBtn" data-i-title="tableTip" title="Insert table">⊞ Table</button>
   <button class="tb-btn" data-tbg="insert" onclick="insertCodeBlock()" data-i="codeBtn" data-i-title="codeTip" title="Insert code block (Ctrl+Shift+K)">⟨/⟩ Code</button>
+  <button class="tb-btn" data-tbg="insert" onclick="insertMath()" data-i="mathBtn" data-i-title="mathTip" title="Insert an equation: $…$ in the line, $$…$$ on its own line">∑ Equation</button>
   <button class="tb-btn" data-tbg="insert" onclick="insertTimeline()" data-i="timelineBtn" data-i-title="timelineTip" title="Insert a timeline (#date - !what happened)">⏳ Timeline</button>
   <button class="tb-btn" data-tbg="insert" id="btn-diagram" onclick="openDiagram()" data-i="diagramBtn" data-i-title="diagramTip" title="Draw a flowchart or a mind map">◇ Diagram</button>
   <button class="tb-btn" data-tbg="insert" id="btn-sketch" onclick="skToMazgaleste()" data-i="sketchBtn" data-i-title="sketchTip" title="Draw in Mazgaleste; the drawing comes back here, at the cursor">✏ Sketch</button>
@@ -5167,6 +5177,7 @@ Use the toolbar above to insert formatting.
 <script src="js/markdown/split.js"></script>
 <script src="js/markdown/multicursor.js"></script>
 <script src="js/markdown/markdown.js"></script>
+<script src="js/markdown/math.js"></script>
 <script src="js/markdown/chart.js"></script>
 <script src="js/markdown/diagram.js"></script>
 <script src="js/markdown/sketch.js"></script>

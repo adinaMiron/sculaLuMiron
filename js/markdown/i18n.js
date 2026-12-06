@@ -42,6 +42,7 @@ const I18N = {
     highlightColorTip:"Evidențiază textul selectat",
     tableTip:"Inserează tabel", tableBtn:"⊞ Tabel",
     codeTip:"Inserează bloc de cod (Ctrl+Shift+K)", codeBtn:"⟨/⟩ Cod",
+    mathTip:"Inserează o ecuație: $…$ în rând, $$…$$ pe un rând separat", mathBtn:"∑ Ecuație",
     timelineTip:"Inserează o cronologie (#dată - !ce s-a întâmplat)", timelineBtn:"⏳ Cronologie",
     chartAria:"Grafic", chartLast:"ultima", chartMin:"min", chartMax:"max",
     dgKindSequence:"Secvență", dgColorAuto:"↺ Culoarea ramurii", dgAutoLayout:"↺ Aranjare automată",
@@ -463,6 +464,13 @@ const I18N = {
       <h3>Formatare</h3>
       <p>Bara de instrumente are bold, italic, titluri, liste, listă de sarcini, cod, tabel, imagine, link, dimensiune font, culoare text și evidențiere. Selectează textul și aplică dimensiunea, culoarea și evidențierea în orice combinație. Primul clic pe butonul de culoare deschide paleta, într-un panou care arată deasupra ei codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale culorii; un clic pe un cod îl copiază. Al doilea clic pe buton aplică exact culoarea pe care o arată. Butonul <b>A B</b> (sau <kbd>Ctrl+Shift+B</kbd>) pune culoarea aleasă în paleta de text și bold, dintr-o dată. Lipirea unei poze (<kbd>Ctrl+V</kbd>), cu un dosar 📁 ales, o salvează lângă capitol, în <code>markdown/&lt;caiet&gt;/&lt;capitol&gt;/</code>, și scrie în text o legătură către ea: <code>![imagine lipită](&lt;capitol&gt;/img-….png)</code>. Fără dosar, poza intră direct în text, ca imagine încorporată.</p>
       <p>Lista <b>Aa</b> din grupul Instrumente alege mărimea textului din editor și din previzualizare, fără să schimbe fișierul — utilă pe ecranele unde textul apare prea mic. Alegerea se păstrează doar în acest browser; „— Mărimea textului —” revine la mărimea implicită.</p>
+      <h3>Ecuații</h3>
+      <ul>
+        <li>Ecuațiile se scriu în LaTeX: <code>$E = mc^2$</code> în rând, iar <code>$$\\frac{a}{b}$$</code> pe un rând separat, centrată. Pentru mai multe rânduri, scrie <code>$$</code> pe un rând, ecuația dedesubt și încă un <code>$$</code> la sfârșit; merg și <code>\\(…\\)</code>, <code>\\[…\\]</code> și un bloc <code>\`\`\`math</code>.</li>
+        <li>Butonul <b>∑ Ecuație</b> pune textul selectat între <code>$</code>; fără selecție inserează un bloc <code>$$</code> cu un exemplu de înlocuit.</li>
+        <li>Merg fracții <code>\\frac{}{}</code>, radicali <code>\\sqrt{}</code>, puteri <code>x^2</code> și indici <code>a_i</code>, litere grecești <code>\\alpha</code>, sume și integrale <code>\\sum_{i=1}^n</code>, <code>\\int_0^1</code>, limite, funcții <code>\\sin</code>, <code>\\left( \\right)</code>, <code>\\text{…}</code>, <code>\\mathbb{R}</code>, matrice <code>\\begin{pmatrix}…\\end{pmatrix}</code>, <code>cases</code> și rânduri aliniate cu <code>&amp;</code> și <code>\\\\</code>. O comandă necunoscută apare cu roșu, așa cum a fost scrisă.</li>
+        <li>Un <code>$</code> urmat de spațiu nu deschide o ecuație, deci „costă $5 sau $10” rămâne text; <code>\\$</code> scrie semnul dolarului. Ecuațiile apar și în „Export HTML”.</li>
+      </ul>
       <h3>Legături [[wikilink]] și #etichete</h3>
       <ul>
         <li>Scrie <code>[[</code> pentru sugestii de notițe (↑↓ alege, Enter/Tab inserează, Esc renunță), sau folosește butonul ⟦⟧ Notiță / <kbd>Ctrl+Shift+L</kbd>.</li>
@@ -616,6 +624,7 @@ const I18N = {
     highlightColorTip:"Highlight selected text",
     tableTip:"Insert table", tableBtn:"⊞ Table",
     codeTip:"Insert code block (Ctrl+Shift+K)", codeBtn:"⟨/⟩ Code",
+    mathTip:"Insert an equation: $…$ in the line, $$…$$ on its own line", mathBtn:"∑ Equation",
     timelineTip:"Insert a timeline (#date - !what happened)", timelineBtn:"⏳ Timeline",
     chartAria:"Chart", chartLast:"last", chartMin:"min", chartMax:"max",
     dgKindSequence:"Sequence", dgColorAuto:"↺ Branch colour", dgAutoLayout:"↺ Auto layout",
@@ -1037,6 +1046,13 @@ const I18N = {
       <h3>Formatting</h3>
       <p>The toolbar has bold, italic, headings, lists, a todo list, code, a table, an image, a link, font size, text color and highlight. Select text and apply size, color and highlight in any combination. The first click on a color button opens the palette in a panel that shows the color's <code>#RRGGBB</code> and <code>hsl(…)</code> codes above it; a click on a code copies it. A second click on the button applies exactly the color it shows. The <b>A B</b> button (or <kbd>Ctrl+Shift+B</kbd>) applies the color chosen in the text palette and bold in one go. Pasting a picture (<kbd>Ctrl+V</kbd>) with a 📁 folder chosen saves it beside the chapter, in <code>markdown/&lt;workbook&gt;/&lt;chapter&gt;/</code>, and writes a link to it into the text: <code>![pasted image](&lt;chapter&gt;/img-….png)</code>. Without a folder the picture goes straight into the text as an embedded image.</p>
       <p>The <b>Aa</b> list in the Tools group sets the text size of the editor and the preview without changing the file — useful on displays where the text looks too small. The choice is kept in this browser only; "— Text size —" goes back to the default size.</p>
+      <h3>Equations</h3>
+      <ul>
+        <li>Write equations in LaTeX: <code>$E = mc^2$</code> in the line, and <code>$$\\frac{a}{b}$$</code> on a line of its own, centred. For several lines, write <code>$$</code> on one line, the equation below and another <code>$$</code> at the end; <code>\\(…\\)</code>, <code>\\[…\\]</code> and a <code>\`\`\`math</code> block work too.</li>
+        <li>The <b>∑ Equation</b> button puts the selected text between <code>$</code> signs; with nothing selected it inserts a <code>$$</code> block with an example to write over.</li>
+        <li>Fractions <code>\\frac{}{}</code>, roots <code>\\sqrt{}</code>, powers <code>x^2</code> and indices <code>a_i</code>, Greek letters <code>\\alpha</code>, sums and integrals <code>\\sum_{i=1}^n</code>, <code>\\int_0^1</code>, limits, functions <code>\\sin</code>, <code>\\left( \\right)</code>, <code>\\text{…}</code>, <code>\\mathbb{R}</code>, matrices <code>\\begin{pmatrix}…\\end{pmatrix}</code>, <code>cases</code> and rows aligned with <code>&amp;</code> and <code>\\\\</code> all work. An unknown command shows in red, as written.</li>
+        <li>A <code>$</code> followed by a space does not open an equation, so "costs $5 or $10" stays text; <code>\\$</code> writes a dollar sign. Equations also appear in "Export HTML".</li>
+      </ul>
       <h3>[[Wikilinks]] and #tags</h3>
       <ul>
         <li>Type <code>[[</code> for note suggestions (↑↓ to move, Enter/Tab to insert, Esc to dismiss), or use the ⟦⟧ Note link button / <kbd>Ctrl+Shift+L</kbd>.</li>

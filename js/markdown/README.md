@@ -13,6 +13,7 @@ behavior. All paths are relative, so opening `index.html` with `file://` works.
 | `split.js` | The line between source and preview (wider than 700px): drag it, drag to an edge or ‹ / › to hide a pane, ⤢ / ◫ in a pane header, Ctrl+\\, double-click for equal halves; kept in `localStorage` `scula:md-split` |
 | `multicursor.js` | Extra cursors from Ctrl+Alt+↑/↓ and Alt+Click: typing, deleting, paste/copy/cut and caret moves at every cursor, painted in an overlay |
 | `markdown.js` | Wikilink/date/place/importance/timeline rendering, Markdown parser, preview, navigation |
+| `math.js` | Equations: `$…$` / `\(…\)` in the line, `$$…$$` / `\[…\]` / ` ```math ` on their own — a small LaTeX → MathML converter, no library — loaded right after `markdown.js` ([FEATURES § X](../../docs/FEATURES.md)) |
 | `chart.js` | Line chart above a table with dates in its first column and numbers beside them, with its tooltip and keyboard — loaded right after `markdown.js` ([FEATURES § W](../../docs/FEATURES.md)) |
 | `diagram.js` | ` ```flow ` / ` ```mindmap ` / ` ```sequence ` diagrams: parsers, serializers, ports, SVG layout, SVG/PNG download and the diagram modal — loaded right after `markdown.js` ([FEATURES § U](../../docs/FEATURES.md)) |
 | `sketch.js` | Freehand sketch modal and the ✎ on preview pictures — loaded right after `diagram.js` ([FEATURES § U](../../docs/FEATURES.md)) |

@@ -276,6 +276,9 @@ function exportHtml() {
     em { font-style: italic; }
     img { max-width: 100%; height: auto; border-radius: 4px; margin: 8px 0; }
     code { background: #f4f4f4; border: 1px solid #e0e0e0; border-radius: 3px; padding: 1px 5px; font-family: 'Courier New', monospace; font-size: 0.88em; }
+    math { font-family: 'Latin Modern Math', 'STIX Two Math', 'Cambria Math', 'Noto Sans Math', 'DejaVu Math TeX Gyre', math; font-size: 1.1em; }
+    .md-math { margin: 0.4em 0 1em; overflow-x: auto; overflow-y: hidden; }
+    merror { color: #b3261e; border: 1px dashed #b3261e; background: none; }
     pre { background: #f6f8fa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 14px 18px; overflow-x: auto; margin: 0 0 1em; }
     pre code { background: none; border: none; padding: 0; font-size: 0.9em; }
     .md-diagram { margin: 14px 0; padding: 12px; border: 1px solid #e2e2e2; border-radius: 8px; background: #fafafa; overflow: auto; }
@@ -460,6 +463,24 @@ function insertCodeBlock() {
     // fenced code block
     const code = sel || 'your code here';
     editor.setRangeText('\n```\n' + code + '\n```\n', start, end, 'end');
+  }
+  updatePreview(); updateStatus();
+}
+
+/* ── Equation ── */
+/* One selected line becomes $…$ in the text; otherwise a $$ block with the
+   selection (or an example to write over, left selected). § X. */
+function insertMath() {
+  editor.focus();
+  const start = editor.selectionStart, end = editor.selectionEnd;
+  const sel = editor.value.substring(start, end);
+  if (sel && !sel.includes('\n')) {
+    editor.setRangeText('$' + sel.trim() + '$', start, end, 'end');
+  } else {
+    const tex = sel || 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}';
+    const before = (start > 0 && editor.value[start - 1] !== '\n' ? '\n' : '') + '$$\n';
+    editor.setRangeText(before + tex + '\n$$\n', start, end, 'end');
+    if (!sel) editor.setSelectionRange(start + before.length, start + before.length + tex.length);
   }
   updatePreview(); updateStatus();
 }

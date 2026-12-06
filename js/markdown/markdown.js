@@ -1003,6 +1003,9 @@ function mdNestInline(html) {
 
 function applyInline(text, opts) {
   const forExport = !!(opts && opts.forExport);
+  // Equations first, so no rule below reaches inside one (js/markdown/math.js).
+  const math = [];
+  if (typeof mathExtractInline === 'function') text = mathExtractInline(text, math);
   const html = mdEmphasis(text
     .replace(INLINE_ASSIGNEE_RE, (m, name) => `&gt;&gt;<span class="md-assignee">${name}</span>`)
     // [[…]] before ![…](…): an embed is "![[" and both start with a bracket
@@ -1032,7 +1035,8 @@ function applyInline(text, opts) {
     // last, and only after a space or a line start: by now every "#" this
     // pass produced sits right after ">" or a quote, so none of them match
     .replace(TAG_RE, (m, lead, tag) => renderTag(lead, tag));
-  return renderTimeRanges(html);
+  const done = renderTimeRanges(html);
+  return math.length ? mathRestore(done, math) : done;
 }
 
 /* Time ranges — "9:21 - 9:34" gets "⏱ 13 min" after it. Runs on the
@@ -1078,9 +1082,11 @@ function renderCodeBlock(codeLines, codeLang, forExport) {
 }
 
 /* A ```flow / ```mindmap / ```sequence fence is a diagram (js/markdown/diagram.js,
-   docs/FEATURES.md § U); every other fence stays a code block. */
+   docs/FEATURES.md § U), a ```math fence an equation (js/markdown/math.js,
+   § X); every other fence stays a code block. */
 function mdFenceHtml(codeLines, codeLang, codeStart, opts) {
   const kind = codeLang.trim().toLowerCase();
+  if (kind === 'math' && typeof mathBlockHtml === 'function') return mathBlockHtml(codeLines);
   if ((kind === 'flow' || kind === 'mindmap' || kind === 'sequence') && typeof renderDiagramBlock === 'function')
     return renderDiagramBlock(codeLines, kind, codeStart, opts);
   return renderCodeBlock(codeLines, codeLang, !!(opts && opts.forExport));
@@ -1123,6 +1129,7 @@ function parseMarkdownBlocks(md, opts) {
   const lines = html.split('\n');
   const out = []; let inUL = false; let inOL = false;
   let inCode = false; let codeLang = ''; let codeLines = []; let codeStart = 0;
+  let mathEnd = null; let mathLines = [];   // inside "$$" … "$$" (or "\[" … "\]")
   let tableBuffer = [];
   let timelineBuffer = [];
   const slugSeen = {};      // keeps two headings of the same name apart
@@ -1195,6 +1202,26 @@ function parseMarkdownBlocks(md, opts) {
       continue;
     }
     if (inCode) { codeLines.push(line); continue; }
+
+    // A display equation: "$$…$$" or "\[…\]" alone on a line, or lines
+    // between "$$" and "$$" (or "\[" and "\]") — js/markdown/math.js, § X.
+    if (typeof mathBlockHtml === 'function') {
+      const bare = line.trim();
+      if (mathEnd) {
+        if (bare === mathEnd) { out.push(mathBlockHtml(mathLines)); mathEnd = null; mathLines = []; }
+        else mathLines.push(line);
+        continue;
+      }
+      const one = /^\$\$(.*\S.*)\$\$$/.exec(bare) || /^\\\[(.*\S.*)\\\]$/.exec(bare);
+      if (bare === '$$' || bare === '\\[' || (one && !/\$\$/.test(one[1]))) {
+        flushTable(); flushTimeline();
+        if (inUL) { out.push('</ul>'); inUL = false; }
+        if (inOL) { out.push('</ol>'); inOL = false; }
+        if (one) out.push(mathBlockHtml([one[1]]));
+        else { mathEnd = bare === '$$' ? '$$' : '\\]'; mathLines = []; }
+        continue;
+      }
+    }
 
     // table row
     if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
@@ -1282,6 +1309,7 @@ function parseMarkdownBlocks(md, opts) {
   }
   flushTable(); flushTimeline();
   if (inCode) out.push(mdFenceHtml(codeLines, codeLang, codeStart, opts));
+  if (mathEnd) out.push(mathBlockHtml(mathLines));
   if (inUL) out.push('</ul>');
   if (inOL) out.push('</ol>');
   flushDuration();

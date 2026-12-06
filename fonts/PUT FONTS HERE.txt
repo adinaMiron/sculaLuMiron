@@ -13,9 +13,17 @@ nothing left to copy in.
   LilitaOne-Regular.ttf        Excalidraw's bold-heading font
   ComicShannsMono-Regular.ttf  Excalidraw's code/playful font
 
+Also here, for index.html (the Markdown page) rather than editor.html:
+
+  NotoSansMath-Regular.ttf     Noto Sans Math, Google Fonts, OFL — draws the
+                                equations in the preview ($…$, $$…$$); has
+                                the MATH table that stretches brackets and
+                                big operators. Exported HTML does not carry
+                                it and uses the reader's own fonts.
+
 The Excalidraw four are sourced directly from Excalidraw's official npm
 package (@excalidraw/excalidraw); the rest from Google Fonts' official
-repo. All under open licenses that permit redistribution: OFL for eight
+repo. All under open licenses that permit redistribution: OFL for nine
 (texts and copyright lines in OFL.txt), MIT for Comic Shanns Mono
 (ComicShannsMono-LICENSE.txt). Verified
 to render Romanian diacritics (ă, â, î, ș, ț) correctly — except Lilita

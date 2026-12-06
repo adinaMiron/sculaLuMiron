@@ -102,7 +102,9 @@ are bundled under open licenses: eight under the SIL Open Font License (see
 [`fonts/OFL.txt`](fonts/OFL.txt)) and Comic Shanns Mono under the MIT License
 (see [`fonts/ComicShannsMono-LICENSE.txt`](fonts/ComicShannsMono-LICENSE.txt)).
 `ink-free.ttf` is a look-alike (Patrick Hand): the real Microsoft *Ink Free* is
-used instead when it is installed. See `fonts/PUT FONTS HERE.txt`.
+used instead when it is installed. The Markdown page also uses
+`fonts/NotoSansMath-Regular.ttf` (Noto Sans Math, SIL Open Font License) to draw
+equations in the preview. See `fonts/PUT FONTS HERE.txt`.
 
 ## Acknowledgements
 

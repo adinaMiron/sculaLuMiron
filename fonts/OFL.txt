@@ -24,6 +24,9 @@ Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto
 NotoMono-Regular.ttf — Noto Sans Mono
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 
+NotoSansMath-Regular.ttf — Noto Sans Math
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/math)
+
 ink-free.ttf — Patrick Hand (bundled under the file name ink-free.ttf)
 Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
 
