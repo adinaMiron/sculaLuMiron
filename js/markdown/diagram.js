@@ -621,7 +621,7 @@ function dgSeqNum(cx, cy, n) {
 
 // One drawing function per kind: → { svg, box, lay }.
 function dgSvgFor(kind, model, sel) {
-  const r = kind === 'mindmap' ? dgMindmapSvg(model, sel && sel.path) : kind === 'sequence' ? dgSeqSvg(model, sel) : kind === 'candles' ? ckSvg(model) : dgFlowSvg(model, sel);
+  const r = kind === 'mindmap' ? dgMindmapSvg(model, sel && sel.path) : kind === 'sequence' ? dgSeqSvg(model, sel) : kind === 'candles' ? ckSvg(model, sel) : dgFlowSvg(model, sel);
   if (r.box && model.margin != null) {   // `%% margin: N` in place of the default space
     const d = (DG_PAD[kind] || DG_PAD.flow) - model.margin, b = r.box;
     r.box = { x: b.x + d, y: b.y + d, w: b.w - 2 * d, h: b.h - 2 * d };
@@ -888,6 +888,7 @@ function dgSelValid(sel) {
   if (sel.type === 'mm') return !!(dg.mm && dgMmGet(sel.path));
   if (sel.type === 'seq') return !!(dg.seq && sel.i < dg.seq.events.length);
   if (sel.type === 'part') return !!(dg.seq && dgSeqPart(sel.id));
+  if (sel.type === 'ck') return dg.kind === 'candles' && ckSelValid(sel);
   return false;
 }
 
@@ -896,6 +897,7 @@ function dgPaint() {
   const m = dgEl('diagram-modal');
   m.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.getAttribute('data-i')); });
   m.querySelectorAll('[data-i-title]').forEach(el => { el.title = t(el.getAttribute('data-i-title')); });
+  m.querySelectorAll('[data-i-placeholder]').forEach(el => { el.placeholder = t(el.getAttribute('data-i-placeholder')); });
   m.querySelectorAll('[data-i-aria]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i-aria'))); });
 }
 function dgChrome() {
@@ -918,8 +920,9 @@ function dgChrome() {
   dgEl('dg-stage').hidden = cards;
   dgEl('dg-cards-view').hidden = !cards;
   dgEl('dg-cd-tpl').hidden = !cards;
-  dgEl('dg-ck-tpl').hidden = !ck;   // candles: their text is the model, nothing to select or delete
-  dgEl('dg-delete').hidden = cards || ck;
+  dgEl('dg-ck-tpl').hidden = !ck;   // candles: the drawing is edited by hand (candles.js) or through its text
+  dgEl('dg-ck-bar').hidden = !ck;
+  dgEl('dg-delete').hidden = cards;
   dgCdFmtShow();
   ['dg-zoom-out', 'dg-zoom-in', 'dg-fit', 'dg-dl-svg', 'dg-dl-png'].forEach(id => { dgEl(id).hidden = cards; });
   dgEl('dg-margin').closest('label').hidden = cards;
@@ -939,6 +942,7 @@ function dgState() {
   dgEl('dg-undo').disabled = !dgUndo.length;
   dgEl('dg-redo').disabled = !dgRedo.length;
   if (dg.kind === 'sequence') dgSeqState(sel); else dgEl('dg-seq-edit').hidden = true;
+  if (dg.kind === 'candles') ckBarState();
   if (dg.kind === 'mindmap') {
     // The swatches mark the selected node's own colour; none when it follows its branch.
     const n = sel && sel.type === 'mm' ? dgMmGet(sel.path) : null, own = n && n.color;
@@ -1118,7 +1122,7 @@ function dgDelete() {
     dg.seq.parts = dg.seq.parts.filter(p => p.id !== sel.id);
     dg.seq.events = dg.seq.events.filter(ev => ev.from !== sel.id && ev.to !== sel.id && ev.who !== sel.id);
     dg.sel = null;
-  }
+  } else if (sel.type === 'ck') { ckDelete(sel); return; }
   dgRender();
 }
 function dgSetColor(c) {
@@ -1427,6 +1431,7 @@ function dgCancelDrag() {
   else if (d.type === 'seqnew') d.line.remove();
   else if (d.type === 'mmmove') { (d.nodes || []).forEach(q => { q.node.x = q.ox; q.node.y = q.oy; }); dgRender(); }
   else if (d.type === 'seqmove') dgRender();
+  else if (d.type.startsWith('ck')) ckCancelDrag(d);
   else if (d.type === 'pan') { dg.panX = d.px; dg.panY = d.py; dgView(); }
 }
 function dgPointerDown(e) {
@@ -1447,7 +1452,7 @@ function dgPointerDown(e) {
   e.preventDefault();
   const hit = dgHit(e.target), sx = e.clientX, sy = e.clientY;
   const pan = () => { dg.drag = { type: 'pan', sx, sy, px: dg.panX, py: dg.panY }; };
-  if (dg.kind === 'candles') { pan(); return; }   // drawn from the text: the stage only pans
+  if (dg.kind === 'candles') { ckPointerDown(e, pan); return; }
   if (dg.kind === 'sequence') {
     const el = e.target.closest && e.target.closest('.dg-seq-part, .dg-seq-msg, .dg-seq-note-g, .dg-seq-life-hit');
     if (!el) { if (dg.sel) { dg.sel = null; dgRender(); } pan(); return; }
@@ -1509,6 +1514,7 @@ function dgPointerMove(e) {
   const d = dg.drag;
   if (!d) return;
   if (d.type === 'pan') { dg.panX = d.px + e.clientX - d.sx; dg.panY = d.py + e.clientY - d.sy; dgView(); return; }
+  if (d.type.startsWith('ck')) { ckPointerMove(d, e); return; }
   if (d.type === 'rubber' || d.type === 'end') {
     const w = dgToWorld(e.clientX, e.clientY);
     d.line.setAttribute('x2', w.x); d.line.setAttribute('y2', w.y);
@@ -1551,6 +1557,7 @@ function dgPointerUp(e) {
   const d = dg.drag;
   dg.drag = null;
   if (!d || e.type === 'pointercancel') { if (d) { dg.drag = d; dgCancelDrag(); } return; }
+  if (d.type.startsWith('ck')) { ckPointerUp(d); return; }
   if (d.type === 'rubber' || d.type === 'end') {
     d.line.remove(); dgTargets(null);
     const r = dgDrop(e.clientX, e.clientY, dgDragCands(d));
@@ -1733,6 +1740,7 @@ function dgSeqState(sel) {
   dgEl('dg-seq-down').disabled = sel.i === dg.seq.events.length - 1;
 }
 function dgDblClick(e) {
+  if (dg.kind === 'candles') { e.preventDefault(); if (dg.sel) ckFocusField(); return; }
   const hit = dgHit(document.elementFromPoint(e.clientX, e.clientY));
   if (!hit || hit.type === 'resize' || hit.type === 'port' || hit.type === 'end') return;
   e.preventDefault();
@@ -1775,13 +1783,13 @@ function dgKeyDown(e) {
   const k = e.key, sel = dg.sel;
   let done = true;
   if (k === 'Delete' || k === 'Backspace') dgDelete();
-  else if (k === 'F2' || (k === 'Enter' && dg.kind !== 'mindmap')) { if (sel) dgLabelStart(false); }
+  else if (k === 'F2' || (k === 'Enter' && dg.kind !== 'mindmap')) { if (sel) { if (dg.kind === 'candles') ckFocusField(); else dgLabelStart(false); } }
   else if (dg.kind === 'sequence') {
     const d = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[k];
     const fits = sel && (sel.type === 'part' ? /Left|Right/ : /Up|Down/).test(k);
     if (d && fits) dgSeqMove(d); else done = false;
   }
-  else if (dg.kind === 'candles') done = false;
+  else if (dg.kind === 'candles') done = /^Arrow/.test(k) && ckNudge(k, e.shiftKey ? 1 : 10);
   else if (dg.kind === 'flow' && /^Arrow/.test(k)) { if (dgSelNode()) dgNudge(k, e.shiftKey ? 1 : 10); else done = false; }
   else if (dg.kind === 'flow') {
     const tool = { v: 'select', a: 'connect', r: 'rect', d: 'diamond', e: 'ellipse', t: 'text' }[k.toLowerCase()];
@@ -1883,6 +1891,7 @@ function dgInit() {
     dgSourceFlush();
     dgPush();
     dgLoad('candles', t(v));
+    dg.sel = null;
     dgEl('dg-source').value = dgCanon();
     dgRender(); dgFit();
     dgFocusMain();

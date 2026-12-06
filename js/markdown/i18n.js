@@ -53,6 +53,15 @@ const I18N = {
     cdEditTip:"Deschide cardurile în editor",
     dgKindCandles:"Lumânări", ckHigh:"Maxim", ckLow:"Minim", ckOpen:"Preț de deschidere", ckClose:"Preț de închidere", ckBody:"Corp",
     ckUpper:"Fitil superior /\numbră", ckLower:"Fitil inferior /\numbră",
+    ckAdd:"+ Lumânare", ckAddLevel:"+ Nivel", ckAxis:"Axă", ckTitle:"Titlu", ckName:"Nume",
+    ckUpTip:"Culoarea lumânărilor în creștere", ckDownTip:"Culoarea lumânărilor în scădere",
+    ckChipsTip:"Arată sau ascunde părțile — pe lumânarea aleasă, sau pe toate",
+    ckChipHigh:"Maxim", ckChipLow:"Minim", ckChipOpen:"Deschidere", ckChipClose:"Închidere", ckChipBody:"Corp",
+    ckChipUpper:"Fitil sus", ckChipLower:"Fitil jos", ckChipValues:"Valori",
+    ckColorTip:"Culoarea acestei lumânări", ckColorAutoTip:"Culoarea după creștere / scădere",
+    ckSideAuto:"Nume: automat", ckSideLeft:"Nume: stânga", ckSideRight:"Nume: dreapta",
+    ckText:"Text (gol = implicit)", ckPosReset:"↺ Poziție", ckPosResetTip:"Pune numele înapoi la locul lui",
+    ckLevelPrice:"Preț", ckLevelLabel:"Etichetă", ckLevelColor:"Culoarea nivelului",
     ckTplAnatomyName:"Părțile unei lumânări", ckTplSeriesName:"Grafic de preț", ckTplShapesName:"Forme de lumânări",
     ckTplAnatomy:["title Componentele unei lumânări", "Lumânare de creștere | creștere | toate", "Lumânare de scădere | scădere | toate"].join("\n"),
     ckTplSeries:["title Acțiunea ABC — o săptămână", "axis", "level 108 | Rezistență", "level 96 #3B82F6 | Suport",
@@ -704,6 +713,7 @@ Cu TVA: **{=cos.D4 * (1 + tva) : lei}**
         <li>Părțile, despărțite prin virgulă: <code>maxim</code>, <code>minim</code>, <code>deschidere</code>, <code>închidere</code>, <code>corp</code>, <code>sus</code> (fitilul superior), <code>jos</code> (fitilul inferior), sau mai multe deodată: <code>toate</code>, <code>fitile</code>, <code>prețuri</code>. Merg și cuvintele englezești (high, low, open, close, body, upper, lower, all, wicks, prices).</li>
         <li>Textul tău pentru o parte: <code>închidere=Preț de închidere {v}</code> — <code>{v}</code> pune valoarea, <code>\\n</code> trece pe rândul următor. <code>valori</code> scrie prețul după fiecare nume; <code>stânga</code> / <code>dreapta</code> alege partea pe care stau numele (prima lumânare le are în stânga, celelalte în dreapta).</li>
         <li><code>title Text</code> — titlul de sus; <code>level 108 | Rezistență</code> — o linie punctată la acel preț (<code>level 96 #3B82F6 | Suport</code> o colorează); <code>axis</code> — axa prețurilor în stânga, iar numele lumânărilor trec dedesubt, ca datele unui grafic; <code>colors #16A34A #DC2626</code> — culorile pentru creștere și scădere.</li>
+        <li>Cu mâna, în editor: un clic pe o lumânare, un nume, un nivel sau titlu o alege. <b>Trage</b> un nume ca să-l muți (se scrie <code>închidere@12:-8</code>), punctele de pe lumânarea aleasă ca să schimbi maximul, minimul, deschiderea sau închiderea, un nivel ca să-i schimbi prețul, o lumânare de-a lungul rândului ca s-o muți. Butoanele <b>Maxim … Fitil jos</b> arată sau ascund părțile pe lumânarea aleasă (sau pe toate, dacă nu e aleasă niciuna); bara mai are <b>+ Lumânare</b>, <b>+ Nivel</b>, <b>Axă</b>, titlul, culorile, numele și valorile lumânării alese. <kbd>Del</kbd> șterge ce e ales (un nume doar îl ascunde), <kbd>Esc</kbd> oprește o tragere.</li>
         <li>Un rând neînțeles nu se desenează și apare în nota de sub desen. ⤓ SVG / ⤓ PNG, <b>Margine</b> și ⤢ Încadrează merg ca la celelalte diagrame.</li>
       </ul>
       <pre>\`\`\`candles
@@ -783,6 +793,15 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
     cdEditTip:"Open these cards in the editor",
     dgKindCandles:"Candlesticks", ckHigh:"High", ckLow:"Low", ckOpen:"Opening Price", ckClose:"Closing Price", ckBody:"Body",
     ckUpper:"Upper Wick/\nShadow", ckLower:"Lower Wick/\nShadow",
+    ckAdd:"+ Candle", ckAddLevel:"+ Level", ckAxis:"Axis", ckTitle:"Title", ckName:"Name",
+    ckUpTip:"Colour of rising candles", ckDownTip:"Colour of falling candles",
+    ckChipsTip:"Show or hide the parts — on the chosen candle, or on all",
+    ckChipHigh:"High", ckChipLow:"Low", ckChipOpen:"Open", ckChipClose:"Close", ckChipBody:"Body",
+    ckChipUpper:"Upper wick", ckChipLower:"Lower wick", ckChipValues:"Values",
+    ckColorTip:"Colour of this candle", ckColorAutoTip:"Colour by rising / falling",
+    ckSideAuto:"Names: auto", ckSideLeft:"Names: left", ckSideRight:"Names: right",
+    ckText:"Text (empty = default)", ckPosReset:"↺ Position", ckPosResetTip:"Put the name back in its place",
+    ckLevelPrice:"Price", ckLevelLabel:"Label", ckLevelColor:"Level colour",
     ckTplAnatomyName:"Parts of a candle", ckTplSeriesName:"Price chart", ckTplShapesName:"Candle shapes",
     ckTplAnatomy:["title Candlestick Components", "Bullish Candlestick | bull | all", "Bearish Candlestick | bear | all"].join("\n"),
     ckTplSeries:["title ABC shares — one week", "axis", "level 108 | Resistance", "level 96 #3B82F6 | Support",
@@ -1434,6 +1453,7 @@ With VAT: **{=cart.D4 * (1 + vat) : lei}**
         <li>The parts, separated by commas: <code>high</code>, <code>low</code>, <code>open</code>, <code>close</code>, <code>body</code>, <code>upper</code> (upper wick), <code>lower</code> (lower wick), or several at once: <code>all</code>, <code>wicks</code>, <code>prices</code>. The Romanian words work too (maxim, minim, deschidere, închidere, corp, sus, jos, toate).</li>
         <li>Your own text for a part: <code>close=Closing Price {v}</code> — <code>{v}</code> puts in the value, <code>\\n</code> starts a new line. <code>values</code> writes the price after each name; <code>left</code> / <code>right</code> chooses the side the names go (the first candle has them on the left, the others on the right).</li>
         <li><code>title Text</code> — the title on top; <code>level 108 | Resistance</code> — a dashed line at that price (<code>level 96 #3B82F6 | Support</code> colours it); <code>axis</code> — the price axis on the left, and the candle names move underneath, like a chart's dates; <code>colors #16A34A #DC2626</code> — the rising and falling colours.</li>
+        <li>By hand, in the editor: a click on a candle, a name, a level or the title chooses it. <b>Drag</b> a name to move it (written <code>close@12:-8</code>), the dots on the chosen candle to change its high, low, open or close, a level to change its price, a candle along the row to move it. The <b>High … Lower wick</b> buttons show or hide the parts on the chosen candle (or on all, when none is chosen); the bar also has <b>+ Candle</b>, <b>+ Level</b>, <b>Axis</b>, the title, the colours, and the name and values of the chosen candle. <kbd>Del</kbd> deletes what is chosen (a name is only hidden), <kbd>Esc</kbd> stops a drag.</li>
         <li>A line that is not understood is not drawn and is counted in the note under the drawing. ⤓ SVG / ⤓ PNG, <b>Margin</b> and ⤢ Fit work as for the other diagrams.</li>
       </ul>
       <pre>\`\`\`candles

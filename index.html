@@ -1859,6 +1859,11 @@
   .ck-wick { stroke: var(--text); }
   .ck-doji { fill: var(--text); }
   .ck-grid { stroke: var(--border); }
+  /* In the modal: every part is grabbable; the selected candle has dots on its four values. */
+  .ck-hit { cursor: move; }
+  .ck-hit-candle { cursor: pointer; }
+  .ck-hit-level { cursor: ns-resize; }
+  .ck-handle { fill: var(--accent-2); stroke: var(--bg); stroke-width: 1.5; cursor: ns-resize; }
   .dg-seq-num text { fill: var(--on-accent); }
   .dg-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
   .dg-edit, .dg-dl {
@@ -1923,6 +1928,10 @@
     color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
     color-scheme: dark;
   }
+  .dg-ck-bar, .dg-ck-bar .dg-xform { flex-wrap: wrap; }
+  .dg-xform input.dg-ck-wide { width: 120px; }
+  .dg-xform input.dg-ck-color { width: 28px; height: 24px; padding: 0; cursor: pointer; }
+  .dg-ck-bar input[hidden] { display: none; }
   .dg-xform input::placeholder, .dg-margin input::placeholder { color: var(--text-3); opacity: 1; }
   .dg-rubber { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
   #dg-label-input {
@@ -4837,6 +4846,45 @@ Use the toolbar above to insert formatting.
       <option value="ckTplSeries" data-i="ckTplSeriesName">Price chart</option>
       <option value="ckTplShapes" data-i="ckTplShapesName">Candle shapes</option>
     </select>
+    <div class="dg-xform dg-ck-bar" id="dg-ck-bar" hidden>
+      <button type="button" class="dg-btn" id="dg-ck-add" data-i="ckAdd">+ Candle</button>
+      <button type="button" class="dg-btn" id="dg-ck-addlevel" data-i="ckAddLevel">+ Level</button>
+      <button type="button" class="dg-btn" id="dg-ck-axis" aria-pressed="false" data-i="ckAxis">Axis</button>
+      <input type="text" class="dg-ck-wide" id="dg-ck-title" data-i-placeholder="ckTitle" data-i-aria="ckTitle">
+      <input type="color" class="dg-ck-color" id="dg-ck-up" value="#16a34a" data-i-title="ckUpTip" data-i-aria="ckUpTip">
+      <input type="color" class="dg-ck-color" id="dg-ck-down" value="#dc2626" data-i-title="ckDownTip" data-i-aria="ckDownTip">
+      <div class="dg-seg" id="dg-ck-parts" role="group" data-i-title="ckChipsTip" data-i-aria="ckChipsTip">
+        <button type="button" data-part="high" data-i="ckChipHigh">High</button>
+        <button type="button" data-part="low" data-i="ckChipLow">Low</button>
+        <button type="button" data-part="open" data-i="ckChipOpen">Open</button>
+        <button type="button" data-part="close" data-i="ckChipClose">Close</button>
+        <button type="button" data-part="body" data-i="ckChipBody">Body</button>
+        <button type="button" data-part="upper" data-i="ckChipUpper">Upper wick</button>
+        <button type="button" data-part="lower" data-i="ckChipLower">Lower wick</button>
+        <button type="button" data-flag="values" data-i="ckChipValues">Values</button>
+      </div>
+      <span class="dg-xform" id="dg-ck-candle" hidden>
+        <input type="text" class="dg-ck-wide" id="dg-ck-name" data-i-placeholder="ckName" data-i-aria="ckName">
+        <label data-i-title="ckOpen"><span>O</span><input type="number" step="any" data-ck-f="o" data-i-aria="ckOpen"></label>
+        <label data-i-title="ckHigh"><span>H</span><input type="number" step="any" data-ck-f="h" data-i-aria="ckHigh"></label>
+        <label data-i-title="ckLow"><span>L</span><input type="number" step="any" data-ck-f="l" data-i-aria="ckLow"></label>
+        <label data-i-title="ckClose"><span>C</span><input type="number" step="any" data-ck-f="c" data-i-aria="ckClose"></label>
+        <input type="color" class="dg-ck-color" id="dg-ck-ccolor" data-i-title="ckColorTip" data-i-aria="ckColorTip">
+        <button type="button" class="dg-btn" id="dg-ck-cauto" data-i-title="ckColorAutoTip" data-i-aria="ckColorAutoTip">↺</button>
+        <select id="dg-ck-side" data-i-aria="ckSideAuto">
+          <option value="" data-i="ckSideAuto">Names: auto</option>
+          <option value="left" data-i="ckSideLeft">Names: left</option>
+          <option value="right" data-i="ckSideRight">Names: right</option>
+        </select>
+      </span>
+      <input type="text" class="dg-ck-wide" id="dg-ck-text" data-i-placeholder="ckText" data-i-aria="ckText" hidden>
+      <span class="dg-xform" id="dg-ck-level" hidden>
+        <label data-i-title="ckLevelPrice"><span data-i="ckLevelPrice">Price</span><input type="number" step="any" id="dg-ck-lprice" data-i-aria="ckLevelPrice"></label>
+        <input type="text" class="dg-ck-wide" id="dg-ck-llabel" data-i-placeholder="ckLevelLabel" data-i-aria="ckLevelLabel">
+        <input type="color" class="dg-ck-color" id="dg-ck-lcolor" data-i-title="ckLevelColor" data-i-aria="ckLevelColor">
+      </span>
+      <button type="button" class="dg-btn" id="dg-ck-pos" data-i="ckPosReset" data-i-title="ckPosResetTip" hidden>↺ Position</button>
+    </div>
     <div id="dg-cd-fmt" hidden>
       <button type="button" class="dg-btn tb-color-control" id="dg-cd-color" title="Color selected text" data-i-title="textColorTip" data-i-aria="textColorTip" aria-haspopup="dialog" aria-expanded="false">A <span class="tb-color-swatch"></span></button>
       <div class="tb-color-pop" role="dialog" aria-label="Color selected text" data-i-aria="textColorTip" hidden>
