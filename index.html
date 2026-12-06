@@ -1854,6 +1854,11 @@
   .dg-edge-head:not([fill]) { fill: var(--text-2); }
   .dg-edge-label-bg { fill: var(--surface); }
   .dg-seq-life { stroke: var(--text-3); }
+  /* Candlesticks (js/markdown/candles.js): the wick and a flat body in the text colour, axis lines faint;
+     bodies, levels and arrows carry their own colours. */
+  .ck-wick { stroke: var(--text); }
+  .ck-doji { fill: var(--text); }
+  .ck-grid { stroke: var(--border); }
   .dg-seq-num text { fill: var(--on-accent); }
   .dg-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
   .dg-edit, .dg-dl {
@@ -1931,10 +1936,10 @@
     background: var(--surface); border: none; border-left: 1px solid var(--border); outline: none;
   }
   @media (max-width: 720px) { #dg-source { position: absolute; inset: 0; width: 100%; z-index: 3; } }
-  .dg-margin[hidden], #dg-cd-tpl[hidden], #dg-cd-fmt[hidden] { display: none; }
+  .dg-margin[hidden], #dg-cd-tpl[hidden], #dg-ck-tpl[hidden], #dg-cd-fmt[hidden] { display: none; }
   #dg-cd-fmt { display: flex; gap: 2px; }
   #dg-cd-fmt .tb-color-swatch { width: 14px; height: 14px; }
-  #dg-cd-tpl { font-family: var(--font-ui); font-size: 12px; padding: 3px 6px; border-radius: 4px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); }
+  #dg-cd-tpl, #dg-ck-tpl { font-family: var(--font-ui); font-size: 12px; padding: 3px 6px; border-radius: 4px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); }
   .dg-cards-view { flex: 1; overflow: auto; padding: 24px; min-width: 0; }
   .dg-cards-view[hidden] { display: none; }
   .dg-modal[data-kind="cards"] #dg-source { width: min(46%, 560px); }
@@ -4818,12 +4823,19 @@ Use the toolbar above to insert formatting.
       <button type="button" data-kind="mindmap" data-i="dgKindMindmap">Mind map</button>
       <button type="button" data-kind="sequence" data-i="dgKindSequence">Sequence</button>
       <button type="button" data-kind="cards" data-i="dgKindCards">Cards</button>
+      <button type="button" data-kind="candles" data-i="dgKindCandles">Candlesticks</button>
     </div>
     <select id="dg-cd-tpl" data-i-title="cdTplTip" data-i-aria="cdTplTip" hidden>
       <option value="" data-i="cdTpl">Example…</option>
       <option value="cdTplCards" data-i="cdTplCardsName">Cards side by side</option>
       <option value="cdTplTable" data-i="cdTplTableName">Comparison tables</option>
       <option value="cdTplCalc" data-i="cdTplCalcName">Calculator</option>
+    </select>
+    <select id="dg-ck-tpl" data-i-title="cdTplTip" data-i-aria="cdTplTip" hidden>
+      <option value="" data-i="cdTpl">Example…</option>
+      <option value="ckTplAnatomy" data-i="ckTplAnatomyName">Parts of a candle</option>
+      <option value="ckTplSeries" data-i="ckTplSeriesName">Price chart</option>
+      <option value="ckTplShapes" data-i="ckTplShapesName">Candle shapes</option>
     </select>
     <div id="dg-cd-fmt" hidden>
       <button type="button" class="dg-btn tb-color-control" id="dg-cd-color" title="Color selected text" data-i-title="textColorTip" data-i-aria="textColorTip" aria-haspopup="dialog" aria-expanded="false">A <span class="tb-color-swatch"></span></button>
@@ -5234,6 +5246,7 @@ Use the toolbar above to insert formatting.
 <script src="js/markdown/chart.js"></script>
 <script src="js/markdown/diagram.js"></script>
 <script src="js/markdown/cards.js"></script>
+<script src="js/markdown/candles.js"></script>
 <script src="js/markdown/sketch.js"></script>
 <script src="js/markdown/gantt.js"></script>
 <script src="js/markdown/workbooks.js"></script>

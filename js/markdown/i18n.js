@@ -51,6 +51,14 @@ const I18N = {
     cdTplCardsName:"Carduri alăturate", cdTplTableName:"Tabele comparative", cdTplCalcName:"Calculator",
     cdReset:"↺ Resetează", cdResetTip:"Pune câmpurile înapoi la valorile scrise în bloc",
     cdEditTip:"Deschide cardurile în editor",
+    dgKindCandles:"Lumânări", ckHigh:"Maxim", ckLow:"Minim", ckOpen:"Preț de deschidere", ckClose:"Preț de închidere", ckBody:"Corp",
+    ckUpper:"Fitil superior /\numbră", ckLower:"Fitil inferior /\numbră",
+    ckTplAnatomyName:"Părțile unei lumânări", ckTplSeriesName:"Grafic de preț", ckTplShapesName:"Forme de lumânări",
+    ckTplAnatomy:["title Componentele unei lumânări", "Lumânare de creștere | creștere | toate", "Lumânare de scădere | scădere | toate"].join("\n"),
+    ckTplSeries:["title Acțiunea ABC — o săptămână", "axis", "level 108 | Rezistență", "level 96 #3B82F6 | Suport",
+      "Lu | 100 104 98 103", "Ma | 103 106 101 102", "Mi | 102 103 96 97", "Jo | 97 101 95 100 | close=Închidere {v}, dreapta", "Vi | 100 107 99 106"].join("\n"),
+    ckTplShapes:["title Forme de lumânări", "Doji | doji | maxim, minim", "Ciocan | ciocan | jos=Fitil inferior\\nlung",
+      "Stea căzătoare | stea | sus=Fitil superior\\nlung", "Creștere | creștere", "Scădere | scădere"].join("\n"),
     cdTplCards:["card bid #green | Cumpărători / Cerere", "# BID", "Cel mai mare preț pe care un cumpărător din piață este dispus să îl plătească **acum**. Dacă apeși **Vinde la piață**, vinzi la Bid.", "",
       "card ask #red | Vânzători / Ofertă", "# ASK", "Cel mai mic preț pe care un vânzător din piață îl cere **acum**. Dacă apeși **Cumpără la piață**, cumperi la Ask.", "",
       "card spread #amber | Diferența (Ask − Bid)", "# SPREAD", "Regula de bază: **Ask > Bid** mereu. Diferența dintre ele este „costul invizibil” de a traversa imediat piața."].join("\n"),
@@ -74,7 +82,7 @@ const I18N = {
     skImgTooBig:"Imaginea e prea mare ca să fie dusă în Mazgaleste.",
     skImgBlocked:"Imaginea nu poate fi citită aici (fișier local sau alt site) — lipește-o în capitol și încearcă din nou.",
     skImgMoved:"Imaginea se mutase — desenul a fost inserat la cursor.",
-    diagramBtn:"◇ Diagramă", diagramTip:"Desenează o schemă logică, o hartă mentală, o secvență sau carduri",
+    diagramBtn:"◇ Diagramă", diagramTip:"Desenează o schemă logică, o hartă mentală, o secvență, carduri sau lumânări bursiere",
     dgXfX:"X", dgXfY:"Y", dgXfW:"L", dgXfH:"Î", dgXfXTip:"Poziție orizontală", dgXfYTip:"Poziție verticală",
     dgXfWTip:"Lățime", dgXfHTip:"Înălțime", dgScaleDownTip:"Micșorează forma", dgScaleUpTip:"Mărește forma",
     dgTitleNew:"Diagramă nouă", dgTitleEdit:"Editează diagrama", dgKindFlow:"Schemă logică", dgKindMindmap:"Hartă mentală",
@@ -588,7 +596,7 @@ const I18N = {
       </ul>
       <h3>Diagrame</h3>
       <ul>
-        <li>Butonul ◇ Diagramă deschide un editor pe tot ecranul pentru o <b>schemă logică</b>, o <b>hartă mentală</b>, o <b>diagramă de secvență</b> sau <b>carduri</b>; „Inserează în notă” scrie diagrama ca bloc de text în capitol. <code>✎ Editează</code> sau dublu-clic pe desenul din previzualizare o redeschide.</li>
+        <li>Butonul ◇ Diagramă deschide un editor pe tot ecranul pentru o <b>schemă logică</b>, o <b>hartă mentală</b>, o <b>diagramă de secvență</b>, <b>carduri</b> sau <b>lumânări</b> bursiere; „Inserează în notă” scrie diagrama ca bloc de text în capitol. <code>✎ Editează</code> sau dublu-clic pe desenul din previzualizare o redeschide.</li>
         <li>Schemă logică: <code>\`\`\`flow</code>, apoi rânduri ca <code>start: pill 40,40 160x60 | Început</code>, <code>pas: rect | Pas</code>, <code>start -> pas | da</code> (<code>-></code> săgeată, <code>--></code> punctată, <code>--</code> linie, <code>&lt;-></code> dublă).</li>
         <li>Hartă mentală: <code>\`\`\`mindmap</code>, apoi o listă indentată — <code>Idee</code>, <code>&nbsp;&nbsp;Ramura 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detaliu</code>. Așezarea e automată.</li>
         <li>În schemă: <kbd>V</kbd> selectează, <kbd>A</kbd> conector, <kbd>R</kbd> dreptunghi, <kbd>D</kbd> decizie, <kbd>E</kbd> elipsă, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> sau dublu-clic scrie eticheta; <kbd>Del</kbd> șterge.</li>
@@ -599,6 +607,7 @@ const I18N = {
         <li>Diagramă de secvență: <code>\`\`\`sequence</code>, apoi <code>participant Ana</code>, <code>Ana -> Bogdan | trimite</code>, <code>Bogdan --> Ana | răspunde</code> (punctată), <code>note Bogdan | text</code>. Pașii se numerotează singuri. În editor: clic pe un participant, mesaj sau notă ca să-l rescrii; trage un participant ca să-i schimbi locul; trage de pe o linie de viață pe alta ca să adaugi un mesaj; <b>+ Participant</b>, <b>+ Mesaj</b>, <b>+ Notă</b> adaugă elemente; la un mesaj selectat alegi De la / Către, săgeata plină sau punctată, ⇄ sensul și ↑ ↓ ordinea; Del șterge.</li>
         <li>Un rând al unei forme scris ca lanț cauză-efect — <code>stres -&gt; insomnie</code>, <code>efort ~| oboseală</code>, <code>Cumpărători -[cumpără]&gt; acțiuni</code> — se desenează în formă, cu cuvintele-cheie și săgețile dintre ele, în toate diagramele.</li>
         <li><b>Carduri</b> (<code>\`\`\`cards</code>): casete colorate cu text, tabele, câmpuri și calcule — vezi „Carduri” și „Calcule în carduri” mai jos.</li>
+        <li><b>Lumânări</b> (<code>\`\`\`candles</code>): lumânări bursiere cu părțile lor numite — vezi „Lumânări” mai jos.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> descarcă diagrama pe fond alb, din editor sau de pe desenul din previzualizare.</li>
         <li><b>Margine</b> din bara editorului alege spațiul (în px) dintre desen și chenarul lui din previzualizare: un număr mic strânge chenarul pe desen și îl lasă mai mare. Se scrie în bloc ca <code>%% margin: 4</code>; câmpul gol revine la spațiul obișnuit. În editor, chenarul punctat arată unde va fi chenarul din previzualizare.</li>
         <li>Butonul ✏ Schiță deschide Mazgaleste: alegi mărimea canvasului (presetată sau lățime × înălțime), desenezi cu toate uneltele paginii, apoi „↩ În Markdown” aduce desenul înapoi în capitol, ca imagine, unde era cursorul; cu un dosar 📁 ales, desenul se salvează ca fișier lângă capitol, iar în text rămâne doar legătura, ca la o imagine lipită. Pe orice imagine din previzualizare apare ✎: deschide Mazgaleste cu imaginea aceea, iar „↩ În Markdown” o înlocuiește cu desenul; dacă imaginea e un fișier din dosar, fișierul e suprascris.</li>
@@ -687,6 +696,21 @@ let tva = 19%
 | Total | | | =SUM(D2:D3) : lei |
 Cu TVA: **{=cos.D4 * (1 + tva) : lei}**
 \`\`\`</pre>
+      <h3>Lumânări</h3>
+      <p>Lumânări bursiere (deschidere, maxim, minim, închidere), cu părțile lor numite și săgeți către ele, niveluri de preț și o axă — pentru lecții de trading sau un grafic scurt.</p>
+      <ul>
+        <li>Le deschizi din <b>◇ Diagramă</b> → <b>Lumânări</b>: desenul în stânga, textul în dreapta. <b>Exemplu…</b> pune un model (părțile unei lumânări, un grafic de preț, forme de lumânări); <kbd>Ctrl+Z</kbd> îl retrage.</li>
+        <li>O lumânare pe rând: <code>nume | valori | părți</code>. Valorile sunt <code>D M m Î</code> (deschidere, maxim, minim, închidere — patru numere) sau o formă: <code>creștere</code>, <code>scădere</code>, <code>doji</code>, <code>ciocan</code>, <code>stea</code> (și în engleză: bull, bear, hammer, star). Închiderea peste deschidere face lumânarea verde, sub ea roșie.</li>
+        <li>Părțile, despărțite prin virgulă: <code>maxim</code>, <code>minim</code>, <code>deschidere</code>, <code>închidere</code>, <code>corp</code>, <code>sus</code> (fitilul superior), <code>jos</code> (fitilul inferior), sau mai multe deodată: <code>toate</code>, <code>fitile</code>, <code>prețuri</code>. Merg și cuvintele englezești (high, low, open, close, body, upper, lower, all, wicks, prices).</li>
+        <li>Textul tău pentru o parte: <code>închidere=Preț de închidere {v}</code> — <code>{v}</code> pune valoarea, <code>\\n</code> trece pe rândul următor. <code>valori</code> scrie prețul după fiecare nume; <code>stânga</code> / <code>dreapta</code> alege partea pe care stau numele (prima lumânare le are în stânga, celelalte în dreapta).</li>
+        <li><code>title Text</code> — titlul de sus; <code>level 108 | Rezistență</code> — o linie punctată la acel preț (<code>level 96 #3B82F6 | Suport</code> o colorează); <code>axis</code> — axa prețurilor în stânga, iar numele lumânărilor trec dedesubt, ca datele unui grafic; <code>colors #16A34A #DC2626</code> — culorile pentru creștere și scădere.</li>
+        <li>Un rând neînțeles nu se desenează și apare în nota de sub desen. ⤓ SVG / ⤓ PNG, <b>Margine</b> și ⤢ Încadrează merg ca la celelalte diagrame.</li>
+      </ul>
+      <pre>\`\`\`candles
+title Componentele unei lumânări
+Lumânare de creștere | creștere | toate
+Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, corp
+\`\`\`</pre>
       <h3>Anulare / Refă</h3>
       <p><kbd>Ctrl+Z</kbd> anulează, <kbd>Ctrl+Shift+Z</kbd> sau <kbd>Ctrl+Y</kbd> reface — un istoric propriu al editorului, separat de cel al browserului, care ține pasul cu orice acțiune din bară.</p>
       <h3>Import / Export</h3>
@@ -757,6 +781,14 @@ Cu TVA: **{=cos.D4 * (1 + tva) : lei}**
     cdTplCardsName:"Cards side by side", cdTplTableName:"Comparison tables", cdTplCalcName:"Calculator",
     cdReset:"↺ Reset", cdResetTip:"Put the fields back to the values written in the block",
     cdEditTip:"Open these cards in the editor",
+    dgKindCandles:"Candlesticks", ckHigh:"High", ckLow:"Low", ckOpen:"Opening Price", ckClose:"Closing Price", ckBody:"Body",
+    ckUpper:"Upper Wick/\nShadow", ckLower:"Lower Wick/\nShadow",
+    ckTplAnatomyName:"Parts of a candle", ckTplSeriesName:"Price chart", ckTplShapesName:"Candle shapes",
+    ckTplAnatomy:["title Candlestick Components", "Bullish Candlestick | bull | all", "Bearish Candlestick | bear | all"].join("\n"),
+    ckTplSeries:["title ABC shares — one week", "axis", "level 108 | Resistance", "level 96 #3B82F6 | Support",
+      "Mon | 100 104 98 103", "Tue | 103 106 101 102", "Wed | 102 103 96 97", "Thu | 97 101 95 100 | close=Close {v}, right", "Fri | 100 107 99 106"].join("\n"),
+    ckTplShapes:["title Candle shapes", "Doji | doji | high, low", "Hammer | hammer | lower=Long lower\\nwick",
+      "Shooting star | star | upper=Long upper\\nwick", "Bullish | bull", "Bearish | bear"].join("\n"),
     cdTplCards:["card bid #green | Buyers / Demand", "# BID", "The highest price a buyer in the market is willing to pay **now**. If you press **Sell at market**, you sell at the Bid.", "",
       "card ask #red | Sellers / Supply", "# ASK", "The lowest price a seller in the market asks **now**. If you press **Buy at market**, you buy at the Ask.", "",
       "card spread #amber | The difference (Ask − Bid)", "# SPREAD", "The basic rule: **Ask > Bid**, always. The gap between them is the “invisible cost” of crossing the market at once."].join("\n"),
@@ -780,7 +812,7 @@ Cu TVA: **{=cos.D4 * (1 + tva) : lei}**
     skImgTooBig:"The picture is too big to take to Mazgaleste.",
     skImgBlocked:"This picture can't be read here (a local file or another site) — paste it into the chapter and try again.",
     skImgMoved:"The picture had moved — the drawing was inserted at the cursor.",
-    diagramBtn:"◇ Diagram", diagramTip:"Draw a flowchart, a mind map, a sequence or cards",
+    diagramBtn:"◇ Diagram", diagramTip:"Draw a flowchart, a mind map, a sequence, cards or trading candlesticks",
     dgXfX:"X", dgXfY:"Y", dgXfW:"W", dgXfH:"H", dgXfXTip:"Horizontal position", dgXfYTip:"Vertical position",
     dgXfWTip:"Width", dgXfHTip:"Height", dgScaleDownTip:"Shrink the shape", dgScaleUpTip:"Enlarge the shape",
     dgTitleNew:"New diagram", dgTitleEdit:"Edit diagram", dgKindFlow:"Flowchart", dgKindMindmap:"Mind map",
@@ -1294,7 +1326,7 @@ Cu TVA: **{=cos.D4 * (1 + tva) : lei}**
       </ul>
       <h3>Diagrams</h3>
       <ul>
-        <li>The ◇ Diagram button opens a full-screen editor for a <b>flowchart</b>, a <b>mind map</b>, a <b>sequence diagram</b> or <b>cards</b>; "Insert into note" writes the diagram into the chapter as a block of text. <code>✎ Edit</code> or a double-click on the drawing in the preview reopens it.</li>
+        <li>The ◇ Diagram button opens a full-screen editor for a <b>flowchart</b>, a <b>mind map</b>, a <b>sequence diagram</b>, <b>cards</b> or trading <b>candlesticks</b>; "Insert into note" writes the diagram into the chapter as a block of text. <code>✎ Edit</code> or a double-click on the drawing in the preview reopens it.</li>
         <li>Flowchart: <code>\`\`\`flow</code>, then lines like <code>start: pill 40,40 160x60 | Start</code>, <code>step: rect | Step</code>, <code>start -> step | yes</code> (<code>-></code> arrow, <code>--></code> dashed, <code>--</code> line, <code>&lt;-></code> both ways).</li>
         <li>Mind map: <code>\`\`\`mindmap</code>, then an indented outline — <code>Idea</code>, <code>&nbsp;&nbsp;Branch 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detail</code>. The layout is automatic.</li>
         <li>In a flowchart: <kbd>V</kbd> select, <kbd>A</kbd> connector, <kbd>R</kbd> rectangle, <kbd>D</kbd> decision, <kbd>E</kbd> ellipse, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> or a double-click writes the label; <kbd>Del</kbd> deletes.</li>
@@ -1305,6 +1337,7 @@ Cu TVA: **{=cos.D4 * (1 + tva) : lei}**
         <li>Sequence diagram: <code>\`\`\`sequence</code>, then <code>participant Ana</code>, <code>Ana -> Bogdan | sends</code>, <code>Bogdan --> Ana | replies</code> (dashed), <code>note Bogdan | text</code>. Steps are numbered for you. In the editor: click a participant, message or note to rewrite it; drag a participant to move it; drag from one lifeline to another to add a message; <b>+ Participant</b>, <b>+ Message</b>, <b>+ Note</b> add elements; for a selected message pick From / To, a solid or dashed arrow, ⇄ the direction and ↑ ↓ the order; Del deletes.</li>
         <li>A line of a shape written as a cause-and-effect chain — <code>stress -&gt; insomnia</code>, <code>effort ~| fatigue</code>, <code>Buyers -[buy]&gt; shares</code> — is drawn inside the shape, with its key words and the arrows between them, in every diagram.</li>
         <li><b>Cards</b> (<code>\`\`\`cards</code>): coloured boxes with text, tables, fields and calculations — see "Cards" and "Calculations in cards" below.</li>
+        <li><b>Candlesticks</b> (<code>\`\`\`candles</code>): trading candles with their parts named — see "Candlesticks" below.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> download the diagram on a white background, from the editor or from the drawing in the preview.</li>
         <li><b>Margin</b> in the editor's bar sets the space (in px) between the drawing and its frame in the preview: a small number pulls the frame in around the drawing and leaves it larger. It is written into the block as <code>%% margin: 4</code>; an empty field goes back to the usual space. In the editor, the dashed outline shows where the preview's frame will be.</li>
         <li>The ✏ Sketch button opens Mazgaleste: choose the canvas size (a preset or width × height), draw with every tool on that page, then "↩ To Markdown" brings the drawing back into the chapter as a picture, where the cursor was; with a 📁 folder chosen, the drawing is saved as a file beside the chapter and the text keeps only its link, as for a pasted picture. Every picture in the preview shows a ✎: it opens Mazgaleste on that picture, and "↩ To Markdown" replaces it with the drawing; a picture that is a file in the folder is written over.</li>
@@ -1392,6 +1425,21 @@ let vat = 19%
 | Pears | 2 | 4 | =B3*C3 : lei |
 | Total | | | =SUM(D2:D3) : lei |
 With VAT: **{=cart.D4 * (1 + vat) : lei}**
+\`\`\`</pre>
+      <h3>Candlesticks</h3>
+      <p>Trading candles (open, high, low, close) with their parts named and arrows pointing at them, price levels and an axis — for trading lessons or a short chart.</p>
+      <ul>
+        <li>Open them from <b>◇ Diagram</b> → <b>Candlesticks</b>: the drawing on the left, the text on the right. <b>Example…</b> puts in a model (parts of a candle, a price chart, candle shapes); <kbd>Ctrl+Z</kbd> takes it back.</li>
+        <li>One candle per line: <code>name | values | parts</code>. The values are <code>O H L C</code> (open, high, low, close — four numbers) or a shape: <code>bull</code>, <code>bear</code>, <code>doji</code>, <code>hammer</code>, <code>star</code>. A close above the open makes the candle green, below it red.</li>
+        <li>The parts, separated by commas: <code>high</code>, <code>low</code>, <code>open</code>, <code>close</code>, <code>body</code>, <code>upper</code> (upper wick), <code>lower</code> (lower wick), or several at once: <code>all</code>, <code>wicks</code>, <code>prices</code>. The Romanian words work too (maxim, minim, deschidere, închidere, corp, sus, jos, toate).</li>
+        <li>Your own text for a part: <code>close=Closing Price {v}</code> — <code>{v}</code> puts in the value, <code>\\n</code> starts a new line. <code>values</code> writes the price after each name; <code>left</code> / <code>right</code> chooses the side the names go (the first candle has them on the left, the others on the right).</li>
+        <li><code>title Text</code> — the title on top; <code>level 108 | Resistance</code> — a dashed line at that price (<code>level 96 #3B82F6 | Support</code> colours it); <code>axis</code> — the price axis on the left, and the candle names move underneath, like a chart's dates; <code>colors #16A34A #DC2626</code> — the rising and falling colours.</li>
+        <li>A line that is not understood is not drawn and is counted in the note under the drawing. ⤓ SVG / ⤓ PNG, <b>Margin</b> and ⤢ Fit work as for the other diagrams.</li>
+      </ul>
+      <pre>\`\`\`candles
+title Candlestick Components
+Bullish Candlestick | bull | all
+Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 \`\`\`</pre>
       <h3>Undo / redo</h3>
       <p><kbd>Ctrl+Z</kbd> undoes, <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd> redoes — the editor's own history, separate from the browser's, which keeps up with every toolbar action too.</p>

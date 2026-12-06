@@ -436,6 +436,9 @@ in calculations. A day that does not exist (`31.02.2026`) stays text.
   frame space.
 - The same editor draws **cards** (` ```cards `): coloured boxes with text,
   tables, fields and calculations — see [Cards](#cards) below.
+- And trading **candlesticks** (` ```candles `): candles with their parts named
+  (high, low, open, close, body, wicks), price levels and an axis — see
+  [Candlesticks](#candlesticks) below.
 - **✏ Sketch** opens Mazgaleste; **↩ To Markdown** brings the drawing back
   where the cursor was. Every picture in the preview has a ✎ that opens it in
   Mazgaleste; **↩ To Markdown** puts the drawing in its place.
@@ -578,6 +581,34 @@ let vat = 19%
 | Pears | 2 | 4 | =B3*C3 : lei |
 | Total | | | =SUM(D2:D3) : lei |
 With VAT: **{=cart.D4 * (1 + vat) : lei}**
+```
+````
+
+#### Candlesticks
+
+Trading candles with their parts named and arrows pointing at them — for
+lessons ("Candlestick Components") or a short price chart.
+
+- Open **◇ Diagram** → **Candlesticks**: the drawing on the left, the text on
+  the right. **Example…** puts in the parts of a candle, a price chart or
+  candle shapes.
+- One candle per line: `name | values | parts`. Values are `O H L C` (four
+  numbers) or a shape: `bull`, `bear`, `doji`, `hammer`, `star`. Parts,
+  separated by commas: `high`, `low`, `open`, `close`, `body`, `upper`,
+  `lower`, or `all`, `wicks`, `prices`. Romanian words work too.
+- `close=Closing Price {v}` gives a part its own text (`{v}` = the value,
+  `\n` = a new line); `values` adds the prices; `left` / `right` picks the
+  side of the names.
+- `title …`, `level 108 | Resistance` (a dashed line), `axis` (a price axis;
+  the names move under the candles), `colors #16A34A #DC2626`.
+- ⤓ SVG / ⤓ PNG, **Margin** and **Export HTML** work as for the other
+  diagrams.
+
+````
+```candles
+title Candlestick Components
+Bullish Candlestick | bull | all
+Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 ```
 ````
 

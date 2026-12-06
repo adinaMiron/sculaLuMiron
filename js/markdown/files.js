@@ -289,6 +289,9 @@ function exportHtml() {
     .dg-edge-line:not([stroke]) { stroke: #666; }
     .dg-edge-head:not([fill]) { fill: #666; }
     .dg-seq-life { stroke: #888; }
+    .ck-wick { stroke: #222; }
+    .ck-doji { fill: #222; }
+    .ck-grid { stroke: #e2e2e2; }
     .dg-seq-num text { fill: #222; }
     .dg-edge-label-bg { fill: #fafafa; }
     .md-diagram.md-diagram-cards { padding: 0; border: none; background: none; overflow: visible; container-type: inline-size; }
