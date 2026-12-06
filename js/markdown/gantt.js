@@ -158,5 +158,5 @@ function paintGantt() {
 }
 function openGantt() { paintGantt(); openOrdinaryDialog('gantt-modal', 'gantt-close'); }
 function closeGantt() { closeOrdinaryDialog('gantt-modal'); }
-ganttEl('gantt-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeGantt(); });
+ganttEl('gantt-modal').addEventListener('click', e => { if (ScuLaBackdrop.clicked(e, e.currentTarget)) closeGantt(); });
 window.addEventListener('scula-ui-lang', () => { if (ganttEl('gantt-modal').classList.contains('open')) paintGantt(); });

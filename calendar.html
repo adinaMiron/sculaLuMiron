@@ -437,6 +437,17 @@
   }
 </style>
 <script>
+/* A backdrop click closes its dialog only if the press also began on the
+   backdrop: dragging a text selection out of an input ends on the backdrop,
+   and the browser then targets the click there. */
+(function(){
+  var pressed = null;
+  window.addEventListener("pointerdown", function(ev){ pressed = ev.target; }, true);
+  window.addEventListener("click", function(){ pressed = null; });
+  window.ScuLaBackdrop = {
+    clicked: function(ev, el){ return ev.target === el && (!pressed || pressed === el); }
+  };
+})();
 (function(){
   var here = location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll("#site-nav a").forEach(function(a){
@@ -760,7 +771,7 @@
       sheetEl.id = "scula-sheet";
       sheetEl.setAttribute("role", "dialog");
       sheetEl.setAttribute("aria-modal", "true");
-      sheetEl.addEventListener("click", function(ev){ if(ev.target === sheetEl) closeSheet(); });
+      sheetEl.addEventListener("click", function(ev){ if(ScuLaBackdrop.clicked(ev, sheetEl)) closeSheet(); });
       document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") closeSheet(); });
       document.body.appendChild(sheetEl);
     }
@@ -2932,7 +2943,7 @@ $("day-new").addEventListener("click", () => {
   openEvent(null, { date:d, allDay:true });
 });
 $("day-close").addEventListener("click", closeDay);
-$("day-modal").addEventListener("click", ev => { if(ev.target === $("day-modal")) closeDay(); });
+$("day-modal").addEventListener("click", ev => { if(ScuLaBackdrop.clicked(ev, $("day-modal"))) closeDay(); });
 
 /* ---- help ---- */
 function paintHelp(){ $("help-body").innerHTML = t("helpBody"); }
@@ -2940,7 +2951,7 @@ function openHelp(){ paintHelp(); $("help-modal").classList.add("open"); }
 function closeHelp(){ $("help-modal").classList.remove("open"); }
 $("helpBtn").addEventListener("click", openHelp);
 $("help-close").addEventListener("click", closeHelp);
-$("help-modal").addEventListener("click", ev => { if(ev.target === $("help-modal")) closeHelp(); });
+$("help-modal").addEventListener("click", ev => { if(ScuLaBackdrop.clicked(ev, $("help-modal"))) closeHelp(); });
 
 /* ---- drag on the hour grid to block out a time ----
    A drag paints a ghost and opens the editor on that interval; a plain
@@ -3035,7 +3046,7 @@ $("ev-colors").addEventListener("click", ev => {
   const b = ev.target.closest("[data-color]");
   if(b){ colorPick = b.dataset.color; paintSwatches(); }
 });
-$("ev-modal").addEventListener("click", ev => { if(ev.target === $("ev-modal")) closeEvent(); });
+$("ev-modal").addEventListener("click", ev => { if(ScuLaBackdrop.clicked(ev, $("ev-modal"))) closeEvent(); });
 // An end date that fell behind the start is almost always a typo mid-edit.
 $("ev-date").addEventListener("change", () => {
   if($("ev-edate").value < $("ev-date").value) $("ev-edate").value = $("ev-date").value;

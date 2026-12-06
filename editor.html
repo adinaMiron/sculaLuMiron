@@ -635,6 +635,17 @@
   }
 </style>
 <script>
+/* A backdrop click closes its dialog only if the press also began on the
+   backdrop: dragging a text selection out of an input ends on the backdrop,
+   and the browser then targets the click there. */
+(function(){
+  var pressed = null;
+  window.addEventListener("pointerdown", function(ev){ pressed = ev.target; }, true);
+  window.addEventListener("click", function(){ pressed = null; });
+  window.ScuLaBackdrop = {
+    clicked: function(ev, el){ return ev.target === el && (!pressed || pressed === el); }
+  };
+})();
 (function(){
   var here = location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll("#site-nav a").forEach(function(a){
@@ -958,7 +969,7 @@
       sheetEl.id = "scula-sheet";
       sheetEl.setAttribute("role", "dialog");
       sheetEl.setAttribute("aria-modal", "true");
-      sheetEl.addEventListener("click", function(ev){ if(ev.target === sheetEl) closeSheet(); });
+      sheetEl.addEventListener("click", function(ev){ if(ScuLaBackdrop.clicked(ev, sheetEl)) closeSheet(); });
       document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") closeSheet(); });
       document.body.appendChild(sheetEl);
     }
@@ -3861,7 +3872,7 @@ recCloseBtn.addEventListener('click', () => {
   recordingOverlay.classList.remove('open');
 });
 recordingOverlay.addEventListener('click', (e) => {
-  if (e.target === recordingOverlay){ recordingVideo.pause(); recordingOverlay.classList.remove('open'); }
+  if (ScuLaBackdrop.clicked(e, recordingOverlay)){ recordingVideo.pause(); recordingOverlay.classList.remove('open'); }
 });
 
 // Buffer size follows both the sheet and the resolution it is kept at.
@@ -4209,7 +4220,7 @@ function openHelpModal(){ paintHelp(); helpOverlay.classList.add('open'); }
 function closeHelpModal(){ helpOverlay.classList.remove('open'); }
 document.getElementById('helpBtn').addEventListener('click', openHelpModal);
 document.getElementById('helpCloseBtn').addEventListener('click', closeHelpModal);
-helpOverlay.addEventListener('click', (e) => { if (e.target === helpOverlay) closeHelpModal(); });
+helpOverlay.addEventListener('click', (e) => { if (ScuLaBackdrop.clicked(e, helpOverlay)) closeHelpModal(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && helpOverlay.classList.contains('open')) closeHelpModal(); });
 
 /* ===================== New canvas modal ===================== */
@@ -4224,7 +4235,7 @@ function closeNewCanvasModal(){ newCanvasOverlay.classList.remove('open'); }
 
 document.getElementById('newCanvasBtn').addEventListener('click', openNewCanvasModal);
 document.getElementById('newCanvasCancel').addEventListener('click', closeNewCanvasModal);
-newCanvasOverlay.addEventListener('click', (e) => { if (e.target === newCanvasOverlay) closeNewCanvasModal(); });
+newCanvasOverlay.addEventListener('click', (e) => { if (ScuLaBackdrop.clicked(e, newCanvasOverlay)) closeNewCanvasModal(); });
 
 document.querySelectorAll('.sizePreset').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -7290,7 +7301,7 @@ document.getElementById('saveImagePng').addEventListener('click', () => saveImag
 document.getElementById('saveImageJpg').addEventListener('click', () => saveImageAs('jpg'));
 document.getElementById('saveImageSvg').addEventListener('click', () => saveImageAs('svg'));
 document.getElementById('saveImageCancel').addEventListener('click', closeSaveImage);
-saveImageOverlay.addEventListener('click', (e) => { if (e.target === saveImageOverlay) closeSaveImage(); });
+saveImageOverlay.addEventListener('click', (e) => { if (ScuLaBackdrop.clicked(e, saveImageOverlay)) closeSaveImage(); });
 
 /* ===================== Save all sizes (zip) ===================== */
 const SIZE_PRESETS = [[320,240],[480,360],[800,600],[1200,900],[1600,1200],[1920,1080],[4096,2160]];
@@ -7414,7 +7425,7 @@ document.getElementById('saveAllSizesBtn').addEventListener('click', () => {
   saveSizesOverlay.classList.add('open');
 });
 document.getElementById('saveSizesCancel').addEventListener('click', () => saveSizesOverlay.classList.remove('open'));
-saveSizesOverlay.addEventListener('click', (e) => { if (e.target === saveSizesOverlay) saveSizesOverlay.classList.remove('open'); });
+saveSizesOverlay.addEventListener('click', (e) => { if (ScuLaBackdrop.clicked(e, saveSizesOverlay)) saveSizesOverlay.classList.remove('open'); });
 
 document.querySelectorAll('.sizesFormatBtn').forEach(btn => {
   btn.addEventListener('click', () => {

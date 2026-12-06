@@ -752,6 +752,17 @@
   }
 </style>
 <script>
+/* A backdrop click closes its dialog only if the press also began on the
+   backdrop: dragging a text selection out of an input ends on the backdrop,
+   and the browser then targets the click there. */
+(function(){
+  var pressed = null;
+  window.addEventListener("pointerdown", function(ev){ pressed = ev.target; }, true);
+  window.addEventListener("click", function(){ pressed = null; });
+  window.ScuLaBackdrop = {
+    clicked: function(ev, el){ return ev.target === el && (!pressed || pressed === el); }
+  };
+})();
 (function(){
   var here = location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll("#site-nav a").forEach(function(a){
@@ -1075,7 +1086,7 @@
       sheetEl.id = "scula-sheet";
       sheetEl.setAttribute("role", "dialog");
       sheetEl.setAttribute("aria-modal", "true");
-      sheetEl.addEventListener("click", function(ev){ if(ev.target === sheetEl) closeSheet(); });
+      sheetEl.addEventListener("click", function(ev){ if(ScuLaBackdrop.clicked(ev, sheetEl)) closeSheet(); });
       document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") closeSheet(); });
       document.body.appendChild(sheetEl);
     }
@@ -10428,7 +10439,7 @@ els.btnTgClear.addEventListener("click", () => {
 /* ---- the meal picker ---- */
 els.btnPickMeal.addEventListener("click", () => openPicker(null));
 els.btnPickClose.addEventListener("click", closePicker);
-els.pickModal.addEventListener("click", e => { if(e.target === els.pickModal) closePicker(); });
+els.pickModal.addEventListener("click", e => { if(ScuLaBackdrop.clicked(e, els.pickModal)) closePicker(); });
 els.pickDay.addEventListener("change", () => {
   const at = els.pickDay.value;
   pick.day = at === "new" ? null : model.days[parseInt(at, 10)] || null;
@@ -10587,7 +10598,7 @@ function openHelpModal(){ paintHelp(); helpModal.classList.add("open"); }
 function closeHelpModal(){ helpModal.classList.remove("open"); }
 document.getElementById("btnHelp").addEventListener("click", openHelpModal);
 document.getElementById("btnHelpClose").addEventListener("click", closeHelpModal);
-helpModal.addEventListener("click", e => { if(e.target === helpModal) closeHelpModal(); });
+helpModal.addEventListener("click", e => { if(ScuLaBackdrop.clicked(e, helpModal)) closeHelpModal(); });
 document.addEventListener("keydown", e => {
   if(e.key !== "Escape") return;
   if(helpModal.classList.contains("open")) closeHelpModal();

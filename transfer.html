@@ -361,6 +361,17 @@
   }
 </style>
 <script>
+/* A backdrop click closes its dialog only if the press also began on the
+   backdrop: dragging a text selection out of an input ends on the backdrop,
+   and the browser then targets the click there. */
+(function(){
+  var pressed = null;
+  window.addEventListener("pointerdown", function(ev){ pressed = ev.target; }, true);
+  window.addEventListener("click", function(){ pressed = null; });
+  window.ScuLaBackdrop = {
+    clicked: function(ev, el){ return ev.target === el && (!pressed || pressed === el); }
+  };
+})();
 (function(){
   var here = location.pathname.split("/").pop() || "index.html";
   document.querySelectorAll("#site-nav a").forEach(function(a){
@@ -684,7 +695,7 @@
       sheetEl.id = "scula-sheet";
       sheetEl.setAttribute("role", "dialog");
       sheetEl.setAttribute("aria-modal", "true");
-      sheetEl.addEventListener("click", function(ev){ if(ev.target === sheetEl) closeSheet(); });
+      sheetEl.addEventListener("click", function(ev){ if(ScuLaBackdrop.clicked(ev, sheetEl)) closeSheet(); });
       document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") closeSheet(); });
       document.body.appendChild(sheetEl);
     }
@@ -3283,7 +3294,7 @@ function openHelp(){ paintHelp(); $("help-modal").classList.add("open"); }
 function closeHelp(){ $("help-modal").classList.remove("open"); }
 $("helpBtn").addEventListener("click", openHelp);
 $("help-close").addEventListener("click", closeHelp);
-$("help-modal").addEventListener("click", function(ev){ if(ev.target === $("help-modal")) closeHelp(); });
+$("help-modal").addEventListener("click", function(ev){ if(ScuLaBackdrop.clicked(ev, $("help-modal"))) closeHelp(); });
 document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") closeHelp(); });
 
 // The shared nav owns the language; it announces changes to whoever cares.

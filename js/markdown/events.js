@@ -1,21 +1,21 @@
 /* ── Event listeners ── */
 document.getElementById('image-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeImageModal();
+  if (ScuLaBackdrop.clicked(e, this)) closeImageModal();
 });
 document.getElementById('link-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeLinkModal();
+  if (ScuLaBackdrop.clicked(e, this)) closeLinkModal();
 });
 document.getElementById('table-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeTableModal();
+  if (ScuLaBackdrop.clicked(e, this)) closeTableModal();
 });
 document.getElementById('help-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeHelpModal();
+  if (ScuLaBackdrop.clicked(e, this)) closeHelpModal();
 });
 document.getElementById('wiki-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeWikiModal();
+  if (ScuLaBackdrop.clicked(e, this)) closeWikiModal();
 });
 document.getElementById('idea-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeIdeaModal();
+  if (ScuLaBackdrop.clicked(e, this)) closeIdeaModal();
 });
 /* The idea box swallows the editor's own chords while it has the caret —
    Ctrl+S, Ctrl+I, Alt+↑ and friends are all bound on `document`, and would

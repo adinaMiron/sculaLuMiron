@@ -1790,7 +1790,7 @@
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
     sheet.setAttribute("aria-labelledby", "nasTitle");
-    sheet.addEventListener("click", function(ev){ if(ev.target === sheet) close(); });
+    sheet.addEventListener("click", function(ev){ if(ScuLaBackdrop.clicked(ev, sheet)) close(); });
     // Keys typed here are for this sheet: a page's own shortcuts must not
     // fire on a letter of the address. (Escape is taken earlier, below.)
     sheet.addEventListener("keydown", function(ev){ ev.stopPropagation(); });
