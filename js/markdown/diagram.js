@@ -9,7 +9,7 @@ const DG_MM_ATTR_RE = /^(.*?)\s+\{((?:\s*(?:-?\d+,-?\d+|#[0-9a-fA-F]{6}|from=(?:
 const DG_SEQ_PART_RE = /^\s*participant\s+([\p{L}\p{N}_-]+)\s*(?:\|\s?(.*))?$/u;
 const DG_SEQ_NOTE_RE = /^\s*note\s+([\p{L}\p{N}_-]+)\s*\|\s?(.*)$/u;
 const DG_SEQ_MSG_RE = /^\s*([\p{L}\p{N}_-]+?)\s*(-->|->)\s*([\p{L}\p{N}_-]+)\s*(?:\|\s?(.*))?$/u;
-const DG_KINDS = ['flow', 'mindmap', 'sequence'];
+const DG_KINDS = ['flow', 'mindmap', 'sequence', 'cards'];   // cards: js/markdown/cards.js, drawn as HTML
 // The 8 connection dots; the second order breaks ties when an end is automatic.
 const DG_PORTS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 const DG_PORT_ORDER = ['n', 'e', 's', 'w', 'ne', 'se', 'sw', 'nw'];
@@ -634,6 +634,7 @@ const DG_KIND_KEY = { flow: 'dgKindFlow', mindmap: 'dgKindMindmap', sequence: 'd
 function renderDiagramBlock(lines, kind, lineIdx, opts) {
   const forExport = !!(opts && opts.forExport);
   const text = lines.map(dgUnescape).join('\n');
+  if (kind === 'cards') return cdBlockHtml(text, lineIdx, opts);
   const model = dgParseKind(kind, text);
   const r = dgSvgFor(kind, model);
   const aria = t(DG_KIND_KEY[kind] || 'dgKindFlow');
@@ -716,7 +717,7 @@ function dgDownloadAt(line, fmt) {
 /* ── The modal ── */
 const dg = {
   open: false, mode: 'new', kind: 'flow', flow: null, mm: null, sel: null, tool: 'select',
-  seq: null, margin: null, zoom: 1, panX: 0, panY: 0, dirty: false, color: DG_DEFAULT,
+  seq: null, cards: '', margin: null, zoom: 1, panX: 0, panY: 0, dirty: false, color: DG_DEFAULT,
   caret: [0, 0], edit: null, drag: null, pinch: null, pointers: new Map(),
   label: null, box: null, lay: null, srcTimer: 0, srcLast: 0, nudge: null
 };
@@ -724,10 +725,12 @@ let dgUndo = [], dgRedo = [];
 
 function dgIsOpen() { return dg.open; }
 function dgCanon() {
+  if (dg.kind === 'cards') return dg.cards.replace(/\s+$/, '');   // the text is the model
   const body = dg.kind === 'flow' ? dgSerializeFlow(dg.flow) : dg.kind === 'sequence' ? dgSerializeSequence(dg.seq) : dgSerializeMindmap(dg.mm);
   return [dgMarginLine(dg.margin), body].filter(Boolean).join('\n');
 }
 function dgSeed(kind) {
+  if (kind === 'cards') return t('cdTplCards');
   if (kind === 'sequence') return ['participant Ana', 'participant Bogdan',
     'Ana -> Bogdan | ' + t('dgSeqSend'), 'Bogdan --> Ana | ' + t('dgSeqReply'),
     'Bogdan -> Bogdan | ' + t('dgSeqCheck'), 'note Bogdan | ' + t('dgSeqNote')].join('\n');
@@ -744,6 +747,7 @@ function dgSeed(kind) {
   ].join('\n');
 }
 function dgLoad(kind, text) {
+  if (kind === 'cards') { dg.kind = kind; dg.margin = null; dg.flow = dg.mm = dg.seq = null; dg.cards = String(text || ''); return; }
   const model = dgParseKind(kind, text);
   dg.kind = kind; dg.margin = model.margin;
   dg.flow = kind === 'flow' ? model : null;
@@ -800,7 +804,12 @@ function openDiagram(opts) {
   dgEl('dg-title').setAttribute('data-i', dg.mode === 'new' ? 'dgTitleNew' : 'dgTitleEdit');
   dgEl('dg-apply').setAttribute('data-i', dg.mode === 'new' ? 'dgInsert' : 'dgUpdate');
   dgChrome(); dgRender(); dgFit();
-  dgEl('dg-stage').focus();
+  dgFocusMain();
+}
+// The stage, or for cards (no stage) the source text when it is shown.
+function dgFocusMain() {
+  if (dg.kind !== 'cards') dgEl('dg-stage').focus();
+  else if (!dgEl('dg-source').hidden) dgEl('dg-source').focus();
 }
 
 function closeDiagram(force) {
@@ -823,7 +832,7 @@ function dgApply() {
   let start = -1, end = -1;
   if (dg.mode === 'edit') {
     const e = dg.edit, lines = val.split('\n');
-    const now = /^```\s*(flow|mindmap|sequence)\s*$/i.test(lines[e.open] || '') ? dgBlockAt(val, e.open, true) : null;
+    const now = /^```\s*(flow|mindmap|sequence|cards)\s*$/i.test(lines[e.open] || '') ? dgBlockAt(val, e.open, true) : null;
     if (now && now.body === e.body && (now.close < 0) === (e.close < 0)) {
       start = lines.slice(0, e.open).join('\n').length + (e.open ? 1 : 0);
       end = now.close < 0 ? val.length : start + now.block.length;
@@ -886,7 +895,7 @@ function dgPaint() {
   m.querySelectorAll('[data-i-aria]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i-aria'))); });
 }
 function dgChrome() {
-  const flow = dg.kind === 'flow', mm = dg.kind === 'mindmap', seq = dg.kind === 'sequence';
+  const flow = dg.kind === 'flow', mm = dg.kind === 'mindmap', seq = dg.kind === 'sequence', cards = dg.kind === 'cards';
   dgPaint();
   document.querySelectorAll('#dg-kind [data-kind]').forEach(b => {
     b.classList.toggle('active', b.dataset.kind === dg.kind);
@@ -895,11 +904,18 @@ function dgChrome() {
   document.querySelectorAll('#dg-tools [data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === dg.tool));
   document.querySelectorAll('#dg-colors [data-color]').forEach(b => b.classList.toggle('active', b.dataset.color === dg.color));
   dgEl('dg-tools').hidden = !flow;
-  dgEl('dg-colors').hidden = seq;
+  dgEl('dg-colors').hidden = seq || cards;
   dgEl('dg-color-auto').hidden = !mm;
   dgEl('dg-mm-tools').hidden = !mm;
   dgEl('dg-seq-tools').hidden = !seq;
   dgEl('dg-stage').classList.toggle('dg-placing', flow && DG_SHAPES.includes(dg.tool));
+  // Cards are HTML with their text as the only model: no stage, shapes, zoom, margin or downloads.
+  dgEl('diagram-modal').dataset.kind = dg.kind;
+  dgEl('dg-stage').hidden = cards;
+  dgEl('dg-cards-view').hidden = !cards;
+  dgEl('dg-cd-tpl').hidden = !cards;
+  ['dg-delete', 'dg-zoom-out', 'dg-zoom-in', 'dg-fit', 'dg-dl-svg', 'dg-dl-png'].forEach(id => { dgEl(id).hidden = cards; });
+  dgEl('dg-margin').closest('label').hidden = cards;
 }
 function dgState() {
   const sel = dg.sel;
@@ -928,6 +944,12 @@ function dgState() {
 }
 
 function dgRender() {
+  if (dg.kind === 'cards') {
+    dg.box = null; dg.lay = null;
+    dgEl('dg-cards-view').innerHTML = cdHtml(dg.cards, 'm');
+    dgState();
+    return;
+  }
   const model = dg.kind === 'flow' ? dg.flow : dg.kind === 'sequence' ? dg.seq : dg.mm;
   const r = dgSvgFor(dg.kind, model, dg.sel);
   dg.box = r.box; dg.lay = r.lay || null;
@@ -960,6 +982,7 @@ function dgZoomAt(z, cx, cy) {
 }
 function dgZoomCentre(f) { const r = dgStageRect(); dgZoomAt(dg.zoom * f, r.left + r.width / 2, r.top + r.height / 2); }
 function dgFit() {
+  if (dg.kind === 'cards') return;
   const r = dgStageRect(), b = dg.box;
   if (!b || !r.width || !r.height) { dg.zoom = 1; dg.panX = r.width / 2; dg.panY = r.height / 2; dgView(); return; }
   dg.zoom = Math.max(0.25, Math.min(1, (r.width - 80) / b.w, (r.height - 80) / b.h));
@@ -977,10 +1000,10 @@ function dgSetKind(kind) {
   dg.tool = 'select'; dg.dirty = false; dgUndo = []; dgRedo = [];
   if (dgSeqSourceFirst()) dgSourceShow(true);
   dgChrome(); dgRender(); dgFit();
-  dgEl('dg-stage').focus();
+  dgFocusMain();
 }
 // A sequence opens with its source beside it, except on a narrow screen where the source would cover the drawing.
-function dgSeqSourceFirst() { return dg.kind === 'sequence' && !(window.matchMedia && matchMedia('(max-width: 720px)').matches); }
+function dgSeqSourceFirst() { return (dg.kind === 'sequence' || dg.kind === 'cards') && !(window.matchMedia && matchMedia('(max-width: 720px)').matches); }
 function dgSetTool(tool) { dg.tool = tool; dgChrome(); }
 // ⤓ in the modal: the current model; n is its place among blocks of its kind (a new one comes last).
 function dgDownloadModal(fmt) {
@@ -1664,6 +1687,8 @@ function dgKeyDown(e) {
     return;
   }
   if (e.target === dgEl('dg-source')) return;
+  // A card's own fields keep their keys (their undo is the browser's); Esc still closes.
+  if (e.key !== 'Escape' && e.target.closest && e.target.closest('#dg-cards-view')) return;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && !e.altKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); if (e.shiftKey) dgRestore(dgRedo, dgUndo); else dgRestore(dgUndo, dgRedo); return; }
   if (mod && !e.altKey && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); dgRestore(dgRedo, dgUndo); return; }
@@ -1759,6 +1784,18 @@ function dgInit() {
   stage.addEventListener('pointercancel', dgPointerUp);
   stage.addEventListener('dblclick', dgDblClick);
   stage.addEventListener('wheel', e => { e.preventDefault(); dgZoomAt(dg.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX, e.clientY); }, { passive: false });
-  window.addEventListener('scula-ui-lang', () => { if (dg.open) dgChrome(); });
+  // Cards: an example replaces the text (one undo step).
+  dgEl('dg-cd-tpl').addEventListener('change', e => {
+    const v = e.target.value;
+    e.target.value = '';
+    if (!v || dg.kind !== 'cards') return;
+    dgSourceFlush();
+    dgPush();
+    dg.cards = t(v);
+    dgEl('dg-source').value = dgCanon();   // dgState leaves a focused source alone
+    dgRender();
+    dgFocusMain();
+  });
+  window.addEventListener('scula-ui-lang', () => { if (dg.open) { dgChrome(); if (dg.kind === 'cards') dgRender(); } });
 }
 dgInit();

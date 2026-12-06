@@ -291,6 +291,42 @@ function exportHtml() {
     .dg-seq-life { stroke: #888; }
     .dg-seq-num text { fill: #222; }
     .dg-edge-label-bg { fill: #fafafa; }
+    .md-diagram.md-diagram-cards { padding: 0; border: none; background: none; overflow: visible; container-type: inline-size; }
+    .md-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; line-height: 1.55; }
+    .md-cards.cd-cols { grid-template-columns: repeat(var(--cd-cols), minmax(0, 1fr)); }
+    @container (max-width: 520px) { .md-cards, .md-cards.cd-cols { grid-template-columns: minmax(0, 1fr); } }
+    .cd-card { min-width: 0; overflow-wrap: anywhere; padding: 18px 22px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--cd) 45%, #ffffff); background: color-mix(in srgb, var(--cd) 5%, #ffffff); color: #2a2f3a; }
+    .cd-wide { grid-column: 1 / -1; }
+    .cd-flush { padding: 0; overflow: hidden; background: #ffffff; }
+    .cd-cap { font-size: 0.8em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 6px; color: color-mix(in srgb, var(--cd) 80%, #000000); }
+    .cd-title { font-weight: 800; margin: 0 0 8px; color: color-mix(in srgb, var(--cd) 35%, #111111); }
+    .cd-title-1 { font-size: 1.45em; } .cd-title-2 { font-size: 1.2em; } .cd-title-3 { font-size: 1.05em; }
+    .cd-p { margin: 0 0 8px; }
+    .md-cards strong { color: inherit; }
+    .cd-rule { border: none; border-top: 1px solid color-mix(in srgb, var(--cd) 25%, #ffffff); margin: 14px 0; }
+    .cd-list { margin: 0 0 8px 20px; }
+    .cd-note { margin: 12px 0 0; padding: 14px 18px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--cd) 35%, #ffffff); background: color-mix(in srgb, var(--cd) 10%, #ffffff); }
+    .cd-fields, .cd-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 10px 0; }
+    .cd-field { display: flex; flex-direction: column; gap: 6px; font-size: 0.9em; color: #555; }
+    .cd-input, .cd-tile { box-sizing: border-box; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--cd) 30%, #dddddd); background: #ffffff; color: #222; }
+    .cd-input { width: 100%; padding: 10px 14px; font: inherit; font-size: 1.1em; font-weight: 600; }
+    .cd-tile { padding: 14px 16px; min-width: 0; }
+    .cd-tile-l, .cd-tile-n { font-size: 0.88em; color: #666; }
+    .cd-tile-v { font-size: 1.5em; font-weight: 700; margin: 4px 0; color: var(--cd-v, #222); }
+    .cd-err { color: #b3261e; }
+    .cd-solid { background: var(--cd); border-color: var(--cd); color: var(--cd-on); }
+    .cd-solid .cd-cap { color: color-mix(in srgb, var(--cd-on) 70%, var(--cd)); }
+    .cd-solid .cd-title { color: var(--cd-on); }
+    .cd-solid .cd-input, .cd-solid .cd-tile, .cd-solid .cd-note { color: var(--cd-on); background: color-mix(in srgb, var(--cd-on) 7%, var(--cd)); border-color: color-mix(in srgb, var(--cd-on) 18%, var(--cd)); }
+    .cd-solid .cd-field, .cd-solid .cd-tile-l, .cd-solid .cd-tile-n { color: color-mix(in srgb, var(--cd-on) 72%, var(--cd)); }
+    .cd-solid .cd-tile-v { color: var(--cd-v, var(--cd-on)); }
+    .cd-tablewrap { overflow-x: auto; margin: 8px 0; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--cd) 30%, #dddddd); }
+    .cd-flush .cd-tablewrap { margin: 0; border: none; border-radius: 0; }
+    table.cd-table { width: 100%; margin: 0; border-collapse: collapse; }
+    .cd-table th, .cd-table td { border: none; padding: 12px 16px; text-align: left; }
+    .cd-table th { background: var(--cd); color: var(--cd-on); font-weight: 700; }
+    .cd-table tbody tr td { background: #ffffff; border-top: 1px solid color-mix(in srgb, var(--cd) 15%, #eeeeee); font-variant-numeric: tabular-nums; }
+    .cd-table tr.cd-hi td { background: color-mix(in srgb, var(--cd) 8%, #ffffff); font-weight: 700; }
     .code-block { position: relative; }
     .code-block pre { margin: 0 0 1em; }
     .code-copy { position: absolute; top: 8px; right: 8px; font-family: 'Trebuchet MS', sans-serif; font-size: 0.8em; padding: 3px 10px; color: #444; background: #fff; border: 1px solid #d0d0d0; border-radius: 4px; cursor: pointer; opacity: 0; transition: opacity 0.15s; }

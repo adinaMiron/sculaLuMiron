@@ -1081,13 +1081,13 @@ function renderCodeBlock(codeLines, codeLang, forExport) {
   return `<div class="code-block"><button type="button" class="code-copy" aria-label="Copiază codul">Copiază</button>${inner}</div>`;
 }
 
-/* A ```flow / ```mindmap / ```sequence fence is a diagram (js/markdown/diagram.js,
-   docs/FEATURES.md § U), a ```math fence an equation (js/markdown/math.js,
+/* A ```flow / ```mindmap / ```sequence / ```cards fence is a diagram (js/markdown/diagram.js,
+   js/markdown/cards.js, docs/FEATURES.md § U), a ```math fence an equation (js/markdown/math.js,
    § X); every other fence stays a code block. */
 function mdFenceHtml(codeLines, codeLang, codeStart, opts) {
   const kind = codeLang.trim().toLowerCase();
   if (kind === 'math' && typeof mathBlockHtml === 'function') return mathBlockHtml(codeLines);
-  if ((kind === 'flow' || kind === 'mindmap' || kind === 'sequence') && typeof renderDiagramBlock === 'function')
+  if ((kind === 'flow' || kind === 'mindmap' || kind === 'sequence' || kind === 'cards') && typeof renderDiagramBlock === 'function')
     return renderDiagramBlock(codeLines, kind, codeStart, opts);
   return renderCodeBlock(codeLines, codeLang, !!(opts && opts.forExport));
 }
@@ -1436,7 +1436,8 @@ function mdDiagramLine(fig) {
 }
 preview.addEventListener('dblclick', e => {
   const fig = e.target.closest('.md-diagram');
-  if (!fig || e.target.closest('.dg-dl')) return;
+  // Cards hold text to select and fields to type in: only ✎ Edit opens them.
+  if (!fig || e.target.closest('.dg-dl') || fig.classList.contains('md-diagram-cards')) return;
   const line = mdDiagramLine(fig);
   if (line !== null) { e.preventDefault(); openDiagram({ line }); }
 });

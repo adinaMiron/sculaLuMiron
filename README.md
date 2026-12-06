@@ -434,6 +434,13 @@ in calculations. A day that does not exist (`31.02.2026`) stays text.
   **Insert into note** writes it as text. **✎ Edit** or a double-click on the
   drawing reopens it; **⤓ SVG** / **⤓ PNG** download it; **Margin** sets the
   frame space.
+- The same editor draws **cards** (` ```cards `): coloured boxes with a small
+  caption, a title, text, equations and tables, laid side by side — the text
+  stays real text, so 🔍 and the browser's find see it. `input n = 20 | Shares`
+  makes a field you can type in, `value cost = n * ask : lei | Cost` a box with
+  the result, and `{=n * ask : lei}` puts a result anywhere in the text; tables
+  in other cards are read as `bids.B2` or `bids.B`. **Example…** in the editor
+  puts in side-by-side cards, comparison tables or a calculator.
 - **✏ Sketch** opens Mazgaleste; **↩ To Markdown** brings the drawing back
   where the cursor was. Every picture in the preview has a ✎ that opens it in
   Mazgaleste; **↩ To Markdown** puts the drawing in its place.

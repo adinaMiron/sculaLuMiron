@@ -1930,6 +1930,62 @@
     background: var(--surface); border: none; border-left: 1px solid var(--border); outline: none;
   }
   @media (max-width: 720px) { #dg-source { position: absolute; inset: 0; width: 100%; z-index: 3; } }
+  .dg-margin[hidden], #dg-cd-tpl[hidden] { display: none; }
+  #dg-cd-tpl { font-family: var(--font-ui); font-size: 12px; padding: 3px 6px; border-radius: 4px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); }
+  .dg-cards-view { flex: 1; overflow: auto; padding: 24px; min-width: 0; }
+  .dg-cards-view[hidden] { display: none; }
+  .dg-modal[data-kind="cards"] #dg-source { width: min(46%, 560px); }
+  @media (max-width: 720px) { .dg-modal[data-kind="cards"] #dg-source { width: 100%; } .dg-cards-view { padding: 12px; } }
+
+  /* ── Cards — ```cards, drawn as HTML (js/markdown/cards.js, docs/FEATURES.md § U) ──
+     --cd is the card's colour (document data), --cd-on the text on a solid card,
+     --cd-v a value's own colour; everything else is tokens. */
+  .md-diagram.md-diagram-cards { padding: 0; border: none; background: none; overflow: visible; container-type: inline-size; }
+  .md-diagram-cards .dg-actions { position: static; justify-content: flex-end; margin-top: 4px; }
+  .md-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; font-family: var(--font-ui); line-height: 1.55; }
+  .md-cards.cd-cols { grid-template-columns: repeat(var(--cd-cols), minmax(0, 1fr)); }
+  @container (max-width: 520px) { .md-cards, .md-cards.cd-cols { grid-template-columns: minmax(0, 1fr); } }
+  .cd-card {
+    position: relative; min-width: 0; overflow-wrap: anywhere; padding: 18px 22px; border-radius: 14px;
+    border: 1.5px solid color-mix(in srgb, var(--cd) 55%, var(--surface));
+    background: color-mix(in srgb, var(--cd) 10%, var(--surface)); color: var(--text);
+  }
+  .cd-wide { grid-column: 1 / -1; }
+  .cd-flush { padding: 0; overflow: hidden; background: var(--surface); }
+  .cd-cap { font-size: 0.8em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 6px; color: color-mix(in srgb, var(--cd) 70%, var(--text)); }
+  .cd-title { font-weight: 800; margin: 0 0 8px; color: color-mix(in srgb, var(--cd) 30%, var(--text)); }
+  .cd-title-1 { font-size: 1.45em; } .cd-title-2 { font-size: 1.2em; } .cd-title-3 { font-size: 1.05em; }
+  .cd-p { margin: 0 0 8px; }
+  .md-cards strong { color: inherit; }
+  .cd-rule { clear: both; border: none; border-top: 1px solid color-mix(in srgb, var(--cd) 30%, var(--border)); margin: 14px 0; }
+  .cd-math { margin: 6px 0 10px; }
+  :is(#preview, #dg-cards-view) .cd-list { margin: 0 0 8px 20px; }
+  .cd-note { clear: both; margin: 12px 0 0; padding: 14px 18px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--cd) 45%, var(--border)); background: color-mix(in srgb, var(--cd) 14%, var(--surface)); }
+  .cd-reset { float: right; margin: 0 0 8px 12px; font-family: var(--font-ui); font-size: 0.85em; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: inherit; background: color-mix(in srgb, var(--cd) 12%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--cd) 35%, var(--border)); }
+  .cd-reset:hover { border-color: var(--accent); }
+  .cd-fields, .cd-tiles { clear: both; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 10px 0; }
+  .cd-field { display: flex; flex-direction: column; gap: 6px; font-size: 0.9em; color: var(--text-2); }
+  .cd-input, .cd-tile { box-sizing: border-box; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--cd) 35%, var(--border)); background: var(--surface); color: var(--text); }
+  .cd-input { width: 100%; padding: 10px 14px; font-family: var(--font-ui); font-size: 1.1em; font-weight: 600; }
+  .cd-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .cd-tile { padding: 14px 16px; min-width: 0; }
+  .cd-tile-l, .cd-tile-n { font-size: 0.88em; color: var(--text-2); }
+  .cd-tile-v { font-size: 1.5em; font-weight: 700; margin: 4px 0; color: var(--cd-v, var(--text)); }
+  .cd-calc.cd-err, .cd-tile-v .cd-err { color: var(--danger); }
+  .cd-solid { background: var(--cd); border-color: var(--cd); color: var(--cd-on); }
+  .cd-solid .cd-cap { color: color-mix(in srgb, var(--cd-on) 70%, var(--cd)); }
+  .cd-solid .cd-title { color: var(--cd-on); }
+  .cd-solid :is(.cd-input, .cd-tile, .cd-reset, .cd-note) { color: var(--cd-on); background: color-mix(in srgb, var(--cd-on) 7%, var(--cd)); border-color: color-mix(in srgb, var(--cd-on) 18%, var(--cd)); }
+  .cd-solid :is(.cd-field, .cd-tile-l, .cd-tile-n) { color: color-mix(in srgb, var(--cd-on) 72%, var(--cd)); }
+  .cd-solid .cd-tile-v { color: var(--cd-v, var(--cd-on)); }
+  .cd-solid .cd-rule { border-top-color: color-mix(in srgb, var(--cd-on) 15%, var(--cd)); }
+  .cd-tablewrap { overflow-x: auto; margin: 8px 0; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--cd) 35%, var(--border)); }
+  .cd-flush .cd-tablewrap { margin: 0; border: none; border-radius: 0; }
+  :is(#preview, #dg-cards-view) .cd-table { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: 1em; }
+  :is(#preview, #dg-cards-view) .cd-table th, :is(#preview, #dg-cards-view) .cd-table td { border: none; padding: 12px 16px; text-align: left; }
+  :is(#preview, #dg-cards-view) .cd-table th { background: var(--cd); color: var(--cd-on); font-weight: 700; }
+  :is(#preview, #dg-cards-view) .cd-table tbody td { background: var(--surface); border-top: 1px solid color-mix(in srgb, var(--cd) 18%, var(--border)); font-variant-numeric: tabular-nums; }
+  :is(#preview, #dg-cards-view) .cd-table tr.cd-hi td { background: color-mix(in srgb, var(--cd) 14%, var(--surface)); font-weight: 700; }
   @media (hover: none) and (pointer: coarse) {
     .dg-bar button, .dg-bar select { min-height: 44px; min-width: 44px; }
   }
@@ -4758,7 +4814,14 @@ Use the toolbar above to insert formatting.
       <button type="button" data-kind="flow" data-i="dgKindFlow">Flowchart</button>
       <button type="button" data-kind="mindmap" data-i="dgKindMindmap">Mind map</button>
       <button type="button" data-kind="sequence" data-i="dgKindSequence">Sequence</button>
+      <button type="button" data-kind="cards" data-i="dgKindCards">Cards</button>
     </div>
+    <select id="dg-cd-tpl" data-i-title="cdTplTip" data-i-aria="cdTplTip" hidden>
+      <option value="" data-i="cdTpl">Example…</option>
+      <option value="cdTplCards" data-i="cdTplCardsName">Cards side by side</option>
+      <option value="cdTplTable" data-i="cdTplTableName">Comparison tables</option>
+      <option value="cdTplCalc" data-i="cdTplCalcName">Calculator</option>
+    </select>
     <div class="dg-seg" id="dg-tools">
       <button type="button" data-tool="select" data-i-title="dgToolSelect" data-i-aria="dgToolSelect">▢</button>
       <button type="button" data-tool="connect" data-i-title="dgToolConnect" data-i-aria="dgToolConnect">⇄</button>
@@ -4834,6 +4897,7 @@ Use the toolbar above to insert formatting.
       <svg id="dg-svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dg-grid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.8"/></pattern></defs><rect class="dg-grid-bg" width="100%" height="100%" fill="url(#dg-grid)"/><g id="dg-world"></g></svg>
       <textarea id="dg-label-input" rows="1" spellcheck="false" hidden></textarea>
     </div>
+    <div class="dg-cards-view" id="dg-cards-view" hidden></div>
     <textarea id="dg-source" spellcheck="false" hidden></textarea>
   </div>
 </div>
@@ -5158,6 +5222,7 @@ Use the toolbar above to insert formatting.
 <script src="js/markdown/sheet.js"></script>
 <script src="js/markdown/chart.js"></script>
 <script src="js/markdown/diagram.js"></script>
+<script src="js/markdown/cards.js"></script>
 <script src="js/markdown/sketch.js"></script>
 <script src="js/markdown/gantt.js"></script>
 <script src="js/markdown/workbooks.js"></script>

@@ -47,6 +47,23 @@ const I18N = {
     timelineTip:"Inserează o cronologie (#dată - !ce s-a întâmplat)", timelineBtn:"⏳ Cronologie",
     chartAria:"Grafic", chartLast:"ultima", chartMin:"min", chartMax:"max",
     dgKindSequence:"Secvență", dgColorAuto:"↺ Culoarea ramurii", dgAutoLayout:"↺ Aranjare automată",
+    dgKindCards:"Carduri", cdTpl:"Exemplu…", cdTplTip:"Înlocuiește textul cu un exemplu (se poate anula)",
+    cdTplCardsName:"Carduri alăturate", cdTplTableName:"Tabele comparative", cdTplCalcName:"Calculator",
+    cdReset:"↺ Resetează", cdResetTip:"Pune câmpurile înapoi la valorile scrise în bloc",
+    cdEditTip:"Deschide cardurile în editor",
+    cdTplCards:["card bid #green | Cumpărători / Cerere", "# BID", "Cel mai mare preț pe care un cumpărător din piață este dispus să îl plătească **acum**. Dacă apeși **Vinde la piață**, vinzi la Bid.", "",
+      "card ask #red | Vânzători / Ofertă", "# ASK", "Cel mai mic preț pe care un vânzător din piață îl cere **acum**. Dacă apeși **Cumpără la piață**, cumperi la Ask.", "",
+      "card spread #amber | Diferența (Ask − Bid)", "# SPREAD", "Regula de bază: **Ask > Bid** mereu. Diferența dintre ele este „costul invizibil” de a traversa imediat piața."].join("\n"),
+    cdTplTable:["card bids #059669", "| Cumpărători (BID — Cerere) | Preț descrescător |", "|---|---:|", "!| 3 acțiuni (cel mai bun Bid) | 9,90 lei |", "| 10 acțiuni | 9,80 lei |", "| 25 acțiuni | 9,50 lei |", "",
+      "card asks #E11D48", "| Vânzători (ASK — Ofertă) | Preț crescător |", "|---|---:|", "!| 4 acțiuni (cel mai ieftin Ask) | 10,00 lei |", "| 12 acțiuni | 10,10 lei |", "| 30 acțiuni | 10,50 lei |", "",
+      "card #amber wide | Calculat din cele două tabele", "Spread: **{=asks.B2 - bids.B2 : lei}** · Bid mediu: {=AVERAGE(bids.B) : lei} · Ask mediu: {=AVERAGE(asks.B) : lei}"].join("\n"),
+    cdTplCalc:["card sim #navy solid wide | Simulator interactiv", "# Exemplu numeric: Acțiunea fictivă ABC", "---",
+      "input bid = 49.80 | Preț BID (lei)", "input ask = 51.00 | Preț ASK (lei)", "input n = 20 | Număr acțiuni", "let mid = (bid + ask) / 2",
+      "value spread = ask - bid : lei #FACC15 | Spread calculat | Ask − Bid pe acțiune ({=spread / ask : %})",
+      "value buy = n * ask : lei #FB7185 | Cumpărare imediată (la Ask) | {=n} acțiuni × {=ask : lei}",
+      "value sell = n * bid : lei #34D399 | Vânzare imediată (la Bid) | Pierdere din spread: {=sell - buy : lei}",
+      "> **Cum schimbi rezultatul cu un Ordin Limită:** Dacă pui un ordin limită de cumpărare la mijlocul spread-ului (**{=mid : lei}**), plătești **{=n * mid : lei}** (economisești {=buy - n * mid : lei} față de Ask), dacă un vânzător acceptă prețul tău.",
+      "$$\\text{economie} = n \\cdot \\left(ask - \\frac{bid + ask}{2}\\right)$$"].join("\n"),
     dgDlSvg:"⤓ SVG", dgDlPng:"⤓ PNG", dgDlSvgTip:"Descarcă diagrama ca SVG", dgDlPngTip:"Descarcă diagrama ca PNG",
     dgDlFailed:"Nu am putut descărca diagrama",
     dgSeqSend:"trimite factura", dgSeqReply:"confirmă primirea", dgSeqCheck:"verifică plata", dgSeqNote:"în 3 zile",
@@ -57,7 +74,7 @@ const I18N = {
     skImgTooBig:"Imaginea e prea mare ca să fie dusă în Mazgaleste.",
     skImgBlocked:"Imaginea nu poate fi citită aici (fișier local sau alt site) — lipește-o în capitol și încearcă din nou.",
     skImgMoved:"Imaginea se mutase — desenul a fost inserat la cursor.",
-    diagramBtn:"◇ Diagramă", diagramTip:"Desenează o schemă logică sau o hartă mentală",
+    diagramBtn:"◇ Diagramă", diagramTip:"Desenează o schemă logică, o hartă mentală, o secvență sau carduri",
     dgXfX:"X", dgXfY:"Y", dgXfW:"L", dgXfH:"Î", dgXfXTip:"Poziție orizontală", dgXfYTip:"Poziție verticală",
     dgXfWTip:"Lățime", dgXfHTip:"Înălțime", dgScaleDownTip:"Micșorează forma", dgScaleUpTip:"Mărește forma",
     dgTitleNew:"Diagramă nouă", dgTitleEdit:"Editează diagrama", dgKindFlow:"Schemă logică", dgKindMindmap:"Hartă mentală",
@@ -581,6 +598,8 @@ const I18N = {
         <li>Harta mentală e liberă: trage un nod și ramura lui vine cu el (<code>{140,-80 #C4643C}</code> în text); o culoare aleasă e doar a nodului; <code>↺ Aranjare automată</code> le readuce pe toate.</li>
         <li>Diagramă de secvență: <code>\`\`\`sequence</code>, apoi <code>participant Ana</code>, <code>Ana -> Bogdan | trimite</code>, <code>Bogdan --> Ana | răspunde</code> (punctată), <code>note Bogdan | text</code>. Pașii se numerotează singuri. În editor: clic pe un participant, mesaj sau notă ca să-l rescrii; trage un participant ca să-i schimbi locul; trage de pe o linie de viață pe alta ca să adaugi un mesaj; <b>+ Participant</b>, <b>+ Mesaj</b>, <b>+ Notă</b> adaugă elemente; la un mesaj selectat alegi De la / Către, săgeata plină sau punctată, ⇄ sensul și ↑ ↓ ordinea; Del șterge.</li>
         <li>Un rând al unei forme scris ca lanț cauză-efect — <code>stres -&gt; insomnie</code>, <code>efort ~| oboseală</code>, <code>Cumpărători -[cumpără]&gt; acțiuni</code> — se desenează în formă, cu cuvintele-cheie și săgețile dintre ele, în toate diagramele.</li>
+        <li><b>Carduri</b>: <code>\`\`\`cards</code> — casete colorate cu text care se poate căuta și selecta. <code>card bid #green | Cumpărători</code> începe un card (id, culoare <code>#green #red #amber #blue #violet #teal #gray #navy</code> sau <code>#RRGGBB</code>, <code>solid</code> = plin, <code>wide</code> = pe tot rândul; după <code>|</code> eticheta mică de sus). În card: <code># Titlu</code>, text cu <b>**bold**</b> și ecuații <code>$…$</code>, <code>$$…$$</code> pe un rând, <code>&gt; notă</code>, <code>- listă</code>, <code>---</code>, tabele (primul rând e capul; <code>!|</code> evidențiază un rând; celulele pot fi formule <code>=B2*2</code>). <code>%% columns: 3</code> fixează numărul de coloane.</li>
+        <li>Calcule în carduri: <code>input n = 20 | Număr acțiuni</code> face un câmp în care poți scrie (totul se recalculează pe loc; ↺ Resetează revine la valorile din bloc), <code>let mid = (bid + ask) / 2</code> un nume calculat, <code>value cost = n * ask : lei #FB7185 | Cost | notă</code> o casetă cu rezultatul, <code>tile | Etichetă | text mare | notă</code> o casetă liberă. Oriunde în text, <code>{=n * ask : lei}</code> scrie un rezultat (<code>: 2</code> zecimale, <code>: %</code> procent, <code>: lei</code> unitate). Formulele sunt cele din tabele (<code>SUM</code>, <code>AVERAGE</code>, <code>IF</code>, <code>ROUND</code> …); <code>bids.B2</code>, <code>bids.B2:B4</code> și <code>bids.B</code> citesc tabelul cardului <code>bids</code>. În editor, „Exemplu…” pune un model gata făcut.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> descarcă diagrama pe fond alb, din editor sau de pe desenul din previzualizare.</li>
         <li><b>Margine</b> din bara editorului alege spațiul (în px) dintre desen și chenarul lui din previzualizare: un număr mic strânge chenarul pe desen și îl lasă mai mare. Se scrie în bloc ca <code>%% margin: 4</code>; câmpul gol revine la spațiul obișnuit. În editor, chenarul punctat arată unde va fi chenarul din previzualizare.</li>
         <li>Butonul ✏ Schiță deschide Mazgaleste: alegi mărimea canvasului (presetată sau lățime × înălțime), desenezi cu toate uneltele paginii, apoi „↩ În Markdown” aduce desenul înapoi în capitol, ca imagine, unde era cursorul; cu un dosar 📁 ales, desenul se salvează ca fișier lângă capitol, iar în text rămâne doar legătura, ca la o imagine lipită. Pe orice imagine din previzualizare apare ✎: deschide Mazgaleste cu imaginea aceea, iar „↩ În Markdown” o înlocuiește cu desenul; dacă imaginea e un fișier din dosar, fișierul e suprascris.</li>
@@ -652,6 +671,23 @@ const I18N = {
     timelineTip:"Insert a timeline (#date - !what happened)", timelineBtn:"⏳ Timeline",
     chartAria:"Chart", chartLast:"last", chartMin:"min", chartMax:"max",
     dgKindSequence:"Sequence", dgColorAuto:"↺ Branch colour", dgAutoLayout:"↺ Auto layout",
+    dgKindCards:"Cards", cdTpl:"Example…", cdTplTip:"Replace the text with an example (can be undone)",
+    cdTplCardsName:"Cards side by side", cdTplTableName:"Comparison tables", cdTplCalcName:"Calculator",
+    cdReset:"↺ Reset", cdResetTip:"Put the fields back to the values written in the block",
+    cdEditTip:"Open these cards in the editor",
+    cdTplCards:["card bid #green | Buyers / Demand", "# BID", "The highest price a buyer in the market is willing to pay **now**. If you press **Sell at market**, you sell at the Bid.", "",
+      "card ask #red | Sellers / Supply", "# ASK", "The lowest price a seller in the market asks **now**. If you press **Buy at market**, you buy at the Ask.", "",
+      "card spread #amber | The difference (Ask − Bid)", "# SPREAD", "The basic rule: **Ask > Bid**, always. The gap between them is the “invisible cost” of crossing the market at once."].join("\n"),
+    cdTplTable:["card bids #059669", "| Buyers (BID — Demand) | Price, falling |", "|---|---:|", "!| 3 shares (best Bid) | 9.90 lei |", "| 10 shares | 9.80 lei |", "| 25 shares | 9.50 lei |", "",
+      "card asks #E11D48", "| Sellers (ASK — Supply) | Price, rising |", "|---|---:|", "!| 4 shares (cheapest Ask) | 10.00 lei |", "| 12 shares | 10.10 lei |", "| 30 shares | 10.50 lei |", "",
+      "card #amber wide | Worked out from both tables", "Spread: **{=asks.B2 - bids.B2 : lei}** · average Bid: {=AVERAGE(bids.B) : lei} · average Ask: {=AVERAGE(asks.B) : lei}"].join("\n"),
+    cdTplCalc:["card sim #navy solid wide | Interactive simulator", "# Worked example: the fictional share ABC", "---",
+      "input bid = 49.80 | BID price (lei)", "input ask = 51.00 | ASK price (lei)", "input n = 20 | Number of shares", "let mid = (bid + ask) / 2",
+      "value spread = ask - bid : lei #FACC15 | Spread | Ask − Bid per share ({=spread / ask : %})",
+      "value buy = n * ask : lei #FB7185 | Buy now (at the Ask) | {=n} shares × {=ask : lei}",
+      "value sell = n * bid : lei #34D399 | Sell now (at the Bid) | Lost to the spread: {=sell - buy : lei}",
+      "> **How a Limit Order changes the result:** with a limit buy order in the middle of the spread (**{=mid : lei}**) you pay **{=n * mid : lei}** (saving {=buy - n * mid : lei} against the Ask), if a seller accepts your price.",
+      "$$\\text{saving} = n \\cdot \\left(ask - \\frac{bid + ask}{2}\\right)$$"].join("\n"),
     dgDlSvg:"⤓ SVG", dgDlPng:"⤓ PNG", dgDlSvgTip:"Download the diagram as SVG", dgDlPngTip:"Download the diagram as PNG",
     dgDlFailed:"Could not download the diagram",
     dgSeqSend:"sends the invoice", dgSeqReply:"confirms receipt", dgSeqCheck:"checks the payment", dgSeqNote:"within 3 days",
@@ -662,7 +698,7 @@ const I18N = {
     skImgTooBig:"The picture is too big to take to Mazgaleste.",
     skImgBlocked:"This picture can't be read here (a local file or another site) — paste it into the chapter and try again.",
     skImgMoved:"The picture had moved — the drawing was inserted at the cursor.",
-    diagramBtn:"◇ Diagram", diagramTip:"Draw a flowchart or a mind map",
+    diagramBtn:"◇ Diagram", diagramTip:"Draw a flowchart, a mind map, a sequence or cards",
     dgXfX:"X", dgXfY:"Y", dgXfW:"W", dgXfH:"H", dgXfXTip:"Horizontal position", dgXfYTip:"Vertical position",
     dgXfWTip:"Width", dgXfHTip:"Height", dgScaleDownTip:"Shrink the shape", dgScaleUpTip:"Enlarge the shape",
     dgTitleNew:"New diagram", dgTitleEdit:"Edit diagram", dgKindFlow:"Flowchart", dgKindMindmap:"Mind map",
@@ -1186,6 +1222,8 @@ const I18N = {
         <li>Mind maps are free: drag a node and its branch comes with it (<code>{140,-80 #C4643C}</code> in the text); a colour you pick belongs to that node only; <code>↺ Auto layout</code> puts everything back.</li>
         <li>Sequence diagram: <code>\`\`\`sequence</code>, then <code>participant Ana</code>, <code>Ana -> Bogdan | sends</code>, <code>Bogdan --> Ana | replies</code> (dashed), <code>note Bogdan | text</code>. Steps are numbered for you. In the editor: click a participant, message or note to rewrite it; drag a participant to move it; drag from one lifeline to another to add a message; <b>+ Participant</b>, <b>+ Message</b>, <b>+ Note</b> add elements; for a selected message pick From / To, a solid or dashed arrow, ⇄ the direction and ↑ ↓ the order; Del deletes.</li>
         <li>A line of a shape written as a cause-and-effect chain — <code>stress -&gt; insomnia</code>, <code>effort ~| fatigue</code>, <code>Buyers -[buy]&gt; shares</code> — is drawn inside the shape, with its key words and the arrows between them, in every diagram.</li>
+        <li><b>Cards</b>: <code>\`\`\`cards</code> — coloured boxes whose text can be searched and selected. <code>card bid #green | Buyers</code> starts a card (an id, a colour <code>#green #red #amber #blue #violet #teal #gray #navy</code> or <code>#RRGGBB</code>, <code>solid</code> = filled, <code>wide</code> = the whole row; after <code>|</code> the small caption on top). In a card: <code># Title</code>, text with <b>**bold**</b> and equations <code>$…$</code>, <code>$$…$$</code> on a line, <code>&gt; note</code>, <code>- list</code>, <code>---</code>, tables (the first row is the header; <code>!|</code> highlights a row; cells may be formulas <code>=B2*2</code>). <code>%% columns: 3</code> fixes the number of columns.</li>
+        <li>Calculations in cards: <code>input n = 20 | Number of shares</code> makes a field you can type in (everything is worked out again at once; ↺ Reset goes back to the values in the block), <code>let mid = (bid + ask) / 2</code> a computed name, <code>value cost = n * ask : lei #FB7185 | Cost | note</code> a box with the result, <code>tile | Label | big text | note</code> a free box. Anywhere in the text, <code>{=n * ask : lei}</code> writes a result (<code>: 2</code> decimals, <code>: %</code> percent, <code>: lei</code> a unit). Formulas are the tables' ones (<code>SUM</code>, <code>AVERAGE</code>, <code>IF</code>, <code>ROUND</code> …); <code>bids.B2</code>, <code>bids.B2:B4</code> and <code>bids.B</code> read the table of the card <code>bids</code>. In the editor, "Example…" puts in a ready-made model.</li>
         <li><code>⤓ SVG</code> / <code>⤓ PNG</code> download the diagram on a white background, from the editor or from the drawing in the preview.</li>
         <li><b>Margin</b> in the editor's bar sets the space (in px) between the drawing and its frame in the preview: a small number pulls the frame in around the drawing and leaves it larger. It is written into the block as <code>%% margin: 4</code>; an empty field goes back to the usual space. In the editor, the dashed outline shows where the preview's frame will be.</li>
         <li>The ✏ Sketch button opens Mazgaleste: choose the canvas size (a preset or width × height), draw with every tool on that page, then "↩ To Markdown" brings the drawing back into the chapter as a picture, where the cursor was; with a 📁 folder chosen, the drawing is saved as a file beside the chapter and the text keeps only its link, as for a pasted picture. Every picture in the preview shows a ✎: it opens Mazgaleste on that picture, and "↩ To Markdown" replaces it with the drawing; a picture that is a file in the folder is written over.</li>
