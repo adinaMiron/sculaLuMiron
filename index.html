@@ -109,9 +109,10 @@
   /* 0,2,0 beats the mobile `.btn { flex: 1 1 auto; min-width: 0 }` */
   .wb-save-sync-row .btn { flex: 0 0 auto; white-space: nowrap; }
   .wb-save-sync-row #wb-cloud-where { flex: 0 0 auto; }
-  /* The Connect button lives in #site-nav (moved there by script), styled
-     like the nav's own pills. */
-  #site-nav #btn-wb-connect {
+  /* The Connect Google and Connect NAS buttons live in #site-nav (moved
+     there by script), styled like the nav's own pills. */
+  #site-nav #btn-wb-connect,
+  #site-nav #btn-wb-nas {
     flex: 0 0 auto; background: transparent; color: #9FB3A5;
     border: 1px solid #2E4739; border-radius: 999px; padding: 7px 11px;
     font-family: inherit; font-size: 11px; letter-spacing: .04em;
@@ -120,7 +121,9 @@
        it made this page's nav 8px taller than on the other seven pages. */
     min-width: 0; min-height: 0;
   }
-  #site-nav #btn-wb-connect:hover { color: #F3EEE1; }
+  #site-nav #btn-wb-connect:hover,
+  #site-nav #btn-wb-nas:hover { color: #F3EEE1; }
+  #site-nav #btn-wb-nas[hidden] { display: none; }
 
   .btn {
     background: transparent;
@@ -4362,7 +4365,7 @@
        read and written, Google Drive traded with (syncNow(), docs/FEATURES.md
        § E and § O). Kept beside Save rather than inside the Caiete/Workbooks
        panel, so it's reachable without opening that panel. -->
-  <button class="btn" id="btn-wb-cloud" onclick="syncNow()" data-i="syncNowBtn" data-i-title="syncNowTip" title="Save every modified chapter and sync: take in new workbooks and chapters from the markdown folder, from Google Drive (when an account is connected) and from the NAS (when a folder is chosen there), then write the chapters to all of them (Ctrl+Alt+S)">☁ Sync now</button>
+  <button class="btn" id="btn-wb-cloud" onclick="syncNow()" data-i="syncNowBtn" data-i-title="syncNowTip" title="Save every modified chapter and sync: take in new workbooks and chapters from the markdown folder, from Google Drive (when an account is connected) and from the NAS (when a folder is chosen there and it is connected), then write the chapters to all of them (Ctrl+Alt+S)">☁ Sync now</button>
   <div id="wb-cloud-where"></div>
   <!-- What was put into the Drive folder by hand: Google's own file window,
        then the same sync (cloudPick(), docs/FEATURES.md § O). Shown only
@@ -4372,13 +4375,20 @@
        the label depends on the connection, so paintCloud() writes both
        halves and applyUILang() must not overwrite one of them. -->
   <button class="btn" id="btn-wb-connect" onclick="cloudToggle()">🔗 Connect Google</button>
+  <!-- The chapters' NAS sync on this page, on or off (nasToggle(),
+       docs/FEATURES.md § V). Shown while a NAS folder is chosen; nasPaint()
+       writes the label and tooltip, so no data-i. -->
+  <button class="btn" id="btn-wb-nas" onclick="nasToggle()" hidden>⏏ Disconnect NAS</button>
 </div>
 <script>
-/* #btn-wb-connect sits in the shared nav, right of #navNasBtn. The nav block
-   must stay byte-identical on all eight pages, so only this page moves it in. */
+/* #btn-wb-connect sits in the shared nav, right of #navNasBtn, and
+   #btn-wb-nas right of it. The nav block must stay byte-identical on all
+   eight pages, so only this page moves them in. */
 (function(){
-  var b = document.getElementById('btn-wb-connect'), n = document.getElementById('navNasBtn');
+  var b = document.getElementById('btn-wb-connect'), m = document.getElementById('btn-wb-nas'),
+      n = document.getElementById('navNasBtn');
   if (b && n && n.parentNode) n.parentNode.insertBefore(b, n.nextSibling);
+  if (m && b && n && b.parentNode === n.parentNode) b.parentNode.insertBefore(m, b.nextSibling);
 })();
 </script>
 

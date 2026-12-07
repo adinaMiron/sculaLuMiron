@@ -42,7 +42,7 @@
    when the page opens at home, when the device comes home, and after Save
    to workbook (nas-wb-auto). */
 
-const NSYNC = { DIR: 'markdown', MANIFEST: '.scula-index.json', TRASH: '.scula-trash', SEEN: 'nasSeen',
+const NSYNC = { DIR: 'markdown', MANIFEST: '.scula-index.json', TRASH: '.scula-trash', SEEN: 'nasSeen', LINK: 'nasLink',
   ROUNDS: 4,          // how often one pass starts over from a manifest another device replaced
   WAIT_MS: 8000,      // how long it waits for another device's lock before giving up
   POLL_MS: 500,
@@ -62,9 +62,38 @@ function nasLater() {
   if (nasRetries++ < NSYNC.RETRIES) nasRetryTimer = setTimeout(() => nasAuto(), NSYNC.RETRY_MS);
 }
 
-// NAS sync is on when a NAS folder is remembered on this device.
+/* ── Connected or not, on this page ──
+   "⏏ Disconnect NAS" (#btn-wb-nas) stops the chapters' NAS sync here and
+   "🔗 Connect NAS" starts it again. The press is kept in the workbooks'
+   IndexedDB meta store (NSYNC.LINK) as { on }; before any press a chosen
+   NAS folder means connected. The folder itself stays chosen — the outbox,
+   the calendar and the other pages go on using it. */
+let nasChoice = null;
+const nasLinkReady = wbMetaGet(NSYNC.LINK).then(v => {
+  if (nasChoice === null && v && typeof v.on === 'boolean') nasChoice = v.on;
+}, () => {}).then(() => nasPaint()).catch(() => {});
+// Another tab may have pressed the button since: each pass starts from the stored answer.
+async function nasLinkRefresh() {
+  let v = null;
+  try { v = await wbMetaGet(NSYNC.LINK); } catch (e) { return; }
+  if (v && typeof v.on === 'boolean') nasChoice = v.on;
+}
+async function nasToggle() {
+  await nasLinkReady;
+  const on = !nasOn();
+  if (on && !(typeof ScuLaNas !== 'undefined' && ScuLaNas.folder())) return;
+  try { await wbMetaSet(NSYNC.LINK, { on: on }); } catch (e) {}
+  nasChoice = on;
+  if (!on) { clearTimeout(nasRetryTimer); nasRetries = 0; nasLast = { at: 0, error: '' }; }
+  nasPaint();
+  wbSay(t(on ? 'nasLinkOn' : 'nasLinkOff'), true);
+  if (on) nasAuto();
+}
+
+// NAS sync is on when a NAS folder is remembered on this device and the
+// NAS was not disconnected on this page.
 function nasOn() {
-  return typeof ScuLaNas !== 'undefined' && typeof ScuLaNas.pass === 'function' && !!ScuLaNas.folder();
+  return nasChoice !== false && typeof ScuLaNas !== 'undefined' && typeof ScuLaNas.pass === 'function' && !!ScuLaNas.folder();
 }
 
 // "sha256-…" of a file's bytes, or undefined where the page has no
@@ -723,6 +752,8 @@ async function nasSync(opts) {
   nasBusy = true;
   nasPaint();
   try {
+    await nasLinkRefresh();
+    if (!nasOn()) return null;                   // disconnected in another tab
     await flushChapter();                        // the open chapter's latest text counts
     const r = await ScuLaNas.pass('chapters', store => nasPass(store, opts));
     if (!r.ran) return r;
@@ -792,7 +823,7 @@ async function nasAfterSave() {
 }
 function nasBoot() {
   if (typeof ScuLaNas === 'undefined' || !ScuLaNas.ready) return;
-  ScuLaNas.ready.then(() => {
+  Promise.all([ScuLaNas.ready, nasLinkReady]).then(() => {
     nasBooted = true;
     nasWasHome = ScuLaNas.status().home;
     nasPaint();
@@ -811,12 +842,19 @@ window.addEventListener('scula-ui-lang', () => setTimeout(nasPaint, 0));
    sync is off; otherwise away, syncing, in step with the time, or the
    reason the last pass stopped. It
    stands inside #wb-cloud-where, which paintCloud() rebuilds — and which
-   therefore calls this last. */
+   therefore calls this last. The Connect/Disconnect NAS button is painted
+   here too: shown while a NAS folder is chosen, its words by the state. */
 function nasPaint() {
+  const on = nasOn();
+  const btn = document.getElementById('btn-wb-nas');
+  if (btn) {
+    btn.hidden = !(typeof ScuLaNas !== 'undefined' && ScuLaNas.folder());
+    btn.textContent = t(on ? 'nasDisconnectBtn' : 'nasConnectBtn');
+    btn.title = t(on ? 'nasDisconnectTip' : 'nasConnectTip');
+  }
   const where = document.getElementById('wb-cloud-where');
   if (!where) return;
   let el = document.getElementById('wb-nas-where');
-  const on = nasOn();
   where.classList.toggle('nas', on);
   if (!on) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('span'); el.id = 'wb-nas-where'; }

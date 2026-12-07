@@ -1905,6 +1905,7 @@ async function syncNow(opts) {
   try {
     const folder = wbFolderMode();
     if (folder) { try { await ScuLaFolder.dir(!wbMirrorAsked); wbMirrorAsked = true; } catch (e) {} }
+    await Promise.all([gsLinkReady, nasLinkReady]);   // Connect/Disconnect as remembered (drive.js, nassync.js)
     let cloud = location.protocol !== 'file:' && !(opts && opts.cloud === false) && gsConnected();
     let cloudMsg = '';
     if (cloud && !gsLive()) {

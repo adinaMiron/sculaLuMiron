@@ -6,7 +6,8 @@
    it — so the account-shaped store a page *can* write to is Drive. Same OAuth
    client, same lazily-fetched Google Identity Services popup and the same
    localStorage token as editor.html's Drive button (docs/FEATURES.md § D), so
-   connecting on one page connects the other; only the folder differs.
+   signing in on one page signs in the other. Whether this page is connected
+   — Connect or Disconnect pressed here — is its own, kept in IndexedDB.
 
    What lands in Drive is the folder mirror, one file per chapter:
 
@@ -53,25 +54,89 @@ const GS_SYNCED_KEY = 'driveSynced';
 let gsPickRetired = null;
 
 // The token is editor.html's — same origin, same OAuth client, same scope —
-// so connecting on either page connects both. Only the folder is ours.
+// so signing in on either page signs in both.
 try {
   const tk = localStorage.getItem('gdrive_token');
   const ex = Number(localStorage.getItem('gdrive_token_exp')) || 0;
   if (tk && ex > Date.now() + 60000) { gsToken = tk; gsTokenExp = ex; }
-  gsFolder = JSON.parse(localStorage.getItem('gdrive_md_folder') || 'null');
-  gsLastAt = Number(localStorage.getItem('gdrive_md_at')) || 0;
 } catch (e) {}
-if (gsLastAt) gsPickRetired = true;   // a stamp from before the IndexedDB flag existed
-wbMetaGet(GS_SYNCED_KEY).then(v => {
-  const before = !!v || !!gsLastAt;
-  if (before && !v) wbMetaSet(GS_SYNCED_KEY, gsLastAt).catch(() => {});
-  if (gsPickRetired !== true) { gsPickRetired = before; paintCloud(); }
-}, () => { if (gsPickRetired === null) { gsPickRetired = false; paintCloud(); } });
+
+/* Whether this page is connected is its own, and kept in the workbooks'
+   IndexedDB meta store (GS_LINK_KEY): { on, folder, at }. `on` is the last
+   press here — true after Connect, false after Disconnect, null before
+   either — so a Disconnect holds even when editor.html signs in again, and
+   a connection outlives the hour-long token. `folder` and `at` (the last
+   sync) lived in localStorage before; they are moved over once. */
+const GS_LINK_KEY = 'driveLink';
+let gsChoice = null;
+const GS_OLD_KEYS = ['gdrive_md_folder', 'gdrive_md_at'];
+function gsOldKeysDrop() { try { GS_OLD_KEYS.forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+// Read and written in one transaction. A change that leaves `on` alone (a
+// sync's time, a folder found) is not written into a record another tab
+// has disconnected meanwhile.
+function gsLinkUpdate(change) {
+  return wbTx(WB_META, 'readwrite', s => {
+    const req = s.get(GS_LINK_KEY);
+    req.onsuccess = () => {
+      const was = req.result && typeof req.result === 'object' ? req.result : null;
+      if (was && was.on === false && !('on' in change)) return;
+      s.put(Object.assign({ on: null, folder: null, at: 0 }, was, change), GS_LINK_KEY);
+    };
+    return req;
+  }).then(() => { gsOldKeysDrop(); return true; }, () => false);
+}
+// The record, or null; one from localStorage when IndexedDB holds none yet.
+async function gsLinkRead() {
+  let link = null;
+  try { link = await wbMetaGet(GS_LINK_KEY); } catch (e) { return null; }
+  if (link && typeof link === 'object') { gsOldKeysDrop(); return link; }
+  try {
+    const folder = JSON.parse(localStorage.getItem('gdrive_md_folder') || 'null');
+    const at = Number(localStorage.getItem('gdrive_md_at')) || 0;
+    if (folder && folder.id) {
+      link = { on: true, folder: { id: folder.id, name: folder.name }, at: at };
+      await gsLinkUpdate(link);
+      return link;
+    }
+  } catch (e) {}
+  return null;
+}
+// What the page set meanwhile — a Connect pressed before the read came
+// back — is newer than the record, and stays.
+const gsLinkReady = gsLinkRead().then(async link => {
+  const at = (link && Number(link.at)) || 0;
+  if (link) {
+    if (gsChoice === null && typeof link.on === 'boolean') gsChoice = link.on;
+    if (!gsFolder && link.folder && link.folder.id) gsFolder = { id: link.folder.id, name: link.folder.name };
+    if (!gsLastAt) gsLastAt = at;
+  }
+  let synced = null, read = true;
+  try { synced = await wbMetaGet(GS_SYNCED_KEY); } catch (e) { read = false; }
+  const before = !!synced || !!at;    // a stamp from before the driveSynced flag existed
+  if (before && !synced && read) wbMetaSet(GS_SYNCED_KEY, at).catch(() => {});
+  if (gsPickRetired === null) gsPickRetired = before;
+  paintCloud();
+}).catch(() => {});
+// Another tab may have pressed Connect or Disconnect since: each pass
+// starts from the stored answer.
+async function gsLinkRefresh() {
+  let link = null;
+  try { link = await wbMetaGet(GS_LINK_KEY); } catch (e) { return; }
+  if (!link || typeof link.on !== 'boolean' || link.on === gsChoice) return;
+  gsChoice = link.on;
+  gsFolder = link.on && link.folder && link.folder.id ? { id: link.folder.id, name: link.folder.name } : null;
+  gsFolderOk = false; gsDirOk.clear();
+  gsLastAt = link.on ? Number(link.at) || 0 : 0;
+}
 
 function gsLive() { return !!gsToken && gsTokenExp > Date.now() + 60000; }
-// Connected means "set up here" — a stored folder outlives the hour-long
-// token, and that is the difference between "sign in" and "sign in again".
-function gsConnected() { return !!(gsFolder && gsFolder.id) || gsLive(); }
+// Connected means "set up here" — the press remembered above, or before
+// any press a stored folder or a live token. A remembered connection
+// outlives the hour-long token: that is "sign in" against "sign in again".
+function gsConnected() {
+  if (gsChoice !== null) return gsChoice;
+  return !!(gsFolder && gsFolder.id) || gsLive();
+}
 
 function gsLoadScript(src) {
   return new Promise((resolve, reject) => {
@@ -97,11 +162,11 @@ function gsForget(tokenOnly) {
   try {
     localStorage.removeItem('gdrive_token');
     localStorage.removeItem('gdrive_token_exp');
-    if (!tokenOnly) {
-      localStorage.removeItem('gdrive_md_folder'); localStorage.removeItem('gdrive_md_at');
-    }
   } catch (e) {}
-  if (!tokenOnly) { gsFolder = null; gsFolderOk = false; gsLastAt = 0; gsDirOk.clear(); }
+  if (tokenOnly) return Promise.resolve(true);
+  gsChoice = false; gsFolder = null; gsFolderOk = false; gsLastAt = 0; gsDirOk.clear();
+  gsOldKeysDrop();
+  return gsLinkUpdate({ on: false, folder: null, at: 0 });
 }
 
 /* A background sync must never open a popup — nobody asked for one, and a
@@ -267,7 +332,7 @@ async function gsFindRoot() {
 function gsRootIs(folder) {
   gsFolder = { id: folder.id, name: folder.name };
   gsFolderOk = true;
-  try { localStorage.setItem('gdrive_md_folder', JSON.stringify(gsFolder)); } catch (e) {}
+  gsLinkUpdate({ folder: gsFolder });
   return gsFolder;
 }
 
@@ -385,6 +450,8 @@ async function cloudSync(interactive, opts) {
   gsBusy = true; gsInteractive = !!interactive; paintCloud();
   let up = 0, down = 0;
   try {
+    await gsLinkRefresh();
+    if (!gsConnected()) return null;             // disconnected here or in another tab
     await flushChapter();                        // the open chapter's latest text counts
     const rootId = (await gsRoot()).id;
 
@@ -636,7 +703,7 @@ async function cloudSync(interactive, opts) {
     if (mf && mf.id) manId = mf.id;
 
     gsLastAt = Date.now();
-    try { localStorage.setItem('gdrive_md_at', String(gsLastAt)); } catch (e) {}
+    gsLinkUpdate({ at: gsLastAt });
     // Remembered for the next visit; the button stays for the rest of this one.
     wbMetaSet(GS_SYNCED_KEY, gsLastAt).catch(() => {});
     renderWorkbooks();
@@ -728,9 +795,12 @@ async function cloudConnect() {
   if (location.protocol === 'file:') { ScuLaFolder.toast(t('cloudNoFile')); return; }
   if (gsBusy) return;
   try {
+    await gsLinkReady;
     gsInteractive = true;
     await gsAuth(true);
     const f = await gsRoot();
+    gsChoice = true;
+    await gsLinkUpdate({ on: true, folder: gsFolder });
     ScuLaFolder.toast(t('cloudConnected', f.name));
   } catch (err) {
     cloudError(err);
@@ -741,7 +811,10 @@ async function cloudConnect() {
   }
   await syncNow();
 }
-function cloudToggle() { return gsConnected() ? cloudForgetAsk() : cloudConnect(); }
+async function cloudToggle() {
+  await gsLinkReady;
+  return gsConnected() ? cloudForgetAsk() : cloudConnect();
+}
 
 /* ── What was put into Drive by hand ──
    drive.file shows this page the files it made and the ones the person opened
@@ -895,11 +968,12 @@ async function cloudSyncAfterSave() {
 }
 
 // The Disconnect half of the Connect button.
-function cloudForgetAsk() {
+async function cloudForgetAsk() {
   if (!gsConnected()) return;
   if (!confirm(t('cloudForgetAsk'))) return;
-  gsForget(false);
+  const kept = gsForget(false);
   paintCloud();
+  await kept;
   wbSay(t('cloudForgot'), true);
 }
 
@@ -914,7 +988,7 @@ function cloudAutoSync() {
   gsTimer = setTimeout(() => { cloudSync(false).catch(cloudError); }, GSYNC.DEBOUNCE_MS);
 }
 function cloudBoot() {
-  gsGravesLoad().then(() => {
+  Promise.all([gsGravesLoad(), gsLinkReady]).then(() => {
     paintCloud();
     if (!gsConnected() || !gsLive()) return;
     cloudSync(false).catch(cloudError);

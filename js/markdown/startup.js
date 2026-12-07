@@ -178,6 +178,7 @@ async function welcomeMaybe() {
   if (navigator.webdriver && !window.__sculaWelcome) return;
   try { if (await wbMetaGet(WELCOME_KEY)) return; } catch (e) { return; }
   try { await ScuLaFolder.ready; } catch (e) {}
+  await gsLinkReady;
   if (wbBooks.length || wbChapters.length || ScuLaFolder.isSet() || gsConnected()) {
     wbMetaSet(WELCOME_KEY, Date.now()).catch(() => {});
     // A folder chosen on another page may already hold a markdown tree.
