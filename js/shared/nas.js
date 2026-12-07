@@ -2262,6 +2262,10 @@
     forgetFolder: forgetFolder,
     // Decides home or away now; resolves { home:true, id } or { home:false, why }.
     probe: probe,
+    // From a click only: asks the browser for the chosen folder again when
+    // only its permission is missing (status().state "ask"), then probes.
+    // Resolves whether the folder is permitted.
+    regrant: regrant,
     // The outbox. queue() is what ScuLaFolder.save() calls with every saved
     // file - (page subfolder, directories, name, Blob or { size, type,
     // stream() }) - and resolves { queued } without ever rejecting.

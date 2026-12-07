@@ -1866,10 +1866,19 @@ function exportChapter(id) {
 
 /* The ☁ button and Ctrl+Alt+S: every direction in one press, in this order —
    read the folder for workbooks and chapters that only exist there yet,
-   trade with Google Drive (§ O), then write every chapter out into the
-   folder. Each half runs only where it is set up: a folder with no account
-   is the folder alone, an account with no folder is Drive alone, and with
-   neither the press still saves what is pending and says where it lives.
+   trade with Google Drive (§ O), trade with the NAS (§ V), then write every
+   chapter out into the folder. The press first looks at what is connected:
+   the markdown folder, the Google account (Connect Google) and the NAS
+   (Connect NAS). Each half runs only for what is — any one alone, any two,
+   or all three — and with none the press still saves what is pending and
+   says where it lives.
+
+   With Drive and the NAS both connected, one press leaves them holding the
+   same chapters: what Drive brought is already here when the NAS pass runs,
+   and what the NAS brought goes up to Drive in one more Drive pass. A pass
+   already running by itself (Drive's timer, the NAS after a save or on
+   coming home) is waited for, so that it does not make the press skip
+   that side.
 
    The cloud sits in the middle for the new device's sake. A phone that has
    just been handed a folder has nothing of its own, and what the person
@@ -1881,12 +1890,27 @@ function exportChapter(id) {
    The press never links an account — that is the Connect button's job
    (cloudConnect, § O). It does renew a remembered connection whose
    hour-long token lapsed: the popup comes first thing, while the click still
-   counts as a gesture (the folder's own permission prompt, when there is
-   one, goes just before it for the same reason). Closing the popup is an
-   answer: the folder half runs anyway.
+   counts as a gesture. The folder's own permission prompt and a NAS folder
+   whose permission lapsed (ScuLaNas.regrant, as the nav NAS button does)
+   go just before it for the same reason; the popup is last because opening
+   it uses the gesture up. Closing the popup is an answer: the other halves
+   run anyway.
    { cloud: false } is the first-run modal's "no": the folder only.
    { note } is one more sentence for the status line (cloudPick, § O). */
 let wbSyncBusy = false;
+// cloudSync() and nasSync() return without running while either of them
+// runs in this tab. Waited for, with a limit; the call that follows starts
+// its pass before any timer can start another.
+async function wbPassesIdle() {
+  const until = Date.now() + 120000;
+  while ((gsBusy || (typeof nasBusy !== 'undefined' && nasBusy)) && Date.now() < until)
+    await new Promise(r => setTimeout(r, 150));
+}
+// The workbooks and chapters held here, with their save times: tells
+// whether a pass changed anything on this device.
+function wbSyncStamp() {
+  return JSON.stringify([wbBooks.map(b => [b.id, b.updated]), wbChapters.map(c => [c.id, c.updated])]);
+}
 // The step a press is on, shown beside the ☁ button (paintCloud) and in the
 // status bar. When the press ends the row shows its usual state again and
 // the outcome goes to the status bar and the toast (wbSay).
@@ -1906,6 +1930,12 @@ async function syncNow(opts) {
     const folder = wbFolderMode();
     if (folder) { try { await ScuLaFolder.dir(!wbMirrorAsked); wbMirrorAsked = true; } catch (e) {} }
     await Promise.all([gsLinkReady, nasLinkReady]);   // Connect/Disconnect as remembered (drive.js, nassync.js)
+    // The NAS is connected when a folder is chosen there and it was not
+    // disconnected here; whether it answers is the pass's own probe.
+    const nas = typeof nasSync === 'function' && nasOn();
+    if (nas && ScuLaNas.status().state === 'ask' && typeof ScuLaNas.regrant === 'function') {
+      try { await ScuLaNas.regrant(); } catch (e) {}
+    }
     let cloud = location.protocol !== 'file:' && !(opts && opts.cloud === false) && gsConnected();
     let cloudMsg = '';
     if (cloud && !gsLive()) {
@@ -1927,24 +1957,36 @@ async function syncNow(opts) {
     const newer = folder ? await wbFolderCheck() : 0;
     const found = await wbAdoptFromFolder();
 
-    if (cloud) {
+    // Drive's passes of this press, counted together: { up, down }, or
+    // null until one of them ran.
+    let drive = null;
+    const driveTrade = async adopt => {
       wbSyncStep(t('syncStepDrive', { up: 0, down: 0 }));
+      await wbPassesIdle();
       try {
-        const r = await cloudSync(true, { adopt: true });
-        cloudMsg = !r ? t('cloudSyncing') : (r.up || r.down) ? t('cloudDone', r) : t('cloudNothing');
+        const r = await cloudSync(true, { adopt });
+        if (!r) { if (!drive) cloudMsg = t('cloudSyncing'); return; }
+        drive = { up: (drive ? drive.up : 0) + r.up, down: (drive ? drive.down : 0) + r.down };
+        cloudMsg = (drive.up || drive.down) ? t('cloudDone', drive) : t('cloudNothing');
       } catch (e) {
         cloudMsg = t('cloudError', (e && e.message) || String(e));
       }
-    }
+    };
+    if (cloud) await driveTrade(true);
 
-    // The NAS folder, when one is remembered (js/markdown/nassync.js). It
+    // The NAS folder, when it is connected (js/markdown/nassync.js). It
     // does not depend on Google: either, both or neither may be in use. Like
     // Drive's half of the press, it also takes in what was put there by hand.
     let nasMsg = '';
-    if (typeof nasSync === 'function' && nasOn()) {
+    if (nas) {
       wbSyncStep(t('syncStepNas'));
-      try { nasMsg = nasReport(await nasSync({ adopt: true })); }
+      await wbPassesIdle();
+      const before = wbSyncStamp();
+      let r = null;
+      try { r = await nasSync({ adopt: true }); nasMsg = nasReport(r); }
       catch (e) { nasMsg = t('nasError', (e && e.message) || String(e)); }
+      // Drive connected too: what the NAS changed here goes up to Drive now.
+      if (drive && r && r.ran && wbSyncStamp() !== before) await driveTrade(false);
     }
 
     // With a folder every chapter is written — that is what fills one that

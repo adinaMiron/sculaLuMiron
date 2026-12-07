@@ -843,9 +843,12 @@ window.addEventListener('scula-ui-lang', () => setTimeout(nasPaint, 0));
    reason the last pass stopped. It
    stands inside #wb-cloud-where, which paintCloud() rebuilds — and which
    therefore calls this last. The Connect/Disconnect NAS button is painted
-   here too: shown while a NAS folder is chosen, its words by the state. */
+   here too: shown while a NAS folder is chosen, its words by the state;
+   and the ☁ button is lit while the NAS or Google is connected. */
 function nasPaint() {
   const on = nasOn();
+  const sync = document.getElementById('btn-wb-cloud');
+  if (sync) sync.classList.toggle('connected', on || (typeof gsConnected === 'function' && gsConnected()));
   const btn = document.getElementById('btn-wb-nas');
   if (btn) {
     btn.hidden = !(typeof ScuLaNas !== 'undefined' && ScuLaNas.folder());

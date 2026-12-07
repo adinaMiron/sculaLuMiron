@@ -715,15 +715,16 @@ async function cloudSync(interactive, opts) {
 }
 
 /* ── The two buttons ──
-   ☁ syncs (syncNow, workbooks.js) and only wears the state; its label and
-   tip are plain data-i. The Connect button is the one whose words depend on
-   the connection, so both halves of it are written here and applyUILang()
-   is kept away from it. */
+   ☁ syncs (syncNow, workbooks.js) and only wears the state — lit while
+   Google or the NAS is connected (nasPaint() keeps the NAS half); its label
+   and tip are plain data-i. The Connect button is the one whose words
+   depend on the connection, so both halves of it are written here and
+   applyUILang() is kept away from it. */
 function paintCloud() {
   const on = gsConnected();
   const sync = document.getElementById('btn-wb-cloud');
   if (sync) {
-    sync.classList.toggle('connected', on);
+    sync.classList.toggle('connected', on || (typeof nasOn === 'function' && nasOn()));
     sync.classList.toggle('syncing', gsBusy || wbSyncBusy);
   }
   // Pointing at files in Drive only means something once an account is linked,
