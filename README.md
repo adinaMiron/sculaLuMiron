@@ -252,8 +252,9 @@ share that the app uses).
   time the page runs on a new device, it asks for the folder, then whether to
   bring your data from the cloud.
 - Typing autosaves in the page. **Save to workbook** (<kbd>Ctrl+S</kbd>) writes
-  to the folder and syncs with Google Drive if an account is connected; a dot
-  marks chapters not yet written to disk.
+  the open chapter to the folder and sends that chapter alone to Google Drive
+  and the NAS, whichever of them is connected; a dot marks chapters not yet
+  written to disk.
 - **☁ Sync now** (<kbd>Ctrl+Alt+S</kbd>) saves everything changed, takes in
   workbooks and chapters added by hand to the folder (a new folder becomes a
   workbook, a new `.md` file a chapter), pulls what is new from Google Drive

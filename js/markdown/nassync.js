@@ -39,8 +39,8 @@
 
    The pass runs from syncNow() — the ☁ button, which also takes in what was
    put into the NAS folder by hand (nas-wb-adopt) — and without being asked
-   when the page opens at home, when the device comes home, and after Save
-   to workbook (nas-wb-auto). */
+   when the page opens at home and when the device comes home (nas-wb-auto).
+   Save to workbook runs it for the saved chapter only (opts.only). */
 
 const NSYNC = { DIR: 'markdown', MANIFEST: '.scula-index.json', TRASH: '.scula-trash', SEEN: 'nasSeen', LINK: 'nasLink',
   ROUNDS: 4,          // how often one pass starts over from a manifest another device replaced
@@ -264,7 +264,11 @@ function nasGuarded(store, run) {
    started from. `store` is the file store of the NAS folder; a throw from it
    ends the pass with everything written so far still consistent, because
    the manifest has not been replaced. { adopt:true } — the ☁ press, never a
-   run nobody asked for — also takes in what was put into the folder by hand. */
+   run nobody asked for — also takes in what was put into the folder by hand.
+   { only: <chapter id> } — Save to workbook — trades that one chapter and
+   lists everything else as the manifest has it: no tombstones but its own
+   and its workbook's, no other workbook or chapter either way, no folder
+   renamed (the next whole pass renames it). */
 async function nasPass(store, opts) {
   const run = { claimed: false, at: 0, manText: undefined, round: 0, device: (await ScuLaNas.device()).name,
                 up: 0, down: 0, gone: 0, older: 0, found: { books: 0, chapters: 0 },
@@ -317,6 +321,9 @@ async function nasRound(store, opts, run) {
   const toTrash = path => [NSYNC.TRASH, day].concat(path);
   const at = (folder, file) => folder.toLowerCase() + '/' + file.toLowerCase();
   const typing = lc => lc.id === wbCurrentId && (wbDirty || editor.value !== (lc.content || ''));
+  const only = opts && opts.only ? wbChapter(opts.only) : null;
+  if (opts && opts.only && !(only && wbBook(only.workbookId))) return;
+  const ours = id => !only || id === only.id;        // a chapter this round trades
 
   /* 1b. started over, after taking in a folder or a file by hand: if the
      other device took in the same one at that moment, theirs stands and
@@ -353,47 +360,53 @@ async function nasRound(store, opts, run) {
      delete was recorded wins over the grave, on whichever side it is, and a
      workbook that still has a living chapter is not removed from under it. */
   let stored = {};
-  try { stored = (await wbMetaGet('deleted')) || {}; } catch (e) {}
+  if (!only) try { stored = (await wbMetaGet('deleted')) || {}; } catch (e) {}
   const graves = Object.assign({}, man.deleted);
-  for (const mine of [stored, gsGraves]) {
-    for (const id in mine) if (Number.isFinite(mine[id]) && (!(id in graves) || mine[id] > graves[id])) graves[id] = mine[id];
-  }
-  const cutoff = Date.now() - GSYNC.GRAVE_MS;
-  for (const id in graves) if (graves[id] < cutoff) delete graves[id];
+  if (only) {
+    // Saved just now, so edited after any delete of it: a re-creation, as
+    // below — and its workbook is in use. The rest wait for a whole pass.
+    for (const id of [only.id, only.workbookId]) delete graves[id];
+  } else {
+    for (const mine of [stored, gsGraves]) {
+      for (const id in mine) if (Number.isFinite(mine[id]) && (!(id in graves) || mine[id] > graves[id])) graves[id] = mine[id];
+    }
+    const cutoff = Date.now() - GSYNC.GRAVE_MS;
+    for (const id in graves) if (graves[id] < cutoff) delete graves[id];
 
-  const after = (record, when) => !!record && (record.updated || 0) > when;
-  for (const id of Object.keys(graves)) {
-    const when = graves[id], rc = remChaps.get(id), lc = wbChapter(id);
-    if (!rc && !lc) continue;
-    if (after(rc, when) || after(lc, when) || (lc && !await nasDropChapter(id, when))) { delete graves[id]; continue; }
-    if (rc) {
-      // Moved, not erased — and only because the manifest listed it.
-      if (await store.move([MD, manFolder.get(rc.workbookId), rc.file], toTrash([MD, manFolder.get(rc.workbookId), rc.file]))) run.gone++;
-      remChaps.delete(id);
+    const after = (record, when) => !!record && (record.updated || 0) > when;
+    for (const id of Object.keys(graves)) {
+      const when = graves[id], rc = remChaps.get(id), lc = wbChapter(id);
+      if (!rc && !lc) continue;
+      if (after(rc, when) || after(lc, when) || (lc && !await nasDropChapter(id, when))) { delete graves[id]; continue; }
+      if (rc) {
+        // Moved, not erased — and only because the manifest listed it.
+        if (await store.move([MD, manFolder.get(rc.workbookId), rc.file], toTrash([MD, manFolder.get(rc.workbookId), rc.file]))) run.gone++;
+        remChaps.delete(id);
+      }
     }
+    for (const id of Object.keys(graves)) {
+      const when = graves[id], rb = remBooks.get(id), lb = wbBook(id);
+      if (!rb && !lb) continue;
+      const used = wbChapters.some(c => c.workbookId === id) || [...remChaps.values()].some(c => c.workbookId === id);
+      if (after(rb, when) || after(lb, when) || used) { delete graves[id]; continue; }
+      if (lb) {
+        await wbDrop(WB_BOOKS, id);
+        wbBooks = wbBooks.filter(b => b.id !== id);
+        wbOpenBooks.delete(id);
+      }
+      if (rb) {
+        // Its listed files went to the trash above. The folder goes only if
+        // that left it empty: what a person put there by hand stays, in place.
+        await store.rmdir([MD, rb.folder]);
+        remBooks.delete(id);
+      }
+    }
+    gsGraves = graves;
+    try { await wbMetaSet('deleted', graves); } catch (e) {}
   }
-  for (const id of Object.keys(graves)) {
-    const when = graves[id], rb = remBooks.get(id), lb = wbBook(id);
-    if (!rb && !lb) continue;
-    const used = wbChapters.some(c => c.workbookId === id) || [...remChaps.values()].some(c => c.workbookId === id);
-    if (after(rb, when) || after(lb, when) || used) { delete graves[id]; continue; }
-    if (lb) {
-      await wbDrop(WB_BOOKS, id);
-      wbBooks = wbBooks.filter(b => b.id !== id);
-      wbOpenBooks.delete(id);
-    }
-    if (rb) {
-      // Its listed files went to the trash above. The folder goes only if
-      // that left it empty: what a person put there by hand stays, in place.
-      await store.rmdir([MD, rb.folder]);
-      remBooks.delete(id);
-    }
-  }
-  gsGraves = graves;
-  try { await wbMetaSet('deleted', graves); } catch (e) {}
 
   /* 3. workbooks — newest `updated` wins, in both directions */
-  for (const rb of remBooks.values()) {
+  for (const rb of only ? [] : remBooks.values()) {
     const lb = wbBook(rb.id);
     if (lb && (lb.updated || 0) >= (rb.updated || 0)) continue;
     const book = { ...(lb || { id: rb.id, created: rb.created || Date.now() }), name: rb.name,
@@ -407,7 +420,11 @@ async function nasRound(store, opts, run) {
   // or the next free one when another workbook owns that.
   const dirOf = new Map(), outBooks = [];
   const claimed = new Set([...remBooks.values()].map(b => b.folder.toLowerCase()));
-  for (const lb of wbBooks) {
+  if (only) {
+    // Every workbook the manifest lists stays as it is listed, in its folder.
+    for (const rb of remBooks.values()) { dirOf.set(rb.id, rb.folder); outBooks.push(rb); }
+  }
+  for (const lb of only ? [wbBook(only.workbookId)].filter(b => !remBooks.has(b.id)) : wbBooks) {
     const rb = remBooks.get(lb.id), want = store.safe(lb.folder);
     let folder = rb ? rb.folder : null;
     if (!rb || ((lb.updated || 0) > (rb.updated || 0) && want.toLowerCase() !== folder.toLowerCase())) {
@@ -431,7 +448,7 @@ async function nasRound(store, opts, run) {
      It only ever adds: a name a chapter already owns is left alone, and so
      is every name starting with a dot. The dates are this moment's, not the
      file's — file times on a share are not to be trusted. */
-  if (opts && opts.adopt) {
+  if (opts && opts.adopt && !only) {
     const usable = name => name.charAt(0) !== '.' && store.safe(name) === name;
     const byName = (a, b) => a.name.localeCompare(b.name);
     const owned = new Set([...claimed, ...man.books.map(b => b.folder.toLowerCase())]);
@@ -504,7 +521,7 @@ async function nasRound(store, opts, run) {
   // with — an empty file, a write cut short — is older whatever its time.
   const listedAt = new Set([...remChaps.values()].map(rc => at(manFolder.get(rc.workbookId) || '', rc.file)));
   for (const lc of wbChapters.slice()) {
-    if (remChaps.has(lc.id) || !lc.file || !wbBook(lc.workbookId)) continue;
+    if (!ours(lc.id) || remChaps.has(lc.id) || !lc.file || !wbBook(lc.workbookId)) continue;
     const dir = manFolder.get(lc.workbookId) || dirOf.get(lc.workbookId);
     const listed = dir && await peek(dir), there = listed && listed.get(store.safe(lc.file).toLowerCase());
     if (!there || there.dir || listedAt.has(at(dir, there.name))) continue;
@@ -528,7 +545,7 @@ async function nasRound(store, opts, run) {
   const held = new Set(), force = new Set();
   for (const rc of [...remChaps.values()]) {
     const lc = wbChapter(rc.id), saw = seen[rc.id];
-    if (!wbBook(rc.workbookId)) continue;
+    if (!ours(rc.id) || !wbBook(rc.workbookId)) continue;
     const dir = manFolder.get(rc.workbookId);
     const ahead = lc ? (rc.updated || 0) - (lc.updated || 0) : 1;
     if (ahead < 0) {
@@ -610,7 +627,8 @@ async function nasRound(store, opts, run) {
   // Which chapter the manifest gives each file to.
   const owner = new Map();
   for (const rc of remChaps.values()) owner.set(at(manFolder.get(rc.workbookId), rc.file), rc.id);
-  const outChaps = [], noted = {};
+  // What this device saw in step: one chapter's round changes only its own.
+  const outChaps = [], noted = only ? { ...seen } : {};
   const note = (id, local, entry, tag) => {
     noted[id] = { local: local, remote: entry.updated || 0, hash: entry.hash || '', tag: tag || '' };
   };
@@ -629,7 +647,7 @@ async function nasRound(store, opts, run) {
   };
   // The chapters as they are now — one a save changes while the pass is at
   // work goes up as it was, whole, and again with the next pass.
-  const queue = wbChapters.map(c => ({ ...c }));
+  const queue = wbChapters.filter(c => ours(c.id)).map(c => ({ ...c }));
   for (let i = 0; i < queue.length; i++) {
     const lc = queue[i], saw = seen[lc.id];
     const rc = remChaps.get(lc.id), dir = dirOf.get(lc.workbookId);
@@ -774,8 +792,13 @@ async function nasSync(opts) {
     await flushChapter();                        // the open chapter's latest text counts
     const r = await ScuLaNas.pass('chapters', store => nasPass(store, opts));
     if (!r.ran) return r;
-    clearTimeout(nasRetryTimer); nasRetries = 0;
-    nasLast = { at: Date.now(), error: '' };
+    // "In step at" is the last whole pass's time. One chapter's pass (Save
+    // to workbook) does not move it, nor cancel a whole pass waiting to retry.
+    if (opts && opts.only) nasLast = { at: nasLast.at, error: '' };
+    else {
+      clearTimeout(nasRetryTimer); nasRetries = 0;
+      nasLast = { at: Date.now(), error: '' };
+    }
     return { ran: true, ...r.value };
   } catch (err) {
     // What the store throws is a word; the person gets a sentence.
@@ -807,19 +830,20 @@ function nasReport(r) {
 }
 
 /* ── Without being asked (nas-wb-auto) ──
-   When the page opens at home, when the device comes home while it is open,
-   and after Save to workbook. Never takes in hand-put files (that is the ☁
-   press), never asks for anything, and says something only when something
-   happened. A pass that could not have its turn — Drive's is running here,
+   When the page opens at home and when the device comes home while it is
+   open; after Save to workbook for the saved chapter only. Never takes in
+   hand-put files (that is the ☁ press), never asks for anything, and says
+   something only when something happened. A pass that could not have its turn — Drive's is running here,
    or another tab's pass — is tried again a little later, as one that gave
    up on another device is (nasLater(), from nasSync()). */
 let nasBooted = false, nasWasHome = false;
-async function nasAuto() {
-  clearTimeout(nasRetryTimer);
+async function nasAuto(only) {
+  // One chapter's pass leaves a whole pass waiting to retry where it is.
+  if (!only) clearTimeout(nasRetryTimer);
   if (!wbBooted || !nasOn() || !ScuLaNas.status().home) return null;
   if (wbSyncBusy) { nasLater(); return null; }      // a ☁ press is still at work: after it
   let r = null;
-  try { r = await nasSync(); }
+  try { r = await nasSync(only ? { only } : undefined); }
   catch (e) { wbSay(t('nasError', (e && e.message) || String(e)), true); return null; }
   if (r && r.ran) {
     const found = r.found.books || r.found.chapters;
@@ -827,13 +851,15 @@ async function nasAuto() {
   } else if (r && r.why === 'busy') nasLater();
   return r;
 }
-// After Save to workbook. What came down is pending (§ E): with a markdown
-// folder chosen and already permitted it goes straight into it, as after a
-// Drive sync — no permission prompt this late in the press.
-async function nasAfterSave() {
-  const r = await nasAuto();
+// After Save to workbook: that chapter only. A pass that could not run now
+// is tried again later as a whole one (nasLater()). What came down is
+// pending (§ E): with a markdown folder chosen and already permitted it goes
+// straight into it, as after a Drive sync — no permission prompt this late
+// in the press.
+async function nasAfterSave(chapterId) {
+  const r = await nasAuto(chapterId);
   if (!(r && r.ran && r.down && wbFolderMode() && await ScuLaFolder.dir(false))) return;
-  for (const id of [...wbPendingIds]) {
+  for (const id of chapterId ? [chapterId] : [...wbPendingIds]) {
     const ch = wbChapter(id), book = ch && wbBook(ch.workbookId);
     if (book) await wbSaveMirror(book, ch);
   }

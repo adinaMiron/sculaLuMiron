@@ -2189,8 +2189,9 @@ async function saveToWorkbook() {
   wbSay(saved.failed ? t('wbMirrorFailed') : saved.pending ? t(wbDirty ? 'wbEditing' : 'wbAutosaved')
     : saved.path ? t('wbSavedTo', saved.path) : t('wbSavedLocal'), true);
   renderWorkbooks();
-  await cloudSyncAfterSave();
-  if (typeof nasAfterSave === 'function') await nasAfterSave();   // and the NAS folder, at home
+  // Drive and the NAS get this chapter only; the ☁ press syncs everything.
+  await cloudSyncAfterSave(ch.id);
+  if (typeof nasAfterSave === 'function') await nasAfterSave(ch.id);   // and the NAS folder, at home
 }
 
 function openWorkbookModal() {
@@ -2314,6 +2315,6 @@ async function confirmSaveToWorkbook() {
   wbSay(saved.failed ? t('wbMirrorFailed') : saved.pending ? t(wbDirty ? 'wbEditing' : 'wbAutosaved')
     : saved.path ? t('wbSavedTo', saved.path) : t('wbSavedLocal'), true);
   renderWorkbooks();
-  await cloudSyncAfterSave();
-  if (typeof nasAfterSave === 'function') await nasAfterSave();
+  await cloudSyncAfterSave(ch.id);
+  if (typeof nasAfterSave === 'function') await nasAfterSave(ch.id);
 }

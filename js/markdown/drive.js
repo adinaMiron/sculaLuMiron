@@ -446,6 +446,12 @@ function gsSay(act, names, to) {
   const path = n => [(gsFolder && gsFolder.name) || GSYNC.FOLDER_NAME].concat(n).join('/');
   wbSyncFile('Google Drive', act, path(names), to && path(to));
 }
+/* opts.adopt: also take in what Drive holds outside the manifest (3b).
+   opts.only: a chapter id — Save to workbook sends that one chapter and its
+   workbook's folder and leaves everything else as the manifest has it: no
+   tombstones, no other workbook or chapter either way. It resolves
+   { whole: true } without writing anything when the workbook's Drive folder
+   is gone or shared with another workbook: only a whole pass re-homes it. */
 async function cloudSync(interactive, opts) {
   // One pass at a time in this tab — a NAS pass (nassync.js) rewrites the
   // same workbook and chapter lists.
@@ -459,6 +465,8 @@ async function cloudSync(interactive, opts) {
     await gsLinkRefresh();
     if (!gsConnected()) return null;             // disconnected here or in another tab
     await flushChapter();                        // the open chapter's latest text counts
+    const only = opts && opts.only ? wbChapter(opts.only) : null;
+    if (opts && opts.only && !(only && wbBook(only.workbookId))) return { up: 0, down: 0 };
     const rootId = (await gsRoot()).id;
 
     /* 1. the manifest */
@@ -473,52 +481,77 @@ async function cloudSync(interactive, opts) {
     const remBooks = new Map((man.books || []).map(b => [b.id, b]));
     const remChaps = new Map((man.chapters || []).map(c => [c.id, c]));
 
-    /* 2. tombstones, merged both ways, then applied to both sides */
+    /* 2. tombstones, merged both ways, then applied to both sides — by a
+       whole pass. One chapter's pass carries the manifest's as they are. */
     const graves = Object.assign({}, man.deleted || {});
-    for (const id in gsGraves) if (!(id in graves) || gsGraves[id] > graves[id]) graves[id] = gsGraves[id];
-    const cutoff = Date.now() - GSYNC.GRAVE_MS;
-    for (const id in graves) if (graves[id] < cutoff) delete graves[id];
+    if (!only) {
+      for (const id in gsGraves) if (!(id in graves) || gsGraves[id] > graves[id]) graves[id] = gsGraves[id];
+      const cutoff = Date.now() - GSYNC.GRAVE_MS;
+      for (const id in graves) if (graves[id] < cutoff) delete graves[id];
 
-    for (const id in graves) {
-      const when = graves[id];
-      const rc = remChaps.get(id);
-      if (rc) {
-        if (rc.driveId) {
-          gsSay('syncActDelete', [(remBooks.get(rc.workbookId) || {}).folder || '?', rc.file]);
-          await gsTrash(rc.driveId);
+      for (const id in graves) {
+        const when = graves[id];
+        const rc = remChaps.get(id);
+        if (rc) {
+          if (rc.driveId) {
+            gsSay('syncActDelete', [(remBooks.get(rc.workbookId) || {}).folder || '?', rc.file]);
+            await gsTrash(rc.driveId);
+          }
+          remChaps.delete(id);
         }
-        remChaps.delete(id);
+        const rb = remBooks.get(id);
+        if (rb) {
+          remBooks.delete(id);
+          // Deleting a Drive folder takes everything in it. A folder another
+          // workbook still writes into (two same-named workbooks used to share
+          // one) stays; only this workbook's chapters, graved above, go.
+          const shared = rb.driveId && [...remBooks.values()].some(o => o.driveId === rb.driveId);
+          if (rb.driveId && !shared) { gsSay('syncActDeleteDir', [rb.folder]); await gsTrash(rb.driveId); gsDirOk.delete(rb.driveId); }
+        }
+        // A local record edited *after* the delete was recorded elsewhere is a
+        // deliberate re-creation, and wins over the grave.
+        const lc = wbChapter(id);
+        if (lc && (lc.updated || 0) <= when) {
+          try { await wbDrop(WB_CHAPTERS, id); } catch (e) {}
+          await wbPendingClear(id);
+          wbChapters = wbChapters.filter(c => c.id !== id);
+          if (id === wbCurrentId) detachChapter();
+        }
+        const lb = wbBook(id);
+        if (lb && (lb.updated || 0) <= when) {
+          try { await wbDrop(WB_BOOKS, id); } catch (e) {}
+          wbBooks = wbBooks.filter(b => b.id !== id);
+          wbOpenBooks.delete(id);
+        }
       }
-      const rb = remBooks.get(id);
-      if (rb) {
-        remBooks.delete(id);
-        // Deleting a Drive folder takes everything in it. A folder another
-        // workbook still writes into (two same-named workbooks used to share
-        // one) stays; only this workbook's chapters, graved above, go.
-        const shared = rb.driveId && [...remBooks.values()].some(o => o.driveId === rb.driveId);
-        if (rb.driveId && !shared) { gsSay('syncActDeleteDir', [rb.folder]); await gsTrash(rb.driveId); gsDirOk.delete(rb.driveId); }
-      }
-      // A local record edited *after* the delete was recorded elsewhere is a
-      // deliberate re-creation, and wins over the grave.
-      const lc = wbChapter(id);
-      if (lc && (lc.updated || 0) <= when) {
-        try { await wbDrop(WB_CHAPTERS, id); } catch (e) {}
-        await wbPendingClear(id);
-        wbChapters = wbChapters.filter(c => c.id !== id);
-        if (id === wbCurrentId) detachChapter();
-      }
-      const lb = wbBook(id);
-      if (lb && (lb.updated || 0) <= when) {
-        try { await wbDrop(WB_BOOKS, id); } catch (e) {}
-        wbBooks = wbBooks.filter(b => b.id !== id);
-        wbOpenBooks.delete(id);
-      }
+      gsGraves = graves;
+      try { await wbMetaSet('deleted', gsGraves); } catch (e) {}
     }
-    gsGraves = graves;
-    try { await wbMetaSet('deleted', gsGraves); } catch (e) {}
 
     /* 3. workbooks — newest `updated` wins, in both directions */
-    for (const rb of remBooks.values()) {
+    const outBooks = [];
+    const dirOf = new Map();          // book id → its Drive folder id, this pass
+    const rehomed = new Map();        // book id → 'gone' | 'shared': its chapter files must be written anew
+    const claimed = new Set();        // folder ids a workbook already owns — one folder, one workbook
+    if (only) {
+      // Every other workbook stays as the manifest lists it, and so does this
+      // one when Drive already has it; a new one gets its folder.
+      const lb = wbBook(only.workbookId), rb = remBooks.get(lb.id);
+      for (const b of remBooks.values()) { if (b.driveId) claimed.add(b.driveId); if (b.id !== lb.id) outBooks.push(b); }
+      let driveId = rb && rb.driveId;
+      if (rb && (!driveId || [...remBooks.values()].some(o => o.id !== rb.id && o.driveId === driveId)
+                 || !await gsDirLive(driveId))) return { up: 0, down: 0, whole: true };
+      if (!rb) {
+        let dir = await gsChild(lb.folder, rootId, true);
+        if (!dir || claimed.has(dir.id)) { gsSay('syncActDir', [lb.folder]); dir = await gsMakeFolder(lb.folder, rootId); }
+        driveId = dir.id;
+        gsDirOk.add(driveId);
+      }
+      dirOf.set(lb.id, driveId);
+      outBooks.push(rb || { id: lb.id, name: lb.name, folder: lb.folder, created: lb.created || 0,
+                            updated: lb.updated || 0, order: lb.order || 0, driveId: driveId });
+    }
+    for (const rb of only ? [] : remBooks.values()) {
       const lb = wbBook(rb.id);
       if (!lb) {
         const book = { id: rb.id, name: rb.name, folder: wbUniqueFolder(rb.name, rb.id, rb.folder), created: rb.created || Date.now(),
@@ -533,17 +566,13 @@ async function cloudSync(interactive, opts) {
         down++;
       }
     }
-    const outBooks = [];
-    const dirOf = new Map();          // book id → its Drive folder id, this pass
-    const rehomed = new Map();        // book id → 'gone' | 'shared': its chapter files must be written anew
-    const claimed = new Set();        // folder ids a workbook already owns — one folder, one workbook
-    for (const lb of wbBooks) {
+    for (const lb of only ? [] : wbBooks) {
       const rb = remBooks.get(lb.id);
       if (!rb || !rb.driveId || claimed.has(rb.driveId)) continue;
       if (await gsDirLive(rb.driveId)) { claimed.add(rb.driveId); dirOf.set(lb.id, rb.driveId); }
       else rehomed.set(lb.id, 'gone');
     }
-    for (const lb of wbBooks) {
+    for (const lb of only ? [] : wbBooks) {
       const rb = remBooks.get(lb.id);
       let driveId = dirOf.get(lb.id);
       if (driveId && rb.folder !== lb.folder && (lb.updated || 0) > (rb.updated || 0)) {
@@ -577,7 +606,7 @@ async function cloudSync(interactive, opts) {
        marked pending, so the folder catches up; otherwise the chapter
        overwrites the file. An open chapter with unsaved typing always wins. */
     const takeover = new Map();       // local chapter id → the unlisted Drive file it overwrites
-    if (opts && opts.adopt) {
+    if (opts && opts.adopt && !only) {
       for (const dir of await gsList(rootId)) {
         if (dir.mimeType !== GS_DIR_MIME || claimed.has(dir.id) || dir.name.charAt(0) === '.') continue;
         const book = { id: wbNewId('wb_'), name: dir.name, folder: wbUniqueFolder(dir.name, null, dir.name),
@@ -654,6 +683,7 @@ async function cloudSync(interactive, opts) {
        version history. */
     const held = new Set();
     for (const rc of remChaps.values()) {
+      if (only && rc.id !== only.id) continue;
       const lc = wbChapter(rc.id);
       if (lc && (lc.updated || 0) >= (rc.updated || 0)) continue;   // ours is newer, or the same
       if (!wbBook(rc.workbookId)) continue;                          // its workbook is gone here
@@ -683,10 +713,14 @@ async function cloudSync(interactive, opts) {
       wbSyncStep(t('syncStepDrive', { up, down }));
     }
     const outChaps = [];
-    for (const lc of wbChapters) {
+    // One chapter's pass lists every other chapter as the manifest has it.
+    if (only) for (const rc of remChaps.values()) if (rc.id !== only.id) outChaps.push(rc);
+    for (const lc of only ? wbChapters.filter(c => c.id === only.id) : wbChapters) {
       const rc = remChaps.get(lc.id);
       const dir = dirOf.get(lc.workbookId);
-      if (!dir) continue;               // an orphan chapter has nowhere to go
+      // An orphan chapter has nowhere to go. (One chapter's pass only knows
+      // its own workbook's folder: one it just took into another stays listed.)
+      if (!dir) { if (only && rc) outChaps.push(rc); continue; }
       const moved = rehomed.get(lc.workbookId);
       // Held: it stays as Drive has it until the typing is saved and sent.
       if (held.has(lc.id) && !moved) { outChaps.push(rc); continue; }
@@ -724,6 +758,8 @@ async function cloudSync(interactive, opts) {
                              new Blob([JSON.stringify(out)], { type: 'application/json' }), manId);
     if (mf && mf.id) manId = mf.id;
 
+    // "Synced at" is the last whole pass's time; one chapter's does not move it.
+    if (only) { renderWorkbooks(); return { up: up, down: down }; }
     gsLastAt = Date.now();
     gsLinkUpdate({ at: gsLastAt });
     // Remembered for the next visit; the button stays for the rest of this one.
@@ -958,10 +994,12 @@ async function cloudPick() {
 }
 
 // An explicit chapter save also syncs a remembered connection, including
-// renewing an expired sign-in. Never enroll a new account from Save. If a
-// sync is already running, retain the usual delayed push so edits saved
-// during it still get another turn.
-async function cloudSyncAfterSave() {
+// renewing an expired sign-in. Never enroll a new account from Save. It
+// sends that one chapter (cloudSync's opts.only), or makes a whole pass
+// when its workbook's Drive folder must be made anew. If a sync is already
+// running, retain the usual delayed push so edits saved during it still get
+// another turn.
+async function cloudSyncAfterSave(chapterId) {
   if (!gsConnected()) return;
   if (location.protocol === 'file:') { ScuLaFolder.toast(t('cloudNoFile')); return; }
   if (gsBusy) { cloudAutoSync(); return; }
@@ -972,12 +1010,14 @@ async function cloudSyncAfterSave() {
       await gsAuth(true);
       await gsRoot();
     }
-    const r = await cloudSync(true);
+    let r = await cloudSync(true, chapterId ? { only: chapterId } : undefined);
+    const whole = !chapterId || (r && r.whole);
+    if (r && r.whole) r = await cloudSync(true);
     // What came down is pending (§ E). With a markdown folder chosen and
     // already permitted, it goes straight into it. No permission prompt
     // this late in the press: without one they simply stay pending.
     if (r && r.down && wbFolderMode() && await ScuLaFolder.dir(false)) {
-      for (const id of [...wbPendingIds]) {
+      for (const id of whole ? [...wbPendingIds] : [chapterId]) {
         const ch = wbChapter(id), book = ch && wbBook(ch.workbookId);
         if (book) await wbSaveMirror(book, ch);
       }
