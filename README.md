@@ -220,8 +220,10 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 - **☁ Sync now** (<kbd>Ctrl+Alt+S</kbd>) saves everything changed, takes in
   workbooks and chapters added by hand to the folder (a new folder becomes a
   workbook, a new `.md` file a chapter), pulls what is new from Google Drive
-  and the NAS, then writes every chapter back to all of them. A line beside it
-  shows the step it has reached. A chapter changed in the folder by another
+  and the NAS — whichever of them is connected — then writes every chapter
+  back to all of them. With both connected, what came from the NAS also
+  reaches Drive in the same press. The button is filled while Google or the
+  NAS is connected. A line beside it shows the step it has reached. A chapter changed in the folder by another
   program is taken in when you come back to the page, if it is newer.
 - **🔗 Connect Google** links the account and syncs; it then reads
   **⏏ Disconnect Google**. **📥 From Drive…** brings in folders and `.md`/`.txt`

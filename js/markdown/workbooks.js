@@ -1922,6 +1922,16 @@ function wbSyncStep(msg) {
   if (el) el.textContent = msg;
   paintCloud();
 }
+// The file or folder a Drive or NAS pass is changing right now, with its
+// whole path (drive.js, nassync.js): `act` is a syncAct… key, `to` where a
+// move or copy goes. Shown beside ☁ in every pass, a press or one nobody
+// asked for; during a press also in the status bar. No act: the pass ended.
+let wbSyncFileNow = '';
+function wbSyncFile(where, act, path, to) {
+  wbSyncFileNow = act ? t('syncFile', { where: where, act: t(act), path: path, to: to || '' }) : '';
+  if (wbSyncFileNow && wbSyncBusy) wbSyncStep(wbSyncFileNow);
+  else paintCloud();
+}
 async function syncNow(opts) {
   if (wbSyncBusy) return;
   wbSyncBusy = true;

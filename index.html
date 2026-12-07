@@ -108,7 +108,8 @@
   }
   /* 0,2,0 beats the mobile `.btn { flex: 1 1 auto; min-width: 0 }` */
   .wb-save-sync-row .btn { flex: 0 0 auto; white-space: nowrap; }
-  .wb-save-sync-row #wb-cloud-where { flex: 0 0 auto; }
+  /* As wide as its words, up to a cap; past it the words wrap, not scroll away. */
+  .wb-save-sync-row #wb-cloud-where { flex: 0 0 auto; width: max-content; max-width: min(360px, 75vw); }
   /* The Connect Google and Connect NAS buttons live in #site-nav (moved
      there by script), styled like the nav's own pills. */
   #site-nav #btn-wb-connect,
@@ -356,14 +357,15 @@
   }
   #btn-wb-cloud.syncing { border-style: dashed; }
   #btn-wb-pick[hidden] { display: none; }
+  /* Shown whole — a file's full path while a pass changes it (wbSyncFile) —
+     on as many lines as it takes, never cut short. */
   #wb-cloud-where {
     font-size: 11px;
     color: var(--text-3);
     font-family: var(--font-mono);
     padding: 0 2px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   /* The token lapses after about an hour — that is a "press me", not an error. */
   #wb-cloud-where.warn { color: var(--accent-2); }
@@ -1403,13 +1405,13 @@
       flex-wrap: wrap;
       overflow: visible;
     }
+    /* Its own line when it is long, wrapping inside the row's width. */
     #wb-save-sync-row #wb-cloud-where {
       flex: 0 1 auto;
       min-width: 0;
-      max-width: 260px;
+      width: auto;
+      max-width: 100%;
     }
-    /* Two states in one line: Drive's and the NAS's. */
-    #wb-save-sync-row #wb-cloud-where.nas { max-width: 460px; }
   }
 
   /* Laptop widths: leave labels intact while using less button padding. */

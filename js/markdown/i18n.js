@@ -247,6 +247,18 @@ const I18N = {
     syncStepDrive:r=>r.up||r.down?`☁ Google Drive: ${r.down} primite, ${r.up} trimise…`:"☁ Google Drive…",
     syncStepNas:"☁ NAS…",
     syncStepWrite:r=>`☁ Scriu în dosar: ${r.i} din ${r.n}…`,
+    /* fișierul sau dosarul pe care o trecere îl schimbă acum, cu toată calea (wbSyncFile, workbooks.js) */
+    syncFile:r=>`☁ ${r.where}: ${r.act} ${r.path}${r.to?` → ${r.to}`:''}`,
+    syncActUp:"↑ trimit",
+    syncActDown:"↓ primesc",
+    syncActDir:"📁 creez dosarul",
+    syncActRename:"✎ redenumesc dosarul",
+    syncActDelete:"✕ șterg",
+    syncActDeleteDir:"✕ șterg dosarul",
+    syncActRmdir:"✕ șterg dosarul, dacă e gol,",
+    syncActTrash:"🗑 mut în coș",
+    syncActMove:"↷ mut",
+    syncActCopy:"⧉ copiez",
     cloudConnected:f=>`Cont Google conectat. Capitolele merg în „${f}”.`,
     cloudDone:r=>`Sincronizat: ${r.up} trimise, ${r.down} primite.`,
     cloudNothing:"Sincronizat — nimic de schimbat.",
@@ -498,7 +510,7 @@ const I18N = {
         <li>Trage un capitol ca să-l reordonezi în caiet sau să-l muți în alt caiet. Pe ecran tactil, ține apăsat pe capitol, apoi trage-l.</li>
         <li>„🕓 Adaugă data actualizării” pune în toate capitolele un prim rând <code>*Ultima actualizare: AAAA-LL-ZZ HH:MM:SS*</code> (cursiv în previzualizare), cu data și ora ultimei modificări; cât timp rândul există, ele se reînnoiesc când capitolul se salvează cu text schimbat, iar capitolele noi îl primesc și ele. Același buton, devenit „🕓 Elimină data actualizării”, îl scoate din toate capitolele.</li>
         <li>Ce scrii se salvează automat pe măsură ce tastezi; „Salvează în caiet” (<kbd>Ctrl+S</kbd>) scrie și pe disc, dacă ai ales un folder cu 📁 din bara de sus, apoi sincronizează cu Google Drive dacă ai conectat un cont.</li>
-        <li>„☁ Sincronizează acum” (<kbd>Ctrl+Alt+S</kbd>) scrie odată toate capitolele modificate din toate caietele — un punct lângă un nume arată ce nu a fost încă scris pe disc —, preia caietele și capitolele noi din folderul markdown, din Google Drive și de pe NAS și scrie toate capitolele înapoi. Cât lucrează, rândul de lângă buton arată pasul la care a ajuns (de exemplu „Scriu în dosar: 12 din 40”); la final apare un mesaj cu ce s-a făcut. La prima pornire pe un dispozitiv nou, aplicația cere întâi dosarul, apoi întreabă dacă aduci datele din cloud.</li>
+        <li>„☁ Sincronizează acum” (<kbd>Ctrl+Alt+S</kbd>) scrie odată toate capitolele modificate din toate caietele — un punct lângă un nume arată ce nu a fost încă scris pe disc —, preia caietele și capitolele noi din folderul markdown, din Google Drive și de pe NAS și scrie toate capitolele înapoi. Cât lucrează, rândul de lângă buton arată pasul la care a ajuns (de exemplu „Scriu în dosar: 12 din 40”) și fiecare fișier sau dosar schimbat în Google Drive ori pe NAS, cu toată calea lui (de exemplu „☁ NAS: ↑ trimit smb://…/markdown/Caiet/Capitol.md”) — și la sincronizările care pornesc singure, după salvare; la final apare un mesaj cu ce s-a făcut. La prima pornire pe un dispozitiv nou, aplicația cere întâi dosarul, apoi întreabă dacă aduci datele din cloud.</li>
         <li>„🔗 Conectează Google” leagă contul Google și sincronizează pe loc; „⏏ Deconectează Google” desface legătura. Deschide pagina prin HTTP(S), nu direct ca <code>file://</code>, pentru această funcție.</li>
         <li>Un caiet cu „TODO” în nume capătă un buton ☑ care arată doar capitolele cu o sarcină nebifată; „▣ Doar sarcini” din bara de instrumente face același lucru pentru toate caietele, indiferent de nume, și arată în capitolul deschis doar liniile „- [ ]” nebifate — nu sarcinile terminate, nu restul textului.</li>
       </ul>
@@ -993,6 +1005,18 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
     syncStepDrive:r=>r.up||r.down?`☁ Google Drive: ${r.down} received, ${r.up} sent…`:"☁ Google Drive…",
     syncStepNas:"☁ NAS…",
     syncStepWrite:r=>`☁ Writing to the folder: ${r.i} of ${r.n}…`,
+    /* the file or folder a pass is changing now, with its whole path (wbSyncFile, workbooks.js) */
+    syncFile:r=>`☁ ${r.where}: ${r.act} ${r.path}${r.to?` → ${r.to}`:''}`,
+    syncActUp:"↑ sending",
+    syncActDown:"↓ receiving",
+    syncActDir:"📁 creating the folder",
+    syncActRename:"✎ renaming the folder",
+    syncActDelete:"✕ deleting",
+    syncActDeleteDir:"✕ deleting the folder",
+    syncActRmdir:"✕ removing, if empty, the folder",
+    syncActTrash:"🗑 moving to the trash",
+    syncActMove:"↷ moving",
+    syncActCopy:"⧉ copying",
     cloudConnected:f=>`Google account connected. Chapters go to “${f}”.`,
     cloudDone:r=>`Synced: ${r.up} sent, ${r.down} received.`,
     cloudNothing:"Synced — nothing to change.",
@@ -1244,7 +1268,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
         <li>Drag a chapter to reorder it within a workbook or move it to another workbook. On a touch screen, press and hold the chapter, then drag it.</li>
         <li>"🕓 Add update date" puts a first line <code>*Last updated: YYYY-MM-DD HH:MM:SS*</code> (italic in the preview), with the date and time of the latest change, in every chapter; while the line is there, they refresh whenever the chapter saves with changed text, and new chapters get it too. The same button, now "🕓 Remove update date", takes it out of every chapter.</li>
         <li>What you type autosaves as you go; "Save to workbook" (<kbd>Ctrl+S</kbd>) also writes it to disk, if you've picked a folder with the 📁 button up top, then syncs with Google Drive if an account is connected.</li>
-        <li>"☁ Sync now" (<kbd>Ctrl+Alt+S</kbd>) writes every modified chapter across every workbook at once — a dot next to a name shows what hasn't hit disk yet — takes in new workbooks and chapters from the markdown folder, from Google Drive and from the NAS, and writes every chapter back. While it works, the line beside the button shows the step it has reached (for example “Writing to the folder: 12 of 40”); a message at the end says what was done. On the first run on a new device, the app asks for the folder first, then whether to bring your data from the cloud.</li>
+        <li>"☁ Sync now" (<kbd>Ctrl+Alt+S</kbd>) writes every modified chapter across every workbook at once — a dot next to a name shows what hasn't hit disk yet — takes in new workbooks and chapters from the markdown folder, from Google Drive and from the NAS, and writes every chapter back. While it works, the line beside the button shows the step it has reached (for example “Writing to the folder: 12 of 40”) and each file or folder being changed in Google Drive or on the NAS, with its whole path (for example “☁ NAS: ↑ sending smb://…/markdown/Workbook/Chapter.md”) — also during the syncs that start by themselves, after a save; a message at the end says what was done. On the first run on a new device, the app asks for the folder first, then whether to bring your data from the cloud.</li>
         <li>"🔗 Connect Google" links your Google account and syncs right away; "⏏ Disconnect Google" unlinks it. Open this page over HTTP(S), not directly as <code>file://</code>, to use it.</li>
         <li>A workbook named with "TODO" gets a ☑ button that shows only chapters with an open task; the toolbar's "▣ Tasks only" does the same across every workbook regardless of its name, and shows only the unchecked "- [ ]" lines of the open chapter — not finished tasks, not the rest of the text.</li>
       </ul>

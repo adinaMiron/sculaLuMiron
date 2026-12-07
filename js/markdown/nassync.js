@@ -226,10 +226,20 @@ async function nasClaim(store, run) {
     await nasSleep(NSYNC.POLL_MS);
   }
 }
+// What the pass is doing on the NAS, for the row: the NAS folder's whole
+// address (the noted one and the chosen folder, as the NAS sheet shows it)
+// and the path below it (wbSyncFile, workbooks.js).
+function nasSay(act, path, to) {
+  const a = typeof ScuLaNas.address === 'function' && ScuLaNas.address(), f = ScuLaNas.folder();
+  const root = (a && a.folder) || (f ? f.name + '/' : '');
+  wbSyncFile('NAS', act, root + path.join('/'), to && root + to.join('/'));
+}
+const NAS_ACT = { write: 'syncActUp', mkdir: 'syncActDir', rmdir: 'syncActRmdir', move: 'syncActMove', copy: 'syncActCopy' };
 // The store as a round uses it: reading is free, and every call that changes
-// the NAS first makes sure this device holds the lock. Taking it is also the
-// moment to look at the manifest again — if another device replaced it since
-// this round read it, nothing more is written from the old one.
+// the NAS first makes sure this device holds the lock — and says which file
+// or folder it changes. Taking the lock is also the moment to look at the
+// manifest again — if another device replaced it since this round read it,
+// nothing more is written from the old one.
 function nasGuarded(store, run) {
   const claim = async () => {
     if (run.claimed && Date.now() - run.at < store.LOCK_MS / 2) return;
@@ -239,7 +249,12 @@ function nasGuarded(store, run) {
     const again = await store.read([NSYNC.DIR, NSYNC.MANIFEST]);
     if ((again ? await again.blob.text() : null) !== run.manText) throw NAS_RESTART;
   };
-  const changing = name => async (...args) => { await claim(); return store[name](...args); };
+  const changing = name => async (...args) => {
+    await claim();
+    const to = name === 'move' || name === 'copy' ? args[1] : undefined;
+    nasSay(name === 'move' && to[0] === NSYNC.TRASH ? 'syncActTrash' : NAS_ACT[name], args[0], to);
+    return store[name](...args);
+  };
   return { id: store.id, safe: store.safe, read: store.read, list: store.list, claim: claim,
            write: changing('write'), move: changing('move'), copy: changing('copy'),
            mkdir: changing('mkdir'), rmdir: changing('rmdir') };
@@ -443,6 +458,7 @@ async function nasRound(store, opts, run) {
       let order = wbChaptersOf(book.id).length;
       for (const f of entries.filter(e => !e.dir).sort(byName)) {
         if (!usable(f.name) || !WB_ADOPT_RE.test(f.name) || names.has(f.name.toLowerCase())) continue;
+        nasSay('syncActDown', [MD, dir, f.name]);
         const got = await store.read([MD, dir, f.name]);
         if (!got) continue;
         const text = await got.blob.text(), now = Date.now();
@@ -571,6 +587,7 @@ async function nasRound(store, opts, run) {
     // goes to the NAS trash first, out of the workbook — a clock difference
     // never takes a text without a trace.
     if (lc && (!fits || nasMovedHere(saw, lc))) await nasKeepOld(store, run, toTrash([MD, dir]), rc.file, baseText, text);
+    nasSay('syncActDown', [MD, dir, rc.file]);
     if (!await wbPullApply(rc.id, ch, lc, base, unchanged)) { held.add(rc.id); continue; }
     wbRecordResponsibles(ch.content);
     if (lc) Object.assign(lc, ch);
@@ -774,6 +791,7 @@ async function nasSync(opts) {
   } finally {
     nasBusy = false;
     renderWorkbooks();
+    wbSyncFile('');
     nasPaint();
   }
 }
@@ -858,8 +876,8 @@ function nasPaint() {
   const where = document.getElementById('wb-cloud-where');
   if (!where) return;
   let el = document.getElementById('wb-nas-where');
-  where.classList.toggle('nas', on);
-  if (!on) { if (el) el.remove(); return; }
+  // A press's step or the file a pass is changing has the line to itself.
+  if (!on || wbSyncStage || wbSyncFileNow) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('span'); el.id = 'wb-nas-where'; }
   if (where.lastChild !== el) where.appendChild(el);
   const st = ScuLaNas.status();

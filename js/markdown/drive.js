@@ -440,6 +440,12 @@ async function wbPullApply(id, ch, before, base, unchanged) {
   return false;
 }
 
+// What the pass is doing in Drive, for the row: the sync folder's name and
+// the names below it (wbSyncFile, workbooks.js).
+function gsSay(act, names, to) {
+  const path = n => [(gsFolder && gsFolder.name) || GSYNC.FOLDER_NAME].concat(n).join('/');
+  wbSyncFile('Google Drive', act, path(names), to && path(to));
+}
 async function cloudSync(interactive, opts) {
   // One pass at a time in this tab — a NAS pass (nassync.js) rewrites the
   // same workbook and chapter lists.
@@ -476,7 +482,13 @@ async function cloudSync(interactive, opts) {
     for (const id in graves) {
       const when = graves[id];
       const rc = remChaps.get(id);
-      if (rc) { if (rc.driveId) await gsTrash(rc.driveId); remChaps.delete(id); }
+      if (rc) {
+        if (rc.driveId) {
+          gsSay('syncActDelete', [(remBooks.get(rc.workbookId) || {}).folder || '?', rc.file]);
+          await gsTrash(rc.driveId);
+        }
+        remChaps.delete(id);
+      }
       const rb = remBooks.get(id);
       if (rb) {
         remBooks.delete(id);
@@ -484,7 +496,7 @@ async function cloudSync(interactive, opts) {
         // workbook still writes into (two same-named workbooks used to share
         // one) stays; only this workbook's chapters, graved above, go.
         const shared = rb.driveId && [...remBooks.values()].some(o => o.driveId === rb.driveId);
-        if (rb.driveId && !shared) { await gsTrash(rb.driveId); gsDirOk.delete(rb.driveId); }
+        if (rb.driveId && !shared) { gsSay('syncActDeleteDir', [rb.folder]); await gsTrash(rb.driveId); gsDirOk.delete(rb.driveId); }
       }
       // A local record edited *after* the delete was recorded elsewhere is a
       // deliberate re-creation, and wins over the grave.
@@ -535,6 +547,7 @@ async function cloudSync(interactive, opts) {
       const rb = remBooks.get(lb.id);
       let driveId = dirOf.get(lb.id);
       if (driveId && rb.folder !== lb.folder && (lb.updated || 0) > (rb.updated || 0)) {
+        gsSay('syncActRename', [rb.folder], [lb.folder]);
         try { await gsRename(driveId, lb.folder); } catch (e) {}
       }
       if (!driveId) {
@@ -542,7 +555,7 @@ async function cloudSync(interactive, opts) {
         // A same-named folder is only reused when no other workbook owns it,
         // or two workbooks end up in one folder and deleting either empties both.
         let dir = await gsChild(lb.folder, rootId, true);
-        if (!dir || claimed.has(dir.id)) dir = await gsMakeFolder(lb.folder, rootId);
+        if (!dir || claimed.has(dir.id)) { gsSay('syncActDir', [lb.folder]); dir = await gsMakeFolder(lb.folder, rootId); }
         driveId = dir.id;
         claimed.add(driveId);
         gsDirOk.add(driveId);
@@ -597,6 +610,7 @@ async function cloudSync(interactive, opts) {
             const at = Date.parse(f.modifiedTime) || 0;
             const typing = () => twin.id === wbCurrentId && (wbDirty || editor.value !== (twin.content || ''));
             if (at > (twin.updated || 0) && !typing()) {
+              gsSay('syncActDown', [book.folder, f.name]);
               const text = await gsDownload(f.id);
               const ch = { ...twin, content: text, updated: at };
               if (!typing() && await wbPersist(WB_CHAPTERS, ch)) {
@@ -613,6 +627,7 @@ async function cloudSync(interactive, opts) {
             takeover.set(twin.id, f.id);
             continue;
           }
+          gsSay('syncActDown', [book.folder, f.name]);
           const text = await gsDownload(f.id);
           const at = Date.parse(f.modifiedTime) || Date.now();
           const ch = { id: wbNewId('ch_'), workbookId: book.id,
@@ -649,6 +664,7 @@ async function cloudSync(interactive, opts) {
       if (!unchanged()) { held.add(rc.id); continue; }
       // A required pull must succeed before publishing a manifest built from
       // local chapters, or remote-only entries and newer metadata would be lost.
+      gsSay('syncActDown', [(remBooks.get(rc.workbookId) || wbBook(rc.workbookId)).folder, rc.file]);
       const text = await gsDownload(rc.driveId);
       let ch = { ...(lc || { id: rc.id, created: rc.created || Date.now() }) };
       ch.workbookId = rc.workbookId;
@@ -680,9 +696,14 @@ async function cloudSync(interactive, opts) {
       // another workbook's.
       const movedBook = rc && rc.workbookId !== lc.workbookId;
       if (!rc || moved || (lc.updated || 0) > (rc.updated || 0)) {
+        gsSay('syncActUp', [(wbBook(lc.workbookId) || {}).folder || '?', lc.file]);
         const file = await gsWrite(lc.file, dir, new Blob([lc.content || ''], { type: 'text/markdown' }),
                                    (moved || movedBook) ? null : driveId);
-        if ((moved === 'shared' || movedBook) && driveId) await gsTrash(driveId);
+        if ((moved === 'shared' || movedBook) && driveId) {
+          const old = rc || lc;
+          gsSay('syncActDelete', [(remBooks.get(old.workbookId) || {}).folder || '?', old.file]);
+          await gsTrash(driveId);
+        }
         driveId = file.id;
         up++;
         wbSyncStep(t('syncStepDrive', { up, down }));
@@ -698,6 +719,7 @@ async function cloudSync(interactive, opts) {
        old one in place and the next run redoes the work rather than losing
        track of a file it had already written. */
     const out = { v: 1, updated: Date.now(), books: outBooks, chapters: outChaps, deleted: graves };
+    gsSay('syncActUp', [GSYNC.MANIFEST]);
     const mf = await gsWrite(GSYNC.MANIFEST, rootId,
                              new Blob([JSON.stringify(out)], { type: 'application/json' }), manId);
     if (mf && mf.id) manId = mf.id;
@@ -710,6 +732,7 @@ async function cloudSync(interactive, opts) {
     return { up: up, down: down };
   } finally {
     gsBusy = false; gsInteractive = false;
+    wbSyncFileNow = '';
     paintCloud();
   }
 }
@@ -739,11 +762,12 @@ function paintCloud() {
   }
   const where = document.getElementById('wb-cloud-where');
   if (!where) return;
-  // A ☁ press at work, or its outcome for a moment after (wbSyncStep,
-  // workbooks.js): on a phone this line is the only progress in view.
-  if (wbSyncStage) {
+  // A ☁ press at work, or the file a pass is changing (wbSyncStep,
+  // wbSyncFile, workbooks.js): on a phone this line is the only progress in view.
+  const live = wbSyncStage || wbSyncFileNow;
+  if (live) {
     where.classList.remove('warn');
-    where.textContent = wbSyncStage;
+    where.textContent = live;
     return;
   }
   const stale = on && !gsLive();
