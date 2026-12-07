@@ -203,6 +203,43 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
   erased: what a sync deletes or replaces is moved into `.scula-trash/` in the
   NAS folder.
 
+#### Linux with KDE: the folder stops answering after a new login
+
+When the share is connected in Dolphin (`smb://NAS-ADDRESS/SHARE`), KDE gives
+it to Chrome under `/run/user/<number>/kio-fuse-XXXXXX/…`, and the `XXXXXX`
+part is new at every login. The app remembers the old path, so after the next
+login the button stays `◌` at home and the NAS sheet says "The folder does not
+answer. Is the share connected?", although Dolphin shows the share. **Check
+again** does not help: it asks the old path. (On the Markdown page, **⏏
+Disconnect NAS** only means that chapter sync is switched on; it does not say
+whether the NAS answers.)
+
+Below, put your own values in place of `NAS-ADDRESS` (the NAS's name or IP
+address), `SHARE` (the shared folder on the NAS), `USER` (your account on the
+NAS, often not your login on the computer) and `FOLDER` (the folder inside the
+share that the app uses).
+
+- **Quick fix, until the next login:** **NAS** → **Choose another folder** →
+  pick the same `FOLDER` again. The app recognises it by its identity file
+  (`.scula-sync.json`) and changes nothing in it.
+- **Lasting fix:** mount the share at a path that never changes and choose the
+  folder from there once. It needs administrator rights (`sudo`) and the
+  `cifs-utils` package. The password stays in a file only you can read;
+  `$HOME`, `$(id -un)` and `$(id -gn)` are filled in with your own login:
+
+  ```sh
+  sudo mkdir -p /mnt/nas
+  nano ~/.nas-credentials   # or any editor; two lines: username=USER  and  password=YOUR-NAS-PASSWORD
+  chmod 600 ~/.nas-credentials
+  echo "//NAS-ADDRESS/SHARE  /mnt/nas  cifs  credentials=$HOME/.nas-credentials,uid=$(id -un),gid=$(id -gn),noauto,x-systemd.automount,_netdev  0  0" | sudo tee -a /etc/fstab
+  sudo systemctl daemon-reload && sudo systemctl restart remote-fs.target
+  ls /mnt/nas/FOLDER        # lists the folder: the share is mounted
+  ```
+
+  Then **NAS** → **Choose another folder** → `/mnt/nas/FOLDER`. The share now
+  connects by itself when first used after each login, and the app finds the
+  folder without being asked. More in [`docs/NAS-SETUP.md`](docs/NAS-SETUP.md).
+
 ### Markdown (`index.html`)
 
 #### Folder, cloud and workbooks

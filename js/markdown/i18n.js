@@ -504,6 +504,7 @@ const I18N = {
         <li><b>Departe de casă</b> totul rămâne pe acest dispozitiv: capitolele și evenimentele se sincronizează data viitoare când pagina e deschisă acasă, iar fișierele exportate așteaptă (butonul arată câte) și pleacă singure spre NAS.</li>
         <li>Butonul arată starea: ◌ nu ești acasă, ● acasă, ↻ se sincronizează, ✓ sincronizat, ⚠ e nevoie de un clic ca să redeschizi dosarul, ✕ eroare. Foaia lui arată adresa dosarului de pe NAS și fișierele care mai așteaptă.</li>
       </ul>
+      <p><b>Ești acasă, dar butonul rămâne ◌?</b> Pe Linux cu KDE, partajarea deschisă în Dolphin primește altă cale la fiecare autentificare (<code>/run/user/&lt;număr&gt;/kio-fuse-XXXXXX/…</code>). Dosarul ales înainte nu mai răspunde, deși NAS-ul merge, iar „Verifică din nou” întreabă tot calea veche. Apasă <b>NAS</b> → „Alege alt dosar” și alege din nou același dosar: aplicația îl recunoaște după fișierul de identitate și nu schimbă nimic în el. Ca să nu mai fie nevoie, montează partajarea permanent, de exemplu în <code>/mnt/nas</code> (pașii sunt în README.md și docs/NAS-SETUP.md), și alege dosarul de acolo.</p>
       <h3>Caiete și capitole</h3>
       <ul>
         <li>Panoul „Caiete” (<kbd>Ctrl+2</kbd>) arată caietele și capitolele lor; dublu-click sau <kbd>F2</kbd> pe un nume îl redenumește pe loc.</li>
@@ -1262,6 +1263,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
         <li><b>Away from home</b> everything stays on this device: chapters and events sync the next time the page is open at home, and exported files wait (the button shows how many) and go to the NAS by themselves.</li>
         <li>The button shows the state: ◌ away, ● at home, ↻ syncing, ✓ in step, ⚠ one click needed to reopen the folder, ✕ error. Its sheet shows the folder's address on the NAS and the files still waiting.</li>
       </ul>
+      <p><b>At home, but the button stays ◌?</b> On Linux with KDE, a share opened in Dolphin gets a new path at every login (<code>/run/user/&lt;number&gt;/kio-fuse-XXXXXX/…</code>). The folder chosen before no longer answers although the NAS works, and "Check again" keeps asking the old path. Press <b>NAS</b> → "Choose another folder" and pick the same folder again: the app recognises it by its identity file and changes nothing in it. To stop this, mount the share permanently, for example at <code>/mnt/nas</code> (the steps are in README.md and docs/NAS-SETUP.md), and choose the folder from there.</p>
       <h3>Workbooks and chapters</h3>
       <ul>
         <li>The "Workbooks" panel (<kbd>Ctrl+2</kbd>) shows every workbook and its chapters; double-click or <kbd>F2</kbd> on a name renames it in place.</li>
