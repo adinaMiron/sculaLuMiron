@@ -766,6 +766,11 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
   food) and steps. Each ingredient shows its matched USDA FoodData Central food
   and nutrition; its caret opens 38 more values (fibre, vitamins, minerals…).
   Matches are remembered in the ingredient book.
+- **Foods:** see, add, change and delete the foods every number is worked out
+  from — values per 100 g, portion weights, the names recipes use, the other
+  38 values. Kept in IndexedDB and in one `alimente.json` (overwritten, never
+  copied) in the 📁 folder's `retete`, on the NAS and in the Markdown page's
+  Drive folder when connected; between devices the newest change wins.
 - **Recipe library:** **+ from the library** builds a day one meal at a time.
   **Add from a file** fills the library from an `.html` or `.md` written here;
   **⊕** beside a meal adds it. Pick the flag (breakfast, brunch, lunch, dinner,

@@ -75,6 +75,7 @@
     border-radius:var(--radius);padding:1.25rem;box-shadow:var(--shadow);
   }
   .modal h2{margin:0 0 .75rem;font-size:1.05rem;font-family:var(--font-display)}
+  .modal h2:focus{outline:none}
   .modal .acts{display:flex;gap:.5rem;margin-top:.9rem}
   .modal .acts .spacer{flex:1 1 auto}
   .help-body h3{font-size:.95rem;margin:1rem 0 .35rem;color:var(--text)}
@@ -121,6 +122,38 @@
   .libmeal .meta{color:var(--text-3);font-size:.74rem;font-variant-numeric:tabular-nums}
   .libmeal .src{color:var(--text-3);font-size:.7rem;flex:1 1 100%}
   #pickList .empty{padding:1rem 0}
+
+  /* ---------- the food table ----------
+     The same modal chrome. A row says what a food is worth per 100 g and
+     the Romanian names that find it, so most questions are answered
+     without opening it; the form is the same card, swapped in. */
+  #foodModal .card{width:min(46rem,100%)}
+  #foodModal .hint{margin:0 0 .3rem}
+  #foodModal .pickrow{align-items:center}
+  #foodModal .lib-search{flex:1 1 14rem;margin:0}
+  #foodFilter{flex:0 1 12rem;width:auto}
+  #foodCount{margin:.6rem 0 .35rem}
+  #foodList{display:flex;flex-direction:column;gap:.35rem;max-height:26rem;overflow-y:auto}
+  .foodrow{
+    display:flex;gap:.15rem .6rem;align-items:baseline;flex-wrap:wrap;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:.6rem;
+    padding:.5rem .65rem;color:var(--text);font:inherit;font-size:.85rem;
+    text-align:left;cursor:pointer;
+  }
+  .foodrow:hover{border-color:var(--accent)}
+  .foodrow .fname{font-weight:600;flex:1 1 12rem}
+  .foodrow .ftag{font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-2);flex:0 0 auto}
+  .foodrow .fmeta{color:var(--text-3);font-size:.74rem;font-variant-numeric:tabular-nums;flex:1 1 100%}
+  .foodrow.gone .fname{text-decoration:line-through;color:var(--text-2)}
+  #foodList .empty{padding:1rem 0}
+  #fdFields{border:0;margin:0;padding:0;min-width:0}
+  #foodForm .sub{margin-top:.9rem}
+  #foodForm textarea{min-height:5rem;font-family:inherit;font-size:.88rem}
+  #fdMicro .tgrid{margin-top:.3rem}
+  #fdMicro .sub{margin-top:.8rem}
+  #foodErr{color:var(--danger);margin:.6rem 0 0}
+  #foodErr:empty{display:none}
+  #foodWhere{margin:0;align-self:center}
 
   .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1rem;align-items:start}
   /* Nothing has arrived yet, so the right column holds nothing: two
@@ -2143,6 +2176,76 @@
     </div>
   </div>
 
+  <!-- The food table every number on this page is worked out from: a
+       food can be looked at, added, changed or deleted, and the change is
+       kept on this device and in alimente.json (docs/RECIPES.md § E). -->
+  <div class="modal" id="foodModal">
+    <div class="card">
+      <div id="foodListView">
+        <h2 data-i="foodTitle">Alimente</h2>
+        <p class="hint" data-i="foodIntro">Valorile sunt la 100 g. Din ele se calculează fiecare ingredient.</p>
+        <div class="pickrow">
+          <label class="search lib-search">
+            <input type="search" id="foodQ" spellcheck="false" data-i-placeholder="foodPh" data-i-aria="foodPh">
+          </label>
+          <select id="foodFilter" data-i-aria="foodFilterLabel">
+            <option value="all" data-i="foodAll">Toate</option>
+            <option value="mine" data-i="foodMine">Schimbate de mine</option>
+            <option value="deleted" data-i="foodDeleted">Șterse</option>
+          </select>
+          <button type="button" class="btn mini" id="btnFoodNew" data-i="foodNew">+ Aliment nou</button>
+        </div>
+        <p class="found" id="foodCount"></p>
+        <div id="foodList"></div>
+      </div>
+      <form id="foodForm" hidden novalidate>
+        <h2 id="foodFormTitle" tabindex="-1"></h2>
+        <p class="found" id="foodOrigin"></p>
+        <fieldset id="fdFields">
+        <label class="field">
+          <span data-i="foodName">Nume</span>
+          <input type="text" id="fdDesc" maxlength="200" spellcheck="false">
+        </label>
+        <p class="sub" data-i="foodPer100">La 100 g</p>
+        <div class="tgrid">
+          <label class="field"><span data-i="tgKcal">kcal</span><input type="number" id="fdKcal" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span data-i="tgProt">Proteine (g)</span><input type="number" id="fdProt" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span data-i="tgCarb">Carbohidrați (g)</span><input type="number" id="fdCarb" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span data-i="tgFat">Grăsimi (g)</span><input type="number" id="fdFat" min="0" step="any" inputmode="decimal"></label>
+        </div>
+        <p class="sub" data-i="foodPortions">Cât cântărește (g)</p>
+        <div class="tgrid">
+          <label class="field"><span data-i="foodPiece">o bucată / felie</span><input type="number" id="fdPiece" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span data-i="foodCup">o cană</span><input type="number" id="fdCup" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span data-i="foodTbsp">o lingură</span><input type="number" id="fdTbsp" min="0" step="any" inputmode="decimal"></label>
+        </div>
+        <label class="field">
+          <span data-i="foodNames">Nume după care e recunoscut în rețete (câte unul pe rând)</span>
+          <textarea id="fdNames" rows="4" spellcheck="false"></textarea>
+        </label>
+        <details class="more" id="fdMicroBox">
+          <summary data-i="foodMicro">Alte valori nutriționale (la 100 g)</summary>
+          <div id="fdMicro"></div>
+        </details>
+        </fieldset>
+        <p class="found" id="foodErr" role="alert"></p>
+        <div class="acts">
+          <button type="button" class="btn mini danger ghost" id="btnFoodDel" data-i="foodDelete">Șterge</button>
+          <button type="button" class="btn mini ghost" id="btnFoodReset" data-i="foodReset">Valorile inițiale</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="btnFoodBack" data-i="foodBack">Înapoi</button>
+          <button type="button" class="btn primary" id="btnFoodRestore" data-i="foodRestore">Readu alimentul</button>
+          <button type="submit" class="btn primary" id="btnFoodSave" data-i="foodSave">Salvează</button>
+        </div>
+      </form>
+      <div class="acts" id="foodActs">
+        <p class="found" id="foodWhere"></p>
+        <span class="spacer"></span>
+        <button type="button" class="btn primary" id="btnFoodClose" data-i="closeBtn">Închide</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== 1. the daily targets =====
        The measure every day further down is read against, so it is asked
        first and asked once — not a fold inside the card that shows the
@@ -2190,6 +2293,7 @@
             <button type="button" class="btn ghost" id="btnManual" data-i="manualEntry">Introdu manual</button>
             <button type="button" class="btn ghost" id="btnMd" data-i="importMd">Importă .md</button>
             <button type="button" class="btn ghost" id="btnJournal" data-i="jrOpen">Jurnal mâncare și mișcare</button>
+            <button type="button" class="btn ghost" id="btnFoods" data-i="foodOpen">Alimente</button>
           </div>
         </div>
         <input type="file" id="file" accept=".pdf,.txt,.md,.html,.htm,.json,image/*,application/pdf" multiple>
@@ -2295,6 +2399,7 @@
             <button type="button" class="btn mini" id="btnNutriRescan" data-i="nutriRescan">Caută din nou alimentele</button>
             <button type="button" class="btn mini ghost" id="btnBookSave" data-i="nutriSave">Salvează baza (.json)</button>
             <button type="button" class="btn mini ghost" id="btnBookPick" data-i="nutriPick">Citește o bază (.json)</button>
+            <button type="button" class="btn mini ghost" id="btnFoods2" data-i="foodOpen">Alimente</button>
           </div>
           <p class="hint" data-i="nutriHint">Baza pleacă și vine ca un fișier .json obișnuit. O intrare pe care o corectezi de mână (pune-i „hand”: true) nu mai e rescrisă niciodată.</p>
         </details>
@@ -2643,6 +2748,41 @@ const I18N = {
       ? (a === 1 ? "Un ingredient nou învățat — " + n + " în bază."
                  : a + " ingrediente noi învățate — " + n + " în bază.")
       : "Nimic nou de învățat — " + n + " ingrediente în bază.",
+
+    /* tabelul de alimente: vezi, adaugă, schimbă, șterge */
+    foodOpen:"Alimente",
+    foodTitle:"Alimente",
+    foodIntro:"Valorile sunt la 100 g. Din ele se calculează fiecare ingredient.",
+    foodPh:"Caută un aliment…",
+    foodFilterLabel:"Ce alimente arăți",
+    foodAll:"Toate", foodMine:"Schimbate de mine", foodDeleted:"Șterse",
+    foodNew:"+ Aliment nou",
+    foodNewTitle:"Aliment nou",
+    foodName:"Nume",
+    foodPer100:"La 100 g",
+    foodPortions:"Cât cântărește (g)",
+    foodPiece:"o bucată / felie", foodCup:"o cană", foodTbsp:"o lingură",
+    foodNames:"Nume după care e recunoscut în rețete (câte unul pe rând)",
+    foodMicro:"Alte valori nutriționale (la 100 g)",
+    foodDelete:"Șterge", foodDeleteSure:"Apasă din nou ca să ștergi",
+    foodReset:"Valorile inițiale", foodBack:"Înapoi", foodRestore:"Readu alimentul", foodSave:"Salvează",
+    foodCount:n => n === 1 ? "Un aliment." : n + ((n % 100 === 0 || n % 100 >= 20) ? " de alimente." : " alimente."),
+    foodNone:"Niciun aliment nu se potrivește.",
+    foodTagEdited:"schimbat", foodTagCustom:"al meu", foodTagDeleted:"șters",
+    foodFromUsda:id => "USDA FoodData Central · " + id,
+    foodFromLocal:id => "Valori de referință · " + id,
+    foodIsEdited:from => "Schimbat de tine · " + from,
+    foodIsCustom:"Adăugat de tine",
+    foodIsDeleted:"Șters",
+    foodErrName:"Scrie numele alimentului.",
+    foodErrSame:"Mai există un aliment cu numele acesta.",
+    foodErrNum:"Aici merge doar un număr, de la 0 în sus.",
+    foodWhere:list => "Păstrat " + list + ".",
+    foodAt_device:"pe acest dispozitiv", foodAt_folder:"în dosar",
+    foodAt_nas:"pe NAS", foodAt_drive:"în Google Drive",
+    stFoodsRead:n => n === 0 ? "Tabelul de alimente era deja la zi."
+                   : n === 1 ? "Un aliment schimbat din fișier."
+                   : n + ((n % 100 === 0 || n % 100 >= 20) ? " de alimente" : " alimente") + " schimbate din fișier.",
     importMdHint:"„Importă .md” citește înapoi un fișier scris de pagina asta — sau de editorul Markdown: zilele, mesele, ingredientele și pașii se întorc întregi, gata de corectat, de salvat din nou sau de trimis mai departe ca pagină HTML. La fel se citește și o pagină .html scrisă aici: dă-i drumul peste zona de mai sus și se întoarce ca plan.",
     stepHtml:"Pagina HTML",
     htmlHint:"Aceleași rețete, așezate ca să fie citite: un singur fișier .html, cu tot ce-i trebuie înăuntru și nimic de adus de pe internet. Caută și filtrează după ingrediente chiar în pagină, ca aici. Se deschide dintr-un e-mail, de pe telefon sau la imprimantă.",
@@ -2718,6 +2858,14 @@ const I18N = {
       <p>Pozele și PDF-urile scanate se citesc automat cu Tesseract, chiar în pagină. Motorul se aduce o singură dată, la prima poză, și rămâne pregătit — nimic nu pleacă de pe dispozitiv. Adresa lui e un câmp editabil, ca să poată fi îndreptat spre o copie locală, offline.</p>
       <h3>Cardurile de revizuire</h3>
       <p>Textul analizat apare împărțit pe zile și mese, gata de corectat: nume, ingrediente (cantitate, unitate, aliment) și pași. Fiecare ingredient arată alimentul USDA cu care a fost potrivit și ce valori nutriționale iese; o săgeată de la capătul liniei deschide celelalte 38 de valori (fibre, vitamine, minerale…). Potrivirile se țin minte între vizite, în cartea de ingrediente.</p>
+      <h3>Alimente</h3>
+      <p><b>„Alimente”</b> (în cardul Sursa) arată tabelul din care se calculează totul: fiecare aliment, cu valorile lui la 100 g și numele după care e recunoscut. Caută după nume, apasă un aliment ca să-l vezi întreg.</p>
+      <ul>
+        <li><b>Schimbă</b> orice valoare — kcal, proteine, carbohidrați, grăsimi, cât cântărește o bucată, o cană sau o lingură, numele din rețete, celelalte 38 de valori — și apasă „Salvează”. Toate rețetele se recalculează pe loc. „Valorile inițiale” pune înapoi valorile USDA.</li>
+        <li><b>„+ Aliment nou”</b> adaugă un aliment al tău. Dacă lași kcal gol, se calculează din proteine, carbohidrați și grăsimi.</li>
+        <li><b>Șterge</b> cere două apăsări. Un aliment șters apare la „Șterse”, de unde îl poți readuce.</li>
+        <li>Schimbările se păstrează pe acest dispozitiv și în fișierul <code>alimente.json</code>: în dosarul <code>retete</code> al dosarului ales (📁), pe NAS când ești acasă, și în Google Drive când pagina Markdown e conectată la Drive. Același fișier e rescris, fără copii; între dispozitive câștigă schimbarea cea mai nouă.</li>
+      </ul>
       <h3>Compune o zi — biblioteca de rețete</h3>
       <p>O zi se poate construi masă cu masă, în loc să vină întreagă dintr-un fișier. <b>„+ din bibliotecă”</b> (sub zile, sau în fiecare zi) deschide un sertar cu rețetele adunate până acum.</p>
       <ul>
@@ -2748,7 +2896,7 @@ const I18N = {
       <h3 id="help-nas">Butonul NAS</h3>
       <p>Butonul <b>NAS</b> din bara de sus ține ce lucrezi la fel cu un dosar de pe NAS-ul tău de acasă, în locul unui cont în cloud sau pe lângă el. Sistemul se conectează la NAS; în foaia butonului alegi dosarul o singură dată („Alege dosarul de pe NAS”). Aplicația nu cere și nu păstrează nicio parolă.</p>
       <ul>
-        <li><b>Din pagina asta:</b> fiecare fișier salvat aici (.md, .json, .html) se scrie și în dosarul <code>retete</code> de pe NAS, fără să suprascrie nimic. Rețetele ținute în caiete călătoresc ca orice capitol. Evenimentele din calendar se sincronizează din orice pagină; capitolele, din pagina Markdown.</li>
+        <li><b>Din pagina asta:</b> fiecare fișier salvat aici (.md, .json, .html) se scrie și în dosarul <code>retete</code> de pe NAS, fără să suprascrie nimic. Excepție face <code>alimente.json</code>, tabelul tău de alimente: e un singur fișier, ținut la zi în ambele sensuri. Rețetele ținute în caiete călătoresc ca orice capitol. Evenimentele din calendar se sincronizează din orice pagină; capitolele, din pagina Markdown.</li>
         <li><b>Departe de casă</b> fișierele salvate rămân pe acest dispozitiv și așteaptă (butonul arată câte); pleacă singure spre NAS data viitoare când o pagină e deschisă acasă.</li>
         <li>Butonul arată starea: ◌ nu ești acasă, ● acasă, ↻ se sincronizează, ✓ sincronizat, ⚠ e nevoie de un clic ca să redeschizi dosarul, ✕ eroare. Foaia lui arată adresa dosarului de pe NAS și fișierele care mai așteaptă.</li>
       </ul>
@@ -2982,6 +3130,40 @@ const I18N = {
       ? (a === 1 ? "One new ingredient learned — " + n + " in the book."
                  : a + " new ingredients learned — " + n + " in the book.")
       : "Nothing new to learn — " + n + " ingredients in the book.",
+
+    /* the food table: see, add, change, delete */
+    foodOpen:"Foods",
+    foodTitle:"Foods",
+    foodIntro:"Values are per 100 g. Every ingredient is worked out from them.",
+    foodPh:"Search for a food…",
+    foodFilterLabel:"Which foods to show",
+    foodAll:"All", foodMine:"Changed by me", foodDeleted:"Deleted",
+    foodNew:"+ New food",
+    foodNewTitle:"New food",
+    foodName:"Name",
+    foodPer100:"Per 100 g",
+    foodPortions:"How much it weighs (g)",
+    foodPiece:"one piece / slice", foodCup:"one cup", foodTbsp:"one tablespoon",
+    foodNames:"Names it is recognised by in recipes (one per line)",
+    foodMicro:"Other nutrition values (per 100 g)",
+    foodDelete:"Delete", foodDeleteSure:"Press again to delete",
+    foodReset:"Original values", foodBack:"Back", foodRestore:"Bring it back", foodSave:"Save",
+    foodCount:n => n === 1 ? "One food." : n + " foods.",
+    foodNone:"No food matches.",
+    foodTagEdited:"changed", foodTagCustom:"mine", foodTagDeleted:"deleted",
+    foodFromUsda:id => "USDA FoodData Central · " + id,
+    foodFromLocal:id => "Reference values · " + id,
+    foodIsEdited:from => "Changed by you · " + from,
+    foodIsCustom:"Added by you",
+    foodIsDeleted:"Deleted",
+    foodErrName:"Write the food's name.",
+    foodErrSame:"There is already a food with this name.",
+    foodErrNum:"Only a number from 0 up goes here.",
+    foodWhere:list => "Kept " + list + ".",
+    foodAt_device:"on this device", foodAt_folder:"in the folder",
+    foodAt_nas:"on the NAS", foodAt_drive:"in Google Drive",
+    stFoodsRead:n => n === 0 ? "The food table was already up to date."
+                   : n === 1 ? "One food changed from the file." : n + " foods changed from the file.",
     importMdHint:"“Import .md” reads back a file this page wrote — or one edited since in the Markdown editor: the days, the meals, the ingredients and the steps all come back whole, ready to correct, to save again, or to send on as an HTML page. An .html page written here reads back the same way: drop it on the zone above and it comes back as a plan.",
     stepHtml:"HTML page",
     htmlHint:"The same recipes, laid out to be read: one .html file with everything it needs inside it and nothing to fetch from the internet. Search and filter it by ingredient right on the page, the way you do here. It opens from an e-mail, on a phone, and out of a printer.",
@@ -3056,6 +3238,14 @@ const I18N = {
       <p>Photos and scanned PDFs are read automatically with Tesseract, right on the page. The engine is fetched once, on the first photo, and stays ready — nothing leaves the device. Its address is an editable field, so it can be pointed at a local, offline copy.</p>
       <h3>The review cards</h3>
       <p>The parsed text shows up split into days and meals, ready to correct: name, ingredients (quantity, unit, food) and steps. Each ingredient shows the USDA food it was matched to and what it comes to; a caret at the end of the line opens the other 38 values (fibre, vitamins, minerals…). Matches are remembered between visits, in the ingredient book.</p>
+      <h3>Foods</h3>
+      <p><b>“Foods”</b> (in the Source card) shows the table everything is worked out from: every food, with its values per 100 g and the names it is recognised by. Search by name, press a food to see all of it.</p>
+      <ul>
+        <li><b>Change</b> any value — kcal, protein, carbohydrate, fat, what one piece, cup or tablespoon weighs, the names used in recipes, the other 38 values — and press “Save”. Every recipe is worked out again at once. “Original values” puts the USDA values back.</li>
+        <li><b>“+ New food”</b> adds a food of your own. Leave kcal empty and it is worked out from protein, carbohydrate and fat.</li>
+        <li><b>Delete</b> takes two presses. A deleted food is listed under “Deleted”, where it can be brought back.</li>
+        <li>Changes are kept on this device and in the file <code>alimente.json</code>: in the <code>retete</code> folder of the chosen folder (📁), on the NAS while at home, and in Google Drive while the Markdown page is connected to Drive. The same file is rewritten, with no copies; between devices the newest change wins.</li>
+      </ul>
       <h3>Composing a day — the recipe library</h3>
       <p>A day can be built a meal at a time instead of arriving whole in a file. <b>“+ from the library”</b> (under the days, or inside each day) opens a drawer of the recipes gathered so far.</p>
       <ul>
@@ -3086,7 +3276,7 @@ const I18N = {
       <h3 id="help-nas">The NAS button</h3>
       <p>The <b>NAS</b> button in the top bar keeps your work in step with a folder on your own NAS at home, instead of a cloud account or beside one. Your system connects to the NAS; in the button's sheet you choose the folder once ("Choose the NAS folder"). The app never asks for or keeps a password.</p>
       <ul>
-        <li><b>From this page:</b> every file you save here (.md, .json, .html) is also written into the <code>retete</code> folder on the NAS, overwriting nothing. Recipes kept in workbooks travel as any chapter does. Calendar events sync from every page; chapters, from the Markdown page.</li>
+        <li><b>From this page:</b> every file you save here (.md, .json, .html) is also written into the <code>retete</code> folder on the NAS, overwriting nothing. The exception is <code>alimente.json</code>, your food table: one file, kept up to date both ways. Recipes kept in workbooks travel as any chapter does. Calendar events sync from every page; chapters, from the Markdown page.</li>
         <li><b>Away from home</b> saved files stay on this device and wait (the button shows how many); they go to the NAS by themselves the next time a page is open at home.</li>
         <li>The button shows the state: ◌ away, ● at home, ↻ syncing, ✓ in step, ⚠ one click needed to reopen the folder, ✕ error. Its sheet shows the folder's address on the NAS and the files still waiting.</li>
       </ul>
@@ -5548,7 +5738,8 @@ const Recipes = (function(){
   const MD_TOTALS = new RegExp("^(total pe zi|day total)\\s*$", "i");
   const MD_RULE   = /^([-*_])\1{2,}$/;
   const MD_SEP_ROW = /^\|[\s:|-]+\|$/;
-  const MD_FDC = /^\s*(L\d+|\d{3,})\b/;
+  // A FoodData id, a local "L" staple, or a food the person added ("U…").
+  const MD_FDC = /^\s*(L\d+|U[0-9a-z]{4,30}|\d{3,})\b/;
   function fdcOf(cellText){
     const m = MD_FDC.exec(String(cellText || ""));
     return m ? m[1] : "";
@@ -6830,17 +7021,48 @@ const RO_ALIAS = {
       .trim();
   }
 
-  // The table, as objects, indexed by id. A string id is one of the local
-  // staples; a number is a real FoodData Central fdcId.
-  const FOODS = USDA_FOODS.map(r => ({
+  // The table as it ships, as objects, indexed by id. A string id is one of
+  // the local staples; a number is a real FoodData Central fdcId. BASE never
+  // changes: it is what "back to the original values" goes back to.
+  const BASE = new Map();
+  USDA_FOODS.forEach(r => BASE.set(String(r[0]), {
     id: String(r[0]), desc: r[1],
     kcal: r[2], prot: r[3], fat: r[4], carb: r[5],
     piece: r[6] || 0, cup: r[7] || 0, tbsp: r[8] || 0,
     local: typeof r[0] === "string"
   }));
+
+  /* ---------- your own changes to the table ----------
+     The person can add a food, change one, or delete one (the Alimente
+     dialog, docs/RECIPES.md § E). What they did is kept apart from the
+     table, one record per id:
+
+       a food of their own   id "U…" — every value, written by them
+       a changed food        a shipped id — every value, theirs now
+       a deleted food        { deleted:true } — kept, so the deletion
+                             travels to the other devices too
+       back to the original  a shipped id with no values at all
+
+     Each record carries `updated`, and two copies merge record by record:
+     the newer one wins (mergeOwn). FOODS, the indexes, the words and the
+     Romanian names are rebuilt from BASE and these records whenever they
+     change (rebuild, at the end of this section). */
+  const own = { foods:{} };
+  const MICRO_KEYS = MICRO_DEFS.map(d => d[0]);
+  const OWN_ID = /^(L\d+|U[0-9a-z]{4,30}|\d{3,12})$/;
+  function hasValues(r){ return !!r && !r.deleted && typeof r.desc === "string" && r.desc !== ""; }
+  function shaped(id){
+    const b = BASE.get(id) || null, r = own.foods[id];
+    if(r && r.deleted) return null;
+    if(!hasValues(r)) return b;
+    return { id, desc:r.desc, kcal:+r.kcal || 0, prot:+r.prot || 0, fat:+r.fat || 0, carb:+r.carb || 0,
+             piece:+r.piece || 0, cup:+r.cup || 0, tbsp:+r.tbsp || 0,
+             local: b ? b.local : true, edited: !!b, custom: !b };
+  }
+
+  let FOODS = [];
   const BY_ID = new Map();
   const BY_DESC = new Map();
-  FOODS.forEach(f => { BY_ID.set(f.id, f); BY_DESC.set(f.desc, f); });
 
   function food(id){ return BY_ID.get(String(id == null ? "" : id).trim()) || null; }
   function byDesc(d){ return BY_DESC.get(String(d == null ? "" : d).trim()) || null; }
@@ -6865,7 +7087,14 @@ const RO_ALIAS = {
   // Per 100 g, straight out of the table: an array as long as MICRO_DEFS,
   // `null` wherever the dataset has nothing. A local "L" food has none.
   function microsOf(id){
-    const src = USDA_MICRO[String(id == null ? "" : id).trim()];
+    const key = String(id == null ? "" : id).trim(), r = own.foods[key];
+    if(r && r.deleted) return null;
+    // A food the person wrote values for carries its own, or none: a
+    // changed shipped food without `micro` keeps the dataset's.
+    if(hasValues(r) && r.micro && typeof r.micro === "object"){
+      return MICRO_KEYS.map(k => (typeof r.micro[k] === "number" && isFinite(r.micro[k])) ? r.micro[k] : null);
+    }
+    const src = USDA_MICRO[key];
     if(!src) return null;
     return MICRO_DEFS.map((d, i) => {
       const v = src[i];
@@ -6911,8 +7140,13 @@ const RO_ALIAS = {
      Below a floor the third pass returns nothing rather than its best
      guess. An ingredient with no food is visibly unmatched and someone
      can fix it; an ingredient matched to the wrong food is a number that
-     looks right and is not. */
-  const PHRASES = Object.keys(RO_ALIAS);
+     looks right and is not.
+
+     ALIAS is RO_ALIAS as the person's changes leave it (rebuild): a food
+     they gave a list of names answers to that list instead of the shipped
+     one, and a deleted food answers to nothing. */
+  let ALIAS = new Map();
+  let PHRASES = [];
 
   // Where a phrase starts, or -1. It only counts at a word boundary: "ou"
   // must not be found inside "oua", nor "mar" inside "marar".
@@ -6940,10 +7174,7 @@ const RO_ALIAS = {
   }
 
   const STOP = /^(and|with|or|the|raw|fresh|dry|added|without|from|for|plain|whole|de|la|cu|si)$/;
-  const WORDS = FOODS.map(f => ({
-    f: f,
-    w: nfold(f.desc).split(" ").filter(w => w.length > 2 && !STOP.test(w))
-  }));
+  let WORDS = [];
 
   function byWords(n){
     const want = n.split(" ").filter(w => w.length > 2 && !STOP.test(w));
@@ -6971,7 +7202,7 @@ const RO_ALIAS = {
   function match(name){
     const n = head(name);
     if(!n) return null;
-    if(Object.prototype.hasOwnProperty.call(RO_ALIAS, n)) return food(RO_ALIAS[n]);
+    if(ALIAS.has(n)) return food(ALIAS.get(n));
     let bestAt = -1, bestLen = 0, hit = "";
     for(let i = 0; i < PHRASES.length; i++){
       const p = PHRASES[i];
@@ -6981,7 +7212,7 @@ const RO_ALIAS = {
         bestAt = at; bestLen = p.length; hit = p;
       }
     }
-    if(hit) return food(RO_ALIAS[hit]);
+    if(hit) return food(ALIAS.get(hit));
     return byWords(n);
   }
 
@@ -7251,10 +7482,203 @@ const RO_ALIAS = {
     return String(n);
   }
 
+  /* ---------- your changes, applied ----------
+     The shipped rows keep their order and the person's own foods follow
+     them: byWords() keeps the first of two equal scores, so reordering the
+     table would change what an untouched plan matches. */
+  function rebuild(){
+    const ids = Array.from(BASE.keys());
+    Object.keys(own.foods).filter(id => !BASE.has(id))
+      .sort((a, b) => String(own.foods[a].desc || "").localeCompare(String(own.foods[b].desc || "")))
+      .forEach(id => ids.push(id));
+    FOODS = ids.map(shaped).filter(Boolean);
+    BY_ID.clear(); BY_DESC.clear();
+    FOODS.forEach(f => { BY_ID.set(f.id, f); BY_DESC.set(f.desc, f); });
+    WORDS = FOODS.map(f => ({
+      f: f,
+      w: nfold(f.desc).split(" ").filter(w => w.length > 2 && !STOP.test(w))
+    }));
+    ALIAS = new Map();
+    Object.keys(RO_ALIAS).forEach(k => {
+      const id = String(RO_ALIAS[k]), r = own.foods[id];
+      if(hasValues(r) && Array.isArray(r.names)) return;
+      if(BY_ID.has(id)) ALIAS.set(k, id);
+    });
+    Object.keys(own.foods).forEach(id => {
+      const r = own.foods[id];
+      if(!hasValues(r) || !Array.isArray(r.names) || !BY_ID.has(id)) return;
+      r.names.forEach(n => { const k = nfold(n); if(k) ALIAS.set(k, id); });
+    });
+    PHRASES = Array.from(ALIAS.keys());
+    NAMES = new Map();
+    ALIAS.forEach((id, k) => { if(!NAMES.has(id)) NAMES.set(id, []); NAMES.get(id).push(k); });
+  }
+
+  // The names a food answers to, as the matcher holds them — and the ones
+  // it shipped with, which is what "unchanged" is measured against.
+  let NAMES = new Map();
+  function namesOf(id){ return (NAMES.get(String(id)) || []).slice(); }
+  function baseNames(id){
+    id = String(id);
+    return Object.keys(RO_ALIAS).filter(k => String(RO_ALIAS[k]) === id);
+  }
+
+  function stamp(r){ const t = Date.parse(r && r.updated); return isFinite(t) ? t : 0; }
+  function clean(n){ n = Number(n); return isFinite(n) && n >= 0 ? Math.round(n * 1000) / 1000 : 0; }
+
+  /* One record, checked and written in a fixed order — so the same state is
+     always the same text, and a file read from another device is only
+     rewritten when something in it really differs. null: not a record. */
+  function canon(r){
+    if(!r || typeof r !== "object" || !stamp(r)) return null;
+    const out = {};
+    if(typeof r.desc === "string" && r.desc.trim()){
+      out.desc = r.desc.trim().slice(0, 200);
+      ["kcal", "prot", "fat", "carb", "piece", "cup", "tbsp"].forEach(k => { out[k] = clean(r[k]); });
+      if(Array.isArray(r.names)){
+        const seen = new Set();
+        out.names = r.names.map(n => String(n == null ? "" : n).trim().slice(0, 120))
+          .filter(n => n && !seen.has(nfold(n)) && seen.add(nfold(n))).slice(0, 100);
+      }
+      if(r.micro && typeof r.micro === "object"){
+        out.micro = {};
+        MICRO_KEYS.forEach(k => {
+          const v = r.micro[k];
+          if(typeof v === "number" && isFinite(v) && v >= 0) out.micro[k] = Math.round(v * 1000) / 1000;
+        });
+      }
+    }
+    if(r.deleted === true) out.deleted = true;
+    out.updated = new Date(stamp(r)).toISOString();
+    return out;
+  }
+
+  function ownDoc(){
+    const foods = {};
+    let latest = 0;
+    Object.keys(own.foods).sort().forEach(id => {
+      const r = canon(own.foods[id]);
+      if(!r) return;
+      foods[id] = r;
+      latest = Math.max(latest, stamp(r));
+    });
+    return { app:"scula-retete-alimente", v:1, updated: latest ? new Date(latest).toISOString() : "", foods };
+  }
+  function ownText(){ return JSON.stringify(ownDoc(), null, 2) + "\n"; }
+  function isFoodsDoc(d){
+    return !!d && typeof d === "object" && d.app === "scula-retete-alimente" &&
+           !!d.foods && typeof d.foods === "object" && !Array.isArray(d.foods);
+  }
+
+  // The records of a document, checked: unknown ids and broken records are
+  // left out rather than believed.
+  function recordsOf(d){
+    const out = {};
+    if(!isFoodsDoc(d)) return out;
+    Object.keys(d.foods).forEach(id => {
+      if(!OWN_ID.test(id)) return;
+      const r = canon(d.foods[id]);
+      if(r) out[id] = r;
+    });
+    return out;
+  }
+
+  // This device's own copy, read back at start: replaces what is held.
+  function setOwn(d){ own.foods = recordsOf(d); rebuild(); }
+
+  /* Another copy — the folder's file, the NAS's, Drive's, a file picked by
+     hand: record by record, the newer `updated` wins and a tie keeps this
+     device's. Returns how many records it took. */
+  function mergeOwn(d){
+    const theirs = recordsOf(d);
+    let took = 0;
+    Object.keys(theirs).forEach(id => {
+      const mine = own.foods[id];
+      if(!mine || stamp(theirs[id]) > stamp(mine)){ own.foods[id] = theirs[id]; took++; }
+    });
+    if(took) rebuild();
+    return took;
+  }
+
+  // Never earlier than the record it replaces, so a device whose clock is
+  // behind still writes a change that wins over the last one.
+  function nextStamp(id){
+    const was = stamp(own.foods[id]);
+    return new Date(Math.max(Date.now(), was + 1)).toISOString();
+  }
+
+  /* Add (id null) or change a food. `v`: desc, kcal, prot, fat, carb,
+     piece, cup, tbsp, names (array) and micro ({ key: value }) — names and
+     micro only when they differ from the shipped ones. Returns the id. */
+  function putFood(id, v){
+    if(!id){
+      do{ id = "U" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+      while(BASE.has(id) || own.foods[id]);
+    }
+    const r = { desc:String(v.desc || "").trim(),
+                kcal:v.kcal, prot:v.prot, fat:v.fat, carb:v.carb,
+                piece:v.piece, cup:v.cup, tbsp:v.tbsp, updated:nextStamp(id) };
+    if(Array.isArray(v.names)) r.names = v.names;
+    if(v.micro && typeof v.micro === "object") r.micro = v.micro;
+    own.foods[id] = canon(r);
+    rebuild();
+    return id;
+  }
+  // The values stay in the record, so "Readu" can bring a food of the
+  // person's own back exactly as it was.
+  function dropFood(id){
+    const was = own.foods[id];
+    if(!BASE.has(id) && !was) return;
+    own.foods[id] = canon(Object.assign({}, was || {}, { deleted:true, updated:nextStamp(id) }));
+    rebuild();
+  }
+  function restoreFood(id){
+    const was = own.foods[id];
+    if(!was) return;
+    const r = Object.assign({}, was, { updated:nextStamp(id) });
+    delete r.deleted;
+    own.foods[id] = canon(r);
+    rebuild();
+  }
+  // A shipped food, back to the dataset's values and names.
+  function resetFood(id){
+    if(!BASE.has(id)) return;
+    own.foods[id] = canon({ updated:nextStamp(id) });
+    rebuild();
+  }
+
+  /* Every id the dialog can show — the shipped table, then the person's
+     own foods — with what is true of each: "base", "edited", "custom", or
+     "deleted". */
+  function catalog(){
+    const out = [];
+    const add = id => {
+      const r = own.foods[id], b = BASE.get(id) || null;
+      const mine = !!r && typeof r.desc === "string" && r.desc !== "";
+      const state = r && r.deleted ? "deleted" : mine ? (b ? "edited" : "custom") : "base";
+      // A deleted food still shows what it was, so it can be brought back.
+      const shown = mine ? Object.assign({ local: b ? b.local : true }, r, { id }) : b;
+      out.push({ id, state, food: shown, base: b });
+    };
+    BASE.forEach((b, id) => add(id));
+    Object.keys(own.foods).filter(id => !BASE.has(id)).forEach(add);
+    return out;
+  }
+  function baseFood(id){ return BASE.get(String(id)) || null; }
+  function baseMicros(id){
+    const src = USDA_MICRO[String(id)];
+    return src ? MICRO_KEYS.map((k, i) => (src[i] === undefined || src[i] === null) ? null : src[i]) : null;
+  }
+  function ownRecord(id){ return own.foods[id] || null; }
+
+  rebuild();
+
   return { foods, food, byDesc, match, nfold, head, qtyValue, grams,
            forIngredient, forMeal, forDay, num,
            micros, microGroups, microsOf, microRow, microSum,
-           learn, remember, rematch, toJSON, fromJSON, stats, setBook, rawBook, book };
+           learn, remember, rematch, toJSON, fromJSON, stats, setBook, rawBook, book,
+           catalog, baseFood, baseMicros, baseNames, ownRecord, namesOf, putFood, dropFood, restoreFood,
+           resetFood, ownDoc, ownText, isFoodsDoc, setOwn, mergeOwn };
 })();
 
 /* ============================================================
@@ -7288,6 +7712,14 @@ const els = {
   nutriBox:$("nutriBox"), nutriStats:$("nutriStats"), bookFile:$("bookFile"),
   btnNutriRescan:$("btnNutriRescan"), btnBookSave:$("btnBookSave"), btnBookPick:$("btnBookPick"),
   usdaList:$("usdaList"),
+  foodModal:$("foodModal"), foodListView:$("foodListView"), foodQ:$("foodQ"), foodFilter:$("foodFilter"),
+  foodCount:$("foodCount"), foodList:$("foodList"), foodForm:$("foodForm"), foodFormTitle:$("foodFormTitle"),
+  foodOrigin:$("foodOrigin"), foodErr:$("foodErr"), foodWhere:$("foodWhere"), foodActs:$("foodActs"),
+  fdDesc:$("fdDesc"), fdKcal:$("fdKcal"), fdProt:$("fdProt"), fdCarb:$("fdCarb"), fdFat:$("fdFat"),
+  fdPiece:$("fdPiece"), fdCup:$("fdCup"), fdTbsp:$("fdTbsp"), fdNames:$("fdNames"),
+  fdMicroBox:$("fdMicroBox"), fdMicro:$("fdMicro"), fdFields:$("fdFields"),
+  btnFoodDel:$("btnFoodDel"), btnFoodReset:$("btnFoodReset"), btnFoodRestore:$("btnFoodRestore"),
+  btnFoodSave:$("btnFoodSave"),
   btnWorkbook:$("btnWorkbook"), btnSaveMd:$("btnSaveMd"), btnMdHtml:$("btnMdHtml"), btnCopy:$("btnCopy"),
   htmlCard:$("htmlCard"), htmlTitle:$("htmlTitle"), htmlBox:$("htmlBox"), htmlFrame:$("htmlFrame"),
   btnHtmlSave:$("btnHtmlSave"), btnHtmlOpen:$("btnHtmlOpen"),
@@ -8677,8 +9109,9 @@ function renderPreview(md){
    One list of foods for the whole page rather than one per ingredient
    row: a <select> of 425 options under each of a hundred days\u2019 worth
    of ingredients would be tens of thousands of nodes nobody opens. */
-function fillUsdaList(){
-  if(!els.usdaList || els.usdaList.childElementCount) return;
+function fillUsdaList(force){
+  if(!els.usdaList || (els.usdaList.childElementCount && !force)) return;
+  els.usdaList.textContent = "";
   const frag = document.createDocumentFragment();
   Nutrition.foods().forEach(f => {
     const o = document.createElement("option");
@@ -10243,12 +10676,241 @@ async function saveBookFile(){
 }
 async function readBookFile(file){
   if(!file) return;
-  const res = Nutrition.fromJSON(await file.text());
+  const text = await file.text();
+  // An alimente.json carried by hand goes to the food table, not the book.
+  let doc = null;
+  try{ doc = JSON.parse(text); }catch(e){}
+  if(Nutrition.isFoodsDoc(doc)){
+    const took = Nutrition.mergeOwn(doc);
+    if(took) foodsChanged();
+    await syncFoods(true);
+    say(t("stFoodsRead", took));
+    return;
+  }
+  const res = Nutrition.fromJSON(text);
   if(!res.ok){ say(t("stBookFailed"), "err"); return; }
   await saveBook();
   paintNutri();
   renderDays(); renderMarkdown();
   say(t("stBookRead", res.added, res.total));
+}
+
+/* ---- your changes to the food table (docs/RECIPES.md § E) ----
+   One set of records, kept in four places. IndexedDB on this device is
+   where they live; alimente.json is the same records, kept in step in
+   every place this page can reach without asking for anything new:
+
+     the 📁 folder      <folder>/retete/alimente.json
+     the NAS folder     <NAS>/retete/alimente.json, while at home
+     Google Drive       alimente.json in the folder the Markdown page
+                        syncs with, while that page is connected and its
+                        sign-in is still good
+
+   Every copy is read, merged record by record — the newer `updated` wins,
+   a deletion travels as a record of its own (Nutrition.mergeOwn) — and
+   written back only when it would change. It is always the one file,
+   overwritten: no second copy, no backup beside it. */
+const FOODS_FILE = "alimente.json";
+const FOODS_DB = "scula-retete", FOODS_STORE = "data", FOODS_KEY = "foods";
+let foodsWhere = [];          // where the last pass found the records in step
+
+function foodsTx(mode, run){
+  return new Promise((res, rej) => {
+    let r;
+    try{ r = indexedDB.open(FOODS_DB, 1); }catch(e){ rej(e); return; }
+    r.onupgradeneeded = () => {
+      if(!r.result.objectStoreNames.contains(FOODS_STORE)) r.result.createObjectStore(FOODS_STORE);
+    };
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => {
+      const db = r.result;
+      let req = null;
+      try{
+        const tx = db.transaction(FOODS_STORE, mode);
+        req = run(tx.objectStore(FOODS_STORE));
+        tx.oncomplete = () => { db.close(); res(req ? req.result : undefined); };
+        tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
+      }catch(e){ db.close(); rej(e); }
+    };
+  });
+}
+async function loadFoods(){
+  try{
+    const d = await foodsTx("readonly", s => s.get(FOODS_KEY));
+    if(d) Nutrition.setOwn(d);
+  }catch(e){}
+}
+/* Read and written in one transaction: another tab may have stored a
+   change since this one loaded, and it is merged in rather than written
+   over. Resolves how many records came from there, or -1 when the store
+   could not be written. */
+function saveFoods(){
+  let took = 0;
+  return foodsTx("readwrite", s => {
+    const q = s.get(FOODS_KEY);
+    q.onsuccess = () => {
+      if(q.result) took = Nutrition.mergeOwn(q.result);
+      s.put(Nutrition.ownDoc(), FOODS_KEY);
+    };
+    return null;
+  }).then(() => took, () => -1);
+}
+
+/* One copy brought in step. `read` resolves the file's text, or null when
+   there is none; `write` replaces it. A file that is there but is not this
+   page's (or cannot be parsed) is left alone. With nothing changed yet and
+   no file, nothing is made. */
+async function foodsExchange(read, write){
+  const text = await read();
+  if(text !== null){
+    let d = null;
+    try{ d = JSON.parse(text); }catch(e){}
+    if(!Nutrition.isFoodsDoc(d)) return false;
+    Nutrition.mergeOwn(d);
+  }
+  const mine = Nutrition.ownText();
+  if(text === null && !Object.keys(Nutrition.ownDoc().foods).length) return true;
+  if(text !== mine) await write(mine);
+  return true;
+}
+
+// `ask`: from a click, so the folder's permission may be asked for again.
+// The page's subfolder is only made when there is a file to put in it.
+async function foodsFolder(ask){
+  if(typeof ScuLaFolder === "undefined" || ScuLaFolder.mode() !== "folder" || !ScuLaFolder.isSet()) return false;
+  const root = await ScuLaFolder.rootDir(!!ask);
+  if(!root) return false;
+  const sub = ScuLaFolder.subdir();
+  return foodsExchange(async () => {
+    try{ return await (await (await (await root.getDirectoryHandle(sub)).getFileHandle(FOODS_FILE)).getFile()).text(); }
+    catch(e){ if(e && e.name === "NotFoundError") return null; throw e; }
+  }, async text => {
+    const d = await root.getDirectoryHandle(sub, { create:true });
+    const w = await (await d.getFileHandle(FOODS_FILE, { create:true })).createWritable();
+    try{ await w.write(new Blob([text], { type:"application/json" })); await w.close(); }
+    catch(e){ try{ await w.abort(); }catch(_){} throw e; }
+  });
+}
+
+// At home only: ScuLaNas.pass() answers "away" without touching anything.
+async function foodsNas(){
+  const N = window.ScuLaNas;
+  if(!N || typeof N.pass !== "function" || typeof N.folder !== "function" || !N.folder()) return false;
+  const path = [ScuLaFolder.subdir(), FOODS_FILE];
+  const r = await N.pass("foods", store => foodsExchange(async () => {
+    const got = await store.read(path);
+    return got ? await got.blob.text() : null;
+  }, text => store.write(path, new Blob([text], { type:"application/json" }))), true);
+  return !!(r && r.ran && r.value);
+}
+
+/* Google Drive is the Markdown page's connection (js/markdown/drive.js):
+   its Connect is remembered in that page's IndexedDB ("driveLink"), the
+   sign-in is the shared localStorage token, and the scope is drive.file.
+   This page never opens Google's window: with no live token it waits for
+   the next pass, after the Markdown page has signed in again. The file
+   sits at the top of that Drive folder, where the Markdown sync only ever
+   looks for folders. */
+const DRIVE_FILES = "https://www.googleapis.com/drive/v3/files";
+const DRIVE_UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
+function driveToken(){
+  try{
+    const tk = localStorage.getItem("gdrive_token");
+    const ex = Number(localStorage.getItem("gdrive_token_exp")) || 0;
+    return tk && ex > Date.now() + 60000 ? tk : null;
+  }catch(e){ return null; }
+}
+// The record, or null. A Markdown store that does not exist yet is not
+// made here: the open is aborted before it creates anything.
+function driveLinkRead(){
+  return new Promise(res => {
+    let r;
+    try{ r = indexedDB.open(WB_DB); }catch(e){ res(null); return; }
+    r.onupgradeneeded = () => { try{ r.transaction.abort(); }catch(e){} };
+    r.onerror = () => res(null);
+    r.onsuccess = () => {
+      const db = r.result;
+      if(!db.objectStoreNames.contains(WB_META)){ db.close(); res(null); return; }
+      try{
+        const q = db.transaction(WB_META, "readonly").objectStore(WB_META).get("driveLink");
+        q.onsuccess = () => { db.close(); res(q.result || null); };
+        q.onerror = () => { db.close(); res(null); };
+      }catch(e){ db.close(); res(null); }
+    };
+  });
+}
+async function foodsDrive(){
+  if(location.protocol === "file:") return false;
+  const token = driveToken();
+  if(!token) return false;
+  const link = await driveLinkRead();
+  const folder = link && link.folder && link.folder.id ? String(link.folder.id) : "";
+  // Connected: the last press there was Connect — or, before any press, a folder.
+  if(!folder || link.on === false) return false;
+  const call = async (url, opts) => {
+    const o = Object.assign({}, opts || {});
+    o.headers = Object.assign({ Authorization:"Bearer " + token }, o.headers || {});
+    const r = await fetch(url, o);
+    if(!r.ok) throw new Error("Drive " + r.status);
+    return r;
+  };
+  const q = "name='" + FOODS_FILE + "' and '" + folder.replace(/['\\]/g, "\\$&") + "' in parents and trashed=false";
+  const list = await (await call(DRIVE_FILES + "?pageSize=1&fields=files(id)&q=" + encodeURIComponent(q))).json();
+  const id = list && list.files && list.files[0] ? list.files[0].id : "";
+  return foodsExchange(async () => id
+    ? await (await call(DRIVE_FILES + "/" + encodeURIComponent(id) + "?alt=media")).text()
+    : null,
+  async text => {
+    if(id){
+      await call(DRIVE_UPLOAD + "/" + encodeURIComponent(id) + "?uploadType=media",
+                 { method:"PATCH", headers:{ "Content-Type":"application/json" }, body:text });
+      return;
+    }
+    const form = new FormData();
+    form.append("metadata", new Blob([JSON.stringify({ name:FOODS_FILE, parents:[folder], mimeType:"application/json" })],
+                                     { type:"application/json" }));
+    form.append("file", new Blob([text], { type:"application/json" }));
+    await call(DRIVE_UPLOAD + "?uploadType=multipart&fields=id", { method:"POST", body:form });
+  });
+}
+
+/* One pass: this device first, then each copy. What a copy brought in is
+   stored and drawn at once; a second round then carries it to the copies
+   visited before it. A copy that cannot be reached is simply skipped —
+   the next pass tries again. Passes run one after another. */
+let foodsChain = Promise.resolve();
+function syncFoods(ask){
+  foodsChain = foodsChain.then(() => foodsPass(ask)).catch(() => {});
+  return foodsChain;
+}
+async function foodsPass(ask){
+  for(let round = 0; round < 2; round++){
+    const before = Nutrition.ownText(), where = [];
+    const took = await saveFoods();
+    if(took >= 0) where.push("device");
+    if(took > 0) foodsChanged();
+    const places = [["folder", () => foodsFolder(ask)], ["nas", foodsNas], ["drive", foodsDrive]];
+    for(const [name, go] of places){
+      try{ if(await go()) where.push(name); }catch(e){}
+    }
+    foodsWhere = where;
+    paintFoodsWhere();
+    if(Nutrition.ownText() === before) return;
+    await saveFoods();
+    foodsChanged();
+  }
+}
+
+// Everything on the page that was worked out from the table, again.
+function foodsChanged(){
+  if(!booted) return;
+  libSums.clear();
+  fillUsdaList(true);
+  paintNutri();
+  renderDays(); renderMarkdown();
+  if(jr.days.length) renderJournal();
+  if(els.pickModal.classList.contains("open")) renderLibrary();
+  if(els.foodModal.classList.contains("open")) renderFoodList();
 }
 
 /* ---- the Markdown editor's workbook store (docs/FEATURES.md § E) ----
@@ -10600,6 +11262,311 @@ els.ocrLangs.addEventListener("change", () => { savePrefs(); paintOcrState(); })
 [els.optSource, els.optTotals, els.optNutri].forEach(el =>
   el.addEventListener("change", () => { savePrefs(); renderMarkdown(); }));
 
+/* ---- the food table, on screen (docs/RECIPES.md § E) ----
+   Every food, searchable by its own name and by the Romanian names that
+   find it, and a form for one of them. What is saved, deleted or brought
+   back goes through Nutrition, is drawn at once, and is then stored on
+   this device and in every copy of alimente.json (syncFoods). */
+const foodView = { id:null, state:"", armed:0 };   // the food in the form; id null = a new one
+
+function foodMeta(f){
+  return Nutrition.num(f.kcal, 0) + " kcal · P " + Nutrition.num(f.prot, 1) +
+         " · C " + Nutrition.num(f.carb, 1) + " · G " + Nutrition.num(f.fat, 1);
+}
+
+function renderFoodList(){
+  const q = Nutrition.nfold(els.foodQ.value);
+  const want = els.foodFilter.value;
+  const rows = Nutrition.catalog().filter(e => {
+    if((want === "deleted") !== (e.state === "deleted")) return false;
+    if(want === "mine" && e.state !== "edited" && e.state !== "custom") return false;
+    if(!q) return true;
+    return Nutrition.nfold(e.food.desc).indexOf(q) >= 0 || e.id.toLowerCase() === q ||
+           Nutrition.namesOf(e.id).some(n => n.indexOf(q) >= 0);
+  }).sort((a, b) => a.food.desc.localeCompare(b.food.desc));
+  const host = els.foodList;
+  host.textContent = "";
+  els.foodCount.textContent = t("foodCount", rows.length);
+  if(!rows.length){
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = t("foodNone");
+    host.appendChild(p);
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  rows.forEach(e => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "foodrow" + (e.state === "deleted" ? " gone" : "");
+    b.dataset.id = e.id;
+    const name = document.createElement("span");
+    name.className = "fname";
+    name.textContent = e.food.desc;
+    b.appendChild(name);
+    const tag = e.state === "edited" ? t("foodTagEdited") : e.state === "custom" ? t("foodTagCustom")
+              : e.state === "deleted" ? t("foodTagDeleted") : e.food.local ? "L" : "";
+    if(tag){
+      const s = document.createElement("span");
+      s.className = "ftag";
+      s.textContent = tag;
+      b.appendChild(s);
+    }
+    const meta = document.createElement("span");
+    meta.className = "fmeta";
+    const names = Nutrition.namesOf(e.id).slice(0, 4);
+    meta.textContent = foodMeta(e.food) + (names.length ? " · " + names.join(", ") : "");
+    b.appendChild(meta);
+    frag.appendChild(b);
+  });
+  host.appendChild(frag);
+}
+
+// The 38 other values, built once: their labels carry data-i, so a change
+// of language reaches them with everything else.
+function foodMicroFields(){
+  if(els.fdMicro.childElementCount) return;
+  const defs = Nutrition.micros();
+  Nutrition.microGroups().forEach(g => {
+    const h = document.createElement("p");
+    h.className = "sub";
+    h.dataset.i = g[0];
+    h.textContent = t(g[0]);
+    els.fdMicro.appendChild(h);
+    const grid = document.createElement("div");
+    grid.className = "tgrid";
+    for(let i = g[1]; i < g[2]; i++){
+      const d = defs[i];
+      const lab = document.createElement("label");
+      lab.className = "field";
+      const cap = document.createElement("span");
+      const word = document.createElement("span");
+      word.dataset.i = "nut_" + d[0];
+      word.textContent = t("nut_" + d[0]);
+      cap.append(word, " (" + d[1] + ")");
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = "0"; inp.step = "any"; inp.inputMode = "decimal";
+      inp.dataset.micro = d[0];
+      lab.append(cap, inp);
+      grid.appendChild(lab);
+    }
+    els.fdMicro.appendChild(grid);
+  });
+}
+
+function foodEntry(id){ return id ? Nutrition.catalog().find(e => e.id === id) || null : null; }
+
+function paintFoodHead(){
+  const e = foodEntry(foodView.id);
+  els.foodFormTitle.textContent = e ? e.food.desc : t("foodNewTitle");
+  const b = e && e.base;
+  const from = b ? (b.local ? t("foodFromLocal", b.id) : t("foodFromUsda", b.id)) : "";
+  els.foodOrigin.textContent =
+    !e ? "" :
+    e.state === "deleted" ? t("foodIsDeleted") :
+    e.state === "custom" ? t("foodIsCustom") :
+    e.state === "edited" ? t("foodIsEdited", from) : from;
+  els.foodOrigin.hidden = !els.foodOrigin.textContent;
+}
+
+function disarmFoodDelete(){
+  clearTimeout(foodView.armed);
+  foodView.armed = 0;
+  els.btnFoodDel.dataset.i = "foodDelete";
+  els.btnFoodDel.textContent = t("foodDelete");
+}
+
+function openFoodForm(id){
+  foodMicroFields();
+  const e = foodEntry(id);
+  if(id && !e) return;
+  foodView.id = id || null;
+  foodView.state = e ? e.state : "new";
+  disarmFoodDelete();
+  const f = e ? e.food : null, gone = foodView.state === "deleted";
+  const shown = v => (v === null || v === undefined || v === "" || !isFinite(v)) ? "" : String(+v);
+  const weight = v => +v > 0 ? String(+v) : "";
+  els.fdDesc.value = f ? f.desc : "";
+  els.fdKcal.value = f ? shown(f.kcal) : "";
+  els.fdProt.value = f ? shown(f.prot) : "";
+  els.fdCarb.value = f ? shown(f.carb) : "";
+  els.fdFat.value = f ? shown(f.fat) : "";
+  els.fdPiece.value = f ? weight(f.piece) : "";
+  els.fdCup.value = f ? weight(f.cup) : "";
+  els.fdTbsp.value = f ? weight(f.tbsp) : "";
+  // A deleted food answers to nothing any more; it shows what it had.
+  const rec = id ? Nutrition.ownRecord(id) : null;
+  const names = !id ? [] : !gone ? Nutrition.namesOf(id)
+              : (rec && Array.isArray(rec.names) ? rec.names : Nutrition.baseNames(id));
+  els.fdNames.value = names.join("\n");
+  const keys = Nutrition.micros().map(d => d[0]);
+  const micro = !id ? null : !gone ? Nutrition.microsOf(id)
+              : rec && rec.micro ? keys.map(k => rec.micro[k] === undefined ? null : rec.micro[k])
+              : Nutrition.baseMicros(id);
+  els.fdMicro.querySelectorAll("input[data-micro]").forEach((el, i) => {
+    el.value = micro && micro[i] !== null && micro[i] !== undefined ? String(micro[i]) : "";
+  });
+  els.fdMicroBox.open = false;
+  els.fdFields.disabled = gone;
+  els.foodErr.textContent = "";
+  els.btnFoodDel.hidden = !e || gone;
+  els.btnFoodReset.hidden = foodView.state !== "edited";
+  els.btnFoodRestore.hidden = !gone;
+  els.btnFoodSave.hidden = gone;
+  paintFoodHead();
+  els.foodListView.hidden = true;
+  els.foodActs.hidden = true;
+  els.foodForm.hidden = false;
+  els.foodModal.querySelector(".card").scrollTop = 0;
+  // A food to look at gets the focus on its name, not in a field: on a
+  // phone a field brings the keyboard up over the values.
+  (gone ? els.btnFoodRestore : e ? els.foodFormTitle : els.fdDesc).focus();
+}
+
+// Back to the list, with the food just handled in view when it is in it.
+function closeFoodForm(id){
+  disarmFoodDelete();
+  els.foodForm.hidden = true;
+  els.foodListView.hidden = false;
+  els.foodActs.hidden = false;
+  if(!els.foodModal.classList.contains("open")) return;
+  renderFoodList();
+  paintFoodsWhere();
+  const row = id ? els.foodList.querySelector('.foodrow[data-id="' + CSS.escape(id) + '"]') : null;
+  if(row){ row.scrollIntoView({ block:"nearest" }); row.focus(); }
+  else els.foodQ.focus();
+}
+
+// null for an empty field, NaN for one that is not a number of nought or more.
+function foodNumber(el){
+  if(el.validity && el.validity.badInput) return NaN;
+  const s = el.value.trim();
+  if(s === "") return null;
+  const n = Number(s);
+  return isFinite(n) && n >= 0 ? n : NaN;
+}
+
+async function saveFoodForm(){
+  const err = (key, el) => { els.foodErr.textContent = t(key); if(el) el.focus(); };
+  els.foodErr.textContent = "";
+  const id = foodView.id, base = id ? Nutrition.baseFood(id) : null;
+  const desc = els.fdDesc.value.trim().replace(/\s+/g, " ");
+  if(!desc) return err("foodErrName", els.fdDesc);
+  const low = desc.toLowerCase();
+  if(Nutrition.foods().some(f => f.id !== id && f.desc.toLowerCase() === low)) return err("foodErrSame", els.fdDesc);
+  const n = {};
+  for(const [k, el] of [["kcal", els.fdKcal], ["prot", els.fdProt], ["carb", els.fdCarb], ["fat", els.fdFat],
+                        ["piece", els.fdPiece], ["cup", els.fdCup], ["tbsp", els.fdTbsp]]){
+    n[k] = foodNumber(el);
+    if(Number.isNaN(n[k])) return err("foodErrNum", el);
+  }
+  const prot = n.prot || 0, carb = n.carb || 0, fat = n.fat || 0;
+  // No kcal written: worked out from the three, the table's own fallback.
+  const kcal = n.kcal === null ? Math.round((4 * prot + 4 * carb + 9 * fat) * 10) / 10 : n.kcal;
+  const v = { desc, kcal, prot, carb, fat, piece:n.piece || 0, cup:n.cup || 0, tbsp:n.tbsp || 0 };
+
+  const lines = els.fdNames.value.split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const folded = a => Array.from(new Set(a.map(Nutrition.nfold).filter(Boolean))).sort().join("\n");
+  if(!base || folded(lines) !== folded(Nutrition.baseNames(id))) v.names = lines;
+
+  const micro = {};
+  let any = false, bad = null;
+  els.fdMicro.querySelectorAll("input[data-micro]").forEach(el => {
+    const x = foodNumber(el);
+    if(Number.isNaN(x)){ bad = bad || el; return; }
+    if(x !== null){ micro[el.dataset.micro] = x; any = true; }
+  });
+  if(bad){ els.fdMicroBox.open = true; return err("foodErrNum", bad); }
+  if(base){
+    const was = Nutrition.baseMicros(id) || [];
+    const differs = Nutrition.micros().some((d, i) =>
+      (micro[d[0]] === undefined ? null : micro[d[0]]) !== (was[i] === undefined ? null : was[i]));
+    if(differs) v.micro = micro;
+  }else if(any) v.micro = micro;
+
+  // A shipped food saved exactly as it shipped is not a change of the
+  // person's: it goes back to being the dataset's own.
+  const same = base && !v.names && !v.micro && v.desc === base.desc &&
+    ["kcal", "prot", "carb", "fat", "piece", "cup", "tbsp"].every(k => +v[k] === +base[k]);
+  let saved = id;
+  if(same){ if(foodView.state !== "base") Nutrition.resetFood(id); }
+  else saved = Nutrition.putFood(id, v);
+  foodsChanged();
+  closeFoodForm(saved);
+  await syncFoods(true);
+}
+
+function openFoods(){
+  closeFoodForm();
+  renderFoodList();
+  paintFoodsWhere();
+  els.foodModal.classList.add("open");
+  els.foodQ.focus();
+  syncFoods(false);
+}
+function closeFoods(){
+  disarmFoodDelete();
+  els.foodModal.classList.remove("open");
+}
+
+function paintFoodsWhere(){
+  if(!els.foodWhere) return;
+  const has = Object.keys(Nutrition.ownDoc().foods).length > 0;
+  els.foodWhere.textContent = has && foodsWhere.length
+    ? t("foodWhere", foodsWhere.map(w => t("foodAt_" + w)).join(", ")) : "";
+}
+
+document.getElementById("btnFoods").addEventListener("click", openFoods);
+document.getElementById("btnFoods2").addEventListener("click", openFoods);
+document.getElementById("btnFoodClose").addEventListener("click", closeFoods);
+document.getElementById("btnFoodNew").addEventListener("click", () => openFoodForm(null));
+document.getElementById("btnFoodBack").addEventListener("click", () => closeFoodForm(foodView.id));
+els.foodQ.addEventListener("input", renderFoodList);
+els.foodFilter.addEventListener("change", renderFoodList);
+els.foodList.addEventListener("click", e => {
+  const row = e.target.closest(".foodrow");
+  if(row) openFoodForm(row.dataset.id);
+});
+els.foodForm.addEventListener("submit", e => { e.preventDefault(); saveFoodForm(); });
+els.btnFoodDel.addEventListener("click", async () => {
+  // Two presses, no confirm(): the first one says what the second does.
+  if(!foodView.armed){
+    els.btnFoodDel.dataset.i = "foodDeleteSure";
+    els.btnFoodDel.textContent = t("foodDeleteSure");
+    foodView.armed = setTimeout(disarmFoodDelete, 4000);
+    return;
+  }
+  const id = foodView.id;
+  disarmFoodDelete();
+  Nutrition.dropFood(id);
+  foodsChanged();
+  closeFoodForm(id);
+  await syncFoods(true);
+});
+els.btnFoodReset.addEventListener("click", async () => {
+  const id = foodView.id;
+  Nutrition.resetFood(id);
+  foodsChanged();
+  closeFoodForm(id);
+  await syncFoods(true);
+});
+els.btnFoodRestore.addEventListener("click", async () => {
+  const id = foodView.id;
+  Nutrition.restoreFood(id);
+  foodsChanged();
+  openFoodForm(id);
+  await syncFoods(true);
+});
+els.foodModal.addEventListener("click", e => { if(ScuLaBackdrop.clicked(e, els.foodModal)) closeFoods(); });
+
+// Another device may have changed the table meanwhile.
+let foodsLooked = 0;
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState !== "visible" || !booted || Date.now() - foodsLooked < 15000) return;
+  foodsLooked = Date.now();
+  syncFoods(false);
+});
+
 /* ---- Help modal ---- */
 const helpModal = document.getElementById("helpModal");
 function paintHelp(){ document.getElementById("helpBody").innerHTML = t("helpBody"); }
@@ -10612,6 +11579,10 @@ document.addEventListener("keydown", e => {
   if(e.key !== "Escape") return;
   if(helpModal.classList.contains("open")) closeHelpModal();
   if(els.pickModal.classList.contains("open")) closePicker();
+  if(els.foodModal.classList.contains("open")){
+    if(!els.foodForm.hidden) closeFoodForm(foodView.id);
+    else closeFoods();
+  }
 });
 
 window.addEventListener("scula-ui-lang", ev => {
@@ -10622,6 +11593,10 @@ window.addEventListener("scula-ui-lang", ev => {
   // data-i cannot reach them — they are repainted here instead.
   if(els.pickModal.classList.contains("open")){
     fillPickDays(); renderPickKinds(); renderLibrary();
+  }
+  if(els.foodModal.classList.contains("open")){
+    renderFoodList(); paintFoodsWhere();
+    if(!els.foodForm.hidden) paintFoodHead();
   }
 });
 
@@ -11382,6 +12357,7 @@ jrEls.btnClose.addEventListener("click", closeJournal);
   try{ UI = (await store.get(LANG_KEY)) === "en" ? "en" : "ro"; }catch(e){}
   await loadPrefs();
   await loadBook();
+  await loadFoods();
   await loadLibrary();
   await loadJournalStored();
   booted = true;
@@ -11396,6 +12372,11 @@ jrEls.btnClose.addEventListener("click", closeJournal);
   // is not worth a red line on an empty page — the badge already says the
   // engine is not ready, and the first photo will say the rest.
   if(els.ocrWarm.checked) ocrWorker().then(w => { if(!w) setStatus(""); });
+  // The other copies of the food table, once the folder and the NAS
+  // folder have been read back; and again whenever the page is looked at.
+  const nas = window.ScuLaNas && window.ScuLaNas.ready;
+  Promise.all([ScuLaFolder.ready, nas].map(p => Promise.resolve(p).catch(() => {})))
+    .then(() => syncFoods(false));
 })();
 
 // The parser and the PDF reader are the two pieces worth testing on their
@@ -11405,7 +12386,8 @@ window.ScuLaRecipes = { Recipes, PdfText, Jpx, Nutrition, model, analyse, allMar
                         prepImage, OCR, saveBookFile, readBookFile, learnFrom,
                         openPicker, closePicker, libAdd, saveLibrary, renderLibrary, paintFlow,
                         targets, readTargets, paintTargets, goalOf, targetsSet,
-                        Journal, loadJournal, renderJournal, closeJournal, refreshJournal, jr };
+                        Journal, loadJournal, renderJournal, closeJournal, refreshJournal, jr,
+                        syncFoods, loadFoods, openFoods, closeFoods, openFoodForm };
 
 })();
 </script>
