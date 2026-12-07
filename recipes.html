@@ -2368,6 +2368,7 @@
       <button type="button" class="btn primary" id="btnJrFile" data-i="jrFile">Deschide .md</button>
       <button type="button" class="btn" id="btnJrFind" data-i="jrFind">Caută un capitol</button>
       <span class="badge" id="jrSrc" hidden></span>
+      <button type="button" class="btn mini" id="btnJrReload" data-i="jrReload" data-i-title="jrReloadHint" hidden>Reîncarcă</button>
       <span class="spacer"></span>
       <button type="button" class="btn mini ghost" id="btnJrClose" data-i="jrClose">Închide jurnalul</button>
     </div>
@@ -2530,6 +2531,9 @@ const I18N = {
     jrFile:"Deschide .md",
     jrFind:"Caută un capitol",
     jrClose:"Închide jurnalul",
+    jrReload:"Reîncarcă",
+    jrReloadHint:"Citește din nou fișierul .md deschis",
+    jrGone:n => "Nu pot citi din nou „" + n + "”.",
     jrFindPh:"Caută în capitolele din caiete și din dosarul markdown…",
     jrSearching:"Se caută capitolele…",
     jrNoMatch:"Niciun capitol nu se potrivește.",
@@ -2725,7 +2729,7 @@ const I18N = {
       <h3>Obiective zilnice</h3>
       <p>Scrie în „Obiective zilnice” cât vrei să adune o zi — calorii, proteine, carbohidrați, grăsimi — și fiecare zi se compară singură cu ele: cât s-a strâns din fiecare, cât mai lipsește sau cu cât s-a depășit. Un câmp lăsat gol nu e o țintă de zero, ci înseamnă că pentru acel macronutrient nu se compară nimic. O zi strânsă arată doar verdictul pe calorii, ca să poți parcurge un plan lung dintr-o privire. Obiectivele ajung și în .md și în pagina .html, ca două rânduri sub totalul zilei.</p>
       <h3>Jurnal: mâncare și mișcare</h3>
-      <p><b>„Jurnal mâncare și mișcare”</b> (în cardul Sursa) deschide cardul 7. Acolo <b>Deschide .md</b> citește un fișier de pe dispozitiv, iar <b>Caută un capitol</b> caută după nume sau conținut în capitolele editorului Markdown și în dosarul <code>markdown</code> al dosarului ales; capitolele care arată a jurnal sunt primele. Un .md în formă de jurnal tras peste cardul Sursa ajunge tot aici.</p>
+      <p><b>„Jurnal mâncare și mișcare”</b> (în cardul Sursa) deschide cardul 7. Acolo <b>Deschide .md</b> citește un fișier de pe dispozitiv, iar <b>Caută un capitol</b> caută după nume sau conținut în capitolele editorului Markdown și în dosarul <code>markdown</code> al dosarului ales; capitolele care arată a jurnal sunt primele. Un .md în formă de jurnal tras peste cardul Sursa ajunge tot aici. <b>Reîncarcă</b> citește din nou fișierul sau capitolul deschis, cu ce s-a schimbat în el între timp.</p>
       <ul>
         <li>O zi începe cu <code>@03/12/2026</code> — sau cu data făcută titlu de editorul Markdown: <code># @03/12/2026</code>, <code>## 03/12/2026</code>. Rândurile de dinainte de „Mancare” sunt mișcarea: <code>de la 9:30 - 11:10</code> devine o durată, iar <code>Fitbit: 6182 pasi, 73 zone fatburn, 3.85 km, 1394 cal</code> și <code>Greutate 92 kg</code> se citesc ca numere.</li>
         <li>Sub „Mancare”, fiecare oră (<code>11:40</code>) deschide o masă. Pe un rând pot fi mai multe alimente: fiecare începe la cantitatea lui — <code>100 g feta 1 pumn caju 2 oua</code>.</li>
@@ -2868,6 +2872,9 @@ const I18N = {
     jrFile:"Open .md",
     jrFind:"Find a chapter",
     jrClose:"Close the diary",
+    jrReload:"Refresh",
+    jrReloadHint:"Read the open .md file again",
+    jrGone:n => "Cannot read “" + n + "” again.",
     jrFindPh:"Search the chapters in the workbooks and the markdown folder…",
     jrSearching:"Looking for chapters…",
     jrNoMatch:"No chapter matches.",
@@ -3060,7 +3067,7 @@ const I18N = {
       <h3>Daily targets</h3>
       <p>Write what you want a day to come to under “Daily targets” — calories, protein, carbohydrate, fat — and every day compares itself against them: what it has gathered of each, what is still missing, or what it went over by. A field left empty is not a target of zero; it means nothing is compared for that macro. A collapsed day shows the energy verdict alone, so a long plan can be scanned at a glance. The targets reach the .md and the .html page too, as two rows under the day total.</p>
       <h3>Diary: food and exercise</h3>
-      <p><b>“Food & exercise diary”</b> (in the Source card) opens card 7. There <b>Open .md</b> reads a file from the device, and <b>Find a chapter</b> searches by name or content through the Markdown editor's chapters and the <code>markdown</code> folder of the chosen folder; chapters that look like a diary come first. A diary-shaped .md dropped on the Source card lands here too.</p>
+      <p><b>“Food & exercise diary”</b> (in the Source card) opens card 7. There <b>Open .md</b> reads a file from the device, and <b>Find a chapter</b> searches by name or content through the Markdown editor's chapters and the <code>markdown</code> folder of the chosen folder; chapters that look like a diary come first. A diary-shaped .md dropped on the Source card lands here too. <b>Refresh</b> reads the open file or chapter again, with whatever has changed in it since.</p>
       <ul>
         <li>A day starts with <code>@03/12/2026</code> — or with the date made a heading by the Markdown editor: <code># @03/12/2026</code>, <code>## 03/12/2026</code>. The lines before “Mancare” are the exercise: <code>de la 9:30 - 11:10</code> becomes a duration, and <code>Fitbit: 6182 pasi, 73 zone fatburn, 3.85 km, 1394 cal</code> and <code>Greutate 92 kg</code> are read as numbers.</li>
         <li>Under “Mancare”, every time (<code>11:40</code>) opens a meal. One line can hold several foods: each starts at its own quantity — <code>100 g feta 1 pumn caju 2 oua</code>.</li>
@@ -9879,7 +9886,7 @@ async function handleFile(file, opts){
     const text = await file.text();
     // A diary is not a recipe book: dated days of what was eaten and what
     // the body did go to card 7 rather than to the recipe parser.
-    if(Journal.looks(text) && !Recipes.looksLikeMarkdown(text)){ await loadJournal(text, file.name); return; }
+    if(Journal.looks(text) && !Recipes.looksLikeMarkdown(text)){ await loadJournal(text, file.name, { src:{ file } }); return; }
     ingest(text, file.name, o.append);
   }catch(e){
     setStatus(String(e && e.message || e), "err");
@@ -10827,13 +10834,16 @@ const Journal = (function(){
 /* ---- what the diary looks like on screen ----
    The parsed days, their place on the chart, and which of them is open.
    The text is kept too, so the diary is still there on the next visit
-   (JR_KEY) — it is the reader's own file, read here, never sent. */
+   (JR_KEY) — it is the reader's own file, read here, never sent.
+   jr.src is where that text came from, so Reîncarcă can read it again:
+   { wb: chapter id } or { dir: "markdown/…" } (both kept with the text),
+   { handle } or { file } (this visit only). */
 const JR_KEY = "scula:journal";
-const jr = { days: [], name: "", open: new Set(), list: null, hover: -1 };
+const jr = { days: [], name: "", src: null, open: new Set(), list: null, hover: -1 };
 const jrEls = {
   card:$("jrCard"), btnOpen:$("btnJournal"), btnFile:$("btnJrFile"), file:$("jrFile"),
   btnFind:$("btnJrFind"), findBox:$("jrFindBox"), q:$("jrQ"), list:$("jrList"),
-  btnClose:$("btnJrClose"), src:$("jrSrc"), chart:$("jrChart"), days:$("jrDays")
+  btnClose:$("btnJrClose"), btnReload:$("btnJrReload"), src:$("jrSrc"), chart:$("jrChart"), days:$("jrDays")
 };
 
 function jrDate(iso, short){
@@ -10846,43 +10856,102 @@ function jrDate(iso, short){
 function jrRows(){
   return jr.days.map(d => {
     const tot = Nutrition.forDay(d).sum;
-    return { day:d, ms:Date.parse(d.date + "T00:00:00Z"), eat:tot.total ? tot : null,
+    return { day:d, eat:tot.total ? tot : null,
              weight:d.weight, steps:d.steps, km:d.km, zone:d.zoneMin, burned:d.burned, min:d.moveMin };
   });
 }
 
-async function loadJournal(text, name, quiet){
+// o.src: where the text came from (jr.src). o.quiet: the stored copy
+// coming back — nothing said, nothing stored. o.refresh: the same diary
+// read again — the open days stay open and the page does not move.
+async function loadJournal(text, name, o){
+  o = o || {};
   const res = Journal.parse(text);
   if(!res.days.length){ say(t("jrNothing"), "err"); return false; }
   jr.days = res.days;
   jr.name = String(name || "").replace(/\.(md|markdown|txt)$/i, "");
-  jr.open = new Set([res.days[res.days.length - 1].date]);
+  jr.src = o.src || null;
+  if(!o.refresh) jr.open = new Set([res.days[res.days.length - 1].date]);
   jrEls.card.hidden = false;
   jrEls.findBox.hidden = true;
   // Same road as every other way in: the book learns the names first, so
   // the day cards and the chart ask it rather than the matcher.
   await learnFrom(res.days, true);
   renderJournal();
-  if(!quiet){
-    try{ await store.set(JR_KEY, JSON.stringify({ name: jr.name, text: String(text) })); }catch(e){}
+  if(!o.quiet){
+    const src = jr.src && (jr.src.wb ? { wb: jr.src.wb } : jr.src.dir ? { dir: jr.src.dir } : null);
+    try{ await store.set(JR_KEY, JSON.stringify({ name: jr.name, text: String(text), src })); }catch(e){}
     say(t("jrLoaded", res.days.length, jr.name));
-    jrEls.card.scrollIntoView({ behavior:"smooth", block:"start" });
+    if(!o.refresh) jrEls.card.scrollIntoView({ behavior:"smooth", block:"start" });
   }
   return true;
 }
 async function loadJournalStored(){
   let saved = null;
   try{ saved = JSON.parse((await store.get(JR_KEY)) || "null"); }catch(e){}
-  if(saved && saved.text) await loadJournal(saved.text, saved.name, true);
+  if(saved && saved.text) await loadJournal(saved.text, saved.name, { quiet: true, src: saved.src || null });
 }
 async function closeJournal(){
-  jr.days = []; jr.name = ""; jr.open.clear();
+  jr.days = []; jr.name = ""; jr.src = null; jr.open.clear();
   try{ await store.set(JR_KEY, ""); }catch(e){}
   jrEls.card.hidden = true;
+  jrEls.btnReload.hidden = true;
+}
+
+// The diary's text as it is now, read where it came from: the chapter in
+// the Markdown editor's store, the file under markdown/ in the nav folder,
+// or the file itself. null when that place cannot be read any more — a
+// file picked without a handle is a snapshot, and a changed one throws.
+async function jrReadAgain(src){
+  if(!src) return null;
+  try{
+    if(src.wb){
+      const c = await wbTx(WB_CHAPTERS, "readonly", s => s.get(src.wb));
+      return c ? String(c.content || "") : null;
+    }
+    if(src.dir){
+      const root = typeof ScuLaFolder !== "undefined" ? await ScuLaFolder.rootDir(true) : null;
+      if(!root) return null;
+      const parts = String(src.dir).split("/").filter(Boolean);
+      let dir = root;
+      for(let i = 0; i < parts.length - 1; i++) dir = await dir.getDirectoryHandle(parts[i]);
+      return await (await (await dir.getFileHandle(parts[parts.length - 1])).getFile()).text();
+    }
+    if(src.handle) return await (await src.handle.getFile()).text();
+    if(src.file) return await src.file.text();
+  }catch(e){}
+  return null;
+}
+async function refreshJournal(){
+  const src = jr.src;
+  const text = await jrReadAgain(src);
+  if(text !== null){ await loadJournal(text, jr.name, { src, refresh: true }); return; }
+  // A chapter or a folder file that cannot be read says so; a file from
+  // the device that cannot be read again is simply picked again.
+  if(src && (src.wb || src.dir)){ say(t("jrGone", jr.name), "err"); return; }
+  await jrPick();
+}
+// Where the browser has it, the picker hands back a handle that can be
+// read again later; elsewhere the plain input, whose file is a snapshot.
+async function jrPick(){
+  if(typeof window.showOpenFilePicker !== "function"){ jrEls.file.click(); return; }
+  let handle;
+  try{
+    [handle] = await window.showOpenFilePicker({
+      types:[{ description:"Markdown", accept:{ "text/markdown":[".md", ".markdown", ".txt"] } }] });
+  }catch(e){
+    if(!e || e.name !== "AbortError") jrEls.file.click();
+    return;
+  }
+  try{
+    const f = await handle.getFile();
+    await loadJournal(await f.text(), f.name, { src:{ handle } });
+  }catch(e){ say(String(e && e.message || e), "err"); }
 }
 
 function renderJournal(){
   if(!jrEls.card) return;
+  jrEls.btnReload.hidden = !jr.days.length;
   jrEls.src.hidden = !jr.name;
   jrEls.src.textContent = jr.name;
   const rows = jrRows();
@@ -10986,7 +11055,10 @@ function jrDayCard(r){
    steps, kcal and grams have nothing in common but the day, and a second
    y-scale on one plot makes any two of them look related at whatever
    point the scales happen to cross. Stacked on the same x, one crosshair
-   reads all four at once — the comparison the diary is for. */
+   reads all four at once — the comparison the diary is for.
+   The x is the days written down, in date order, one equal slot each — not
+   the calendar: a diary kept in two stretches months apart would leave two
+   piles of overlapping days at either edge and nothing in between. */
 const SVGNS = "http://www.w3.org/2000/svg";
 function svgEl(tag, attrs, parent){
   const el = document.createElementNS(SVGNS, tag);
@@ -11039,10 +11111,8 @@ function jrChart(host, rows){
   // the end labels keep only their numbers.
   const narrow = W < 560;
   const L = 46, R = narrow ? 40 : 64, HEAD = narrow ? 38 : 22, GAP = 16, AXIS = 22;
-  const day = 864e5;
-  const t0 = rows[0].ms - day / 2, t1 = rows[rows.length - 1].ms + day / 2;
-  const x = ms => L + (ms - t0) / (t1 - t0) * (W - L - R);
-  const dayW = (W - L - R) / ((t1 - t0) / day);
+  const dayW = (W - L - R) / rows.length;
+  const x = i => L + (i + 0.5) * dayW;
   let H = 0;
   bands.forEach(b => { b.top = H + HEAD; H = b.top + b.h + GAP; });
   H += AXIS - GAP;
@@ -11085,11 +11155,11 @@ function jrChart(host, rows){
     }
     const ends = [];
     b.series.forEach(s => {
-      const pts = rows.map(r => ({ r, v:s.get(r) })).filter(p => p.v != null);
+      const pts = rows.map((r, i) => ({ i, v:s.get(r) })).filter(p => p.v != null);
       if(s.bar){
         const bw = Math.max(3, Math.min(28, dayW * 0.6));
         pts.forEach(p => {
-          const top = b.y(p.v), base = b.y(0), cx = x(p.r.ms);
+          const top = b.y(p.v), base = b.y(0), cx = x(p.i);
           const rr = Math.min(4, bw / 2, base - top);
           // Rounded where the value ends, square on the baseline.
           svgEl("path", { d:"M" + (cx - bw / 2) + "," + base + "V" + (top + rr) +
@@ -11100,18 +11170,18 @@ function jrChart(host, rows){
         return;
       }
       if(pts.length > 1){
-        svgEl("polyline", { points:pts.map(p => x(p.r.ms) + "," + b.y(p.v)).join(" "),
+        svgEl("polyline", { points:pts.map(p => x(p.i) + "," + b.y(p.v)).join(" "),
           fill:"none", "stroke-width":2, "stroke-linejoin":"round", "stroke-linecap":"round",
           style:"stroke:" + colorOf(s.color) }, svg);
       }
       pts.forEach(p => {
-        const cx = x(p.r.ms), cy = b.y(p.v);
+        const cx = x(p.i), cy = b.y(p.v);
         const st = "fill:" + colorOf(s.color) + ";stroke:var(--surface)";
         if(s.square) svgEl("rect", { x:cx - 4, y:cy - 4, width:8, height:8, rx:1, "stroke-width":2, style:st }, svg);
         else svgEl("circle", { cx, cy, r:4, "stroke-width":2, style:st }, svg);
       });
       const last = pts[pts.length - 1];
-      if(last) ends.push({ y:b.y(last.v), x:x(last.r.ms),
+      if(last) ends.push({ y:b.y(last.v), x:x(last.i),
         text:Nutrition.num(last.v, s.dp) + (narrow ? "" : b.series.length > 1 ? " " + t(s.name) : (s.unit ? " " + s.unit : "")) });
     });
     // The last value of each line, written at its end, nudged apart when
@@ -11123,11 +11193,12 @@ function jrChart(host, rows){
     });
   });
 
-  // One date axis for all four, under the last band.
-  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - L - R) / 56))));
+  // One date axis for all four, under the last band: every day's date
+  // when there is room, else every n-th, never closer than 56 px.
+  const every = Math.max(1, Math.ceil(56 / dayW));
   rows.forEach((r, i) => {
     if(i % every) return;
-    svgEl("text", { x:x(r.ms), y:H - 6, "text-anchor":"middle" }, svg).textContent = jrDate(r.day.date, true);
+    svgEl("text", { x:x(i), y:H - 6, "text-anchor":"middle" }, svg).textContent = jrDate(r.day.date, true);
   });
 
   /* Hover: one crosshair through every band, and one card with every
@@ -11140,7 +11211,7 @@ function jrChart(host, rows){
   const show = i => {
     jr.hover = i;
     if(i < 0){ cross.setAttribute("visibility", "hidden"); tip.hidden = true; return; }
-    const r = rows[i], cx = x(r.ms);
+    const r = rows[i], cx = x(i);
     cross.setAttribute("x1", cx); cross.setAttribute("x2", cx);
     cross.setAttribute("visibility", "visible");
     tip.textContent = "";
@@ -11178,10 +11249,8 @@ function jrChart(host, rows){
   };
   const nearest = clientX => {
     const box = svg.getBoundingClientRect();
-    const ms = t0 + ((clientX - box.left) * (W / box.width) - L) / (W - L - R) * (t1 - t0);
-    let best = 0;
-    rows.forEach((r, i) => { if(Math.abs(r.ms - ms) < Math.abs(rows[best].ms - ms)) best = i; });
-    return best;
+    const i = Math.floor(((clientX - box.left) * (W / box.width) - L) / dayW);
+    return Math.max(0, Math.min(rows.length - 1, i));
   };
   svg.addEventListener("pointermove", e => show(nearest(e.clientX)));
   svg.addEventListener("pointerleave", () => show(-1));
@@ -11228,7 +11297,7 @@ async function jrCollect(){
     const books = await wbAll(WB_BOOKS);
     const names = new Map(books.map(b => [b.id, b.name || ""]));
     (await wbAll(WB_CHAPTERS)).forEach(c => out.push({
-      title:c.title || c.file || "", wb:names.get(c.workbookId) || "",
+      id:c.id, title:c.title || c.file || "", wb:names.get(c.workbookId) || "",
       text:String(c.content || ""), at:c.updated || 0 }));
   }catch(e){}
   const seen = new Set(out.map(c => c.text));
@@ -11279,7 +11348,7 @@ function jrPaintList(){
     s.className = "src";
     s.textContent = c.dir ? t("jrFromDir", c.dir) : t("jrFromWb", c.wb);
     go.appendChild(s);
-    go.addEventListener("click", () => loadJournal(c.text, c.title));
+    go.addEventListener("click", () => loadJournal(c.text, c.title, { src: c.dir ? { dir: c.dir } : { wb: c.id } }));
     row.appendChild(go);
     box.appendChild(row);
   });
@@ -11289,12 +11358,13 @@ jrEls.btnOpen.addEventListener("click", () => {
   jrEls.card.hidden = false;
   jrEls.card.scrollIntoView({ behavior:"smooth", block:"start" });
 });
-jrEls.btnFile.addEventListener("click", () => jrEls.file.click());
+jrEls.btnFile.addEventListener("click", jrPick);
 jrEls.file.addEventListener("change", async () => {
   const f = jrEls.file.files && jrEls.file.files[0];
   jrEls.file.value = "";
-  if(f) await loadJournal(await f.text(), f.name);
+  if(f) await loadJournal(await f.text(), f.name, { src:{ file: f } });
 });
+jrEls.btnReload.addEventListener("click", refreshJournal);
 jrEls.btnFind.addEventListener("click", async () => {
   if(!jrEls.findBox.hidden){ jrEls.findBox.hidden = true; return; }
   jrEls.findBox.hidden = false;
@@ -11335,7 +11405,7 @@ window.ScuLaRecipes = { Recipes, PdfText, Jpx, Nutrition, model, analyse, allMar
                         prepImage, OCR, saveBookFile, readBookFile, learnFrom,
                         openPicker, closePicker, libAdd, saveLibrary, renderLibrary, paintFlow,
                         targets, readTargets, paintTargets, goalOf, targetsSet,
-                        Journal, loadJournal, renderJournal, closeJournal, jr };
+                        Journal, loadJournal, renderJournal, closeJournal, refreshJournal, jr };
 
 })();
 </script>
