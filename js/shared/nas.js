@@ -1102,8 +1102,12 @@
       presence = { home:false, why:"off" };
       shown = "";
       calError = "";
-      applyPresence(true);
-      return { ok:true, message:tx("forgotten") };
+      // The address was noted for this folder: it is forgotten with it.
+      return storeAddress(null).then(function(ok){
+        if(ok){ address = null; storedUrl = ""; draft = null; }
+        applyPresence(true);
+        return { ok:true, message:tx("forgotten") };
+      });
     }, function(){ return { ok:false, message:tx("forgetFailed") }; });
   }
 
