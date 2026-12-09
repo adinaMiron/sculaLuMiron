@@ -866,6 +866,21 @@ async function wbMirrorRemove(folder, file) {
    docs/FEATURES.md § E. */
 const WB_ADOPT_RE = /\.(md|markdown|txt)$/i;
 
+// What was deleted and still stands in the folder goes (see "Deleted files"
+// in drive.js), or the pass below would take it back as a new chapter. A
+// file written after the delete is a new one and stays; so does a folder
+// that still holds something.
+async function wbSweepFolder(md) {
+  for (const gone of await cloudGoneList()) {
+    try {
+      if (!gone.file) { await md.removeEntry(gone.folder); continue; }
+      const dir = await md.getDirectoryHandle(gone.folder);
+      const file = await (await dir.getFileHandle(gone.file)).getFile();
+      if (file.lastModified <= gone.when) await dir.removeEntry(gone.file);
+    } catch (e) { /* not there, or not empty */ }
+  }
+}
+
 async function wbDirEntries(handle, kind) {
   const out = [];
   if (!handle || typeof handle.values !== 'function') return out;
@@ -893,6 +908,7 @@ async function wbAdoptRun(quiet) {
     if (!quiet) wbMirrorAsked = true;
   } catch (e) { return found; }
   if (!md) return found;
+  await wbSweepFolder(md);
 
   for (const entry of await wbDirEntries(md, 'directory')) {
     if (entry.name.charAt(0) === '.') continue;           // hidden / system, not a workbook
@@ -1546,15 +1562,16 @@ async function deleteWorkbook(id) {
   if (!confirm(t('confirmDeleteWorkbook', book.name))) return;
   const chapters = wbChaptersOf(book.id);
   if (!await wbDeleteLocal(chapters, book)) return;
+  // A grave per record and the paths, so the delete travels instead of being
+  // undone by the next sync — docs/FEATURES.md § O.
+  for (const ch of chapters) await cloudTombstone(ch.id);
+  await cloudTombstone(book.id);
+  await cloudGoneAdd(chapters.map(ch => [book.folder, ch.file]).concat([[book.folder, '']]));
   for (const ch of chapters) {
     await wbMirrorRemove(book.folder, ch.file);
   }
   await wbMirrorRemove(book.folder, null);
   await calDropChapters(chapters);
-  // A grave per record, so the delete travels instead of being undone by the
-  // next sync pulling it back from another browser — docs/FEATURES.md § O.
-  for (const ch of chapters) await cloudTombstone(ch.id);
-  await cloudTombstone(book.id);
   wbChapters = wbChapters.filter(c => c.workbookId !== book.id);
   wbBooks = wbBooks.filter(b => b.id !== book.id);
   wbOpenBooks.delete(book.id);
@@ -1703,11 +1720,12 @@ async function deleteChapter(id) {
   const wbPanel = document.getElementById('wb-panel');
   const keepOpen = !isSmallScreen() && !wbPanel.classList.contains('collapsed');
   if (!await wbDeleteLocal([ch])) return;
+  await cloudTombstone(ch.id);          // docs/FEATURES.md § O
+  if (book) await cloudGoneAdd([[book.folder, ch.file]]);
   if (book) await wbMirrorRemove(book.folder, ch.file);
   await calDropChapters([ch]);
   wbChapters = wbChapters.filter(c => c.id !== ch.id);
   if (ch.id === wbCurrentId) detachChapter();
-  await cloudTombstone(ch.id);          // docs/FEATURES.md § O
   renderWorkbooks();
   // On phone/tablet the panel is meant to close once its job is done; on
   // larger screens it stays put — a delete is not a reason to lose it, same
@@ -1997,6 +2015,11 @@ async function syncNow(opts) {
       catch (e) { nasMsg = t('nasError', (e && e.message) || String(e)); }
       // Drive connected too: what the NAS changed here goes up to Drive now.
       if (drive && r && r.ran && wbSyncStamp() !== before) await driveTrade(false);
+    }
+
+    // What this press learnt was deleted elsewhere leaves the folder too.
+    if (folder && (await cloudGoneList()).length) {
+      try { const md = await ScuLaFolder.dir(false); if (md) await wbSweepFolder(md); } catch (e) {}
     }
 
     // With a folder every chapter is written — that is what fills one that

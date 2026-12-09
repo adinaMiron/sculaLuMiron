@@ -234,7 +234,7 @@ function nasSay(act, path, to) {
   const root = (a && a.folder) || (f ? f.name + '/' : '');
   wbSyncFile('NAS', act, root + path.join('/'), to && root + to.join('/'));
 }
-const NAS_ACT = { write: 'syncActUp', mkdir: 'syncActDir', rmdir: 'syncActRmdir', move: 'syncActMove', copy: 'syncActCopy' };
+const NAS_ACT = { write: 'syncActUp', mkdir: 'syncActDir', rmdir: 'syncActRmdir', remove: 'syncActDelete', move: 'syncActMove', copy: 'syncActCopy' };
 // The store as a round uses it: reading is free, and every call that changes
 // the NAS first makes sure this device holds the lock — and says which file
 // or folder it changes. Taking the lock is also the moment to look at the
@@ -257,7 +257,7 @@ function nasGuarded(store, run) {
   };
   return { id: store.id, safe: store.safe, read: store.read, list: store.list, claim: claim,
            write: changing('write'), move: changing('move'), copy: changing('copy'),
-           mkdir: changing('mkdir'), rmdir: changing('rmdir') };
+           mkdir: changing('mkdir'), rmdir: changing('rmdir'), remove: changing('remove') };
 }
 
 /* One pass: rounds of the merge until one of them ends on the manifest it
@@ -370,6 +370,7 @@ async function nasRound(store, opts, run) {
     for (const mine of [stored, gsGraves]) {
       for (const id in mine) if (Number.isFinite(mine[id]) && (!(id in graves) || mine[id] > graves[id])) graves[id] = mine[id];
     }
+    const known = { ...graves }, gone = [];
     const cutoff = Date.now() - GSYNC.GRAVE_MS;
     for (const id in graves) if (graves[id] < cutoff) delete graves[id];
 
@@ -378,9 +379,10 @@ async function nasRound(store, opts, run) {
       const when = graves[id], rc = remChaps.get(id), lc = wbChapter(id);
       if (!rc && !lc) continue;
       if (after(rc, when) || after(lc, when) || (lc && !await nasDropChapter(id, when))) { delete graves[id]; continue; }
+      if (lc) gone.push([(wbBook(lc.workbookId) || {}).folder, lc.file]);
       if (rc) {
-        // Moved, not erased — and only because the manifest listed it.
-        if (await store.move([MD, manFolder.get(rc.workbookId), rc.file], toTrash([MD, manFolder.get(rc.workbookId), rc.file]))) run.gone++;
+        // Erased for good — and only because the manifest listed it.
+        if (await store.remove([MD, manFolder.get(rc.workbookId), rc.file])) run.gone++;
         remChaps.delete(id);
       }
     }
@@ -390,19 +392,20 @@ async function nasRound(store, opts, run) {
       const used = wbChapters.some(c => c.workbookId === id) || [...remChaps.values()].some(c => c.workbookId === id);
       if (after(rb, when) || after(lb, when) || used) { delete graves[id]; continue; }
       if (lb) {
+        gone.push([lb.folder, '']);
         await wbDrop(WB_BOOKS, id);
         wbBooks = wbBooks.filter(b => b.id !== id);
         wbOpenBooks.delete(id);
       }
       if (rb) {
-        // Its listed files went to the trash above. The folder goes only if
+        // Its listed files were erased above. The folder goes only if
         // that left it empty: what a person put there by hand stays, in place.
         await store.rmdir([MD, rb.folder]);
         remBooks.delete(id);
       }
     }
-    gsGraves = graves;
-    try { await wbMetaSet('deleted', graves); } catch (e) {}
+    await cloudGoneAdd(gone);
+    await cloudGravesSave(graves, known);
   }
 
   /* 3. workbooks — newest `updated` wins, in both directions */
@@ -439,6 +442,25 @@ async function nasRound(store, opts, run) {
 
   const seen = await nasSeenLoad(store);
   const sure = new Map();             // chapter id → the tag of its file, known to be what the manifest says
+
+  /* 3a. what was deleted and still stands here unlisted (see "Deleted files"
+     in drive.js) is erased, or 3b would bring it back. */
+  if (opts && opts.adopt && !only) {
+    const listed = new Set([...remChaps.values()].map(rc => at(manFolder.get(rc.workbookId) || '', rc.file)));
+    const plain = name => store.safe(name) === name;
+    for (const g of await cloudGoneList()) {
+      if (!plain(g.folder) || (g.file && !plain(g.file))) continue;
+      const entries = await store.list([MD, g.folder]);
+      if (!entries) continue;
+      if (!g.file) {
+        if (!entries.length && !claimed.has(g.folder.toLowerCase())) await store.rmdir([MD, g.folder]);
+        continue;
+      }
+      const there = entries.find(e => !e.dir && e.name === g.file);
+      if (!there || there.modified > g.when || listed.has(at(g.folder, g.file))) continue;
+      if (await store.remove([MD, g.folder, g.file])) run.gone++;
+    }
+  }
 
   /* 3b. what the folder holds outside the manifest — the NAS counterpart of
      wbAdoptFromFolder() and of Drive's adoption, by the same rules. A folder
@@ -546,6 +568,8 @@ async function nasRound(store, opts, run) {
   for (const rc of [...remChaps.values()]) {
     const lc = wbChapter(rc.id), saw = seen[rc.id];
     if (!ours(rc.id) || !wbBook(rc.workbookId)) continue;
+    // Deleted while this pass ran: left listed, for the next pass to remove.
+    if (!lc && gsGraves[rc.id] >= (rc.updated || 0)) continue;
     const dir = manFolder.get(rc.workbookId);
     const ahead = lc ? (rc.updated || 0) - (lc.updated || 0) : 1;
     if (ahead < 0) {

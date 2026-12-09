@@ -910,6 +910,19 @@
         try{ await d.removeEntry(LOCK); }catch(e){ if(!absent(e)) throw e; }
         return true;
       },
+      // Erases one file for good; false when it is not there.
+      remove: async function(path){
+        var d = await dirAt(checked(path).slice(0, -1), false), name = path[path.length - 1];
+        if(d){
+          try{
+            await d.getFileHandle(name);          // a file, never a folder
+            await d.removeEntry(name);
+            return true;
+          }catch(e){ if(!absent(e)) throw e; }
+        }
+        await reached();
+        return false;
+      },
       // Removes a folder only when it is empty; false when it is not.
       rmdir: async function(path){
         var d = await dirAt(checked(path).slice(0, -1), false);

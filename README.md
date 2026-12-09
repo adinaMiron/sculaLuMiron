@@ -199,9 +199,9 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
   · `✓` in step · `⚠` one click needed to reopen the folder · `✕` error. Its
   sheet shows the folder's address on the NAS and lists the waiting files.
 - Each chapter has a single file on the NAS. When a chapter or an event was
-  changed on two devices, the newest version wins. Nothing on the NAS is
-  erased: what a sync deletes or replaces is moved into `.scula-trash/` in the
-  NAS folder.
+  changed on two devices, the newest version wins. A chapter you delete is
+  erased from the NAS for good; a version a sync replaces is moved into
+  `.scula-trash/` in the NAS folder.
 
 #### Linux with KDE: the folder stops answering after a new login
 

@@ -359,10 +359,64 @@ async function gsDirLive(id) {
 async function gsGravesLoad() {
   try { gsGraves = (await wbMetaGet('deleted')) || {}; } catch (e) { gsGraves = {}; }
 }
+// Read and write in one transaction: another tab's entries are never lost.
+function cloudMetaChange(key, change) {
+  return wbTx(WB_META, 'readwrite', s => {
+    const req = s.get(key);
+    req.onsuccess = () => {
+      const value = req.result && typeof req.result === 'object' ? req.result : {};
+      change(value);
+      s.put(value, key);
+    };
+    return req;
+  });
+}
 async function cloudTombstone(id) {
   if (!id) return;
-  gsGraves[id] = Date.now();
-  try { await wbMetaSet('deleted', gsGraves); } catch (e) {}
+  const when = gsGraves[id] = Date.now();
+  try { await cloudMetaChange('deleted', graves => { graves[id] = when; }); } catch (e) {}
+}
+// A pass writes its graves back without losing a delete made while it ran.
+// `known`: the graves it started from; one of those it left out is dropped.
+async function cloudGravesSave(graves, known) {
+  const merge = stored => {
+    for (const id in known) if (!(id in graves) && stored[id] <= known[id]) delete stored[id];
+    for (const id in graves) if (!(id in stored) || graves[id] > stored[id]) stored[id] = graves[id];
+  };
+  merge(gsGraves);
+  try { await cloudMetaChange('deleted', merge); } catch (e) {}
+}
+
+/* ── Deleted files ──
+   A grave names a record by id, but every sync also takes in files no record
+   owns, by name — so a file left behind came back as a new chapter. The paths
+   of what was deleted are kept too (meta key `deletedFiles`:
+   "folder/file" → when; "folder/" is a workbook's folder), and a whole sync
+   removes what still stands there before it takes anything in. */
+const GONE_KEY = 'deletedFiles';
+async function cloudGoneAdd(paths) {       // [[folder, file or '']]
+  if (!paths.length) return;
+  const now = Date.now();
+  try {
+    await cloudMetaChange(GONE_KEY, gone => {
+      for (const key in gone) if (gone[key] < now - GSYNC.GRAVE_MS) delete gone[key];
+      for (const [folder, file] of paths) if (folder) gone[folder + '/' + (file || '')] = now;
+    });
+  } catch (e) {}
+}
+// The recorded paths no workbook or chapter holds now, files before folders.
+async function cloudGoneList() {
+  let gone = {};
+  try { gone = (await wbMetaGet(GONE_KEY)) || {}; } catch (e) {}
+  const lower = s => String(s || '').toLowerCase();
+  const folders = new Map(wbBooks.map(b => [b.id, lower(b.folder)]));
+  const used = new Set([...folders.values()].map(f => f + '/'));
+  for (const c of wbChapters) used.add(folders.get(c.workbookId) + '/' + lower(c.file));
+  const cutoff = Date.now() - GSYNC.GRAVE_MS;
+  return Object.keys(gone).filter(key => gone[key] >= cutoff && !used.has(lower(key))).map(key => {
+    const cut = key.indexOf('/');
+    return { folder: key.slice(0, cut), file: key.slice(cut + 1), when: gone[key] };
+  }).sort((a, b) => !a.file - !b.file);
 }
 
 /* ── The sync ──
@@ -486,6 +540,8 @@ async function cloudSync(interactive, opts) {
     const graves = Object.assign({}, man.deleted || {});
     if (!only) {
       for (const id in gsGraves) if (!(id in graves) || gsGraves[id] > graves[id]) graves[id] = gsGraves[id];
+      const known = { ...graves }, gone = [];
+      const folderOf = new Map([...man.books, ...wbBooks].map(b => [b.id, b.folder]));
       const cutoff = Date.now() - GSYNC.GRAVE_MS;
       for (const id in graves) if (graves[id] < cutoff) delete graves[id];
 
@@ -514,18 +570,20 @@ async function cloudSync(interactive, opts) {
         if (lc && (lc.updated || 0) <= when) {
           try { await wbDrop(WB_CHAPTERS, id); } catch (e) {}
           await wbPendingClear(id);
+          gone.push([folderOf.get(lc.workbookId), lc.file]);
           wbChapters = wbChapters.filter(c => c.id !== id);
           if (id === wbCurrentId) detachChapter();
         }
         const lb = wbBook(id);
         if (lb && (lb.updated || 0) <= when) {
           try { await wbDrop(WB_BOOKS, id); } catch (e) {}
+          gone.push([lb.folder, '']);
           wbBooks = wbBooks.filter(b => b.id !== id);
           wbOpenBooks.delete(id);
         }
       }
-      gsGraves = graves;
-      try { await wbMetaSet('deleted', gsGraves); } catch (e) {}
+      await cloudGoneAdd(gone);
+      await cloudGravesSave(graves, known);
     }
 
     /* 3. workbooks — newest `updated` wins, in both directions */
@@ -606,6 +664,31 @@ async function cloudSync(interactive, opts) {
        marked pending, so the folder catches up; otherwise the chapter
        overwrites the file. An open chapter with unsaved typing always wins. */
     const takeover = new Map();       // local chapter id → the unlisted Drive file it overwrites
+    // What was deleted and still stands here unlisted goes first (see
+    // "Deleted files"): the adoption below would bring it back.
+    const gone = opts && opts.adopt && !only ? await cloudGoneList() : [];
+    if (gone.length) {
+      const dirs = (await gsList(rootId)).filter(f => f.mimeType === GS_DIR_MIME);
+      const listed = new Set([...remChaps.values()].map(c => c.driveId));
+      const lists = new Map();
+      for (const g of gone) {
+        for (const dir of dirs.filter(d => d.name === g.folder)) {
+          if (!g.file) {
+            if (claimed.has(dir.id) || (await gsList(dir.id)).length) continue;
+            gsSay('syncActDeleteDir', [g.folder]);
+            await gsTrash(dir.id);
+            continue;
+          }
+          if (!lists.has(dir.id)) lists.set(dir.id, await gsList(dir.id));
+          for (const f of lists.get(dir.id)) {
+            if (f.name !== g.file || f.mimeType === GS_DIR_MIME || listed.has(f.id)
+                || Date.parse(f.modifiedTime) > g.when) continue;
+            gsSay('syncActDelete', [g.folder, g.file]);
+            await gsTrash(f.id);
+          }
+        }
+      }
+    }
     if (opts && opts.adopt && !only) {
       for (const dir of await gsList(rootId)) {
         if (dir.mimeType !== GS_DIR_MIME || claimed.has(dir.id) || dir.name.charAt(0) === '.') continue;
@@ -687,6 +770,8 @@ async function cloudSync(interactive, opts) {
       const lc = wbChapter(rc.id);
       if (lc && (lc.updated || 0) >= (rc.updated || 0)) continue;   // ours is newer, or the same
       if (!wbBook(rc.workbookId)) continue;                          // its workbook is gone here
+      // Deleted while this pass ran: left listed, for the next pass to remove.
+      if (!lc && gsGraves[rc.id] >= (rc.updated || 0)) { held.add(rc.id); continue; }
       const base = wbChapterVersion(lc), baseText = lc?.content || '';
       const unchanged = () => wbChapterVersion(wbChapter(rc.id)) === base
         && !(rc.id === wbCurrentId && (wbDirty || editor.value !== baseText))
