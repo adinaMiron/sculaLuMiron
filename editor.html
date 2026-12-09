@@ -174,6 +174,8 @@
     -webkit-user-select: none; user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
+  /* the Select tool picks things rather than draws, so it points */
+  #overlayCanvas.selectTool{ cursor: pointer; }
   #overlayCanvas.altPanHover{ cursor: grab; }
   #overlayCanvas.panning{ cursor: grabbing !important; }
   #emptyState{
@@ -384,6 +386,13 @@
      bumped to its own line under a full-width palette. */
   #palette, #fillPalette{ display:contents; }
   #selectionPanel #fontSelect{ width:100%; }
+  #selTextEdit{
+    width:100%; box-sizing:border-box; resize:vertical; min-height:3.6rem;
+    font:inherit; font-size:0.929rem; padding:0.286rem 0.429rem;
+    color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:0.429rem;
+    -webkit-user-select:text; user-select:text;
+  }
+  #selTextEdit[hidden], #selTextLab[hidden]{ display:none; }
   #selectionPanel .roughRow button,
   #selectionPanel .splineRow button{ flex:1; justify-content:center; padding:0.357rem 0.286rem; font-size:0.786rem; }
   #selectionPanel #deleteBtn{ width:100%; justify-content:center; }
@@ -2068,6 +2077,10 @@
       <div id="selEmpty" data-i="selEmptyHint" hidden>These are the defaults for whatever you draw next.</div>
 
       <div class="selRow" id="rowText">
+        <!-- the selected text layer's own words; syncTextField() shows it
+             only while exactly one text layer is selected -->
+        <span class="rlab" data-i="lblText" id="selTextLab">Text</span>
+        <textarea id="selTextEdit" rows="3" spellcheck="false" data-i-aria="lblText" aria-label="Text"></textarea>
         <span class="rlab" data-i="lblFont">Font</span>
         <select id="fontSelect">
           <option value="Poppins">Poppins</option>
@@ -2401,7 +2414,7 @@ const I18N = {
     resetPanelsTip:"Readu panourile în pozițiile lor implicite",
     collapseTip:"Restrânge / extinde", closePanelTip:"Închide panoul",
     selEmptyHint:"Acestea sunt valorile implicite pentru ce desenezi în continuare.",
-    lblFont:"Font", lblFontSize:"Dimensiune", boldTip:"Text îngroșat",
+    lblText:"Text", lblFont:"Font", lblFontSize:"Dimensiune", boldTip:"Text îngroșat",
     lblHighlightSize:"Grosime",
     lblColor:"Culoare", customColorTip:"Culoare personalizată",
     lblHexToHsl:"HEX → HSL", lblHslToHex:"HSL → RGB", eyedropTip:"Alege o culoare din pagină",
@@ -2459,18 +2472,18 @@ const I18N = {
       <p>„Mazgaleste” (Image Marker) e o pânză de desen/adnotare: încarci o poză sau pornești de la un canvas gol și desenezi forme, text și săgeți peste ea.</p>
       <h3>Pornire</h3>
       <ul>
-        <li><b>Deschide imagine</b> — încarcă un JPG, PNG sau SVG existent. Un SVG se deschide ca forme și text pe care le poți selecta și modifica (culoare, umplere, contur, font, grupare). Ce nu se poate edita (degradeuri, filtre, măști…) se aproximează și un mesaj spune ce anume. Un SVG cu peste 3000 de elemente se deschide ca imagine needitabilă.</li>
+        <li><b>Deschide imagine</b> — încarcă un JPG, PNG sau SVG existent. Un SVG se deschide ca forme și text pe care le poți selecta și modifica (culoare, umplere, contur, font, grupare). Un grup care cuprinde tot desenul nu se păstrează, așa că fiecare text și formă se poate selecta separat. Ce nu se poate edita (degradeuri, filtre, măști…) se aproximează și un mesaj spune ce anume. Un SVG cu peste 3000 de elemente se deschide ca imagine needitabilă.</li>
         <li><b>Canvas nou</b> — alege o mărime presetată sau scrie lățimea × înălțimea (16–8192 px), ori <b>∞ Infinit</b>, unde poți desena oriunde, fără margini — exportul se decupează automat pe desen, cu 10 px margine.</li>
         <li><b>↩ În Markdown</b> — apare când ai venit din butonul ✏ Schiță al paginii Markdown: pune desenul în capitol, ca imagine, unde era cursorul. Venit din ✎ de pe o imagine a capitolului, imaginea se deschide aici, iar desenul o înlocuiește.</li>
       </ul>
       <h3>Unelte</h3>
       <p>Panoul flotant „Unelte” are trei grupe: Bază (selectare, text, creion, evidențiere), Forme (dreptunghi, elipsă, romb, linie) și Săgeți (săgeată, săgeată curbă, curbă spline, polilinie). Panourile se pot muta prin tragere; butonul ⤢ din bara de sus le pune la loc.</p>
       <h3>Text</h3>
-      <p>Cu unealta Text, click pe un loc gol începe un text nou, iar click pe un text existent îl deschide pentru modificare. Cu unealta de selectare, dublu-click (sau dublă atingere) pe un text face același lucru; la un dreptunghi, dublu-click îi editează eticheta.</p>
+      <p>Cu unealta Text, click pe un loc gol începe un text nou, iar click pe un text existent îl deschide pentru modificare. Cu unealta de selectare, dublu-click (sau dublă atingere) pe un text face același lucru; un text dintr-un grup rămâne singur selectat, ca să-l poți edita. La un dreptunghi, dublu-click îi editează eticheta.</p>
       <h3>Curba (spline) și polilinia</h3>
       <p>Click pentru fiecare punct; <kbd>Enter</kbd> termină, <kbd>Escape</kbd> anulează, sau dublu-click pe ultimul punct. După ce ai desenat-o, tragi de puncte ca s-o remodelezi — panoul de selecție are un rând „Puncte” cu Colț / Șterge pentru fiecare vârf ales.</p>
       <h3>Panoul de selecție</h3>
-      <p>Cu o formă selectată, panoul din dreapta îi arată proprietățile: culoare, umplere, grosime contur, stil schiță (Arhitect/Artist/Caricaturist), opacitate, rotație. La culoare și umplere, primul clic pe butonul rotund de culoare personalizată deschide paleta, într-un panou care arată deasupra ei codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale culorii curente (a formei selectate); un clic pe un cod îl copiază. Al doilea clic pe buton aplică exact culoarea pe care o arată. Trage colțul unei forme pentru redimensionare, mânerul de sus pentru rotire.</p>
+      <p>Cu o formă selectată, panoul din dreapta îi arată proprietățile: culoare, umplere, grosime contur, stil schiță (Arhitect/Artist/Caricaturist), opacitate, rotație. Pentru un text selectat, câmpul „Text” din panou îi arată conținutul și îl poți edita direct acolo. La culoare și umplere, primul clic pe butonul rotund de culoare personalizată deschide paleta, într-un panou care arată deasupra ei codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale culorii curente (a formei selectate); un clic pe un cod îl copiază. Al doilea clic pe buton aplică exact culoarea pe care o arată. Trage colțul unei forme pentru redimensionare, mânerul de sus pentru rotire.</p>
       <h3>Zoom și deplasare</h3>
       <p>Rotița mouse-ului derulează; <kbd>Ctrl</kbd>+rotița face zoom. Butoanele − / 100% / + din bara de sus fac același lucru; <kbd>Ctrl+0</kbd> resetează. Pe touch: pinch pentru zoom, o degetul pentru pan. Săgețile de pe tastatură deplasează vederea (<kbd>Shift</kbd> pentru pas mai mare).</p>
       <h3>Captură și înregistrare ecran</h3>
@@ -2551,7 +2564,7 @@ const I18N = {
     resetPanelsTip:"Move the panels back to their default spots",
     collapseTip:"Collapse / expand", closePanelTip:"Close panel",
     selEmptyHint:"These are the defaults for whatever you draw next.",
-    lblFont:"Font", lblFontSize:"Size", boldTip:"Bold text",
+    lblText:"Text", lblFont:"Font", lblFontSize:"Size", boldTip:"Bold text",
     lblHighlightSize:"Thickness",
     lblColor:"Color", customColorTip:"Custom color",
     lblHexToHsl:"HEX → HSL", lblHslToHex:"HSL → RGB", eyedropTip:"Pick a color from the page",
@@ -2609,18 +2622,18 @@ const I18N = {
       <p>"Mazgaleste" (Image Marker) is a drawing/annotation canvas: load a picture, or start from a blank canvas, and draw shapes, text and arrows over it.</p>
       <h3>Getting started</h3>
       <ul>
-        <li><b>Open image</b> — load an existing JPG, PNG or SVG. An SVG opens as shapes and text you can select and change (colour, fill, stroke, font, grouping). What can't be edited (gradients, filters, masks…) is approximated, and a message says what. An SVG with more than 3000 elements opens as a picture that can't be edited.</li>
+        <li><b>Open image</b> — load an existing JPG, PNG or SVG. An SVG opens as shapes and text you can select and change (colour, fill, stroke, font, grouping). A group around the whole drawing is not kept, so each text and shape can be picked on its own. What can't be edited (gradients, filters, masks…) is approximated, and a message says what. An SVG with more than 3000 elements opens as a picture that can't be edited.</li>
         <li><b>New canvas</b> — pick a preset size or type the width × height (16–8192 px), or <b>∞ Infinite</b>, where you can draw anywhere with no edges — the export crops itself to your drawing, with a 10 px margin.</li>
         <li><b>↩ To Markdown</b> — shown when you came from the Markdown page's ✏ Sketch button: puts the drawing into the chapter as a picture, where the cursor was. Coming from the ✎ on a chapter picture, that picture opens here and the drawing replaces it.</li>
       </ul>
       <h3>Tools</h3>
       <p>The floating "Tools" panel has three groups: Basic (select, text, pencil, highlight), Shapes (rectangle, ellipse, rhombus, line) and Arrows (arrow, curved arrow, spline curve, polyline). Panels can be dragged around; the ⤢ button in the top bar puts them back.</p>
       <h3>Text</h3>
-      <p>With the Text tool, a click on an empty spot starts new text and a click on existing text opens it for editing. With the select tool, double-click (or double-tap) a text to do the same; on a rectangle, double-click edits its label.</p>
+      <p>With the Text tool, a click on an empty spot starts new text and a click on existing text opens it for editing. With the select tool, double-click (or double-tap) a text to do the same; a text in a group is then selected on its own, so you can edit it. On a rectangle, double-click edits its label.</p>
       <h3>The spline curve and polyline</h3>
       <p>Click to place each point; <kbd>Enter</kbd> finishes, <kbd>Escape</kbd> cancels, or double-click the last point. Once drawn, drag its points any time to reshape it — the selection panel has a "Points" row with Corner / Remove for whichever vertex is picked.</p>
       <h3>The selection panel</h3>
-      <p>With a shape selected, the panel on the right shows its properties: color, fill, stroke width, sketch style (Architect/Artist/Cartoonist), opacity, rotation. For color and fill, the first click on the round custom-color button opens the palette in a panel that shows the <code>#RRGGBB</code> and <code>hsl(…)</code> codes of the current color (the selected shape's) above it; a click on a code copies it. A second click on the button applies exactly the color it shows. Drag a shape's corner to resize, the top handle to rotate.</p>
+      <p>With a shape selected, the panel on the right shows its properties: color, fill, stroke width, sketch style (Architect/Artist/Cartoonist), opacity, rotation. For a selected text, the panel's "Text" field shows its words and lets you edit them right there. For color and fill, the first click on the round custom-color button opens the palette in a panel that shows the <code>#RRGGBB</code> and <code>hsl(…)</code> codes of the current color (the selected shape's) above it; a click on a code copies it. A second click on the button applies exactly the color it shows. Drag a shape's corner to resize, the top handle to rotate.</p>
       <h3>Zoom and pan</h3>
       <p>The mouse wheel scrolls; <kbd>Ctrl</kbd>+wheel zooms. The − / 100% / + buttons in the top bar do the same; <kbd>Ctrl+0</kbd> resets. On touch: pinch to zoom, one finger to pan. Arrow keys move the view (<kbd>Shift</kbd> for a bigger step).</p>
       <h3>Screenshot and screen recording</h3>
@@ -3189,8 +3202,8 @@ function svgColor(v){
    scale), or whose look a native type
    cannot carry (elliptical corners, a dash, a stroke-less polyline, an
    even-odd polygon), becomes a `path` with the exact geometry instead; a line
-   stays a line under any transform. The outermost <g> around two or more
-   layers becomes their groupId. Paints are hex; a gradient gives its first
+   stays a line under any transform. A <g> becomes a group as described at
+   the end of the function. Paints are hex; a gradient gives its first
    stop's colour. Imported shapes have roughness 0. <use> is expanded into a
    copy of its target first. Returns the layers, bottom first. When a `report`
    Set is given, it gets one key per kind of approximation that reached a
@@ -3426,7 +3439,9 @@ function svgToLayers(svgRoot, report){
       if (el.namespaceURI !== root.namespaceURI) continue;
       if (!SHAPES.has(el.localName)) continue;
       elNotes = new Set();
-      let skip = false, hidden = false, opacity = 1, outerG = null;
+      // the <g> elements around it that can be groups, outermost first
+      let skip = false, hidden = false, opacity = 1;
+      const gs = [];
       for (let p = el; p && p !== holder && !skip; p = p.parentNode){
         if (p.nodeType !== 1) break;
         if (p !== el && SKIP.has(p.localName)) skip = true;
@@ -3436,7 +3451,7 @@ function svgToLayers(svgRoot, report){
         if (cs.filter && cs.filter !== 'none') note('Filter');
         if ((cs.mask && cs.mask !== 'none') || (cs.maskImage && cs.maskImage !== 'none')) note('Mask');
         if (cs.clipPath && cs.clipPath !== 'none') note('Clip');
-        if (p.localName === 'g') outerG = p;
+        if (p.localName === 'g' && p.getAttributeNS('http://www.inkscape.org/namespaces/inkscape', 'groupmode') !== 'layer') gs.unshift(p);
         if (p === root) break;
       }
       if (skip) continue;
@@ -3458,9 +3473,9 @@ function svgToLayers(svgRoot, report){
         const texts = svgText(el, M, scale, r3(Math.atan2(M.b, M.a) * 180 / Math.PI), !hidden, opacity);
         restore();
         if (texts.length) keep();
-        // one <text> made of several runs is a group of its own, unless it
-        // already belongs to an outer <g> (the editor has no nested groups)
-        texts.forEach(l => { groupOf.set(l, outerG || el); layers.push(l); });
+        // one <text> made of several runs is a group of its own, unless an
+        // outer <g> groups it (the editor has no nested groups)
+        texts.forEach(l => { groupOf.set(l, gs.concat(el)); layers.push(l); });
         continue;
       }
       if (el.localName === 'image'){
@@ -3468,7 +3483,7 @@ function svgToLayers(svgRoot, report){
         restore();
         if (!l) continue;
         keep();
-        if (outerG) groupOf.set(l, outerG);
+        groupOf.set(l, gs);
         layers.push(l);
         continue;
       }
@@ -3563,16 +3578,21 @@ function svgToLayers(svgRoot, report){
       restore();
       if (!l) continue;
       keep();
-      if (outerG) groupOf.set(l, outerG);
+      groupOf.set(l, gs);
       layers.push(l);
     }
-    // only a <g> holding two or more layers is a group worth keeping
+    /* The editor has no nested groups: a layer joins the outermost <g> around
+       it that holds two or more layers but not all of them. A <g> around the
+       whole drawing (Inkscape, Illustrator and Figma wrap everything in one)
+       and an Inkscape layer are not groups: a click on any text or shape in
+       them would select the whole drawing, and a single text could not be
+       edited. Without such a <g>, the runs of one <text> are a group. */
     const members = new Map();
-    layers.forEach(l => { const g = groupOf.get(l); if (g) members.set(g, (members.get(g) || 0) + 1); });
+    layers.forEach(l => groupOf.get(l).forEach(g => members.set(g, (members.get(g) || 0) + 1)));
     const ids = new Map();
     layers.forEach(l => {
-      const g = groupOf.get(l);
-      if (g && members.get(g) > 1){ if (!ids.has(g)) ids.set(g, uid()); l.groupId = ids.get(g); }
+      const g = groupOf.get(l).find(g => members.get(g) > 1 && (g.localName === 'text' || members.get(g) < layers.length));
+      if (g){ if (!ids.has(g)) ids.set(g, uid()); l.groupId = ids.get(g); }
     });
     return layers;
   } finally {
@@ -5644,11 +5664,13 @@ document.querySelectorAll('button.tool').forEach(btn => {
     if (state.pendingSpline) finishSpline();
     state.tool = btn.dataset.tool;
     document.querySelectorAll('button.tool').forEach(b => b.classList.toggle('active', b===btn));
+    overlayCanvas.classList.toggle('selectTool', state.tool === 'select');
     if (state.tool !== 'select'){ state.selection = []; renderAll(); }
     syncSelectionPanel();
   });
 });
 document.querySelector('button[data-tool="select"]').classList.add('active');
+overlayCanvas.classList.add('selectTool');
 
 const paletteEl = document.getElementById('palette');
 PALETTE.forEach(c => {
@@ -6202,6 +6224,7 @@ function syncSelectionPanel(){
   });
   document.getElementById('rowDelete').hidden = !sel.length;
   document.getElementById('selEmpty').hidden = haveContext;
+  syncTextField();
   syncSplineControls();
   // the row changes just resized the panel - keep it inside the viewport
   const sp = document.getElementById('selectionPanel');
@@ -6245,6 +6268,35 @@ function syncSplineControls(){
   const key = poly ? 'polylineEditHint' : 'splineEditHint';
   if (hint.getAttribute('data-i') !== key){ hint.setAttribute('data-i', key); hint.textContent = t(key); }
 }
+
+/* The selected text layer's words, editable in the panel. Only for a single
+   text layer: several selected have no one text to show. Typing redraws live;
+   like the on-canvas editor, the edit becomes one undo step on blur. The
+   field remembers its layer in data-layer-id so a selection change while it
+   is focused commits to the layer that was being typed into. */
+function syncTextField(){
+  const ta = document.getElementById('selTextEdit');
+  const sel = selectedLayers();
+  const l = sel.length === 1 && sel[0].type === 'text' ? sel[0] : null;
+  if (document.activeElement === ta && (!l || l.id !== ta.dataset.layerId)) ta.blur();
+  ta.hidden = document.getElementById('selTextLab').hidden = !l;
+  if (!l){ ta.dataset.layerId = ''; return; }
+  // never rewrite the field under the caret while it is being typed into
+  if (document.activeElement !== ta) ta.value = l.text;
+  ta.dataset.layerId = l.id;
+}
+(() => {
+  const ta = document.getElementById('selTextEdit');
+  ta.addEventListener('input', () => {
+    const l = getLayer(ta.dataset.layerId);
+    if (!l || l.type !== 'text') return;
+    l.text = ta.value;
+    fitTextBox(l);
+    renderAll();
+  });
+  ta.addEventListener('blur', () => pushHistory());
+  ta.addEventListener('keydown', (ev) => { if (ev.key === 'Escape'){ ev.preventDefault(); ta.blur(); } });
+})();
 
 // Initial pass: nothing is on the canvas yet, so renderAll() hasn't run.
 syncSelectionPanel();
@@ -6821,7 +6873,9 @@ function onDblClick(e){
   }
   const hit = hitLayer(p);
   if (!hit) return;
-  if (hit.type === 'text') openTextEditor(hit);
+  // a text in a group is edited alone: it becomes the selection, so the
+  // panel's Text field and font controls are its own, not the whole group's
+  if (hit.type === 'text'){ state.selection = [hit.id]; renderAll(); openTextEditor(hit); }
   else if (hit.type === 'rect') openRectTextEditor(hit);
 }
 

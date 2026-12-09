@@ -77,7 +77,7 @@ once, everything downstream is zoom/scroll-agnostic).
 
 | type | extra fields | notes |
 |---|---|---|
-| `text` | `text, font, fontSize, color, bold, strokeWidth` | `strokeWidth` here = faux-bold outline via `ctx.strokeText`, NOT shared with shape stroke width semantics. Live-edited via a floating `<textarea>` (`openTextEditor`, ~L2020) positioned over the canvas — see gotchas. |
+| `text` | `text, font, fontSize, color, bold, strokeWidth` | `strokeWidth` here = faux-bold outline via `ctx.strokeText`, NOT shared with shape stroke width semantics. Live-edited via a floating `<textarea>` (`openTextEditor`, ~L2020) positioned over the canvas — see gotchas. With exactly one text layer selected, the selection panel's **Text** field (`#selTextEdit`, `syncTextField`) shows and edits the same `text`: live redraw on input, one undo step on blur. |
 | `rect` | `fill, stroke, strokeWidth, cornerRadius, font, text, textColor, textSize` | Optional embedded text, added by double-clicking the rectangle **only** — drawing one never opens a text editor. No font/size/bold rows in the selection panel: the label inherits `state.font` at creation time. `fill=null`→no fill. |
 | `ellipse` | `fill, stroke, strokeWidth` | `w===h` ⇒ labeled "Circle" in layer list. |
 | `rhombus` | `fill, stroke, strokeWidth` | 4-point diamond from bbox midpoints. |
@@ -93,7 +93,8 @@ once, everything downstream is zoom/scroll-agnostic).
 | all shapes except text, spline, polyline, path and image | `roughness, seed` | Sloppiness (see below). |
 
 Group = shared `groupId` string; no nested groups. Selecting one member
-selects all (`groupMembers()`, ~L1513).
+selects all (`groupMembers()`, ~L1513); double-clicking a text member
+selects that text alone and opens its editor (`onDblClick()`).
 
 ## Tools (`state.tool` values, toolbar buttons `data-tool="…"`)
 

@@ -819,7 +819,8 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
   double-click on the last point finishes, <kbd>Escape</kbd> cancels. Drag
   points to reshape; the **Points** row has Corner and Remove.
 - **Selection panel:** colour, fill, stroke width, sketch style (Architect /
-  Artist / Cartoonist), opacity and rotation. The colour button's first click
+  Artist / Cartoonist), opacity and rotation; a selected text's words are
+  shown and editable in its **Text** field. The colour button's first click
   shows the palette with `#RRGGBB` / `hsl(…)` codes; the second applies it. Drag
   a corner to resize and the top handle to rotate; <kbd>Shift</kbd>+click selects
   several.
