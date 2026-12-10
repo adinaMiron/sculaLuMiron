@@ -315,18 +315,25 @@ Two numbers describe the view, both in `state`:
   product, so at a 47% fit the 8× ceiling reads "372%".
 - `state.panX` / `state.panY` — CSS pixels of translate, clamped by
   `applyPan()`.
+- `state.rotation` — degrees the view is turned by a two-finger twist,
+  -180 … 180; a `rotate()` after the translate, about the stage's centre.
+  View only: layers, exports and undo never see it.
 
 `applyZoomDisplay()` only sets `style.width/height` on `#stage` and both
 canvases; the canvas *pixel buffers* stay at `naturalW/H` (× `renderScale`,
-which is 1 unless the sheet is infinite). `canvasPoint()` divides by the same
-effective scale and reads `getBoundingClientRect()`, which already includes
-the transform, so drawing and hit-testing are zoom/pan agnostic — never
-hardcode pixel offsets against screen coordinates anywhere else.
+which is 1 unless the sheet is infinite). `canvasPoint()`, `overImage()` and
+the text overlays all go through `clientToContent()` / `contentToClient()`,
+which undo zoom, pan *and* turn, so drawing and hit-testing are view
+agnostic — never hardcode pixel offsets against screen coordinates anywhere
+else. A turned stage's `getBoundingClientRect()` is its axis-aligned box: its
+centre is still the stage's centre (that is all `stageCenter()` reads), its
+corners are not the drawing's.
 
 The whole thing rests on two functions (§ Viewport, ~L2004):
 
 ```js
 clientToContent(cx, cy)      // screen point  -> point of the sheet under it
+contentToClient(c)           // ...and back
 panContentTo(c, cx, cy)      // move the view so sheet-point c sits at (cx,cy)
 clientToWorld(cx, cy)        // the same two in world coordinates - identical
 panWorldTo(w, cx, cy)        // to the pair above unless the sheet is infinite
@@ -339,14 +346,20 @@ the two fingers, and every move re-pins that point under the current
 midpoint. One call therefore does both jobs — spreading the fingers zooms,
 sliding them pans, and any mix of the two keeps the pinched zone under the
 fingers. Do not "fix" a pinch by adding a separate delta-pan on top; that
-double-counts and is what the old code got wrong.
+double-counts and is what the old code got wrong. Twisting the fingers sets
+`state.rotation` before the same re-pin, so the turn is about the fingers
+too. It starts only past `TURN_START` (12°) of twist — fingers never stay
+parallel while zooming — and picks up from there without a jump; within
+`TURN_SNAP` (5°) of a right angle the page sits square. Two quick two-finger
+taps (`twoTap` / `endTwoTap()`) call `zoomReset()`, which also unturns.
 
 `applyPan()` clamps: half of whichever is smaller — the drawing or the
 viewport — must stay on screen. (An infinite sheet is exempt — no edges to
 hold on to; § Infinite canvas.) It derives the rest position by measuring
 (`rect.left - appliedPanX`) rather than assuming, because flexbox centres
 the stage while it fits and start-aligns it once it overflows, and the clamp
-has to be right in both. `#stage` is `flex:0 0 auto` for the same reason a
+has to be right in both. With a turn it clamps the turned drawing's
+bounding box (`turnedBox()`) around that rest centre. `#stage` is `flex:0 0 auto` for the same reason a
 shrinkable stage stopped growing at the wrapper's width while the drawing
 inside it kept scaling.
 
@@ -354,7 +367,8 @@ Inputs, all of them ending in `setZoomAt` / `panContentTo` / `panBy`:
 
 | Gesture | What it does |
 |---|---|
-| Pinch (2 fingers, anywhere in the canvas area) | zoom + pan, anchored between the fingers |
+| Pinch (2 fingers, anywhere in the canvas area) | zoom + pan, anchored between the fingers; a twist turns the page |
+| Two-finger double tap | back to fit, centred, unturned (= zoom % button) |
 | 1 finger on the drawing | the current tool |
 | 1 finger / mouse drag on the checkered padding | pan (a tap there with the select tool deselects) |
 | Alt+drag, middle-drag, Space+drag | pan |
@@ -362,7 +376,7 @@ Inputs, all of them ending in `setZoomAt` / `panContentTo` / `panBy`:
 | Ctrl/Cmd+wheel (= trackpad pinch) | zoom at the pointer |
 | Arrow keys (Shift = 120px) | pan |
 | Zoom −/+ buttons, Ctrl+= / Ctrl+− | zoom 1.25× around the centre of the view |
-| Zoom % button, Ctrl+0 | back to fit, centred, pan reset |
+| Zoom % button, Ctrl+0 | back to fit, centred, pan and turn reset |
 
 **The browser's own page zoom is switched off** (2026-08) — a pinch used to
 scale the entire document, so the toolbar, the floating panels and the layers

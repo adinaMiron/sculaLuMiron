@@ -825,7 +825,9 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
   a corner to resize and the top handle to rotate; <kbd>Shift</kbd>+click selects
   several.
 - **Zoom and pan:** the wheel scrolls, <kbd>Ctrl</kbd>+wheel zooms, the − / 100%
-  / + buttons zoom too. On touch, pinch to zoom and use one finger to pan.
+  / + buttons zoom too. On touch, pinch to zoom, twist two fingers to rotate
+  the page and use one finger to pan; a two-finger double tap (or the zoom %
+  button) brings the page back fitted, centred and unrotated.
 - **Screenshot** loads a screen capture; **Record** films the screen with audio
   onto the canvas, with pause/resume.
 - **Save** exports PNG, JPG or SVG at canvas size, under the opened file's name;

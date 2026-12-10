@@ -2012,7 +2012,7 @@
 
     <div class="grp" id="zoomGrp">
       <button class="action" id="zoomOutBtn" data-i-title="zoomOutTip" title="Zoom out (Ctrl+scroll down)">−</button>
-      <button class="action" id="zoomLabelBtn" data-i-title="zoomFitTip" title="Reset zoom to fit the window">100%</button>
+      <button class="action" id="zoomLabelBtn" data-i-title="zoomFitTip" title="Reset the page to fit the window, unrotated">100%</button>
       <button class="action" id="zoomInBtn" data-i-title="zoomInTip" title="Zoom in (Ctrl+scroll up)">+</button>
     </div>
 
@@ -2396,7 +2396,7 @@ const I18N = {
     driveNoFile:"Google Drive nu merge cu pagina deschisă direct de pe disc (file://). Deschide-o prin http(s) — de pe site, de exemplu — și încearcă din nou.",
     driveNoCanvas:"Nu ai încă nimic de salvat — deschide o imagine sau pornește un canvas nou.",
     driveForgetAsk:"Uiți conexiunea cu Google Drive și dosarul ales?", driveForgot:"Google Drive deconectat.",
-    zoomOutTip:"Micșorează (Ctrl+derulare în jos)", zoomFitTip:"Readu zoom-ul la potrivirea ferestrei", zoomInTip:"Mărește (Ctrl+derulare în sus)",
+    zoomOutTip:"Micșorează (Ctrl+derulare în jos)", zoomFitTip:"Readu pagina la potrivirea ferestrei, nerotită", zoomInTip:"Mărește (Ctrl+derulare în sus)",
     screenshot:"Captură ecran", screenshotTip:"Capturează ecranul tău și încarcă-l în editor",
     record:"Înregistrează", recordTip:"Înregistrează ecranul tău (cu sunet) direct pe canvas, ca să poți desena live pe el",
     recPauseTip:"Pauză / reluare înregistrare", pauseLabel:"Pauză", resumeLabel:"Reluare",
@@ -2494,7 +2494,7 @@ const I18N = {
       <h3>Straturi</h3>
       <p>Lista din dreapta are un rând pentru fiecare formă: apasă pe el ca s-o selectezi, 👁 o ascunde, ✕ o șterge. <b>✎</b> îi schimbă numele: scrie-l și apasă <kbd>Enter</kbd> (sau atinge în altă parte); <kbd>Escape</kbd> renunță, iar un nume gol aduce înapoi numele după tip. Numele se salvează odată cu desenul.</p>
       <h3>Zoom și deplasare</h3>
-      <p>Rotița mouse-ului derulează; <kbd>Ctrl</kbd>+rotița face zoom. Butoanele − / 100% / + din bara de sus fac același lucru; <kbd>Ctrl+0</kbd> resetează. Pe touch: pinch pentru zoom, o degetul pentru pan. Săgețile de pe tastatură deplasează vederea (<kbd>Shift</kbd> pentru pas mai mare).</p>
+      <p>Rotița mouse-ului derulează; <kbd>Ctrl</kbd>+rotița face zoom. Butoanele − / 100% / + din bara de sus fac același lucru; <kbd>Ctrl+0</kbd> resetează. Pe touch: pinch pentru zoom, un deget pentru pan; rotește cele două degete ca să rotești pagina. Atingerea dublă cu două degete (sau butonul 100% / <kbd>Ctrl+0</kbd>) readuce pagina la poziția inițială: potrivită în fereastră, centrată și nerotită. Săgețile de pe tastatură deplasează vederea (<kbd>Shift</kbd> pentru pas mai mare).</p>
       <h3>Captură și înregistrare ecran</h3>
       <p>„Captură ecran” aduce o poză a ecranului direct în editor. „Înregistrează” filmează ecranul (cu sunet) live, cu pauză/reluare, direct pe canvas.</p>
       <h3>Salvare</h3>
@@ -2549,7 +2549,7 @@ const I18N = {
     driveNoFile:"Google Drive can't work when the page is opened straight off disk (file://). Serve it over http(s) — from the site, say — and try again.",
     driveNoCanvas:"There's nothing to save yet — open an image or start a new canvas.",
     driveForgetAsk:"Forget the Google Drive connection and the chosen folder?", driveForgot:"Google Drive disconnected.",
-    zoomOutTip:"Zoom out (Ctrl+scroll down)", zoomFitTip:"Reset zoom to fit the window", zoomInTip:"Zoom in (Ctrl+scroll up)",
+    zoomOutTip:"Zoom out (Ctrl+scroll down)", zoomFitTip:"Reset the page to fit the window, unrotated", zoomInTip:"Zoom in (Ctrl+scroll up)",
     screenshot:"Screenshot", screenshotTip:"Capture your screen and load it into the editor",
     record:"Record", recordTip:"Record your screen (with audio) directly into the canvas, so you can draw on it live",
     recPauseTip:"Pause / resume recording", pauseLabel:"Pause", resumeLabel:"Resume",
@@ -2647,7 +2647,7 @@ const I18N = {
       <h3>Layers</h3>
       <p>The list on the right has a row for each shape: click it to select the shape, 👁 hides it, ✕ deletes it. <b>✎</b> renames it: type the name and press <kbd>Enter</kbd> (or tap elsewhere); <kbd>Escape</kbd> cancels, and an empty name brings back the name from its type. The name is saved with the drawing.</p>
       <h3>Zoom and pan</h3>
-      <p>The mouse wheel scrolls; <kbd>Ctrl</kbd>+wheel zooms. The − / 100% / + buttons in the top bar do the same; <kbd>Ctrl+0</kbd> resets. On touch: pinch to zoom, one finger to pan. Arrow keys move the view (<kbd>Shift</kbd> for a bigger step).</p>
+      <p>The mouse wheel scrolls; <kbd>Ctrl</kbd>+wheel zooms. The − / 100% / + buttons in the top bar do the same; <kbd>Ctrl+0</kbd> resets. On touch: pinch to zoom, one finger to pan; twist the two fingers to rotate the page. A two-finger double tap (or the 100% button / <kbd>Ctrl+0</kbd>) brings the page back to its initial position: fitted to the window, centred and unrotated. Arrow keys move the view (<kbd>Shift</kbd> for a bigger step).</p>
       <h3>Screenshot and screen recording</h3>
       <p>"Screenshot" brings a picture of your screen straight into the editor. "Record" films your screen (with audio) live, with pause/resume, directly onto the canvas.</p>
       <h3>Saving</h3>
@@ -2772,6 +2772,7 @@ const state = {
   zoom: 1, // user zoom multiplier on top of fitScale; 1 = "fit the window"
   fitScale: 1, // auto-computed scale that fits the current content to the canvas area
   panX: 0, panY: 0, // view offset in CSS px, applied as a transform on #stage (see Viewport)
+  rotation: 0, // view turn in degrees, from a two-finger twist (see Viewport); never part of the drawing
   panning: false,
   drag: null,            // active drag/interaction descriptor
   pendingSpline: null,   // a spline being placed click-by-click (see "Spline curve")
@@ -3630,6 +3631,7 @@ function beginEditing(opts){
   state.renderScale = 1;
   state.zoom = 1;
   state.panX = 0; state.panY = 0;
+  state.rotation = 0;
   setupStage();
   renderAll();
 }
@@ -3955,9 +3957,14 @@ window.addEventListener('resize', () => { if (state.canvasReady) setupStage(); r
    races the browser's own scrolling, which is what used to make panning lag,
    drift and stick at the edges.
 
-   canvasPoint() and the text overlays read getBoundingClientRect(), which
-   already includes both, so drawing and hit-testing stay zoom/pan agnostic -
-   never hardcode pixel offsets against screen coordinates elsewhere. */
+   A two-finger twist turns the view too: the same transform rotates #stage
+   about its own centre. A turn about the centre leaves the centre of the
+   bounding box where it was, so getBoundingClientRect() still says where the
+   drawing is at any angle - but no longer where its corners are. Every
+   screen <-> drawing conversion therefore goes through clientToContent() /
+   contentToClient() below, which undo the turn; canvasPoint() and the text
+   overlays included. Never hardcode pixel offsets against screen
+   coordinates elsewhere. */
 
 function viewScale(){ return state.fitScale * state.zoom; }
 
@@ -3995,31 +4002,56 @@ function applyPan(){
   if (state.canvasReady && !state.infinite){
     const r = stage.getBoundingClientRect();
     const wr = canvasWrap.getBoundingClientRect();
-    const baseLeft = r.left - appliedPanX, baseTop = r.top - appliedPanY;
-    const keepX = Math.min(r.width, wr.width) / 2, keepY = Math.min(r.height, wr.height) / 2;
-    state.panX = Math.max(wr.left + keepX - baseLeft - r.width, Math.min(wr.right - keepX - baseLeft, state.panX));
-    state.panY = Math.max(wr.top + keepY - baseTop - r.height, Math.min(wr.bottom - keepY - baseTop, state.panY));
+    // the box the drawing fills on screen at the angle about to be applied,
+    // around the rest centre (the rect is still turned to the old angle, but
+    // its centre is the same either way)
+    const box = turnedBox(state.naturalW * viewScale(), state.naturalH * viewScale());
+    const baseLeft = r.left + r.width/2 - appliedPanX - box.w/2;
+    const baseTop = r.top + r.height/2 - appliedPanY - box.h/2;
+    const keepX = Math.min(box.w, wr.width) / 2, keepY = Math.min(box.h, wr.height) / 2;
+    state.panX = Math.max(wr.left + keepX - baseLeft - box.w, Math.min(wr.right - keepX - baseLeft, state.panX));
+    state.panY = Math.max(wr.top + keepY - baseTop - box.h, Math.min(wr.bottom - keepY - baseTop, state.panY));
   }
   // whole pixels: a fractional translate resamples the canvas and makes the
   // drawing look soft while it moves
   appliedPanX = Math.round(state.panX); appliedPanY = Math.round(state.panY);
-  stage.style.transform = `translate3d(${appliedPanX}px, ${appliedPanY}px, 0)`;
+  // a turn resamples it anyway, so it is only added while there is one
+  stage.style.transform = `translate3d(${appliedPanX}px, ${appliedPanY}px, 0)` +
+    (state.rotation ? ` rotate(${state.rotation}deg)` : '');
   if (repositionEditor) repositionEditor();
   // The view just moved; on an infinite sheet the painted window follows it.
   ensureInfiniteWindow();
 }
 
+// Width and height of the screen box a w x h rectangle fills at the view's turn.
+function turnedBox(w, h){
+  const th = toRad(state.rotation), c = Math.abs(Math.cos(th)), s = Math.abs(Math.sin(th));
+  return { w: w*c + h*s, h: w*s + h*c };
+}
+// Where #stage's centre is on screen - the point the view turns about.
+function stageCenter(){
+  const r = stage.getBoundingClientRect();
+  return { x: r.left + r.width/2, y: r.top + r.height/2 };
+}
 // The point of the drawing (natural canvas pixels) under a screen point...
 function clientToContent(cx, cy){
-  const r = stage.getBoundingClientRect(), s = viewScale();
-  return { x: (cx - r.left) / s, y: (cy - r.top) / s };
+  const c = stageCenter(), s = viewScale(), th = toRad(state.rotation);
+  const dx = cx - c.x, dy = cy - c.y, cos = Math.cos(th), sin = Math.sin(th);
+  return { x: (dx*cos + dy*sin) / s + state.naturalW/2, y: (dy*cos - dx*sin) / s + state.naturalH/2 };
 }
-// ...and the inverse: move the view so content point `c` sits under the screen
-// point (cx, cy). This one line is "the zone I pinch stays under my fingers".
+// ...the screen point over a point of the drawing...
+function contentToClient(p){
+  const c = stageCenter(), s = viewScale(), th = toRad(state.rotation);
+  const ux = (p.x - state.naturalW/2) * s, uy = (p.y - state.naturalH/2) * s;
+  const cos = Math.cos(th), sin = Math.sin(th);
+  return { x: c.x + ux*cos - uy*sin, y: c.y + ux*sin + uy*cos };
+}
+// ...and moving the view so content point `c` sits under the screen point
+// (cx, cy). This one call is "the zone I pinch stays under my fingers".
 function panContentTo(c, cx, cy){
-  const r = stage.getBoundingClientRect(), s = viewScale();
-  state.panX += cx - (r.left + c.x * s);
-  state.panY += cy - (r.top + c.y * s);
+  const at = contentToClient(c);
+  state.panX += cx - at.x;
+  state.panY += cy - at.y;
   applyPan();
 }
 function panBy(dx, dy){ state.panX += dx; state.panY += dy; applyPan(); }
@@ -4054,8 +4086,9 @@ function viewportCenter(){
 }
 function zoomIn(){ const c = viewportCenter(); setZoomAt(state.zoom * 1.25, c.x, c.y); }
 function zoomOut(){ const c = viewportCenter(); setZoomAt(state.zoom / 1.25, c.x, c.y); }
-function zoomReset(){ // back to "fit the window", centred
+function zoomReset(){ // back to "fit the window", centred and unturned
   if (!state.canvasReady) return;
+  state.rotation = 0;
   if (state.infinite){ fitDrawing(); return; }
   state.zoom = 1; state.panX = 0; state.panY = 0;
   applyZoomDisplay();
@@ -4154,9 +4187,13 @@ function ensureInfiniteWindow(){
   const wr = canvasWrap.getBoundingClientRect();
   if (!wr.width || !wr.height) return;
   const scale = viewScale();
-  // the world rectangle that has to be paintable right now
-  const tl = clientToWorld(wr.left - INF_PAD, wr.top - INF_PAD);
-  const br = clientToWorld(wr.right + INF_PAD, wr.bottom + INF_PAD);
+  // the world rectangle that has to be paintable right now: around all four
+  // corners, since a turned view sees the world at a slant
+  const corners = [[wr.left - INF_PAD, wr.top - INF_PAD], [wr.right + INF_PAD, wr.top - INF_PAD],
+    [wr.left - INF_PAD, wr.bottom + INF_PAD], [wr.right + INF_PAD, wr.bottom + INF_PAD]]
+    .map(([x, y]) => clientToWorld(x, y));
+  const tl = { x: Math.min(...corners.map(p => p.x)), y: Math.min(...corners.map(p => p.y)) };
+  const br = { x: Math.max(...corners.map(p => p.x)), y: Math.max(...corners.map(p => p.y)) };
   const covers = state.originX <= tl.x && state.originY <= tl.y &&
                  state.originX + state.naturalW >= br.x &&
                  state.originY + state.naturalH >= br.y;
@@ -6364,14 +6401,8 @@ function fitTextBox(l){
 }
 
 /* ===================== Pointer / canvas coordinates ===================== */
-function canvasPoint(evt){
-  const rect = overlayCanvas.getBoundingClientRect();
-  // world px per CSS px - deliberately not buffer px per CSS px: on an
-  // infinite sheet the buffer is kept at screen resolution, so the two differ,
-  // and the origin has to come back on top
-  const sx = state.naturalW / rect.width, sy = state.naturalH / rect.height;
-  return { x: (evt.clientX - rect.left) * sx + state.originX, y: (evt.clientY - rect.top) * sy + state.originY };
-}
+// World coordinates under the event - through the view's zoom, pan and turn.
+function canvasPoint(evt){ return clientToWorld(evt.clientX, evt.clientY); }
 
 function hitHandle(l, p){
   const hp = handlePositions(l);
@@ -6420,12 +6451,15 @@ function hitLayer(p){
      1 finger on the image   -> the current tool (draw / select / text)
      1 finger on the padding -> pan
      2 fingers anywhere      -> pinch: zoom around the point between them,
-                                which stays pinned under them as they move
+                                which stays pinned under them as they move;
+                                twisting them turns the page
+     2 fingers, tapped twice -> the page back as it started: fitted,
+                                centred and unturned
      Alt / middle / Space + drag, wheel, Ctrl+wheel -> the mouse equivalents
 
    Pointer Events give all three input kinds one code path; the map is keyed
    by pointerId, so mouse, finger and stylus can never confuse each other. */
-const pointers = new Map();   // pointerId -> {x, y, type}
+const pointers = new Map();   // pointerId -> {x, y, type, x0, y0, t0} (x0/y0/t0: where and when it went down)
 let gesture = null;           // null | {mode:'draw'|'pan'|'pinch', ...}
 
 // the textarea currently open from openTextEditor(), so a pinch's second
@@ -6438,8 +6472,8 @@ let activeTextEditor = null;
 // whether the event arrived on the canvas, the stage or the wrapper.
 function overImage(clientX, clientY){
   if (!state.canvasReady) return false;
-  const r = overlayCanvas.getBoundingClientRect();
-  return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+  const c = clientToContent(clientX, clientY);
+  return c.x >= 0 && c.x <= state.naturalW && c.y >= 0 && c.y <= state.naturalH;
 }
 
 // Give up whatever single-pointer interaction was running, without committing
@@ -6473,8 +6507,23 @@ function undoPendingSplineTap(){
 function resetGesture(){
   pointers.clear();
   gesture = null;
+  twoTap = null;
   if (state.panning) endPan();
   if (state.drag){ state.drag = null; renderAll(); }
+}
+
+/* Turning the page. Two fingers never stay exactly parallel while they
+   zoom, so a twist only starts turning the page once it passes TURN_START
+   degrees; from then on the page follows the fingers, picking up from that
+   point rather than jumping. Near a right angle it settles square. */
+const TURN_START = 12;   // degrees of twist before a pinch turns the page
+const TURN_SNAP = 5;     // within this of 0/90/180/270 degrees the page sits square
+
+function setRotation(deg){
+  let r = ((deg % 360) + 540) % 360 - 180; // -180..180
+  const square = Math.round(r / 90) * 90;
+  if (Math.abs(r - square) < TURN_SNAP) r = square;
+  state.rotation = r ? r : 0;              // no -0
 }
 
 function beginPinch(){
@@ -6485,6 +6534,10 @@ function beginPinch(){
     mode: 'pinch', ids,
     startDist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
     startZoom: state.zoom,
+    startAngle: Math.atan2(b.y - a.y, b.x - a.x),
+    startRotation: state.rotation,
+    // a pinch rebased on other fingers keeps turning if it already was
+    turning: !!(gesture && gesture.mode === 'pinch' && gesture.turning),
     // the bit of the drawing between the fingers right now; it is put back
     // under them on every move, which is what keeps the pinched zone in focus
     anchor: clientToContent(cx, cy)
@@ -6497,9 +6550,40 @@ function updatePinch(){
   const dist = Math.hypot(a.x - b.x, a.y - b.y);
   const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
   if (dist > 0) setZoom(gesture.startZoom * (dist / gesture.startDist));
-  // one call, both jobs: spreading the fingers zooms, sliding them pans, and
-  // any mix of the two lands the anchor exactly under the fingers again
+  // twist since the fingers went down, in degrees, -180..180
+  let twist = ((Math.atan2(b.y - a.y, b.x - a.x) - gesture.startAngle) * 180 / Math.PI) % 360;
+  if (twist > 180) twist -= 360; else if (twist < -180) twist += 360;
+  if (!gesture.turning && Math.abs(twist) > TURN_START){
+    gesture.turning = true;
+    gesture.startAngle += toRad(Math.sign(twist) * TURN_START);
+    twist -= Math.sign(twist) * TURN_START;
+  }
+  if (gesture.turning) setRotation(gesture.startRotation + twist);
+  // one call, every job: spreading the fingers zooms, twisting them turns,
+  // sliding them pans, and any mix lands the anchor exactly under them again
   panContentTo(gesture.anchor, cx, cy);
+}
+
+/* Two-finger double tap: two quick taps with two fingers put the page back
+   as it started - what the zoom label does. A tap is two fingers (never a
+   third) that go down and lift within TWO_TAP_MS, neither moving more than
+   TWO_TAP_SLACK px; the second must follow the first within TWO_TAP_GAP. The
+   first finger of each tap still reaches the tool for a moment, and the
+   second finger takes it back, as for any pinch. */
+const TWO_TAP_MS = 350, TWO_TAP_SLACK = 14, TWO_TAP_GAP = 450;
+let twoTap = null;          // {t0} while the fingers now down can still be a tap
+let lastTwoTapTime = 0;     // when the previous two-finger tap ended
+
+function endTwoTap(){
+  const now = Date.now(), tap = twoTap;
+  twoTap = null;
+  if (!tap || now - tap.t0 > TWO_TAP_MS) return;
+  if (now - lastTwoTapTime < TWO_TAP_GAP){
+    lastTwoTapTime = 0;
+    zoomReset();
+  } else {
+    lastTwoTapTime = now;
+  }
 }
 
 canvasWrap.addEventListener('pointerdown', (e) => {
@@ -6509,12 +6593,16 @@ canvasWrap.addEventListener('pointerdown', (e) => {
   // anything a missed pointerup or cancel left behind before it can block us.
   if (e.isPrimary && !pointers.has(e.pointerId)) resetGesture();
 
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType, x0: e.clientX, y0: e.clientY, t0: Date.now() });
   // capture on the wrapper, not the canvas: the gesture keeps its stream even
   // when a finger wanders onto the padding or past the edge of the image
   try { canvasWrap.setPointerCapture(e.pointerId); } catch(_){}
 
   if (!state.canvasReady) return;
+
+  // the second finger may be the start of a two-finger tap; a third never is
+  if (pointers.size === 2) twoTap = { t0: Math.min(...[...pointers.values()].map(q => q.t0)) };
+  else if (pointers.size > 2) twoTap = null;
 
   if (pointers.size >= 2){
     cancelActiveDraw();
@@ -6541,6 +6629,7 @@ window.addEventListener('pointermove', (e) => {
   const p = pointers.get(e.pointerId);
   if (!p) return;
   p.x = e.clientX; p.y = e.clientY;
+  if (twoTap && Math.hypot(p.x - p.x0, p.y - p.y0) > TWO_TAP_SLACK) twoTap = null;
   if (!gesture) return;
 
   if (gesture.mode === 'pinch'){ e.preventDefault(); updatePinch(); return; }
@@ -6569,6 +6658,8 @@ function releasePointer(e){
   if (!pointers.has(e.pointerId)) return;
   pointers.delete(e.pointerId);
   try { canvasWrap.releasePointerCapture(e.pointerId); } catch(_){}
+  if (e.type === 'pointercancel') twoTap = null;
+  else if (!pointers.size && twoTap) endTwoTap();
   if (!gesture) return;
 
   if (gesture.mode === 'pinch'){
@@ -6965,18 +7056,27 @@ function openTextEditor(l, isNew){
   ta.addEventListener('keydown', (ev) => { if (ev.key === 'Escape'){ ev.preventDefault(); ta.blur(); } });
 }
 
+// Lays a text overlay over its layer: the box starts at the layer's top-left
+// corner as it would on an unturned view, and that whole box - centre and
+// angle - is carried through the view's turn. Returns CSS px per world px.
+function placeEditorBox(ta, l){
+  const scale = viewScale();
+  const w = Math.max(40, l.w*scale), h = Math.max(24, l.h*scale);
+  const c = contentToClient({ x: l.x - state.originX + w/2/scale, y: l.y - state.originY + h/2/scale });
+  ta.style.left = (c.x - w/2 + window.scrollX) + 'px';
+  ta.style.top = (c.y - h/2 + window.scrollY) + 'px';
+  ta.style.width = w + 'px';
+  ta.style.height = h + 'px';
+  ta.style.transform = `rotate(${(l.rotation||0) + state.rotation}deg)`;
+  ta.style.transformOrigin = 'center center';
+  return scale;
+}
+
 function positionEditor(ta, l){
-  const rect = overlayCanvas.getBoundingClientRect();
-  const scale = rect.width / state.naturalW; // CSS px per world px
-  ta.style.left = (rect.left + window.scrollX + (l.x - state.originX)*scale) + 'px';
-  ta.style.top = (rect.top + window.scrollY + (l.y - state.originY)*scale) + 'px';
-  ta.style.width = Math.max(40, l.w*scale) + 'px';
-  ta.style.height = Math.max(24, l.h*scale) + 'px';
+  const scale = placeEditorBox(ta, l);
   ta.style.font = (l.bold ? 'bold ' : '') + (l.fontSize*scale) + 'px "' + l.font + '"';
   ta.style.color = l.color;
   ta.style.webkitTextStroke = l.strokeWidth ? `${l.strokeWidth*scale}px ${l.color}` : '';
-  ta.style.transform = `rotate(${l.rotation||0}deg)`;
-  ta.style.transformOrigin = 'center center';
 }
 
 function openRectTextEditor(l){
@@ -6986,17 +7086,10 @@ function openRectTextEditor(l){
   ta.value = l.text || '';
   document.body.appendChild(ta);
   const posEditor = () => {
-    const rect = overlayCanvas.getBoundingClientRect();
-    const scale = rect.width / state.naturalW; // CSS px per world px
-    ta.style.left = (rect.left + window.scrollX + (l.x - state.originX)*scale) + 'px';
-    ta.style.top = (rect.top + window.scrollY + (l.y - state.originY)*scale) + 'px';
-    ta.style.width = Math.max(40, l.w*scale) + 'px';
-    ta.style.height = Math.max(24, l.h*scale) + 'px';
+    const scale = placeEditorBox(ta, l);
     ta.style.font = ((l.textSize||18)*scale) + 'px "' + (l.font||'Raleway') + '"';
     ta.style.color = l.textColor || l.stroke;
     ta.style.textAlign = 'center';
-    ta.style.transform = `rotate(${l.rotation||0}deg)`;
-    ta.style.transformOrigin = 'center center';
   };
   posEditor();
   repositionEditor = posEditor;
