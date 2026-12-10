@@ -373,6 +373,24 @@
   #wb-cloud-where a:hover { color: var(--accent); }
   /* The NAS state, after Drive's in the same line (nasPaint(), nassync.js). */
   #wb-nas-where.warn { color: var(--accent-2); }
+  /* A turning ring while a pass runs (wbSyncSpin, workbooks.js). */
+  #wb-cloud-where.busy::before,
+  #stat-wb.busy::before {
+    content: '';
+    display: inline-block;
+    width: .8em;
+    height: .8em;
+    margin-right: .45em;
+    vertical-align: -.1em;
+    border: 2px solid var(--accent);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: wb-sync-spin .8s linear infinite;
+  }
+  @keyframes wb-sync-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    #wb-cloud-where.busy::before, #stat-wb.busy::before { animation-duration: 2.4s; }
+  }
 
   #wb-tree { flex: 1; overflow-y: auto; padding: 4px 0; }
   #wb-tree::-webkit-scrollbar { width: 4px; }

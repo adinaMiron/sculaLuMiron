@@ -871,6 +871,7 @@ function paintCloud() {
     sync.classList.toggle('connected', on || (typeof nasOn === 'function' && nasOn()));
     sync.classList.toggle('syncing', gsBusy || wbSyncBusy);
   }
+  wbSyncSpin();
   // Pointing at files in Drive only means something once an account is linked,
   // and is offered only on this browser's first sign-in: hidden on every visit
   // after one in which a Drive sync finished (gsPickRetired).

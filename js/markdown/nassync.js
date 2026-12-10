@@ -923,6 +923,7 @@ function nasPaint() {
     btn.textContent = t(on ? 'nasDisconnectBtn' : 'nasConnectBtn');
     btn.title = t(on ? 'nasDisconnectTip' : 'nasConnectTip');
   }
+  wbSyncSpin();
   const where = document.getElementById('wb-cloud-where');
   if (!where) return;
   let el = document.getElementById('wb-nas-where');

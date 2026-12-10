@@ -1950,6 +1950,18 @@ function wbSyncFile(where, act, path, to) {
   if (wbSyncFileNow && wbSyncBusy) wbSyncStep(wbSyncFileNow);
   else paintCloud();
 }
+// A turning ring before the row's line while a Drive or NAS pass or a ☁
+// press runs, and before the status bar during a press: one big file can
+// hold the line for a long time, and the ring shows the work goes on.
+// Called by paintCloud() and nasPaint(), which run whenever these change.
+function wbSyncSpin() {
+  const nas = typeof nasOn === 'function' && nasOn()
+    && (nasBusy || ScuLaNas.status().state === 'sync');
+  const where = document.getElementById('wb-cloud-where');
+  if (where) where.classList.toggle('busy', wbSyncBusy || gsBusy || nas);
+  const stat = document.getElementById('stat-wb');
+  if (stat) stat.classList.toggle('busy', wbSyncBusy);
+}
 async function syncNow(opts) {
   if (wbSyncBusy) return;
   wbSyncBusy = true;
