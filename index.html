@@ -139,6 +139,8 @@
     transition: all 0.15s;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent-2); }
+  /* #btn-help is a link (a new tab), drawn like the buttons beside it. */
+  a.btn { display: inline-block; text-decoration: none; text-align: center; line-height: normal; }
   .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .btn-primary:hover { background: #A49F3B; border-color: #A49F3B; color: var(--on-accent); }
 
@@ -769,6 +771,12 @@
   .welcome-step { display: flex; flex-direction: column; gap: 14px; }
   .welcome-step[hidden] { display: none; }
   .welcome-text { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+  /* 🗑 Forget this browser's data (forget.js): what goes, what stays. */
+  .forget-box { width: 520px; max-width: 92vw; }
+  .forget-list { margin: -8px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+  .welcome-text.forget-warn { color: var(--danger); }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
+  .btn-danger:hover { border-color: var(--text); color: var(--on-accent); }
   /* Chapter Gantt: a fixed task column and a horizontally scrolling day grid. */
   #gantt-modal { padding: 12px; }
   #gantt-modal .gantt-box { width: min(1500px, 100%); height: min(90vh, 900px); min-height: 300px; padding: 0; gap: 0; overflow: hidden; }
@@ -839,16 +847,6 @@
   }
   .field-hint { font-size: 11px; color: var(--text-3); margin-top: 5px; line-height: 1.5; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-  .help-modal-box { width: 640px; max-width: 92vw; max-height: 82vh; overflow: auto; }
-  .help-body h3 { font-size: 14px; margin: 16px 0 6px; color: var(--text); }
-  .help-body h3:first-child { margin-top: 0; }
-  .help-body p { font-size: 13px; line-height: 1.6; color: var(--text-2); margin: 0 0 8px; }
-  .help-body ul { margin: 0 0 8px; padding-left: 20px; }
-  .help-body li { font-size: 13px; line-height: 1.6; color: var(--text-2); margin: 0 0 4px; }
-  .help-body b { color: var(--text); }
-  .help-body code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-family: var(--font-mono); font-size: 0.88em; color: var(--accent-2); }
-  .help-body pre { margin: 4px 0 12px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--text); white-space: pre; overflow-x: auto; }
-  .help-body kbd { font-family: var(--font-mono); font-size: 0.85em; background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; }
   .local-pick { display: flex; align-items: center; gap: 10px; }
   .btn-pick {
     background: var(--surface-2);
@@ -2853,6 +2851,8 @@
   }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<!-- In <head> on purpose: after 🗑 it deletes the databases before anything opens them. -->
+<script src="js/markdown/forget.js"></script>
 </head>
 <body>
 
@@ -4369,7 +4369,8 @@
     <span class="file-name" id="current-file">untitled.md</span>
     <button class="btn" id="btn-workbooks" onclick="toggleWorkbooks()" data-i="workbooksBtn" data-i-title="workbooksTip" title="Workbooks (Ctrl+2)">📓 Workbooks</button>
     <button class="btn" onclick="newFile()" data-i="newFileBtn">New</button>
-    <button class="btn" id="btn-help" onclick="openHelpModal()" data-i="helpBtn" data-i-title="helpTip" title="Help">❓ Help</button>
+    <!-- Help is its own page, in a new tab; applyUILang() adds ?lang=. -->
+    <a class="btn" id="btn-help" href="help/markdown.html" target="_blank" rel="noopener" data-i="helpBtn" data-i-title="helpTip" title="Help (opens in a new tab)">❓ Help</a>
     <button class="btn" id="btn-idea" onclick="openIdeaModal()" data-i="ideaBtn" data-i-title="ideaTip" title="Capture an idea straight into its chapter (Ctrl+Alt+I)">💡 Idea</button>
     <button class="btn" onclick="openFile()" data-i="openFileBtn">Open .md</button>
     <button class="btn" onclick="importDocx()" data-i="importDocxBtn">Import DOCX</button>
@@ -4599,6 +4600,7 @@
     <div class="panel-actions">
       <button class="btn" onclick="createWorkbook()" data-i="newWorkbookBtn">＋ New workbook</button>
       <button class="btn" id="wb-stamp-btn" onclick="wbToggleStamps()" data-i-title="stampTip" title="Add or remove the date and time of the latest update in every chapter" aria-pressed="false">🕓 Add update date</button>
+      <button class="btn" id="btn-forget" onclick="openForgetModal()" data-i="forgetBtn" data-i-title="forgetTip" title="Forget everything the app keeps in this browser and start from scratch">🗑 Clear browser data</button>
       <div id="wb-where"></div>
     </div>
     <div id="wb-tree"></div>
@@ -4856,6 +4858,26 @@ Use the toolbar above to insert formatting.
   </div>
 </div>
 
+<!-- 🗑 Forget this browser's data (forget.js) -->
+<div class="image-modal" id="forget-modal" role="dialog" aria-modal="true" aria-labelledby="forget-title" aria-describedby="forget-intro" tabindex="-1">
+  <div class="modal-box forget-box">
+    <div class="modal-title" id="forget-title" data-i="forgetTitle">Delete all data in this browser?</div>
+    <p class="welcome-text" id="forget-intro" data-i="forgetIntro">The page forgets everything it keeps in this browser and reopens empty, as on first use.</p>
+    <p class="welcome-text" data-i="forgetGoneTitle">Deleted:</p>
+    <ul class="forget-list">
+      <li data-i="forgetGone1">the workbooks and chapters kept here;</li>
+      <li data-i="forgetGone2">the chosen folder, the link to your Google account and the NAS folder;</li>
+      <li data-i="forgetGone3">calendar events and the data of the other ScuLa apps in this browser.</li>
+    </ul>
+    <p class="welcome-text" data-i="forgetKept">Left untouched: the files in the folder on disk, in Google Drive and on the NAS. Bring them back by choosing the folder again or connecting the account.</p>
+    <p class="welcome-text forget-warn" data-i="forgetWarn">Anything not saved there yet is lost for good. If unsure, press “☁ Sync now” first. Close the other tabs open with ScuLa apps.</p>
+    <div class="modal-actions">
+      <button class="btn" id="btn-forget-no" onclick="closeForgetModal()" data-i="cancelBtn">Cancel</button>
+      <button class="btn btn-danger" id="btn-forget-yes" onclick="forgetConfirm()" data-i="forgetYesBtn">🗑 Yes, delete everything</button>
+    </div>
+  </div>
+</div>
+
 <div class="image-modal" id="gantt-modal" role="dialog" aria-modal="true" aria-labelledby="gantt-title" tabindex="-1">
   <div class="modal-box gantt-box">
     <div class="gantt-head"><h2 id="gantt-title" data-i="ganttTitle">Chapter Gantt</h2><button class="btn" id="gantt-close" type="button" onclick="closeGantt()" data-i="closeBtn">Close</button></div>
@@ -5055,17 +5077,6 @@ Use the toolbar above to insert formatting.
     <div class="modal-actions">
       <button class="btn" onclick="closeTableModal()" data-i="cancelBtn">Cancel</button>
       <button class="btn btn-primary" onclick="insertTable()" data-i="insertBtn">Insert</button>
-    </div>
-  </div>
-</div>
-
-<!-- Help -->
-<div class="image-modal" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-dialog-title" tabindex="-1">
-  <div class="modal-box help-modal-box">
-    <div class="modal-title" id="help-dialog-title" data-i="modalTitleHelp">Help — Markdown editor</div>
-    <div class="help-body" id="help-body"></div>
-    <div class="modal-actions">
-      <button class="btn btn-primary" onclick="closeHelpModal()" data-i="closeBtn">Close</button>
     </div>
   </div>
 </div>

@@ -1,4 +1,6 @@
 const editor = document.getElementById('editor');
+// After 🗑 (forget.js), text the browser restored into the editor is old data too.
+if (forgetDone) editor.value = editor.defaultValue;
 const preview = document.getElementById('preview');
 let savedRange = null;
 
@@ -790,8 +792,8 @@ function closeOrdinaryDialog(id) {
 const ordinaryDialogClosers = {
   'image-modal': 'closeImageModal', 'workbook-modal': 'closeWorkbookModal',
   'idea-modal': 'closeIdeaModal', 'link-modal': 'closeLinkModal',
-  'table-modal': 'closeTableModal', 'help-modal': 'closeHelpModal', 'wiki-modal': 'closeWikiModal',
-  'gantt-modal': 'closeGantt'
+  'table-modal': 'closeTableModal', 'wiki-modal': 'closeWikiModal',
+  'gantt-modal': 'closeGantt', 'forget-modal': 'closeForgetModal'
 };
 document.addEventListener('keydown', e => {
   const top = refreshOrdinaryDialogs();

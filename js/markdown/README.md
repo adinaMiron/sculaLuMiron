@@ -8,6 +8,7 @@ behavior. All paths are relative, so opening `index.html` with `file://` works.
 
 | File | Find here |
 |---|---|
+| `forget.js` | 🗑 Clear browser data: the question and, on the reload it asks for, the deletion of every IndexedDB database of the site — the one file loaded in `<head>`, before the shared toolbar block opens any database ([FEATURES § E](../../docs/FEATURES.md)) |
 | `i18n.js` | Romanian and English strings, UI language, `store` |
 | `editor.js` | Editor selection, undo/redo, formatting actions, image paste (a file beside the chapter, or a `data:` URI without a folder), folder pictures in the preview, image explorer, responsive panels |
 | `split.js` | The line between source and preview (wider than 700px): drag it, drag to an edge or ‹ / › to hide a pane, ⤢ / ◫ in a pane header, Ctrl+\\, double-click for equal halves; kept in `localStorage` `scula:md-split` |

@@ -8,8 +8,8 @@ document.getElementById('link-modal').addEventListener('click', function(e) {
 document.getElementById('table-modal').addEventListener('click', function(e) {
   if (ScuLaBackdrop.clicked(e, this)) closeTableModal();
 });
-document.getElementById('help-modal').addEventListener('click', function(e) {
-  if (ScuLaBackdrop.clicked(e, this)) closeHelpModal();
+document.getElementById('forget-modal').addEventListener('click', function(e) {
+  if (ScuLaBackdrop.clicked(e, this)) closeForgetModal();
 });
 document.getElementById('wiki-modal').addEventListener('click', function(e) {
   if (ScuLaBackdrop.clicked(e, this)) closeWikiModal();
@@ -56,7 +56,7 @@ document.addEventListener('keydown', e => {
     if (gv.open) { closeGraph(); return; }
     if (gdOpen) { closeGarden(); return; }
     if (mbOpen) { closeMedia(); return; }
-    closeImageModal(); closeLinkModal(); closeTableModal(); closeWikiModal(); closeIdeaModal(); closeHelpModal(); closeWorkbookModal();
+    closeImageModal(); closeLinkModal(); closeTableModal(); closeWikiModal(); closeIdeaModal(); closeWorkbookModal();
     if (isSmallScreen()) closeAllPanels();
   }
   // Dialogs own their keys, even if focus escapes to the background editor.

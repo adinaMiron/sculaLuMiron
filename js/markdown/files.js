@@ -544,9 +544,3 @@ function insertLink() {
   const md = title ? `[${text}](${url} "${title}")` : `[${text}](${url})`;
   closeLinkModal(); restoreSelection(); insertAtCursor(md);
 }
-
-/* ── Help modal ── */
-function paintHelp() { document.getElementById('help-body').innerHTML = t('helpBody'); }
-function openHelpModal() { paintHelp(); openOrdinaryDialog('help-modal'); }
-function closeHelpModal() { closeOrdinaryDialog('help-modal'); }
-
