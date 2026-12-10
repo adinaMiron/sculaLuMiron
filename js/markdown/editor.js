@@ -1194,9 +1194,47 @@ function setToolbarCollapsed(collapsed) {
   btn.setAttribute('aria-expanded', String(!groups.inert));
 }
 
+// Tablet and phone: ☰ at the start of the save/sync row hides the header
+// (Caiete, file name, New…); remembered like the toolbar's ☰. The CSS hides
+// it only under the same media query, so desktop always shows the header.
+const HEADER_COLLAPSED_KEY = 'scula:header-collapsed';
+
+function setHeaderCollapsed(collapsed) {
+  const header = document.getElementById('app-header');
+  const btn = document.getElementById('btn-header-toggle');
+  const hidden = collapsed && toolbarCollapsible();
+  if (hidden && header.contains(document.activeElement)) btn.focus();
+  document.body.classList.toggle('header-collapsed', collapsed);
+  btn.classList.toggle('active', !collapsed);
+  btn.setAttribute('aria-expanded', String(!hidden));
+}
+
+function toggleHeaderCollapse() {
+  const collapsed = !document.body.classList.contains('header-collapsed');
+  setHeaderCollapsed(collapsed);
+  if (toolbarCollapsible()) {
+    try { store.set(HEADER_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch (e) {}
+  }
+}
+
+// A resize can hide the header under the focused control before the
+// media-query handler runs; give focus to ☰, as collapsing does.
+document.getElementById('app-header').addEventListener('focusout', e => {
+  if (!e.relatedTarget && toolbarCollapsible() && document.body.classList.contains('header-collapsed'))
+    document.getElementById('btn-header-toggle').focus();
+});
+
+async function initHeaderCollapse() {
+  if (!toolbarCollapsible()) return;
+  let saved = null;
+  try { saved = await store.get(HEADER_COLLAPSED_KEY); } catch (e) {}
+  setHeaderCollapsed(saved === '1');
+}
+
 // Desktop always shows the groups, even with a saved mobile collapse preference.
 window.matchMedia(TB_COLLAPSE_MQ).addEventListener('change', () => {
   setToolbarCollapsed(document.querySelector('.toolbar').classList.contains('collapsed'));
+  setHeaderCollapsed(document.body.classList.contains('header-collapsed'));
 });
 
 // A resize can hide the focused toolbar control before the media-query handler

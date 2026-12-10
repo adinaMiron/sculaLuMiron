@@ -797,6 +797,33 @@ async function cloudSync(interactive, opts) {
       down++;
       wbSyncStep(t('syncStepDrive', { up, down }));
     }
+    /* 4b. one workbook per name (wbFoldTwins, workbooks.js), as the NAS pass
+       does it: before anything goes up, workbooks that share a name become
+       the oldest of them. A chapter record that went is trashed here too; a
+       workbook that went leaves the manifest, and its folder is trashed
+       once the uploads below have moved its chapters out. A workbook with a
+       chapter not brought down waits for a later pass. */
+    const foldedDirs = [];
+    if (!only) {
+      const waits = id => [...remChaps.values()].some(rc => rc.workbookId === id && (held.has(rc.id) || !wbChapter(rc.id)));
+      const fold = await wbFoldTwins(waits);
+      for (const id of fold.chapters) {
+        graves[id] = gsGraves[id] || Date.now();
+        const rc = remChaps.get(id);
+        if (!rc) continue;
+        if (rc.driveId) {
+          gsSay('syncActDelete', [(remBooks.get(rc.workbookId) || {}).folder || '?', rc.file]);
+          await gsTrash(rc.driveId);
+        }
+        remChaps.delete(id);
+      }
+      for (const id of fold.books) {
+        graves[id] = gsGraves[id] || Date.now();
+        const at = outBooks.findIndex(b => b.id === id);
+        if (at >= 0) foldedDirs.push(outBooks.splice(at, 1)[0]);
+        dirOf.delete(id);
+      }
+    }
     const outChaps = [];
     // One chapter's pass lists every other chapter as the manifest has it.
     if (only) for (const rc of remChaps.values()) if (rc.id !== only.id) outChaps.push(rc);
@@ -833,6 +860,14 @@ async function cloudSync(interactive, opts) {
     }
     // A held chapter this device does not have yet is listed as it was.
     for (const id of held) if (!outChaps.some(c => c.id === id)) outChaps.push(remChaps.get(id));
+    // A folded workbook's folder, its chapters moved out above — unless
+    // another workbook still writes into it.
+    for (const b of foldedDirs) {
+      if (!b.driveId || outBooks.some(o => o.driveId === b.driveId)) continue;
+      gsSay('syncActDeleteDir', [b.folder]);
+      await gsTrash(b.driveId);
+      gsDirOk.delete(b.driveId);
+    }
 
     /* 5. the manifest goes back last, so a run that died halfway leaves the
        old one in place and the next run redoes the work rather than losing

@@ -70,7 +70,10 @@ stacks; `beginEditing()` calls it for every new canvas/image.
 ## Layer model
 
 Every layer: `{ id, type, x, y, w, h, rotation, groupId, visible, opacity }`
-+ type-specific fields below. `x,y,w,h` are always axis-aligned pre-rotation
++ type-specific fields below, and an optional `name` (typed with ✎ in the
+layer list, `renameLayer()`; without it the row shows `typeLabelFor()`).
+A row's hold is the tablet browser's (select/copy bar), so renaming is a
+button, and `.layerItem` is `user-select:none` everywhere. `x,y,w,h` are always axis-aligned pre-rotation
 bounding-box coords in the canvas's *natural* pixel space (never CSS/zoom
 space — `canvasPoint(evt)` at ~L1743 converts mouse events into this space
 once, everything downstream is zoom/scroll-agnostic).
@@ -102,7 +105,7 @@ selects that text alone and opens its editor (`onDblClick()`).
 highlight, spline, polyline`. Keyboard: `v,t,r,o,d,p,a,s,l,h,c,g`. Adding a new shape tool
 touches ~10 places — grep any existing type (e.g. `'rhombus'`) across the
 file to find them all: toolbar button, `drawX()` fn, `drawLayer()`
-dispatch, `labelFor()`, `applyColorToSelection()`, stroke-width handler,
+dispatch, `typeLabelFor()`, `applyColorToSelection()`, stroke-width handler,
 sloppiness-button filter, `hitLayer()` padded-hit branch (only needed for
 thin/stroke-only shapes), `onDown` creation block, `onMove` resize/point
 branch, keyboard map.

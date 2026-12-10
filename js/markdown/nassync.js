@@ -389,7 +389,10 @@ async function nasRound(store, opts, run) {
     for (const id of Object.keys(graves)) {
       const when = graves[id], rb = remBooks.get(id), lb = wbBook(id);
       if (!rb && !lb) continue;
-      const used = wbChapters.some(c => c.workbookId === id) || [...remChaps.values()].some(c => c.workbookId === id);
+      // (A listed chapter moved here into another workbook since — newer
+      // here — no longer holds this one: wbFoldTwins() moves them so.)
+      const movedOut = rc => { const lc = wbChapter(rc.id); return !!lc && lc.workbookId !== id && (lc.updated || 0) > (rc.updated || 0); };
+      const used = wbChapters.some(c => c.workbookId === id) || [...remChaps.values()].some(c => c.workbookId === id && !movedOut(c));
       if (after(rb, when) || after(lb, when) || used) { delete graves[id]; continue; }
       if (lb) {
         gone.push([lb.folder, '']);
@@ -640,6 +643,36 @@ async function nasRound(store, opts, run) {
     run.down++;
   }
 
+  /* 4b. one workbook per name (wbFoldTwins, workbooks.js): two that share a
+     name — one made of a folder taken in on a device that did not know the
+     other yet — become the oldest of them, before anything goes up. A
+     chapter record that went is erased here as well; a workbook that went
+     leaves the manifest, and its folder goes once the moves below empty it.
+     A workbook with a chapter not brought down waits for a later pass. */
+  if (!only) {
+    const waits = id => [...remChaps.values()].some(rc => rc.workbookId === id && (held.has(rc.id) || !wbChapter(rc.id)));
+    const fold = await wbFoldTwins(waits);
+    for (const id of fold.chapters) {
+      graves[id] = gsGraves[id] || Date.now();
+      const rc = remChaps.get(id);
+      if (!rc) continue;
+      const dir = manFolder.get(rc.workbookId);
+      remChaps.delete(id);
+      if (!dir) continue;
+      if (await store.remove([MD, dir, rc.file])) run.gone++;
+      const ls = lists.get(dir.toLowerCase());
+      if (ls) ls.delete(rc.file.toLowerCase());
+    }
+    for (const id of fold.books) {
+      graves[id] = gsGraves[id] || Date.now();
+      const at = outBooks.findIndex(b => b.id === id);
+      if (at >= 0) outBooks.splice(at, 1);
+      if (dirOf.has(id)) { claimed.delete(dirOf.get(id).toLowerCase()); dirOf.delete(id); }
+      const rb = remBooks.get(id);
+      if (rb) claimed.delete(rb.folder.toLowerCase());
+    }
+  }
+
   /* Then what goes to the NAS. */
   const listing = async folder => {
     if (!await peek(folder)) {
@@ -771,8 +804,10 @@ async function nasRound(store, opts, run) {
   }
   const sent = new Set(queue.map(c => c.id));
   for (const rc of remChaps.values()) if (!sent.has(rc.id)) await carry(rc);
-  // A renamed workbook's old folder, once nothing of ours is left in it.
-  for (const rb of remBooks.values()) {
+  // A renamed workbook's old folder, or the folder of one that went (by a
+  // grave, or folded in 4b), once nothing of ours is left in it — or a ☁
+  // press would take the empty folder in as a new workbook.
+  for (const rb of man.books) {
     if (dirOf.get(rb.id) !== rb.folder && !claimed.has(rb.folder.toLowerCase())) await store.rmdir([MD, rb.folder]);
   }
 

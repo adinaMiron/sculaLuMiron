@@ -78,15 +78,13 @@
   header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     padding: 0 20px;
     height: 52px;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
     flex-shrink: 0;
   }
-  .logo { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); }
-  .logo span { color: var(--text-3); font-weight: 400; }
   .header-actions { display: flex; gap: 8px; align-items: center; }
 
   /* Save/sync row: between the header and formatting toolbar at every width,
@@ -108,6 +106,14 @@
   }
   /* 0,2,0 beats the mobile `.btn { flex: 1 1 auto; min-width: 0 }` */
   .wb-save-sync-row .btn { flex: 0 0 auto; white-space: nowrap; }
+  /* Tablet and phone: ☰ (#btn-header-toggle) hides the header; it stays at
+     the left edge while the row scrolls sideways. Desktop always shows it. */
+  @media (max-width: 1024px), (pointer: coarse) {
+    body.header-collapsed header { display: none; }
+    #wb-save-sync-row .tb-toggle { position: sticky; left: 0; z-index: 1; flex: 0 0 auto; box-shadow: 0 0 0 6px var(--surface); }
+    #wb-save-sync-row .tb-toggle:not(.active) { background: var(--surface); }
+    #wb-save-sync-row .tb-toggle:not(.active):hover { background: var(--border); }
+  }
   /* As wide as its words, up to a cap; past it the words wrap, not scroll away. */
   .wb-save-sync-row #wb-cloud-where { flex: 0 0 auto; width: max-content; max-width: min(360px, 75vw); }
   /* The Connect Google and Connect NAS buttons live in #site-nav (moved
@@ -1397,12 +1403,11 @@
       padding: 6px 20px;
       gap: 12px;
     }
-    header .logo { flex: 0 0 auto; white-space: nowrap; }
     header .header-actions {
       flex: 1 1 0;
       min-width: 0;
       flex-wrap: wrap;
-      justify-content: flex-end;
+      justify-content: flex-start;
     }
     header .header-actions .btn { flex: 0 0 auto; white-space: nowrap; }
     header #current-file,
@@ -1535,7 +1540,6 @@
       padding: 6px 12px;
       gap: 6px;
     }
-    .logo { font-size: 13px; }
     .header-actions { width: 100%; justify-content: flex-start; }
     .file-name {
       order: -1;
@@ -1611,7 +1615,6 @@
 
   /* ═══════════ VERY SMALL (≤ 420px) ═══════════ */
   @media (max-width: 420px) {
-    .logo span { display: none; }
     #status-bar span:nth-child(3) { display: none; }  /* drop char count */
     .btn { padding: 7px 4px; letter-spacing: 0; }
   }
@@ -4362,8 +4365,7 @@
 <script src="js/shared/nas.js"></script>
 <!-- ===== end toolbar nav ===== -->
 
-<header>
-  <div class="logo">Markdown <span>/ editor</span></div>
+<header id="app-header">
   <div class="header-actions">
     <span class="wb-crumb" id="wb-crumb" hidden></span>
     <span class="file-name" id="current-file">untitled.md</span>
@@ -4382,6 +4384,9 @@
      outside #toolbar-groups so the ☰ collapse never hides it. It wraps on
      desktop; at 1024px and below it stays on one sideways-scrollable line. -->
 <div class="wb-save-sync-row" id="wb-save-sync-row">
+  <!-- Tablet and phone: hides or shows the header above (Caiete, file name,
+       New…); shown with the toolbar's ☰ by .tb-toggle's media rules. -->
+  <button class="tb-btn tb-toggle active" id="btn-header-toggle" onclick="toggleHeaderCollapse()" aria-controls="app-header" aria-expanded="true" data-i-title="headerToggleTip" title="Show/hide the top bar (Workbooks, file name, New…)">☰</button>
   <button class="btn btn-primary" onclick="saveToWorkbook()" data-i="saveToWorkbookBtn" data-i-title="saveToWorkbookTip" title="Save this chapter into a workbook and send just this chapter to Google Drive and the NAS, if connected (Ctrl+S)">📓 Save to workbook</button>
   <!-- One press for every direction that is set up — the markdown folder
        read and written, Google Drive traded with (syncNow(), docs/FEATURES.md

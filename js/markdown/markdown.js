@@ -422,6 +422,19 @@ async function calDropChapters(chapters) {
     try { await ScuLaCal.syncSource('index.html', ch.id, []); } catch (e) {}
   }
 }
+// Two records of one chapter made one (wbFoldTwins): the dates the record
+// that goes had sent move to the one that stays, unless that one already
+// sent the same date from the same line.
+async function calFoldChapter(from, to) {
+  if (!window.ScuLaCal) return;
+  try {
+    const key = e => String(ScuLaCal.priv(e, 'sculaKey') || '');
+    const sent = (await ScuLaCal.all()).filter(e => ScuLaCal.priv(e, 'sculaSource') === 'index.html');
+    const have = new Set(sent.filter(e => ScuLaCal.priv(e, 'sculaRef') === to).map(e => key(e).slice(to.length)));
+    await calMoveRef(from, to, e => !have.has(key(e).slice(from.length)));
+    await ScuLaCal.syncSource('index.html', from, []);
+  } catch (e) {}
+}
 
 // Open the calendar with the chapter its header leads back to. Flush first,
 // like openKanban(), so the way back finds the latest text.

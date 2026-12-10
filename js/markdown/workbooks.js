@@ -761,11 +761,19 @@ async function wbMirrorWrite(book, chapter, text, validate) {
     if (!md) return null;
     const bookDir = await md.getDirectoryHandle(book.folder, { create: true });
     const fh = await bookDir.getFileHandle(chapter.file, { create: true });
-    const w = await fh.createWritable();
-    if (validate && !await validate()) { await w.abort(); return null; }
-    await w.write(new Blob([text], { type: 'text/markdown' }));
-    if (validate && !await validate()) { await w.abort(); return null; }
-    await w.close();
+    // A file that already holds this text is left as it is: its date keeps
+    // saying when the chapter last changed, not when it was last synced (a
+    // ☁ press writes every chapter).
+    const blob = new Blob([text], { type: 'text/markdown' });
+    let same = false;
+    try { const cur = await fh.getFile(); same = cur.size === blob.size && await cur.text() === text; } catch (e) {}
+    if (!same) {
+      const w = await fh.createWritable();
+      if (validate && !await validate()) { await w.abort(); return null; }
+      await w.write(blob);
+      if (validate && !await validate()) { await w.abort(); return null; }
+      await w.close();
+    }
     // This device's own write, not an outside change (wbFolderCheck).
     try {
       const f = await fh.getFile();
@@ -967,6 +975,141 @@ async function wbAdoptQuietly() {
 window.addEventListener('scula-folder', ev => {
   if (ev.detail && ev.detail.mode === 'folder') wbAdoptQuietly();
 });
+
+/* ── One workbook per name ──
+   A workbook is known by its id, but a folder taken in on a device whose
+   store did not know it yet (a new browser, a cleared one) gets a new id,
+   and every sync after that listed both: Bursa/ and Bursa-2/, on the NAS
+   and in the markdown folder, the same chapters in each. So two workbooks
+   whose names make the same folder name (wbTwinKey: "ai automation" and
+   "ai-automation") are one. The oldest stands — the same choice on every
+   device — with its name and the shortest of their folders; the others'
+   chapters move into it. A chapter whose file name and text (the "last
+   updated" line aside) it already has is that same chapter: the newer
+   version stands and the other record goes, leaving a grave so the NAS,
+   Drive and the other devices let it go too. Other text under a name it
+   has is a chapter of its own and moves in under the next free name: no
+   text is ever dropped, and nothing is copied aside. The syncs fold after their downloads and before
+   anything goes up (nasRound, cloudSync), so a twin made on another device
+   is folded before it reaches a folder. `leave(id)`: true for a workbook
+   whose group waits for a later pass (a chapter of it not brought down).
+   Resolves { books, chapters, moved }: the ids that went, and the chapters
+   that changed workbook. docs/FEATURES.md § O, "One workbook per name". */
+function wbTwinKey(name) { return wbSlug(String(name || '').normalize('NFC'), '').toLowerCase(); }
+function wbTwinOf(name, exceptId) {
+  const key = wbTwinKey(name);
+  return key ? wbBooks.find(b => b.id !== exceptId && wbTwinKey(b.name) === key) || null : null;
+}
+async function wbFoldTwins(leave) {
+  const out = { books: new Set(), chapters: new Set(), moved: new Set() };
+  const groups = new Map();
+  for (const b of wbBooks) {
+    const key = wbTwinKey(b.name);
+    if (key) groups.set(key, (groups.get(key) || []).concat([b]));
+  }
+  // A record is changed or dropped only as it was read: one saved meanwhile
+  // (here, in another tab, typed in) waits for the next pass.
+  const asRead = lc => {
+    const base = wbChapterVersion(lc), was = lc.content || '';
+    return { base, unchanged: () => wbChapterVersion(wbChapter(lc.id)) === base
+      && !(lc.id === wbCurrentId && (wbDirty || editor.value !== was)) && !wbFlushPromise };
+  };
+  const apply = async (lc, next) => {
+    const { base, unchanged } = asRead(lc);
+    if (!await wbPullApply(lc.id, next, { ...lc }, base, unchanged)) return false;
+    Object.assign(lc, next);
+    return true;
+  };
+  const drop = async lc => {
+    const { base, unchanged } = asRead(lc);
+    let gone = false;
+    await wbTx(WB_CHAPTERS, 'readwrite', s => {
+      const req = s.get(lc.id);
+      req.onsuccess = () => {
+        if (!unchanged() || wbChapterVersion(req.result) !== base) return;
+        s.delete(lc.id);
+        s.transaction.objectStore(WB_PENDING).delete(lc.id);
+        gone = true;
+      };
+      return req;
+    }).catch(() => {});
+    if (!gone) return false;
+    wbChapterVersions.delete(lc.id); wbConflictCopies.delete(lc.id); wbPendingIds.delete(lc.id);
+    wbChapters = wbChapters.filter(c => c.id !== lc.id);
+    return true;
+  };
+  const lower = s => String(s || '').toLowerCase();
+  for (const group of groups.values()) {
+    if (group.length < 2 || group.some(b => leave && leave(b.id))) continue;
+    // A chapter of one of them being typed in: the whole group waits until it is saved.
+    const cur = wbCurrentId && wbChapter(wbCurrentId);
+    if (cur && group.some(b => b.id === cur.workbookId) && (wbDirty || editor.value !== (cur.content || ''))) continue;
+    group.sort((a, b) => (a.created || 0) - (b.created || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const keep = group[0], oldFolder = keep.folder;
+    const was = group.flatMap(b => wbChaptersOf(b.id).map(c => ({ folder: b.folder, file: c.file })));
+    const touched = new Set();
+    let reopen = null;
+    for (const lb of group.slice(1)) {
+      for (const c of wbChaptersOf(lb.id)) {
+        const twin = wbChaptersOf(keep.id).find(k => lower(k.file) === lower(c.file));
+        // The same file with the same text (the "last updated" line aside) is
+        // the same chapter. Other text under that name is a chapter of its
+        // own — two devices may each have written one — and moves in under
+        // the next free name, as two such chapters of one workbook always do.
+        if (!twin || wbUnstampText(c.content) !== wbUnstampText(twin.content)) {
+          const moved = { ...c, workbookId: keep.id, file: wbUniqueFile(keep.id, c.title, c.id, c.file),
+                          order: wbChaptersOf(keep.id).length, updated: Date.now() };
+          if (await apply(c, moved)) { out.moved.add(c.id); touched.add(c.id); }
+          continue;
+        }
+        // Of the two, the newer version stands (its date line).
+        if ((c.content || '') !== (twin.content || '') && (c.updated || 0) > (twin.updated || 0)) {
+          if (!await apply(twin, { ...twin, content: c.content || '', updated: c.updated })) continue;
+          touched.add(twin.id);
+          if (twin.id === wbCurrentId) reopen = twin;
+        }
+        if (!await drop(c)) continue;
+        await cloudTombstone(c.id);
+        await calFoldChapter(c.id, twin.id);
+        out.chapters.add(c.id);
+        if (c.id === wbCurrentId) reopen = twin;
+      }
+      if (wbChaptersOf(lb.id).length || !await wbDeleteLocal([], lb)) continue;
+      await cloudTombstone(lb.id);
+      wbBooks = wbBooks.filter(b => b.id !== lb.id);
+      if (wbOpenBooks.delete(lb.id)) wbOpenBooks.add(keep.id);
+      out.books.add(lb.id);
+    }
+    const gone = group.filter(b => out.books.has(b.id));
+    if (gone.length) {
+      // Bursa, not Bursa-2: the shortest folder name among the workbooks
+      // that went and this one. The stamp moves either way, so the NAS and
+      // Drive take the folder name from here too.
+      const folder = [keep].concat(gone).map(b => b.folder)
+        .sort((a, b) => a.length - b.length || (a === oldFolder ? -1 : b === oldFolder ? 1 : 0))[0];
+      const book = { ...keep, folder, updated: Date.now() };
+      if (await wbPersist(WB_BOOKS, book)) Object.assign(keep, book);
+      if (keep.folder !== oldFolder) wbChaptersOf(keep.id).forEach(c => touched.add(c.id));
+    }
+    if (reopen) loadChapterIntoEditor(reopen);
+    if (!touched.size && !gone.length) continue;
+    // The markdown folder follows: what changed is written where it now
+    // belongs, then what stood under the old names goes (an emptied folder
+    // too; one that still holds something stays).
+    if (wbFolderMode()) {
+      const live = new Set(wbChapters.map(c => { const b = wbBook(c.workbookId); return b ? lower(b.folder + '/' + c.file) : ''; }));
+      for (const c of wbChaptersOf(keep.id)) if (touched.has(c.id)) await wbSaveMirror(keep, c);
+      const stale = was.filter(w => !live.has(lower(w.folder + '/' + w.file)));
+      for (const w of stale) await wbMirrorRemove(w.folder, w.file);
+      for (const f of new Set([oldFolder].concat(gone.map(b => b.folder)))) if (lower(f) !== lower(keep.folder)) await wbMirrorRemove(f, null);
+      await cloudGoneAdd(stale.map(w => [w.folder, w.file]));
+    } else {
+      for (const c of wbChaptersOf(keep.id)) if (touched.has(c.id)) await wbPendingMark(c);
+    }
+  }
+  if (out.books.size || out.chapters.size) renderWorkbooks();
+  return out;
+}
 
 /* ── Chapter files changed outside the app ──
    A chapter's .md edited in another program is taken back in when the page
@@ -1522,6 +1665,9 @@ function paintWorkbookCrumb() {
 async function createWorkbook() {
   const name = (prompt(t('promptNewWorkbook'), t('defaultWorkbookName')) || '').trim();
   if (!name) return null;
+  // One workbook per name (wbFoldTwins): the one there is opens instead.
+  const twin = wbTwinOf(name);
+  if (twin) { wbOpenBooks.add(twin.id); renderWorkbooks(); wbSay(t('wbNameTaken', twin.name), true); return twin; }
   const book = {
     id: wbNewId('wb_'), name, folder: wbUniqueFolder(name),
     created: Date.now(), updated: Date.now(), order: wbBooks.length
@@ -1539,6 +1685,7 @@ async function renameWorkbook(id, preset) {
   if (!book) return;
   const name = (preset != null ? String(preset) : (prompt(t('promptRenameWorkbook'), book.name) || '')).trim();
   if (!name || name === book.name) return;
+  if (wbTwinOf(name, book.id)) { renderWorkbooks(); wbSay(t('wbNameTaken', name), true); return; }
   const oldFolder = book.folder;
   const renamed = { ...book, name, folder: wbUniqueFolder(name, book.id), updated: Date.now() };
   if (!await wbPersist(WB_BOOKS, renamed)) return;
@@ -2302,12 +2449,15 @@ async function confirmSaveToWorkbook() {
   if (sel.value === '__new__') {
     const name = document.getElementById('wb-new-name').value.trim();
     if (!name) { alert(t('needWorkbookName')); return; }
-    book = {
-      id: wbNewId('wb_'), name, folder: wbUniqueFolder(name),
-      created: Date.now(), updated: Date.now(), order: wbBooks.length
-    };
-    wbBooks.push(book);
-    if (!await wbPersist(WB_BOOKS, book)) { wbBooks.pop(); return; }
+    book = wbTwinOf(name);          // one workbook per name: saved into the one there is
+    if (!book) {
+      book = {
+        id: wbNewId('wb_'), name, folder: wbUniqueFolder(name),
+        created: Date.now(), updated: Date.now(), order: wbBooks.length
+      };
+      wbBooks.push(book);
+      if (!await wbPersist(WB_BOOKS, book)) { wbBooks.pop(); return; }
+    }
   } else {
     book = wbBook(sel.value);
     if (!book) return;
