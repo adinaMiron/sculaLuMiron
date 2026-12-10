@@ -114,6 +114,14 @@
     #wb-save-sync-row .tb-toggle:not(.active) { background: var(--surface); }
     #wb-save-sync-row .tb-toggle:not(.active):hover { background: var(--border); }
   }
+  /* Zen mode (";;;" typed in the editor, setZen in js/markdown/editor.js):
+     only the writing stays — the Caiete tree, the source and the preview,
+     with the phone's ✎ / 👁 tabs and key bar. The other side panels are
+     closed by setZen and still open with their shortcuts. */
+  body.zen #site-nav, body.zen #app-header, body.zen #wb-save-sync-row,
+  body.zen .toolbar, body.zen #status-bar, body.zen #wb-panel .panel-actions { display: none; }
+  /* The site bar carried the notch's inset; with it hidden, the page does. */
+  body.zen { padding-top: env(safe-area-inset-top); }
   /* As wide as its words, up to a cap; past it the words wrap, not scroll away. */
   .wb-save-sync-row #wb-cloud-where { flex: 0 0 auto; width: max-content; max-width: min(360px, 75vw); }
   /* The Connect Google and Connect NAS buttons live in #site-nav (moved

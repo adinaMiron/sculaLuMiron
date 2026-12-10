@@ -1231,6 +1231,49 @@ async function initHeaderCollapse() {
   setHeaderCollapsed(saved === '1');
 }
 
+// Zen mode: ";;;" typed in the editor hides everything but the writing —
+// the site bar, the top bar, the save/sync row, the toolbar, the status line
+// and every side panel but Caiete (the CSS is under body.zen in index.html);
+// ";;;" again brings them back. Typed rather than a chord, so a phone or
+// tablet keyboard reaches it as well. Panels it closes come back on the way
+// out (desktop only: on small screens they cover the text); meanwhile their
+// shortcuts still open them. Not remembered: a reload shows the whole page.
+const ZEN_TRIGGER = ';;;';
+let zenPanels = [];
+
+function setZen(on) {
+  if (on === document.body.classList.contains('zen')) return;
+  const show = (id, open) => {
+    document.getElementById(id).classList.toggle('collapsed', !open);
+    document.getElementById(PANELS[id]).classList.toggle('active', open);
+  };
+  if (on) {
+    zenPanels = Object.keys(PANELS).filter(id => id !== 'wb-panel' &&
+      !document.getElementById(id).classList.contains('collapsed'));
+    zenPanels.forEach(id => show(id, false));
+  } else {
+    if (!isSmallScreen()) zenPanels.forEach(id => show(id, true));
+    zenPanels = [];
+  }
+  document.body.classList.toggle('zen', on);
+  syncBackdrop();
+}
+
+// The trigger leaves no trace: its three characters go, and so does the undo
+// step their typing opened, so Ctrl+Z does not bring them back.
+editor.addEventListener('input', e => {
+  if (e.isComposing || !/;$/.test(e.data || '') || mcActive()) return;
+  const end = editor.selectionStart, start = end - ZEN_TRIGGER.length;
+  if (end !== editor.selectionEnd || start < 0 || editor.value.slice(start, end) !== ZEN_TRIGGER) return;
+  editorSetRangeText('', start, end, 'start');
+  const top = undoStack[undoStack.length - 1];
+  if (top && top.value === editor.value) undoStack.pop();
+  undoTime = 0;
+  paintUndo();
+  updatePreview(); updateStatus(); scheduleAutosave();
+  setZen(!document.body.classList.contains('zen'));
+});
+
 // Desktop always shows the groups, even with a saved mobile collapse preference.
 window.matchMedia(TB_COLLAPSE_MQ).addEventListener('change', () => {
   setToolbarCollapsed(document.querySelector('.toolbar').classList.contains('collapsed'));
