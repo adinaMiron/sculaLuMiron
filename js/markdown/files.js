@@ -567,8 +567,8 @@ function shareGet(files, kinds) {
   return shareNext();
 }
 // A phone hands files out through the share sheet, and each one needs a tap
-// of its own. The page under this dialog (the toast included) is inert, so
-// the file that needs the next tap waits in the dialog, and the rest after it.
+// of its own. The toast's tap would save only that one file, so the file that
+// needs the next tap waits in the dialog, and the rest after it.
 function shareWait(queue) {
   shareQueue = queue;
   const row = document.getElementById('share-in-next');

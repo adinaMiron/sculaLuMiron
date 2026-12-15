@@ -729,9 +729,10 @@ function insertFontSize(size) {
   document.getElementById('size-select').value = '';
 }
 
-/* Ordinary dialogs share focus ownership and hide the covered page from
-   keyboard and assistive-technology navigation. Higher fullscreen dialogs
-   keep their own key handlers when they cover an ordinary dialog. */
+/* Ordinary dialogs share focus ownership and hide the covered page (all but
+   the shared toast) from keyboard and assistive-technology navigation. Higher
+   fullscreen dialogs keep their own key handlers when they cover an ordinary
+   dialog. */
 const ordinaryDialogs = [];
 const dialogInertState = new Map();
 let activeOrdinaryLayer = null;
@@ -750,7 +751,9 @@ function refreshOrdinaryDialogs() {
           +getComputedStyle(layer).zIndex > +getComputedStyle(top).zIndex) top = layer;
     }
     for (const child of document.body.children) {
-      if (child.matches('script, style')) continue;
+      // The shared toast sits above every layer; its button (a phone's
+      // "tap to save") must stay usable while a dialog is open.
+      if (child.matches('script, style, #scula-toast')) continue;
       if (!dialogInertState.has(child)) dialogInertState.set(child, child.inert);
       child.inert = child === top ? dialogInertState.get(child) : true;
     }
