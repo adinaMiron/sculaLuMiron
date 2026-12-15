@@ -927,27 +927,42 @@ function paintCloud() {
     where.textContent = live;
     return;
   }
-  const stale = on && !gsLive();
-  where.classList.toggle('warn', stale);
-  const msg = !on ? t('cloudOff')
-    : gsBusy ? t('cloudSyncing')
-    : stale ? t('cloudStale')
-    : gsLastAt ? t('cloudAt', gsWhen(gsLastAt))
-    : t('cloudReady');
+  where.classList.remove('warn');
   where.textContent = '';
-  // Connected means the folder exists, so "where did my chapters go" is a
-  // question the page can answer with a link rather than a name to go hunting.
-  if (on && gsFolder && gsFolder.id) {
-    const a = document.createElement('a');
-    a.href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(gsFolder.id);
-    a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = msg;
-    a.title = t('cloudOpenTip', gsFolder.name || GSYNC.FOLDER_NAME);
-    where.appendChild(a);
-  } else {
-    where.textContent = msg;
+  // One part per place the chapters go, each saying it worked or why not:
+  // the folder chosen on this device (wbFolderLast, workbooks.js), Google
+  // Drive while an account is connected, then the NAS (nasPaint()).
+  const parts = [];
+  if (wbFolderMode() && (wbFolderLast.error || wbFolderLast.at)) {
+    const f = document.createElement('span');
+    f.id = 'wb-folder-where';
+    f.className = wbFolderLast.error ? 'warn' : '';
+    f.textContent = wbFolderLast.error ? t('folderRowError', wbFolderLast.error) : t('folderRowOk');
+    f.title = wbFolderLast.error ? '' : t('folderRowOkTip', ScuLaFolder.name());
+    parts.push(f);
   }
-  // The NAS state stands in the same element, after Drive's — nassync.js.
+  if (on) {
+    const stale = !gsLive();
+    const msg = gsBusy ? t('cloudSyncing')
+      : stale ? t('cloudStale')
+      : gsLastAt ? t('cloudAt', gsWhen(gsLastAt))
+      : t('cloudReady');
+    // Connected means the folder exists, so "where did my chapters go" is a
+    // question the page can answer with a link rather than a name to go hunting.
+    const d = document.createElement(gsFolder && gsFolder.id ? 'a' : 'span');
+    if (gsFolder && gsFolder.id) {
+      d.href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(gsFolder.id);
+      d.target = '_blank'; d.rel = 'noopener';
+      d.title = t('cloudOpenTip', gsFolder.name || GSYNC.FOLDER_NAME);
+    }
+    // The token lapses after about an hour — that is a "press me", not an error.
+    if (stale) d.className = 'warn';
+    d.textContent = msg;
+    parts.push(d);
+  }
+  parts.forEach((p, i) => { if (i) where.appendChild(document.createTextNode(' · ')); where.appendChild(p); });
+  // The NAS state stands in the same element, after the others; with no
+  // part at all the row says "this device only" — nassync.js.
   if (typeof nasPaint === 'function') nasPaint();
 }
 

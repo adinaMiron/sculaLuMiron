@@ -753,6 +753,30 @@ function wbGuessTitle() {
 function wbFolderMode() {
   return typeof ScuLaFolder !== 'undefined' && ScuLaFolder.mode() === 'folder';
 }
+// How the last ☁ press's writing into the chosen folder ended, for the
+// save/sync row (paintCloud, drive.js): `at` once every chapter was written,
+// `error` the sentence saying why some were not. A one-chapter save that
+// failed sets `error` too (wbFolderNote); choosing a folder starts afresh.
+let wbFolderLast = { at: 0, error: '' };
+// `why` is a write's reason for not happening (wbMirrorWrite's `out`):
+// 'denied' — the browser may not write there; 'gone' — the folder cannot be
+// opened; 'changed' — the chapter changed while it was written, so the next
+// press writes it and it is no error; otherwise the browser's error name.
+function wbFolderWhy(why, n) {
+  return why === 'denied' ? t('folderDenied')
+    : why === 'gone' ? t('folderGone')
+    : why === 'QuotaExceededError' ? t('folderFull')
+    : t('folderFailed', { n: n || 1, why: why || 'Error' });
+}
+function wbFolderNote(saved) {
+  if (!saved.failed || saved.why === 'changed') return;
+  wbFolderLast = { at: wbFolderLast.at, error: wbFolderWhy(saved.why, 1) };
+  paintCloud();
+}
+window.addEventListener('scula-folder', () => {
+  wbFolderLast = { at: 0, error: '' };
+  if (typeof paintCloud === 'function') paintCloud();
+});
 // Some storage providers (Chrome on Android, an SMB share) write over a file
 // without cutting it: a shorter body keeps the end of the old file after it.
 // The file is then made again — a new one has nothing to keep. Resolves the
@@ -773,12 +797,14 @@ async function wbWholeFile(dir, name, fh, blob) {
   catch (e) { try { await w.abort(); } catch (_) {} throw e; }
   return fresh;
 }
-async function wbMirrorWrite(book, chapter, text, validate) {
+async function wbMirrorWrite(book, chapter, text, validate, out) {
   if (!wbFolderMode()) return null;
+  out = out || {};
   try {
     const md = await ScuLaFolder.dir(!wbMirrorAsked);           // <root>/markdown
     wbMirrorAsked = true;
-    if (!md) return null;
+    // The root still allowed means its markdown folder could not be opened.
+    if (!md) { out.why = await ScuLaFolder.rootDir(false) ? 'gone' : 'denied'; return null; }
     const bookDir = await md.getDirectoryHandle(book.folder, { create: true });
     let fh = await bookDir.getFileHandle(chapter.file, { create: true });
     // A file that already holds this text is left as it is: its date keeps
@@ -789,9 +815,9 @@ async function wbMirrorWrite(book, chapter, text, validate) {
     try { const cur = await fh.getFile(); same = cur.size === blob.size && await cur.text() === text; } catch (e) {}
     if (!same) {
       const w = await fh.createWritable();
-      if (validate && !await validate()) { await w.abort(); return null; }
+      if (validate && !await validate()) { await w.abort(); out.why = 'changed'; return null; }
       await w.write(blob);
-      if (validate && !await validate()) { await w.abort(); return null; }
+      if (validate && !await validate()) { await w.abort(); out.why = 'changed'; return null; }
       await w.close();
       fh = await wbWholeFile(bookDir, chapter.file, fh, blob);
     }
@@ -801,7 +827,7 @@ async function wbMirrorWrite(book, chapter, text, validate) {
       await wbSeenUpdate(seen => { seen[chapter.id] = { path: book.folder + '/' + chapter.file, tag: wbFileTag(f) }; });
     } catch (e) {}
     return ScuLaFolder.name() + '/' + ScuLaFolder.subdir() + '/' + book.folder + '/' + chapter.file;
-  } catch (e) { return null; }
+  } catch (e) { out.why = (e && e.name) || 'Error'; return null; }
 }
 // Explicit saves accept a local-only route, but a requested folder write
 // must keep its retry marker until the writable has closed successfully.
@@ -822,7 +848,7 @@ async function wbSaveMirror(book, chapter) {
     }
     return navigator.locks.request(WB_DB + ':mirror:' + chapter.id, async () => {
       try { return await wbSaveMirrorVersion(book, chapter, true); }
-      catch (e) { return { path: null, failed: true, pending: true }; }
+      catch (e) { return { path: null, failed: true, pending: true, why: (e && e.name) || 'Error' }; }
     });
   }
   return wbSaveMirrorVersion(book, chapter, false);
@@ -851,16 +877,17 @@ async function wbSaveMirrorVersion(book, chapter, folder) {
   const version = wbChapterVersion(chapter);
   const validate = async () => wbChapterVersion(await wbTx(WB_CHAPTERS, 'readonly', s => s.get(chapter.id))) === version;
   if (folder && wbChapterVersion(await wbMirrorPendingMark(chapter.id)) !== version) {
-    return { path: null, failed: true, pending: true };
+    return { path: null, failed: true, pending: true, why: 'changed' };
   }
-  const path = await wbMirrorWrite(book, chapter, chapter.content || '', folder ? validate : null);
+  const out = {};
+  const path = await wbMirrorWrite(book, chapter, chapter.content || '', folder ? validate : null, out);
   const failed = folder && !path;
   const cleared = !failed && await wbPendingClear(chapter.id, chapter);
   // A durable edit or a dirty editor during the file write still needs a
   // retry. Keep its authoritative marker instead of the captured old text.
   const current = wbChapter(chapter.id);
   if (!cleared && current) await wbMirrorPendingMark(chapter.id);
-  return { path, failed, pending: !cleared };
+  return { path, failed, pending: !cleared, why: failed ? out.why || 'Error' : '' };
 }
 // Best effort, and never recursive: only files this app knows it wrote are
 // removed, and an empty workbook folder is dropped only if the FS agrees it
@@ -2206,7 +2233,7 @@ async function syncNow(opts) {
     // was just chosen. Without one there is no file to write: only the
     // pending markers are settled.
     for (const id of [...wbPendingIds]) if (!wbChapter(id)) await wbPendingClear(id);
-    let n = 0, failed = 0, done = 0;
+    let n = 0, failed = 0, done = 0, bad = 0, why = '';
     const total = folder ? wbBooks.reduce((sum, b) => sum + wbChaptersOf(b.id).length, 0) : 0;
     for (const book of wbBooks) {
       for (const ch of wbChaptersOf(book.id)) {
@@ -2215,8 +2242,12 @@ async function syncNow(opts) {
         const saved = await wbSaveMirror(book, ch);
         if (saved.path) n++;
         if (saved.failed) failed++;
+        // A chapter typed into during its write waits for the next press.
+        if (saved.failed && saved.why !== 'changed') { bad++; why = why || saved.why; }
       }
     }
+    // The row says the folder holds every chapter, or why it does not.
+    if (folder) wbFolderLast = bad ? { at: wbFolderLast.at, error: wbFolderWhy(why, bad) } : { at: Date.now(), error: '' };
     renderWorkbooks();
 
     const parts = [];
@@ -2391,6 +2422,7 @@ async function saveToWorkbook() {
   const saved = await wbSaveMirror(book, ch);
   wbSay(saved.failed ? t('wbMirrorFailed') : saved.pending ? t(wbDirty ? 'wbEditing' : 'wbAutosaved')
     : saved.path ? t('wbSavedTo', saved.path) : t('wbSavedLocal'), true);
+  wbFolderNote(saved);
   renderWorkbooks();
   // Drive and the NAS get this chapter only; the ☁ press syncs everything.
   await cloudSyncAfterSave(ch.id);
@@ -2520,6 +2552,7 @@ async function confirmSaveToWorkbook() {
   const saved = await wbSaveMirror(book, ch);
   wbSay(saved.failed ? t('wbMirrorFailed') : saved.pending ? t(wbDirty ? 'wbEditing' : 'wbAutosaved')
     : saved.path ? t('wbSavedTo', saved.path) : t('wbSavedLocal'), true);
+  wbFolderNote(saved);
   renderWorkbooks();
   await cloudSyncAfterSave(ch.id);
   if (typeof nasAfterSave === 'function') await nasAfterSave(ch.id);

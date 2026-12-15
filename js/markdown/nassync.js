@@ -887,7 +887,7 @@ async function nasSync(opts) {
   } catch (err) {
     // What the store throws is a word; the person gets a sentence.
     const m = (err && err.message) || String(err);
-    if (m === 'locked') { nasLater(); return { ran: false, why: 'locked' }; }
+    if (m === 'locked') { nasLater(); nasLast = { at: nasLast.at, error: t('nasLockedWhy') }; return { ran: false, why: 'locked' }; }
     if (err && err.later) nasLater();
     // The browser's own errors carry an English sentence: the person gets
     // ours, with the error's name kept for whoever has to look into it.
@@ -988,19 +988,29 @@ function nasPaint() {
   if (!where) return;
   let el = document.getElementById('wb-nas-where');
   // A press's step or the file a pass is changing has the line to itself.
-  if (!on || wbSyncStage || wbSyncFileNow) { if (el) el.remove(); return; }
+  if (wbSyncStage || wbSyncFileNow) { if (el) el.remove(); return; }
+  let lone = document.getElementById('wb-local-where');
+  if (!on) {
+    if (el) el.remove();
+    // No folder written, no Google account, no NAS: this device only.
+    if (!where.childNodes.length) { lone = document.createElement('span'); lone.id = 'wb-local-where'; where.appendChild(lone); }
+    if (lone) lone.textContent = t('cloudOff');
+    return;
+  }
+  if (lone) lone.remove();
   if (!el) { el = document.createElement('span'); el.id = 'wb-nas-where'; }
   if (where.lastChild !== el) where.appendChild(el);
   const st = ScuLaNas.status();
   const hour = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  let key = 'nasRowHome', arg, tip = '';
+  // An error is written out in the row itself: a phone has no tooltip.
+  let key = 'nasRowHome', arg;
   if (nasBusy || st.state === 'sync') key = 'nasRowSync';
   else if (st.state === 'ask') key = 'nasRowAsk';
-  else if (st.state === 'error') { key = 'nasRowError'; tip = st.error; }
+  else if (st.state === 'error') { key = 'nasRowError'; arg = st.error; }
   else if (!st.home) key = 'nasRowAway';
-  else if (nasLast.error) { key = 'nasRowError'; tip = t('nasError', nasLast.error); }
+  else if (nasLast.error) { key = 'nasRowError'; arg = nasLast.error; }
   else if (nasLast.at) { key = 'nasRowOk'; arg = hour(nasLast.at); }
   el.className = key === 'nasRowError' || key === 'nasRowAsk' ? 'warn' : '';
-  el.textContent = ' · ' + t(key, arg);
-  el.title = tip || t(key + 'Tip');
+  el.textContent = (el.previousSibling ? ' · ' : '') + t(key, arg);
+  el.title = key === 'nasRowError' ? '' : t(key + 'Tip');
 }

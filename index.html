@@ -383,12 +383,11 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  /* The token lapses after about an hour — that is a "press me", not an error. */
-  #wb-cloud-where.warn { color: var(--accent-2); }
   #wb-cloud-where a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  /* A part of the row that did not work: the folder on this device, Google
+     Drive (an expired sign-in) or the NAS (paintCloud(), nasPaint()). */
+  #wb-cloud-where .warn { color: var(--accent-2); }
   #wb-cloud-where a:hover { color: var(--accent); }
-  /* The NAS state, after Drive's in the same line (nasPaint(), nassync.js). */
-  #wb-nas-where.warn { color: var(--accent-2); }
   /* A turning ring while a pass runs (wbSyncSpin, workbooks.js). */
   #wb-cloud-where.busy::before,
   #stat-wb.busy::before {
