@@ -753,6 +753,26 @@ function wbGuessTitle() {
 function wbFolderMode() {
   return typeof ScuLaFolder !== 'undefined' && ScuLaFolder.mode() === 'folder';
 }
+// Some storage providers (Chrome on Android, an SMB share) write over a file
+// without cutting it: a shorter body keeps the end of the old file after it.
+// The file is then made again — a new one has nothing to keep. Resolves the
+// handle that holds `blob`; a longer file that does not begin with it was
+// written by someone else meanwhile and is left as it is. A file that cannot
+// be looked at after its write closed is taken as written.
+async function wbWholeFile(dir, name, fh, blob) {
+  let f;
+  try { f = await fh.getFile(); } catch (e) { return fh; }
+  if (f.size <= blob.size) return fh;
+  const there = new Uint8Array(await f.slice(0, blob.size).arrayBuffer());
+  const ours = new Uint8Array(await blob.arrayBuffer());
+  if (there.some((b, i) => b !== ours[i])) return fh;
+  await dir.removeEntry(name);
+  const fresh = await dir.getFileHandle(name, { create: true });
+  const w = await fresh.createWritable();
+  try { await w.write(blob); await w.close(); }
+  catch (e) { try { await w.abort(); } catch (_) {} throw e; }
+  return fresh;
+}
 async function wbMirrorWrite(book, chapter, text, validate) {
   if (!wbFolderMode()) return null;
   try {
@@ -760,7 +780,7 @@ async function wbMirrorWrite(book, chapter, text, validate) {
     wbMirrorAsked = true;
     if (!md) return null;
     const bookDir = await md.getDirectoryHandle(book.folder, { create: true });
-    const fh = await bookDir.getFileHandle(chapter.file, { create: true });
+    let fh = await bookDir.getFileHandle(chapter.file, { create: true });
     // A file that already holds this text is left as it is: its date keeps
     // saying when the chapter last changed, not when it was last synced (a
     // ☁ press writes every chapter).
@@ -773,6 +793,7 @@ async function wbMirrorWrite(book, chapter, text, validate) {
       await w.write(blob);
       if (validate && !await validate()) { await w.abort(); return null; }
       await w.close();
+      fh = await wbWholeFile(bookDir, chapter.file, fh, blob);
     }
     // This device's own write, not an outside change (wbFolderCheck).
     try {

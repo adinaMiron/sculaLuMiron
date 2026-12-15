@@ -791,7 +791,16 @@
       }
       // (Replaced by another device as it was read back: their bytes, "size".)
       var f = await settled(await d.getFileHandle(name));
-      if(!await sameBytes(f, blob)) throw new Error("size");
+      if(!await sameBytes(f, blob)){
+        // Ours, with the end of the longer file it replaced still after it:
+        // some storage providers (Chrome on Android, an SMB share) write
+        // over a file without cutting it. A new file has nothing to keep.
+        if(!(f.size > blob.size && await sameBytes(f.slice(0, blob.size), blob))) throw new Error("size");
+        await d.removeEntry(name);
+        await writeAll(await d.getFileHandle(name, { create:true }), blob);
+        f = await settled(await d.getFileHandle(name));
+        if(!await sameBytes(f, blob)) throw new Error("size");
+      }
       return f;
     }
     // The lock file of a folder: { device, expires }, or null when there is

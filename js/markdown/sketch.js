@@ -103,6 +103,7 @@ async function skOverwrite(src, blob) {
     const w = await fh.createWritable();
     try { await w.write(blob); await w.close(); }
     catch (e) { try { await w.abort(); } catch (_) {} throw e; }
+    await wbWholeFile(d, name, fh, blob);
     mdFolderImagePrime(src, blob);
     return { saved: { name, path: ScuLaFolder.name() + '/' + ScuLaFolder.subdir() + '/' + key }, dirs, blob };
   } catch (e) { return null; }

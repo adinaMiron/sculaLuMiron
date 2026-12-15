@@ -119,6 +119,29 @@ function nasDay() {
   return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
 }
 
+/* A manifest written over a longer one where the storage provider does not
+   cut the file (Chrome on Android, an SMB share) is the whole new manifest
+   followed by the end of the old one. The text up to where its first JSON
+   value closes is that new manifest; the text as it is when there is no
+   such value. The pass then writes the manifest back whole (nasRound). */
+function nasManifestHead(text) {
+  let depth = 0, inString = false, escaped = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') inString = false;
+    } else if (c === '"') inString = true;
+    else if (c === '{' || c === '[') depth++;
+    else if (c === '}' || c === ']') {
+      if (--depth < 0) return text;
+      if (depth === 0) return text.slice(0, i + 1);
+    }
+  }
+  return text;
+}
+
 /* The manifest is the only thing a pass believes about the NAS, so it is
    checked as a whole before anything is merged: the shape Drive's manifest
    has (gsValidateManifest), that it belongs to this store, that every folder
@@ -126,7 +149,7 @@ function nasDay() {
    becomes a path on its own — and that no two records claim one file. */
 function nasValidateManifest(text, store) {
   let man;
-  try { man = JSON.parse(text); } catch (e) { throw new Error(t('nasBadManifest')); }
+  try { man = JSON.parse(nasManifestHead(text)); } catch (e) { throw new Error(t('nasBadManifest')); }
   if (man && typeof man === 'object' && Number.isFinite(man.v) && man.v > 1) throw new Error(t('nasNewerManifest'));
   try {
     gsValidateManifest(man, true);
@@ -307,11 +330,13 @@ async function nasRound(store, opts, run) {
   const MD = NSYNC.DIR, manPath = [MD, NSYNC.MANIFEST];
 
   /* 1. the manifest. Only an absent one means an empty store. */
-  let man = { v: 1, store: store.id, books: [], chapters: [], deleted: {} }, manText = null;
+  let man = { v: 1, store: store.id, books: [], chapters: [], deleted: {} }, manText = null, mended = false;
   const found = await store.read(manPath);
   if (found) {
     manText = await found.blob.text();
     man = nasValidateManifest(manText, store);
+    // The end of an older manifest after this one: written back whole below.
+    mended = /\S/.test(manText.slice(nasManifestHead(manText).length));
   }
   run.manText = manText;
   const manFolder = new Map(man.books.map(b => [b.id, b.folder]));   // where each workbook's files stand now
@@ -820,7 +845,7 @@ async function nasRound(store, opts, run) {
   const byId = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   outBooks.sort(byId); outChaps.sort(byId);
   const out = { v: 1, store: store.id, updated: Date.now(), books: outBooks, chapters: outChaps, deleted: graves };
-  const same = found && JSON.stringify({ ...out, updated: 0 }) === JSON.stringify({ ...man, updated: 0 });
+  const same = found && !mended && JSON.stringify({ ...out, updated: 0 }) === JSON.stringify({ ...man, updated: 0 });
   // (A device with nothing, on a folder with nothing, has nothing to say.)
   const nothing = !found && !outBooks.length && !outChaps.length && !Object.keys(graves).length;
   if (!same && !nothing) {
