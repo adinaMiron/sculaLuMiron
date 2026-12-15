@@ -183,13 +183,19 @@ function exportHtml() {
   const mdFilename = document.getElementById('current-file').textContent || 'document.md';
   const htmlFilename = mdFilename.replace(/\.(md|txt)$/i, '') + '.html';
   const title = mdFilename.replace(/\.(md|txt)$/i, '');
-  const bodyHtml = parseMarkdown(editor.value, {forExport: true});
+  saveOut(htmlFilename, new Blob([exportHtmlDoc(editor.value, title)], { type: 'text/html' }));
+}
+
+// The whole exported page for one text; 🔗 Send link's receiver builds its
+// .html with it too, so both are the same file.
+function exportHtmlDoc(md, title) {
+  const bodyHtml = parseMarkdown(md, {forExport: true});
   const fullHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title}</title>
+  <title>${String(title).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</title>
   <style>
     body { font-family: Georgia, 'Times New Roman', serif; max-width: 800px; margin: 40px auto; padding: 0 24px; line-height: 1.8; color: #222; }
     h1, h2, h3, h4, h5, h6 { font-family: 'Trebuchet MS', sans-serif; line-height: 1.3; margin: 1.4em 0 0.5em; }
@@ -367,7 +373,230 @@ ${bodyHtml}
   <\/scr` + `ipt>
 </body>
 </html>`;
-  saveOut(htmlFilename, new Blob([fullHtml], { type: 'text/html' }));
+  return fullHtml;
+}
+
+/* ── 🔗 Send link (docs/FEATURES.md § AA) ──
+   The ticked chapters travel inside the link, after "#md=": JSON
+   { v:1, f:[{ n: file name, t: text }] }, deflated where the browser has
+   CompressionStream, then base64url behind an "M1Z"/"M1P" marker — the
+   shape of transfer.html's codes. Nothing is stored anywhere and no server
+   reads it: a browser never sends the part after "#". Whoever opens the link
+   gets the "Files received" dialog and saves each file as .md, as the .html
+   exportHtmlDoc() builds from it there, or both. A page opened from file://
+   has no address another device could open, so its links point at the
+   published copy. The link is rebuilt whenever a tick changes, so Copy and
+   Send run inside the tap that asked for them (iOS insists on that). */
+const SHARE_HOME = 'https://adinamiron.github.io/sculaLuMiron/index.html';
+const SHARE_MAX = 2000000;   // characters: the longest address Chrome opens
+let shareFiles = [], shareUrl = '', shareGen = 0, sharePending = Promise.resolve();
+
+function shareB64u(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function shareUnB64u(s) {
+  let x = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (x.length % 4) x += '=';
+  const bin = atob(x), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+async function sharePack(files) {
+  const raw = new TextEncoder().encode(JSON.stringify({ v: 1, f: files.map(f => ({ n: f.name, t: f.text })) }));
+  if (typeof CompressionStream === 'function') {
+    try {
+      const buf = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+      return 'M1Z' + shareB64u(new Uint8Array(buf));
+    } catch (e) {}
+  }
+  return 'M1P' + shareB64u(raw);
+}
+async function shareUnpack(code) {
+  let bytes = shareUnB64u(code.slice(3));
+  if (code[2] === 'Z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  const files = (data && Array.isArray(data.f) ? data.f : [])
+    .filter(f => f && typeof f.t === 'string')
+    .map(f => ({ name: shareSafeName(f.n), text: f.t }));
+  if (!files.length) throw new Error('empty link');
+  return files;
+}
+// The name comes from someone else's link: one plain file name, ending .md.
+function shareSafeName(n) {
+  const s = String(n == null ? '' : n).normalize('NFC').split(/[\\/]/).pop()
+    .replace(/[\x00-\x1f\x7f<>:"|?*]/g, '').replace(/\.(md|markdown|txt)\s*$/i, '')
+    .trim().replace(/^[. ]+|[. ]+$/g, '').slice(0, 120).trim();
+  return (s || 'document') + '.md';
+}
+const shareOutName = (f, kind) => kind === 'md' ? f.name : f.name.replace(/\.md$/i, '') + '.html';
+
+// What can be ticked: every chapter of the open chapter's workbook, the open
+// one as it stands in the editor and ticked already; a loose file alone.
+function shareChoices() {
+  const open = wbCurrentId ? wbChapter(wbCurrentId) : null;
+  if (!open) {
+    const name = wbFileLabel() || 'untitled.md';
+    return [{ name, title: name, text: editor.value, on: true }];
+  }
+  return wbChaptersOf(open.workbookId).map(c => ({
+    name: c.file || (c.title || 'document') + '.md', title: c.title || c.file,
+    text: c.id === open.id ? editor.value : (c.content || ''), on: c.id === open.id
+  }));
+}
+function openShareModal() {
+  shareFiles = shareChoices();
+  const list = document.getElementById('share-list');
+  list.textContent = '';
+  for (const f of shareFiles) {
+    const row = document.createElement('div');
+    row.className = 'share-row';
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = f.on;
+    box.addEventListener('change', () => { f.on = box.checked; shareBuild(); });
+    const name = document.createElement('span');
+    name.className = 'share-name';
+    name.textContent = name.title = f.title;
+    label.append(box, name);
+    row.append(label);
+    list.append(row);
+  }
+  document.getElementById('btn-share-send').hidden = typeof navigator.share !== 'function';
+  shareBuild();
+  openOrdinaryDialog('share-modal', 'btn-share-copy');
+}
+function closeShareModal() {
+  closeOrdinaryDialog('share-modal');
+  shareGen++;
+  shareFiles = [];
+  shareUrl = '';
+}
+function shareBuild() {
+  const gen = ++shareGen, on = shareFiles.filter(f => f.on);
+  shareUrl = '';
+  if (!on.length) return (sharePending = Promise.resolve());
+  const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : SHARE_HOME;
+  return (sharePending = sharePack(on).then(code => { if (gen === shareGen) shareUrl = base + '#md=' + code; }));
+}
+async function shareReady() {
+  if (!shareFiles.some(f => f.on)) { ScuLaFolder.toast(t('shareNone')); return ''; }
+  if (!shareUrl) await sharePending;
+  if (shareUrl.length > SHARE_MAX) { ScuLaFolder.toast(t('shareTooBig')); return ''; }
+  return shareUrl;
+}
+async function shareCopy() {
+  const url = await shareReady();
+  if (!url) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
+    // file:// and browsers that refuse the Clipboard API
+    const input = document.createElement('textarea');
+    input.value = url;
+    input.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+    document.body.appendChild(input);
+    input.select();
+    try { ok = document.execCommand('copy'); } catch (err) {}
+    input.remove();
+  }
+  ScuLaFolder.toast(t(ok ? 'shareCopied' : 'shareCopyFail'));
+  if (ok) closeShareModal();
+}
+async function shareSend() {
+  const url = await shareReady();
+  if (!url) return;
+  try { await navigator.share({ url }); closeShareModal(); } catch (e) {}
+}
+
+/* The other end. The code leaves the address bar as soon as it is read, so a
+   reload does not ask again; a link that lost its tail in a chat says so. */
+let shareInFiles = [], shareQueue = [];
+function shareTake() {
+  const m = (location.hash || '').match(/[#&]md=(M1[ZP][A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  shareUnpack(m[1]).then(files => {
+    shareInFiles = files;
+    shareWait([]);
+    shareInPaint();
+    openOrdinaryDialog('share-in-modal');
+  }, () => ScuLaFolder.toast(t('shareBroken')));
+  return true;
+}
+window.addEventListener('hashchange', shareTake);
+function closeShareInModal() {
+  closeOrdinaryDialog('share-in-modal');
+  shareInFiles = [];
+  shareWait([]);
+}
+// One row per file, and an "All" row under several: .md, .html, both.
+function shareInPaint() {
+  const list = document.getElementById('share-in-list');
+  list.textContent = '';
+  const row = (label, files, cls) => {
+    const r = document.createElement('div');
+    r.className = 'share-row' + (cls ? ' ' + cls : '');
+    const name = document.createElement('span');
+    name.className = 'share-name';
+    name.textContent = name.title = label;
+    r.append(name);
+    for (const kinds of [['md'], ['html'], ['md', 'html']]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.dataset.kinds = kinds.join('+');
+      b.textContent = kinds.map(k => '.' + k).join(' + ');
+      b.title = t('shareGetTip', files.length === 1 ? kinds.map(k => shareOutName(files[0], k)).join(' + ') : label + ' ' + b.textContent);
+      b.setAttribute('aria-label', b.title);
+      b.addEventListener('click', () => shareGet(files, kinds));
+      r.append(b);
+    }
+    list.append(r);
+  };
+  shareInFiles.forEach(f => row(f.name.replace(/\.md$/i, ''), [f]));
+  if (shareInFiles.length > 1) row(t('shareAll', shareInFiles.length), shareInFiles, 'share-all');
+}
+window.addEventListener('scula-ui-lang', () => setTimeout(() => {
+  if (shareInFiles.length && document.getElementById('share-in-modal').classList.contains('open')) { shareInPaint(); shareWait(shareQueue); }
+}, 0));
+function shareGet(files, kinds) {
+  shareWait(files.flatMap(f => kinds.map(k => [f, k])));
+  return shareNext();
+}
+// A phone hands files out through the share sheet, and each one needs a tap
+// of its own. The page under this dialog (the toast included) is inert, so
+// the file that needs the next tap waits in the dialog, and the rest after it.
+function shareWait(queue) {
+  shareQueue = queue;
+  const row = document.getElementById('share-in-next');
+  row.hidden = !queue.length;
+  if (queue.length) document.getElementById('share-in-next-name').textContent = t('shareTapNext', shareOutName(queue[0][0], queue[0][1]));
+}
+async function shareNext() {
+  const queue = shareQueue;
+  shareWait([]);
+  while (queue.length) {
+    const [f, k] = queue.shift();
+    const name = shareOutName(f, k);
+    const blob = k === 'md' ? new Blob([f.text], { type: 'text/markdown' })
+      : new Blob([exportHtmlDoc(f.text, f.name.replace(/\.md$/i, ''))], { type: 'text/html' });
+    const r = await saveOut(name, blob);
+    if (r && r.cancelled) return;
+    if (r && r.pending) {
+      shareWait([[f, k], ...queue]);
+      ScuLaFolder.toast(document.getElementById('share-in-next-name').textContent);
+      document.getElementById('btn-share-in-next').focus();
+      return;
+    }
+  }
+}
+for (const id of ['share-modal', 'share-in-modal']) {
+  document.getElementById(id).addEventListener('click', function (e) {
+    if (ScuLaBackdrop.clicked(e, this)) (id === 'share-modal' ? closeShareModal : closeShareInModal)();
+  });
 }
 
 /* ── Table builder ── */

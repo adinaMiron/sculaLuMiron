@@ -793,7 +793,8 @@ const ordinaryDialogClosers = {
   'image-modal': 'closeImageModal', 'workbook-modal': 'closeWorkbookModal',
   'idea-modal': 'closeIdeaModal', 'link-modal': 'closeLinkModal',
   'table-modal': 'closeTableModal', 'wiki-modal': 'closeWikiModal',
-  'gantt-modal': 'closeGantt', 'forget-modal': 'closeForgetModal'
+  'gantt-modal': 'closeGantt', 'forget-modal': 'closeForgetModal',
+  'share-modal': 'closeShareModal', 'share-in-modal': 'closeShareInModal'
 };
 document.addEventListener('keydown', e => {
   const top = refreshOrdinaryDialogs();

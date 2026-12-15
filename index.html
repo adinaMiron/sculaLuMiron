@@ -860,6 +860,19 @@
   }
   .field-hint { font-size: 11px; color: var(--text-3); margin-top: 5px; line-height: 1.5; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  /* 🔗 Send link: chapters to tick; what arrived: one row per file. */
+  #share-modal .modal-box, #share-in-modal .modal-box { width: 480px; max-width: 94vw; max-height: 90vh; }
+  .share-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+  .share-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
+  .share-row label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+  .share-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .share-row .btn { flex: none; padding: 4px 9px; font-size: 12px; }
+  .share-row[hidden] { display: none; }
+  @media (pointer: coarse) {
+    .share-row label, .share-row .btn { min-height: 44px; }
+    .share-row .btn { min-width: 44px; }
+  }
+  .share-all, .share-next { border-top: 1px solid var(--border); padding-top: 8px; font-weight: 600; }
   .local-pick { display: flex; align-items: center; gap: 10px; }
   .btn-pick {
     background: var(--surface-2);
@@ -4384,6 +4397,8 @@
     <button class="btn" onclick="openFile()" data-i="openFileBtn">Open .md</button>
     <button class="btn" onclick="importDocx()" data-i="importDocxBtn">Import DOCX</button>
     <button class="btn" onclick="exportHtml()" data-i="exportHtmlBtn">Export HTML</button>
+    <!-- Chapters packed into the link itself — js/markdown/files.js, docs/FEATURES.md § AA -->
+    <button class="btn" id="btn-share-link" onclick="openShareModal()" data-i="shareLinkBtn" data-i-title="shareLinkTip" title="Send one or more chapters as a link: whoever opens it downloads the .md, the .html or both">🔗 Send link</button>
   </div>
 </header>
 
@@ -5051,6 +5066,34 @@ Use the toolbar above to insert formatting.
 
 <!-- ✎ on a preview picture: draw on it in Mazgaleste — js/markdown/sketch.js, docs/FEATURES.md § U -->
 <button type="button" id="img-draw-btn" class="img-draw-btn" data-i-title="skDrawOnTip" hidden>✎</button>
+
+<!-- 🔗 Send link / what arrived through one — js/markdown/files.js, docs/FEATURES.md § AA.
+     The chapters travel inside the link (#md=…); nothing is stored anywhere. -->
+<div class="image-modal" id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title" tabindex="-1">
+  <div class="modal-box">
+    <div class="modal-title" id="share-dialog-title" data-i="modalTitleShare">Send as a link</div>
+    <div class="share-list" id="share-list"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeShareModal()" data-i="closeBtn">Close</button>
+      <button class="btn" id="btn-share-send" onclick="shareSend()" data-i="shareSendBtn" hidden>Send…</button>
+      <button class="btn btn-primary" id="btn-share-copy" onclick="shareCopy()" data-i="shareCopyBtn">Copy link</button>
+    </div>
+  </div>
+</div>
+<div class="image-modal" id="share-in-modal" role="dialog" aria-modal="true" aria-labelledby="share-in-title" tabindex="-1">
+  <div class="modal-box">
+    <div class="modal-title" id="share-in-title" data-i="modalTitleShareIn">Files received</div>
+    <div class="share-list" id="share-in-list"></div>
+    <!-- A phone's share sheet takes one file per tap: the next one waits here. -->
+    <div class="share-row share-next" id="share-in-next" hidden>
+      <span class="share-name" id="share-in-next-name"></span>
+      <button class="btn btn-primary" type="button" id="btn-share-in-next" onclick="shareNext()" data-i="shareTapBtn">Save</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeShareInModal()" data-i="closeBtn">Close</button>
+    </div>
+  </div>
+</div>
 
 <!-- Link modal -->
 <div class="image-modal" id="link-modal" role="dialog" aria-modal="true" aria-labelledby="link-dialog-title" tabindex="-1">

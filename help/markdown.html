@@ -208,7 +208,7 @@
         <figure class="wide"><img data-shot="overview" alt="Pagina editorului Markdown, cu părțile ei numerotate"><figcaption>Părțile paginii:
           <ol class="hp-legend">
             <li><b>Bara paginilor</b> — celelalte aplicații, <b>📁 Dosar</b>, <b>NAS</b>, <b>🔗 Conectează Google</b> și limba (RO/EN).</li>
-            <li><b>Antetul</b> — capitolul deschis, 📓 Caiete, Nou, Ajutor, 💡 Idee, Deschide .md, Importă DOCX, Exportă HTML.</li>
+            <li><b>Antetul</b> — capitolul deschis, 📓 Caiete, Nou, Ajutor, 💡 Idee, Deschide .md, Importă DOCX, Exportă HTML, 🔗 Trimite link.</li>
             <li><b>Rândul de salvare</b> — 📓 Salvează capitolul în caiet, ☁ Sincronizează acum și starea sincronizării.</li>
             <li><b>Bara de unelte</b> — formatare, inserare, sarcini, filtre și instrumente.</li>
             <li><b>Panoul Caiete</b> (<kbd>Ctrl+2</kbd>) — caietele și capitolele lor.</li>
@@ -318,6 +318,12 @@
       <section data-sec="import-export">
         <h3 id="import-export">Import / Export</h3>
         <p>„Import DOCX” aduce un Word ca markdown; „Export HTML” scrie o pagină de sine stătătoare, cu buton de copiere pe blocurile de cod.</p>
+        <p><b>🔗 Trimite link</b> pune capitolele chiar în link: bifezi unul sau mai multe capitole din caietul deschis (cel deschis e bifat deja), apoi „Copiază linkul” sau, pe telefon, „Trimite…”. Cine deschide linkul — pe telefonul tău, pe alt calculator sau altă persoană — vede „Fișiere primite” și descarcă fiecare capitol ca <b>.md</b>, ca <b>.html</b> (aceeași pagină ca „Export HTML”) sau amândouă; rândul „Toate” le ia pe toate odată. Pe un telefon, fiecare fișier cere o atingere: următorul așteaptă în fereastră, cu „Salvează”.</p>
+        <ul>
+          <li>Linkul nu trece prin niciun server și nu expiră: cine îl are poate descărca fișierele oricând. Trimite-l doar cui vrei să le dai.</li>
+          <li>Pleacă textul așa cum e în editor, chiar nesalvat. Pozele puse ca fișiere lângă capitol nu pleacă odată cu el; cele lipite fără dosar sunt în text și pleacă.</li>
+          <li>Un capitol lung face un link lung, pe care unele aplicații de mesaje îl pot tăia; atunci pagina spune că linkul e incomplet.</li>
+        </ul>
       </section>
       <section data-sec="dictation">
         <h3 id="dictation">Dictare vocală</h3>
@@ -660,7 +666,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
         <figure class="wide"><img data-shot="overview" alt="The Markdown editor page with its parts numbered"><figcaption>The parts of the page:
           <ol class="hp-legend">
             <li><b>The pages bar</b> — the other apps, <b>📁 Folder</b>, <b>NAS</b>, <b>🔗 Connect Google</b> and the language (RO/EN).</li>
-            <li><b>The header</b> — the open chapter, 📓 Workbooks, New, Help, 💡 Idea, Open .md, Import DOCX, Export HTML.</li>
+            <li><b>The header</b> — the open chapter, 📓 Workbooks, New, Help, 💡 Idea, Open .md, Import DOCX, Export HTML, 🔗 Send link.</li>
             <li><b>The save row</b> — 📓 Save to workbook, ☁ Sync now and the sync status.</li>
             <li><b>The toolbar</b> — formatting, inserting, tasks, filters and tools.</li>
             <li><b>The Workbooks panel</b> (<kbd>Ctrl+2</kbd>) — workbooks and their chapters.</li>
@@ -770,6 +776,12 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
       <section data-sec="import-export">
         <h3 id="import-export">Import / export</h3>
         <p>"Import DOCX" brings in a Word file as markdown; "Export HTML" writes a self-contained page, with a copy button on its code blocks.</p>
+        <p><b>🔗 Send link</b> puts the chapters inside the link itself: tick one or more chapters of the open workbook (the open one is ticked already), then "Copy link" or, on a phone, "Send…". Whoever opens the link — your own phone, another computer or another person — sees "Files received" and downloads each chapter as <b>.md</b>, as <b>.html</b> (the same page as "Export HTML") or both; the "All" row takes them all at once. On a phone every file needs its own tap: the next one waits in the dialog, with "Save".</p>
+        <ul>
+          <li>The link goes through no server and does not expire: whoever has it can download the files at any time. Send it only to people you want to have them.</li>
+          <li>The text goes as it stands in the editor, even unsaved. Pictures kept as files beside the chapter do not go with it; pictures pasted without a folder are in the text and do.</li>
+          <li>A long chapter makes a long link, which some messaging apps cut short; the page then says the link is incomplete.</li>
+        </ul>
       </section>
       <section data-sec="dictation">
         <h3 id="dictation">Voice dictation</h3>

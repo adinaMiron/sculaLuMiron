@@ -238,7 +238,7 @@ async function welcomeCloud(yes) {
 
 setView('source');
 applyResponsiveDefaults();
-loadWorkbooks().then(async () => { await openChapterLink(); await skTakeDrawing().catch(() => {}); wbFolderCheckQuietly(); cloudBoot(); nasBoot(); welcomeMaybe(); }, cloudBoot);   // § O: the tree first, then Drive and the NAS folder
+loadWorkbooks().then(async () => { await openChapterLink(); await skTakeDrawing().catch(() => {}); wbFolderCheckQuietly(); cloudBoot(); nasBoot(); if (!shareTake()) welcomeMaybe(); }, cloudBoot);   // § O: the tree first, then Drive and the NAS folder
 initToolbarCollapse();
 initHeaderCollapse();
 initWbPanelResize();
