@@ -5,6 +5,13 @@ document.getElementById('image-modal').addEventListener('click', function(e) {
 document.getElementById('link-modal').addEventListener('click', function(e) {
   if (ScuLaBackdrop.clicked(e, this)) closeLinkModal();
 });
+/* Enter in any link field inserts, as the Insert button does; Enter on a
+   focused button keeps its native click. */
+document.getElementById('link-modal').addEventListener('keydown', function(e) {
+  if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT' ||
+      e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); insertLink();
+});
 document.getElementById('table-modal').addEventListener('click', function(e) {
   if (ScuLaBackdrop.clicked(e, this)) closeTableModal();
 });
