@@ -15,7 +15,8 @@
    ============================================================ */
 const FORGET_KEY = 'scula:md:forget';
 const FORGET_FRESH_MS = 60000;   // an older mark is never acted on
-// The databases the ScuLa pages open; indexedDB.databases() adds any other.
+// The databases the ScuLa pages open, and scula-sync, which the removed
+// Transfer page left behind; indexedDB.databases() adds any other.
 const FORGET_DBS = ['scula-md', 'scula-fs', 'scula-cal', 'scula-nas', 'scula-retete', 'scula-sync'];
 // The reload journal (workbooks.js) and the Drive token and link (drive.js).
 const FORGET_KEYS = ['scula:md:draft', 'gdrive_token', 'gdrive_token_exp', 'gdrive_md_folder', 'gdrive_md_at'];

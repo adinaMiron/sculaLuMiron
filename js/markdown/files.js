@@ -379,8 +379,8 @@ ${bodyHtml}
 /* ── 🔗 Send link (docs/FEATURES.md § AA) ──
    The ticked chapters travel inside the link, after "#md=": JSON
    { v:1, f:[{ n: file name, t: text }] }, deflated where the browser has
-   CompressionStream, then base64url behind an "M1Z"/"M1P" marker — the
-   shape of transfer.html's codes. Nothing is stored anywhere and no server
+   CompressionStream, then base64url behind an "M1Z"/"M1P" marker. Nothing
+   is stored anywhere and no server
    reads it: a browser never sends the part after "#". Whoever opens the link
    gets the "Files received" dialog and saves each file as .md, as the .html
    exportHtmlDoc() builds from it there, or both. A page opened from file://

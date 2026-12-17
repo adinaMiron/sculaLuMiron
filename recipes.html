@@ -623,7 +623,6 @@
   <a href="voice.html" data-page="voice.html">Caiet vocal</a>
   <a href="recipes.html" data-page="recipes.html">Rețete</a>
   <a href="editor.html" data-page="editor.html">Mazgaleste</a>
-  <a href="transfer.html" data-page="transfer.html">Transfer</a>
   <button id="navFolderBtn" type="button">📁 <span id="navFolderName">Dosar</span></button>
   <button id="navNasBtn" type="button" aria-haspopup="dialog" hidden>NAS</button>
   <button id="navLangBtn" type="button" aria-label="Limba interfeței / Interface language">EN</button>
@@ -802,7 +801,7 @@
     if(a.getAttribute("data-page") === here) a.classList.add("current");
   });
   // Shared UI-language toggle - see docs/I18N.md "Shared preference across
-  // pages". This block is byte-identical in all eight files (CLAUDE.md rule
+  // pages". This block is byte-identical in all seven files (CLAUDE.md rule
   // 2); it only paints itself from localStorage and broadcasts a
   // "scula-ui-lang" event. Each app's own script (loaded later, at the
   // bottom of the page) owns the actual translation via its own I18N/t()/
@@ -859,7 +858,7 @@
      route remembered by an earlier version - the file kept for the NAS
      only - is read as no choice at all.)
 
-     Byte-identical in all eight files (CLAUDE.md rule 2) - see
+     Byte-identical in all seven files (CLAUDE.md rule 2) - see
      docs/FEATURES.md "Saving files".
      ============================================================ */
   var DB_NAME = "scula-fs", DB_STORE = "handles", DB_KEY = "root", MODE_KEY = "mode";
@@ -870,8 +869,7 @@
     "map.html": "harta",
     "editor.html": "desen",
     "index.html": "markdown",
-    "recipes.html": "retete",
-    "transfer.html": "transfer"
+    "recipes.html": "retete"
   };
   var T = {
     ro:{
@@ -1155,9 +1153,8 @@
   }
 
   // The chosen root folder itself, or null. dir() below narrows it to this
-  // page's own subfolder; a page that moves the *whole* folder across
-  // (transfer.html sends it to another device, and writes a received tree
-  // back into it) needs the root, with the same permission dance.
+  // page's own subfolder; a page that reads outside it (Rețete looks for
+  // chapters under markdown/) needs the root, with the same permission dance.
   function rootDir(request){
     if(!root) return Promise.resolve(null);
     return permitted(root, request !== false).then(function(ok){

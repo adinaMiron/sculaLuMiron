@@ -1,6 +1,6 @@
 # webPages
 
-Eight standalone browser tools that work together. No build step, no
+Seven standalone browser tools that work together. No build step, no
 dependencies to install — open any `.html` file in a browser and it runs.
 
 The pages below are listed in the order of the nav bar at the top of every
@@ -13,7 +13,6 @@ Markdown page and link back to the chapter you came from.
 | **Caiet vocal** | `voice.html` | Voice dictation → text, in Romanian and English, through Groq Whisper (or OpenAI or your own server) or the browser's own speech recognition. It can also turn a sung recording into a melody (WAV/MIDI). |
 | **Rețete** | `recipes.html` | Reads a meal plan or a recipe book from a PDF, a photo or pasted text and writes it as recipe Markdown. Matches every ingredient against USDA nutrition data, builds days from a recipe library, compares days with daily targets and keeps a food & exercise diary. |
 | **Mazgaleste** | `editor.html` | Drawing and annotation canvas: shapes, arrows, curves, freehand, text, editable SVG, screenshots and screen recording. It is also the Markdown page's ✏ Sketch tool. |
-| **Transfer** | `transfer.html` | Moves files or whole folder trees straight to another device: **Wi-Fi** (a direct WebRTC link with two codes swapped by hand, no server) or **Bluetooth** (a device using the Nordic UART service). |
 | *from Markdown:* **Calendar** | `calendar.html` | Events in month, week, day and agenda views, stored in Google Calendar's own event format, with `.ics` and JSON export. Gets the `@date` markers of a Markdown chapter. |
 | *from Markdown:* **Kanban** | `kanban.html` | The checklist tasks of one chapter, one workbook or all workbooks, as cards grouped by state. Moving a card changes the chapter line. |
 | *from Markdown:* **Hartă** | `map.html` | Draws the `^@` places of a chapter on a hand-rolled OpenStreetMap map, in layers by heading, with contour lines and satellite imagery. Tile, elevation, satellite and geocoder addresses are editable, so it can work offline. |
@@ -80,7 +79,7 @@ your own Whisper-compatible server also work. Without a key, choose **Browser
 - **📁 Folder.** Choose a folder on your device once, and every page saves into
   its own subfolder: `markdown/` (workbooks and chapters), `transcript/`
   (Caiet vocal), `retete/` (Rețete), `desen/` (Mazgaleste), `calendar/`,
-  `harta/` (Hartă exports) and `transfer/`. On a phone without a folder picker,
+  and `harta/` (Hartă exports). On a phone without a folder picker,
   files go through the share sheet or a download. Without a folder, Markdown
   chapters stay only in this browser.
 - **Local first.** Everything is kept in the browser on this device
@@ -92,8 +91,7 @@ your own Whisper-compatible server also work. Without a key, choose **Browser
 - **Between pages.** The Markdown page sends a chapter's `@date` markers to
   Calendar, its `^@` places to Hartă and its tasks to Kanban; ✏ Sketch opens
   Mazgaleste and brings the drawing back; 🎙 uses the Caiet vocal settings;
-  Rețete reads and writes recipe chapters; Transfer can send the whole folder
-  to another device.
+  Rețete reads and writes recipe chapters.
 
 ## Setup note
 
@@ -171,7 +169,6 @@ between Romanian and English; the guide uses the English labels.
 [Caiet vocal](#caiet-vocal-voicehtml) ·
 [Rețete](#rețete-recipeshtml) ·
 [Mazgaleste](#mazgaleste-editorhtml) ·
-[Transfer](#transfer-transferhtml) ·
 [Calendar](#calendar-calendarhtml) · [Kanban](#kanban-kanbanhtml) ·
 [Hartă](#hartă-maphtml).
 
@@ -190,7 +187,7 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 - **At home** — the folder answers — chapters (from the Markdown page) and
   calendar events (from every page) are brought in step in both directions, and
   every file a page saves is also written into that page's subfolder on the NAS
-  (`transcript`, `retete`, `desen`, `transfer`, `calendar`, `harta`), overwriting
+  (`transcript`, `retete`, `desen`, `calendar`, `harta`), overwriting
   nothing.
 - **Away from home** everything stays on the device. Saved files wait in a
   queue (the button shows how many) and go to the NAS the next time a page is
@@ -847,60 +844,6 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 | <kbd>P</kbd>, <kbd>H</kbd>, <kbd>A</kbd>, <kbd>L</kbd> | Pencil, highlight, arrow, line |
 | <kbd>S</kbd>, <kbd>C</kbd>, <kbd>G</kbd> | Curved arrow, spline, polyline |
 | <kbd>Enter</kbd> / <kbd>Escape</kbd> | Finish / cancel a spline or polyline |
-
-### Transfer (`transfer.html`)
-
-Transfer moves files or whole folder trees directly between devices, with no
-server in between. Wi-Fi connects two browsers; Bluetooth connects to a device
-that supports Nordic UART.
-
-#### Wi-Fi, step by step
-
-1. Both devices on the **same Wi-Fi network**. On the sending device choose
-   **I'll start the link**; your code appears.
-2. Get the code to the other device: **Copy the code** and send it any way you
-   like, or **Copy as a link** and open that link there.
-3. On the other device choose **I'm joining a link**, paste the code and press
-   **Use this code**. A reply code appears.
-4. Paste the reply code on the first device and press **Use this code** there.
-5. A green dot means **Linked**. Either side can now send. Codes are single-use
-   and expire when the page closes or another link starts.
-
-Devices on different networks need a STUN server (the field in Settings, empty
-by default); some mobile and hotel networks still block a direct link.
-
-#### Bluetooth, sending and receiving
-
-- Browsers can be Bluetooth centrals but cannot advertise themselves, so two
-  browsers cannot link over Bluetooth: use Wi-Fi phone to phone.
-- Bluetooth needs a device advertising the Nordic UART Service: service
-  `6e400001-b5a3-f393-e0a9-e50e24dcca9e`, write `6e400002-…`, notify
-  `6e400003-…`. Choose **Look for a device** and pick it in the browser's
-  chooser. Chrome and Edge only; slow, best for notes and small files.
-- Add items with **Files…**, **A folder…**, **The Scula folder** (the 📁 folder,
-  with `markdown/`, `retete/`, `desen/`, `transcript/` and `calendar/`), or drag
-  files and folders onto the drop area. ✕ removes a row; the same path replaces
-  rather than doubles.
-- Received files can stay in the list to save by hand (**Save everything**,
-  **As .zip**, or **Save** per row), save themselves into the `transfer` folder,
-  or save themselves into the Scula folder with their paths kept. Nothing is
-  overwritten: name collisions become `name-1`, `name-2`… Writing straight into
-  a folder needs desktop Chrome or Edge; on phones, **As .zip** keeps a folder
-  tree together.
-- **Known devices** are remembered in this browser (IndexedDB) with name,
-  method, last seen and amount moved. **Forget** removes one (and gives back a
-  Bluetooth permission), **Forget every device** clears the list, and
-  **Reconnect** relinks a known nearby Bluetooth device. Your name is set in
-  Settings.
-
-**Troubleshooting:** copy a code in full; if linking stalls, check the devices
-share a network and client isolation is off (a phone hotspot helps); if a
-transfer stops, fully received files can still be saved; send huge folders in
-batches or save as they arrive.
-
-| Shortcut | Action |
-|---|---|
-| <kbd>Esc</kbd> | Close the Help or folder sheet |
 
 ### Calendar (`calendar.html`)
 

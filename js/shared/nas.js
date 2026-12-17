@@ -10,7 +10,7 @@
    folder chooser; this script never asks for, parses out or keeps
    a password, and never makes a network request to the NAS.
 
-   Loaded by the shared nav block of all eight pages, after
+   Loaded by the shared nav block of all seven pages, after
    ScuLaFolder, ScuLaCal and ScuLaGeo. It is a classic script so it
    keeps working from file://. Until an address is typed and a
    folder is chosen it only reads its own (empty) settings and
@@ -256,9 +256,9 @@
 
   /* ---- the address: smb://[user@]host[:port]/share[/path] ---- */
 
-  // One folder or share name. The rules of safePath() in transfer.html and
-  // of the `directories` option of ScuLaFolder.save(): nothing that could
-  // climb out of, or be misread inside, the folder it is appended to.
+  // One folder or share name. The rules of the `directories` option of
+  // ScuLaFolder.save(): nothing that could climb out of, or be misread
+  // inside, the folder it is appended to.
   function safeName(s){
     return typeof s === "string" && s.length > 0 && s.length <= 255 &&
       s !== "." && s !== ".." && !/[\\/\x00-\x1f\x7f<>:"|?*]/.test(s) && !/[. ]$/.test(s);
@@ -546,7 +546,7 @@
   var PRESENCE_MS = 180000;   // the timer: at most once every few minutes
   // The page subfolders - SUBDIR in the shared nav block, which keeps the
   // map private. tests/nas.js compares the two lists.
-  var SUBDIRS = ["transcript", "calendar", "kanban", "harta", "desen", "markdown", "retete", "transfer"];
+  var SUBDIRS = ["transcript", "calendar", "kanban", "harta", "desen", "markdown", "retete"];
 
   var nas = null;             // { handle, storeId, name } - the remembered folder
   var pending = null;         // a chosen handle that is still the 📁 folder
@@ -1131,7 +1131,7 @@
   var LISTED = 50;
   var PING_KEY = "scula:nas:outbox";        // tells the other tabs the queue changed
   var PAGE = { transcript:"Caiet vocal", calendar:"Calendar", kanban:"Kanban", harta:"Hartă",
-               desen:"Mazgaleste", markdown:"Markdown", retete:"Rețete", transfer:"Transfer" };
+               desen:"Mazgaleste", markdown:"Markdown", retete:"Rețete" };
   var held = {};                            // entry id -> not before this time, in this visit
   var canMove = true;                       // until a folder refuses move()
   function noop(){}
