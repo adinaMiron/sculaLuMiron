@@ -386,10 +386,17 @@ ${bodyHtml}
    exportHtmlDoc() builds from it there, or both. A page opened from file://
    has no address another device could open, so its links point at the
    published copy. The link is rebuilt whenever a tick changes, so Copy and
-   Send run inside the tap that asked for them (iOS insists on that). */
+   Send run inside the tap that asked for them (iOS insists on that).
+   A chat app (WhatsApp) stops treating a long address as a link, so a code
+   that makes a link longer than SHARE_LINK_MAX is cut into up to SHARE_PARTS
+   links ("#md=M2.<set>.<i>.<n>.<piece>") that the receiving browser joins;
+   past that it goes as a message to paste: a "#md=paste" link and the code
+   under it, which a chat carries up to SHARE_TEXT_MAX characters. */
 const SHARE_HOME = 'https://adinamiron.github.io/sculaLuMiron/index.html';
-const SHARE_MAX = 2000000;   // characters: the longest address Chrome opens
-let shareFiles = [], shareUrl = '', shareGen = 0, sharePending = Promise.resolve();
+const SHARE_LINK_MAX = 1500;   // characters: what a chat still shows as one link
+const SHARE_PARTS = 10;        // more links than this, and the chapters go as a message
+const SHARE_TEXT_MAX = 65000;  // characters: WhatsApp's longest message is 65 536
+let shareFiles = [], shareOut = null, shareGen = 0, sharePending = Promise.resolve();
 
 function shareB64u(u8) {
   let s = '';
@@ -473,64 +480,168 @@ function closeShareModal() {
   closeOrdinaryDialog('share-modal');
   shareGen++;
   shareFiles = [];
-  shareUrl = '';
+  shareOut = null;
+  shareLabel('link');
 }
 function shareBuild() {
   const gen = ++shareGen, on = shareFiles.filter(f => f.on);
-  shareUrl = '';
+  shareOut = null;
   if (!on.length) return (sharePending = Promise.resolve());
   const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : SHARE_HOME;
-  return (sharePending = sharePack(on).then(code => { if (gen === shareGen) shareUrl = base + '#md=' + code; }));
+  return (sharePending = sharePack(on).then(code => {
+    if (gen !== shareGen) return;
+    shareOut = shareShape(base, code);
+    shareLabel(shareOut.kind);
+  }));
+}
+// One link; several, each short enough for a chat; or a message to paste.
+function shareShape(base, code) {
+  const one = base + '#md=' + code;
+  if (one.length <= SHARE_LINK_MAX) return { kind: 'link', links: [one], text: one };
+  const set = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+  const head = base + '#md=M2.' + set + '.';
+  const size = Math.max(100, SHARE_LINK_MAX - head.length - 6);   // room for "10.10."
+  const n = Math.ceil(code.length / size);
+  if (n <= SHARE_PARTS) {
+    const links = Array.from({ length: n }, (_, i) => head + (i + 1) + '.' + n + '.' + code.slice(i * size, (i + 1) * size));
+    return { kind: 'links', links, text: links.join('\n') };
+  }
+  const text = t('shareMsgHead') + '\n' + base + '#md=paste\n' + code;
+  return { kind: text.length > SHARE_TEXT_MAX ? 'big' : 'text', links: [], text };
+}
+// The Copy button says what it copies.
+function shareLabel(kind) {
+  const b = document.getElementById('btn-share-copy');
+  b.setAttribute('data-i', kind === 'links' ? 'shareCopyLinksBtn' : kind === 'text' ? 'shareCopyMsgBtn' : 'shareCopyBtn');
+  b.textContent = t(b.getAttribute('data-i'));
 }
 async function shareReady() {
-  if (!shareFiles.some(f => f.on)) { ScuLaFolder.toast(t('shareNone')); return ''; }
-  if (!shareUrl) await sharePending;
-  if (shareUrl.length > SHARE_MAX) { ScuLaFolder.toast(t('shareTooBig')); return ''; }
-  return shareUrl;
+  if (!shareFiles.some(f => f.on)) { ScuLaFolder.toast(t('shareNone')); return null; }
+  for (let p = null; !shareOut && p !== sharePending;) await (p = sharePending);
+  if (!shareOut || shareOut.kind === 'big') { ScuLaFolder.toast(t('shareTooBig')); return null; }
+  return shareOut;
 }
 async function shareCopy() {
-  const url = await shareReady();
-  if (!url) return;
+  const out = await shareReady();
+  if (!out) return;
   let ok = false;
-  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
+  try { await navigator.clipboard.writeText(out.text); ok = true; } catch (e) {
     // file:// and browsers that refuse the Clipboard API
     const input = document.createElement('textarea');
-    input.value = url;
+    input.value = out.text;
     input.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
     document.body.appendChild(input);
     input.select();
     try { ok = document.execCommand('copy'); } catch (err) {}
     input.remove();
   }
-  ScuLaFolder.toast(t(ok ? 'shareCopied' : 'shareCopyFail'));
+  ScuLaFolder.toast(!ok ? t('shareCopyFail') : out.kind === 'links' ? t('shareCopiedN', out.links.length)
+    : out.kind === 'text' ? t('shareCopiedMsg') : t('shareCopied'));
   if (ok) closeShareModal();
 }
 async function shareSend() {
-  const url = await shareReady();
-  if (!url) return;
-  try { await navigator.share({ url }); closeShareModal(); } catch (e) {}
+  const out = await shareReady();
+  if (!out) return;
+  try { await navigator.share(out.kind === 'link' ? { url: out.text } : { text: out.text }); closeShareModal(); } catch (e) {}
 }
 
 /* The other end. The code leaves the address bar as soon as it is read, so a
-   reload does not ask again; a link that lost its tail in a chat says so. */
+   reload does not ask again; a link that lost its tail in a chat says so.
+   The pieces of a code cut into several links wait in this browser
+   (localStorage, a week at most) until the last one comes — in any order,
+   in any tab, or pasted together; "#md=paste" opens the dialog on its paste
+   box, for a message that carries the code itself. */
+const SHARE_PIECES = 'scula:md-share-pieces';
 let shareInFiles = [], shareQueue = [];
 function shareTake() {
-  const m = (location.hash || '').match(/[#&]md=(M1[ZP][A-Za-z0-9_-]+)/);
+  const m = (location.hash || '').match(/[#&]md=(paste|M1[ZP][A-Za-z0-9_-]+|M2\.[A-Za-z0-9_.-]+)/);
   if (!m) return false;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  shareUnpack(m[1]).then(files => {
-    shareInFiles = files;
-    shareWait([]);
-    shareInPaint();
-    openOrdinaryDialog('share-in-modal');
-  }, () => ScuLaFolder.toast(t('shareBroken')));
+  if (m[1] === 'paste') shareInShow([]);
+  else shareTakeText(m[1]).then(r => { if (r === 'bad') ScuLaFolder.toast(t('shareBroken')); });
   return true;
 }
 window.addEventListener('hashchange', shareTake);
+// A whole code or pieces of one, from an address or a pasted message.
+// Resolves 'files' (the dialog shows them), 'wait' (pieces still to come) or 'bad'.
+async function shareTakeText(text) {
+  text = String(text || '');
+  // A piece's text is a slice of the code, the first one with its "M1Z": pieces first.
+  const pieces = [...text.matchAll(/M2\.([a-z0-9]{6})\.(\d{1,2})\.(\d{1,2})\.([A-Za-z0-9_-]+)/g)];
+  let code = pieces.length ? null : (text.match(/M1[ZP][A-Za-z0-9_-]+/) || [])[0];
+  if (pieces.length) {
+    const got = sharePieces(pieces);
+    if (!got) return 'bad';
+    if (!got.code) { ScuLaFolder.toast(t('shareGot', got)); return 'wait'; }
+    code = got.code;
+  }
+  if (!code) return 'bad';
+  try { shareInShow(await shareUnpack(code)); return 'files'; } catch (e) { return 'bad'; }
+}
+// Keeps the pieces that came; gives the whole code once its set is complete.
+function sharePieces(found) {
+  let all = null;
+  try { all = JSON.parse(localStorage.getItem(SHARE_PIECES)); } catch (e) {}
+  if (!all || typeof all !== 'object' || Array.isArray(all)) all = {};
+  const now = Date.now();
+  for (const k of Object.keys(all)) if (!all[k] || !all[k].p || !(now - all[k].at < 7 * 864e5)) delete all[k];
+  let set = null;
+  for (const [, id, i, n, piece] of found) {
+    if (!(+n >= 2 && +i >= 1 && +i <= +n)) continue;
+    if (!all[id] || all[id].n !== +n) all[id] = { n: +n, p: {}, at: now };
+    all[id].p[+i] = piece;
+    all[id].at = now;
+    set = id;
+  }
+  if (!set) return null;
+  const s = all[set], have = Object.keys(s.p).length;
+  let code = '';
+  if (have === s.n) {
+    code = Array.from({ length: s.n }, (_, k) => s.p[k + 1]).join('');
+    delete all[set];
+  }
+  try { localStorage.setItem(SHARE_PIECES, JSON.stringify(all)); } catch (e) {}
+  return { have, n: s.n, code };
+}
+// The dialog with what arrived, or on its paste box while nothing has.
+function shareInShow(files) {
+  shareInFiles = files;
+  shareWait([]);
+  document.getElementById('share-in-paste').hidden = files.length > 0;
+  document.getElementById('share-in-text').value = '';
+  shareInPaint();
+  openOrdinaryDialog('share-in-modal', files.length ? '' : 'btn-share-paste');
+}
+async function sharePasteClip() {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch (e) {}
+  if (!text) return document.getElementById('share-in-text').focus();
+  return sharePasted(text);
+}
+async function sharePasted(text) {
+  if (await shareTakeText(text) === 'bad') ScuLaFolder.toast(t('sharePasteBad'));
+}
+(function () {
+  const box = document.getElementById('share-in-text');
+  box.addEventListener('paste', e => {
+    const text = e.clipboardData && e.clipboardData.getData('text');
+    if (!text) return;
+    e.preventDefault();
+    sharePasted(text);
+  });
+  // Text that came in some other way than a paste (dropped, typed by a keyboard app).
+  box.addEventListener('input', () => {
+    if (!/M1[ZP]|M2\./.test(box.value)) return;
+    const text = box.value;
+    box.value = '';
+    sharePasted(text);
+  });
+})();
 function closeShareInModal() {
   closeOrdinaryDialog('share-in-modal');
   shareInFiles = [];
   shareWait([]);
+  document.getElementById('share-in-text').value = '';
 }
 // One row per file, and an "All" row under several: .md, .html, both.
 function shareInPaint() {

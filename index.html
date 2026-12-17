@@ -869,10 +869,13 @@
   .share-row .btn { flex: none; padding: 4px 9px; font-size: 12px; }
   .share-row[hidden] { display: none; }
   @media (pointer: coarse) {
-    .share-row label, .share-row .btn { min-height: 44px; }
+    .share-row label, .share-row .btn, .share-paste .btn { min-height: 44px; }
     .share-row .btn { min-width: 44px; }
   }
   .share-all, .share-next { border-top: 1px solid var(--border); padding-top: 8px; font-weight: 600; }
+  .share-paste { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .share-paste[hidden] { display: none; }
+  .field.share-paste #share-in-text { min-height: 4.5em; resize: vertical; }
   .local-pick { display: flex; align-items: center; gap: 10px; }
   .btn-pick {
     background: var(--surface-2);
@@ -5083,6 +5086,11 @@ Use the toolbar above to insert formatting.
 <div class="image-modal" id="share-in-modal" role="dialog" aria-modal="true" aria-labelledby="share-in-title" tabindex="-1">
   <div class="modal-box">
     <div class="modal-title" id="share-in-title" data-i="modalTitleShareIn">Files received</div>
+    <!-- A message that carries the code itself (#md=paste) is pasted here. -->
+    <div class="field share-paste" id="share-in-paste" hidden>
+      <button class="btn btn-primary" type="button" id="btn-share-paste" onclick="sharePasteClip()" data-i="sharePasteBtn">📋 Paste</button>
+      <textarea id="share-in-text" rows="3" spellcheck="false" aria-labelledby="btn-share-paste" data-i-placeholder="sharePastePh" placeholder="…or paste the message you received here"></textarea>
+    </div>
     <div class="share-list" id="share-in-list"></div>
     <!-- A phone's share sheet takes one file per tap: the next one waits here. -->
     <div class="share-row share-next" id="share-in-next" hidden>
