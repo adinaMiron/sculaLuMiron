@@ -77,7 +77,7 @@ function ganttOpenLine(index) {
   closeGantt(); setView('source');
   const start = editor.value.split('\n').slice(0, index).reduce((n, line) => n + line.length + 1, 0);
   editor.focus(); editor.setSelectionRange(start, start + (editor.value.split('\n')[index] || '').length);
-  editor.scrollTop = Math.max(0, editor.scrollHeight * start / Math.max(1, editor.value.length) - editor.clientHeight / 2);
+  editor.scrollTop = Math.max(0, (editor.scrollHeight - editorRoom) * start / Math.max(1, editor.value.length) - editor.clientHeight / 2);
 }
 function paintGantt() {
   const { tasks, definitions, problems } = ganttParse(editor.value);

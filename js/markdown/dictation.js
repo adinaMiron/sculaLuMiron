@@ -119,7 +119,7 @@
     } else {
       targetEl.setRangeText(chunk, at, at, "end");
       targetEl.selectionStart = targetEl.selectionEnd = at + chunk.length;
-      targetEl.scrollTop = targetEl.scrollHeight;
+      targetEl.scrollTop = targetEl === editor ? Math.max(editor.scrollTop, editorEndTop()) : targetEl.scrollHeight;
       if(targetEl === editor){ updatePreview(); updateStatus(); scheduleAutosave(); }
       else { targetEl.dispatchEvent(new Event("input", { bubbles:true })); }
     }

@@ -1496,6 +1496,13 @@ function handleTab(e) {
   }
 }
 
+/* Touch screens: the source scrolls on past its last line (pinNavOnTouch),
+   so that line can be lifted toward the top with empty room under it.
+   editorRoom is that room in px (0 elsewhere); editorEndTop() the scrollTop
+   that shows the last line at the bottom, as it would sit without the room. */
+let editorRoom = 0;
+function editorEndTop() { return Math.max(0, editor.scrollHeight - editor.clientHeight - editorRoom); }
+
 /* ── Touch devices: keep the top link row inside the visual viewport ── */
 (function pinNavOnTouch() {
   const nav = document.getElementById('site-nav');
@@ -1521,7 +1528,21 @@ function handleTab(e) {
   if (editor) editor.style.scrollPaddingBottom = '48px';
   if (editor) editor.addEventListener('input', () => {
     if (window.scrollY) window.scrollTo(0, 0);
-    if (editor.selectionStart === editor.value.length) editor.scrollTop = editor.scrollHeight;
+    // Writing at the end keeps the last line in sight at the bottom, or
+    // where the writer lifted it into the room below.
+    if (editor.selectionStart === editor.value.length && editor.scrollTop < editorEndTop())
+      editor.scrollTop = editorEndTop();
     place();
   });
+  // The room below the last line: as tall as the editor minus three lines,
+  // measured on its pane, whose height never depends on that padding.
+  const pane = editor && editor.parentNode;
+  function room() {
+    const cs = getComputedStyle(editor), base = parseFloat(cs.paddingTop) || 0;
+    const line = parseFloat(cs.lineHeight) || 24;
+    const pad = Math.max(base, Math.round(pane.clientHeight - editor.offsetTop - 3 * line));
+    editorRoom = pad - base;
+    editor.style.paddingBottom = pad + 'px';
+  }
+  if (pane && window.ResizeObserver) new ResizeObserver(room).observe(pane);
 })();
