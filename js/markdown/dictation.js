@@ -19,8 +19,10 @@
   const DEFAULTS = {
     engine:"api", provider:"groq", key:"", model:"whisper-large-v3",
     endpoint:"", hint:"", lang:"ro", segMin:5, tidy:false,
-    tidyModel:"llama-3.3-70b-versatile"
+    tidyModel:"openai/gpt-oss-120b"
   };
+  // Shut down by Groq on 2026-08-16 but still in settings saved before then.
+  const RETIRED_TIDY = "llama-3.3-70b-versatile";
   let S = Object.assign({}, DEFAULTS);
 
   async function loadSettings(){
@@ -29,6 +31,7 @@
     S = Object.assign({}, DEFAULTS);
     if(raw){ try{ Object.assign(S, JSON.parse(raw)); }catch(e){} }
     if(!(S.provider in PROVIDERS)) S.provider = "groq";
+    if(S.provider === "groq" && S.tidyModel === RETIRED_TIDY) S.tidyModel = DEFAULTS.tidyModel;
     return S;
   }
 
@@ -220,8 +223,13 @@
     try{
       if(item.blob.size > 25 * 1024 * 1024) throw new Error(t("dictateTooBig"));
       let text = await transcribe(item.blob, item.ext);
-      if(text && S.tidy){ showPill(t("dictateTidying")); text = await tidyUp(text); }
+      /* Silence comes back as "..." or the like: nothing to insert, and the
+         correction model would answer it with words nobody said. */
+      if(!foldWords(text).length) text = "";
+      let failed = null;
+      if(text && S.tidy){ showPill(t("dictateTidying")); ({ text, failed } = await tidyUp(text)); }
       await emit(text, item.session);
+      if(failed !== null) toast(t("dictateUntidied", failed));
     }catch(e){
       toast(t("dictateError") + " " + (e && e.message ? e.message : e));
     }
@@ -346,11 +354,13 @@
   }
   /* The text may be Romanian, English or both mixed: never translate it,
      only fix punctuation/capitalisation/diacritics, and discard the model's
-     output (keeping the raw transcript) if it doesn't keep the words. */
+     output (keeping the raw transcript) if it doesn't keep the words.
+     `failed` is null when the text was corrected; otherwise the raw text comes
+     back with the HTTP status of a refused request, or "" for anything else. */
   async function tidyUp(text){
     const p = PROVIDERS[S.provider] || PROVIDERS.groq;
     const url = S.provider === "custom" ? "" : p.chatUrl;
-    if(!url || !S.tidyModel) return text;
+    if(!url || !S.tidyModel) return { text, failed:null };
     const sys = "You edit raw speech-to-text output. It may be Romanian, English, or both mixed. " +
                 "Keep every word in the language it was spoken in. Never translate, never rephrase, " +
                 "never add or remove words. Fix only punctuation and capitalisation, and add diacritics " +
@@ -364,12 +374,12 @@
           messages:[{ role:"system", content:sys }, { role:"user", content:text }]
         })
       });
-      if(!res.ok) return text;
+      if(!res.ok) return { text, failed:"HTTP " + res.status };
       const j = await res.json();
       const out = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
       const trimmed = out ? String(out).trim() : "";
-      return trimmed && keepsWords(text, trimmed) ? trimmed : text;
-    }catch(e){ return text; }
+      return trimmed && keepsWords(text, trimmed) ? { text:trimmed, failed:null } : { text, failed:"" };
+    }catch(e){ return { text, failed:"" }; }
   }
 
   /* ── Live engine: Web Speech API ── */

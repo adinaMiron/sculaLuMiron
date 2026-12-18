@@ -823,7 +823,9 @@
     }).catch(function(){ return null; });
   }
 
-  // Never overwrite: "a.png" taken -> "a-1.png", "a-2.png", …
+  // Never overwrite: "a.png" taken -> "a-1.png", "a-2.png", … Only a save that
+  // says { replace:true } - a file the person opened, saved again - goes over
+  // the one of its name.
   function freeName(d, filename){
     var dot = filename.lastIndexOf(".");
     var base = dot > 0 ? filename.slice(0, dot) : filename;
@@ -837,6 +839,21 @@
       }, function(){ return name; });
     }
     return attempt();
+  }
+
+  function writeInto(d, name, blob){
+    return d.getFileHandle(name, { create:true }).then(function(fh){
+      return fh.createWritable().then(function(w){
+        return Promise.resolve(w.write(blob)).then(function(){ return w.close(); });
+      }).then(function(){ return fh; });
+    });
+  }
+  // Over the old file. Chrome on Android over an SMB share leaves the end of
+  // a longer old file after the new one: then it is removed and written again.
+  function overwrite(d, name, blob){
+    return writeInto(d, name, blob).then(function(fh){ return fh.getFile(); }).then(function(f){
+      if(f.size > blob.size) return d.removeEntry(name).then(function(){ return writeInto(d, name, blob); });
+    });
   }
 
   function download(filename, blob){
@@ -901,9 +918,9 @@
   /* ---- NAS sync (js/shared/nas.js) ----
      The copy for the NAS is made after the route has the bytes; nothing
      waits for it. */
-  function nasCopy(folders, name, body){
+  function nasCopy(folders, name, body, replace){
     var N = window.ScuLaNas;
-    if(N && N.queue) N.queue(subdir(), folders, name, body, { copy:true });
+    if(N && N.queue) N.queue(subdir(), folders, name, body, { copy:true, replace:!!replace });
   }
 
   // The one call pages make. Always resolves. Read `message` to say what
@@ -954,7 +971,7 @@
 
   function save(filename, blob, opts){
     if(blob && !(blob instanceof Blob) && typeof blob.stream === "function") return saveStream(filename,blob,opts);
-    var quiet = !!(opts && opts.quiet), plain = !!(opts && opts.nas === false);
+    var quiet = !!(opts && opts.quiet), plain = !!(opts && opts.nas === false), replace = !!(opts && opts.replace);
     // Optional directories remain beneath this page's SUBDIR. On mobile,
     // callers include ownership in the filename; share/download stay flat.
     var folders = opts && opts.directories || [];
@@ -963,7 +980,7 @@
     })) return Promise.resolve({ saved:false, message:tx("failed"), via:"folder" });
     // A save the person backed out of leaves no copy; { nas:false } asks for none.
     function copied(r){
-      if(!plain && r && !r.cancelled) nasCopy(folders, r.saved && r.via === "folder" ? r.name : filename, blob);
+      if(!plain && r && !r.cancelled) nasCopy(folders, r.saved && r.via === "folder" ? r.name : filename, blob, replace);
       return r;
     }
     var m = currentMode();
@@ -973,17 +990,15 @@
       if(!d) return null;
       var nested = Promise.resolve(d);
       folders.forEach(function(p){ nested = nested.then(function(h){ return h.getDirectoryHandle(p, { create:true }); }); });
-      return nested.then(function(d){ return freeName(d, filename).then(function(name){
-        return d.getFileHandle(name, { create:true }).then(function(fh){
-          return fh.createWritable().then(function(w){
-            return Promise.resolve(w.write(blob)).then(function(){ return w.close(); });
-          }).then(function(){
+      return nested.then(function(d){
+        return (replace ? Promise.resolve(filename) : freeName(d, filename)).then(function(name){
+          return (replace ? overwrite : writeInto)(d, name, blob).then(function(){
             return { saved:true, via:"folder", name:name,
                      path: root.name + "/" + subdir() + "/" + (folders.length ? folders.join("/") + "/" : "") + name };
           });
         });
       });
-    }); }).catch(function(){ return { failed:true }; }).then(function(r){
+    }).catch(function(){ return { failed:true }; }).then(function(r){
       if(r && r.saved){ r.message = tx("saved")(r.path); return copied(report(r, quiet)); }
       return copied(downloadResult(filename, blob, quiet, r && r.failed ? tx("failed") : ""));
     });

@@ -560,6 +560,11 @@ Works on phones and tablets. Key pieces, all easy to break accidentally:
   active tool, since the controls then set the defaults for the next shape.
   Select tool + empty selection falls back to `DEFAULT_ROWS`. It is called
   from `renderAll()`, so any selection change already refreshes it.
+  `syncPropertyControls()` then puts the selected shape's **own** values on
+  the sliders, swatches and buttons (`shownValue()`: the first selected layer
+  the row applies to, else `state.color`, `state.strokeWidth`, …). It only
+  shows them: a new property needs a line there besides its `ROW_TYPES` row
+  and its handler, and a toggle must flip what is shown, as `#boldBtn` does.
 - `@media (max-width:720px)`: layers sidebar moves below the canvas
   (`#main{flex-direction:column}`, capped `max-height:26vh`) instead of
   eating canvas width; keyboard-shortcut `#hint` hidden.

@@ -78,12 +78,13 @@
   }
   #toolbar .grp{ display:flex; align-items:center; gap:0.286rem; padding:0 0.429rem; border-right:1px solid var(--border);}
   #toolbar .grp:last-child{ border-right:none; }
-  button.tool, button.action{
+  button.tool, button.action, a.action{
     border:1px solid var(--border); background:var(--surface); color:var(--text);
     border-radius:0.571rem; padding:0.429rem 0.643rem; cursor:pointer; font-size:0.929rem;
     display:flex; align-items:center; gap:0.429rem; line-height:1;
   }
-  button.tool:hover, button.action:hover{ background:var(--accent-soft); }
+  a.action{ font-family:Arial, sans-serif; text-decoration:none; }   /* Help: a link drawn as a button */
+  button.tool:hover, button.action:hover, a.action:hover{ background:var(--accent-soft); }
   button.action:disabled{ opacity:.4; cursor:not-allowed; background:var(--surface); }
   button.action:disabled:hover{ background:var(--surface); }
   button.tool.active{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
@@ -282,27 +283,6 @@
   #recordingControls{ display:flex; align-items:center; gap:0.571rem; }
   #recVolume{ width:6.429rem; }
 
-  /* ---------- Help modal ---------- */
-  #helpOverlay{
-    display:none; position:fixed; inset:0; background:rgba(20,20,15,.45);
-    z-index:100; align-items:center; justify-content:center;
-  }
-  #helpOverlay.open{ display:flex; }
-  #helpModal{
-    background:var(--surface); border-radius:var(--radius); padding:1.429rem 1.571rem;
-    width:38.571rem; max-width:94vw; max-height:82vh; overflow:auto;
-    box-shadow: 0 10px 40px rgba(0,0,0,.25);
-    display:flex; flex-direction:column; gap:0.429rem;
-  }
-  #helpModal h3{ margin:0 0 0.429rem; font-size:1.143rem; display:flex; align-items:center; justify-content:space-between; }
-  .help-body h3{ font-size:0.929rem; margin:1rem 0 0.357rem; color:var(--text); }
-  .help-body h3:first-child{ margin-top:0; }
-  .help-body p{ font-size:0.821rem; line-height:1.6; color:var(--text-2); margin:0 0 0.5rem; }
-  .help-body ul{ margin:0 0 0.5rem; padding-left:1.286rem; }
-  .help-body li{ font-size:0.821rem; line-height:1.6; color:var(--text-2); margin:0 0 0.286rem; }
-  .help-body b{ color:var(--text); }
-  .help-body kbd{ font-family:'Noto Mono', ui-monospace, monospace; font-size:0.75rem; background:var(--surface-2); border:1px solid var(--border); border-radius:0.286rem; padding:0.071rem 0.357rem; }
-
   /* ---------- Floating, draggable panels ---------- */
   /* Tools and per-element properties used to live in the top bar, which
      meant one very long horizontal strip you had to swipe through to reach
@@ -409,7 +389,7 @@
     /* Icon-only in the top bar: the labels are what made it overflow, and
        every button keeps its title/aria-label. */
     #toolbar .tlabel{ display:none; }
-    #toolbar button.action{ gap:0; padding-left:0.5rem; padding-right:0.5rem; }
+    #toolbar .action{ gap:0; padding-left:0.5rem; padding-right:0.5rem; }
     /* The dividers cost ~9px per group, which is a whole button's worth of
        width once four groups are icon-only. */
     #toolbar .grp{ padding:0 0.143rem; border-right:none; }
@@ -448,13 +428,13 @@
     /* Deliberately px, not rem: rem padding collapsed to ~34px tall here
        because the responsive root font-size floors at 14px on narrow
        phones. 44px is the usual minimum comfortable touch target. */
-    button.tool, button.action{
+    button.tool, button.action, a.action{
       min-height:44px; padding:10px 14px; font-size:15px;
     }
     /* ...but the grid cells are square-ish, so the wide side padding would
        squeeze the icon out. Height still clears 44px. */
     #toolsPanel button.tool{ padding:6px 2px; }
-    #toolbar button.action{ padding-left:10px; padding-right:10px; }
+    #toolbar .action{ padding-left:10px; padding-right:10px; }
     #layerActions button{ min-height:38px; padding:8px 12px; font-size:14px; }
     .layerItem{ min-height:44px; padding:10px 8px; font-size:14px; }
     .layerItem .micro{ min-width:34px; min-height:34px; font-size:16px; }
@@ -1036,7 +1016,9 @@
     }).catch(function(){ return null; });
   }
 
-  // Never overwrite: "a.png" taken -> "a-1.png", "a-2.png", …
+  // Never overwrite: "a.png" taken -> "a-1.png", "a-2.png", … Only a save that
+  // says { replace:true } - a file the person opened, saved again - goes over
+  // the one of its name.
   function freeName(d, filename){
     var dot = filename.lastIndexOf(".");
     var base = dot > 0 ? filename.slice(0, dot) : filename;
@@ -1050,6 +1032,21 @@
       }, function(){ return name; });
     }
     return attempt();
+  }
+
+  function writeInto(d, name, blob){
+    return d.getFileHandle(name, { create:true }).then(function(fh){
+      return fh.createWritable().then(function(w){
+        return Promise.resolve(w.write(blob)).then(function(){ return w.close(); });
+      }).then(function(){ return fh; });
+    });
+  }
+  // Over the old file. Chrome on Android over an SMB share leaves the end of
+  // a longer old file after the new one: then it is removed and written again.
+  function overwrite(d, name, blob){
+    return writeInto(d, name, blob).then(function(fh){ return fh.getFile(); }).then(function(f){
+      if(f.size > blob.size) return d.removeEntry(name).then(function(){ return writeInto(d, name, blob); });
+    });
   }
 
   function download(filename, blob){
@@ -1114,9 +1111,9 @@
   /* ---- NAS sync (js/shared/nas.js) ----
      The copy for the NAS is made after the route has the bytes; nothing
      waits for it. */
-  function nasCopy(folders, name, body){
+  function nasCopy(folders, name, body, replace){
     var N = window.ScuLaNas;
-    if(N && N.queue) N.queue(subdir(), folders, name, body, { copy:true });
+    if(N && N.queue) N.queue(subdir(), folders, name, body, { copy:true, replace:!!replace });
   }
 
   // The one call pages make. Always resolves. Read `message` to say what
@@ -1167,7 +1164,7 @@
 
   function save(filename, blob, opts){
     if(blob && !(blob instanceof Blob) && typeof blob.stream === "function") return saveStream(filename,blob,opts);
-    var quiet = !!(opts && opts.quiet), plain = !!(opts && opts.nas === false);
+    var quiet = !!(opts && opts.quiet), plain = !!(opts && opts.nas === false), replace = !!(opts && opts.replace);
     // Optional directories remain beneath this page's SUBDIR. On mobile,
     // callers include ownership in the filename; share/download stay flat.
     var folders = opts && opts.directories || [];
@@ -1176,7 +1173,7 @@
     })) return Promise.resolve({ saved:false, message:tx("failed"), via:"folder" });
     // A save the person backed out of leaves no copy; { nas:false } asks for none.
     function copied(r){
-      if(!plain && r && !r.cancelled) nasCopy(folders, r.saved && r.via === "folder" ? r.name : filename, blob);
+      if(!plain && r && !r.cancelled) nasCopy(folders, r.saved && r.via === "folder" ? r.name : filename, blob, replace);
       return r;
     }
     var m = currentMode();
@@ -1186,17 +1183,15 @@
       if(!d) return null;
       var nested = Promise.resolve(d);
       folders.forEach(function(p){ nested = nested.then(function(h){ return h.getDirectoryHandle(p, { create:true }); }); });
-      return nested.then(function(d){ return freeName(d, filename).then(function(name){
-        return d.getFileHandle(name, { create:true }).then(function(fh){
-          return fh.createWritable().then(function(w){
-            return Promise.resolve(w.write(blob)).then(function(){ return w.close(); });
-          }).then(function(){
+      return nested.then(function(d){
+        return (replace ? Promise.resolve(filename) : freeName(d, filename)).then(function(name){
+          return (replace ? overwrite : writeInto)(d, name, blob).then(function(){
             return { saved:true, via:"folder", name:name,
                      path: root.name + "/" + subdir() + "/" + (folders.length ? folders.join("/") + "/" : "") + name };
           });
         });
       });
-    }); }).catch(function(){ return { failed:true }; }).then(function(r){
+    }).catch(function(){ return { failed:true }; }).then(function(r){
       if(r && r.saved){ r.message = tx("saved")(r.path); return copied(report(r, quiet)); }
       return copied(downloadResult(filename, blob, quiet, r && r.failed ? tx("failed") : ""));
     });
@@ -2026,7 +2021,7 @@
     </div>
 
     <div class="grp">
-      <button class="action" id="helpBtn" data-i-title="helpTip" data-i-aria="helpTip" title="Help" aria-label="Help"><span class="ticon">❓</span><span class="tlabel" data-i="helpBtn">Ajutor</span></button>
+      <a class="action" id="helpBtn" href="help/editor.html" target="_blank" rel="noopener" data-i-title="helpTip" data-i-aria="helpTip" title="Help (opens in a new tab)" aria-label="Help (opens in a new tab)"><span class="ticon">❓</span><span class="tlabel" data-i="helpBtn">Ajutor</span></a>
     </div>
   </div>
 
@@ -2316,13 +2311,6 @@
     </div>
   </div>
 
-  <div id="helpOverlay">
-    <div id="helpModal">
-      <h3><span data-i="helpTitle">Ajutor — Mazgaleste</span><button class="action" id="helpCloseBtn" data-i-title="closeTip" title="Close">✕</button></h3>
-      <div class="help-body" id="helpBodyEl"></div>
-    </div>
-  </div>
-
   <div id="main">
     <div id="canvasWrap">
       <div id="emptyState">
@@ -2470,57 +2458,7 @@ const I18N = {
     noScreenRecording:"Înregistrarea ecranului nu e disponibilă în acest browser/context. Are nevoie de un Chrome/Edge/Firefox modern și un context securizat (https:// sau localhost).",
     recordStartError:msg=>`Nu s-a putut porni înregistrarea ecranului: ${msg}`,
     videoRecordError:msg=>`Acest browser nu poate înregistra video: ${msg}`,
-    helpBtn:"Ajutor", helpTip:"Ajutor", helpTitle:"Ajutor — Mazgaleste",
-    helpBody:`
-      <h3>Ce face pagina asta</h3>
-      <p>„Mazgaleste” (Image Marker) e o pânză de desen/adnotare: încarci o poză sau pornești de la un canvas gol și desenezi forme, text și săgeți peste ea.</p>
-      <h3>Pornire</h3>
-      <ul>
-        <li><b>Deschide imagine</b> — încarcă un JPG, PNG sau SVG existent. Un SVG se deschide ca forme și text pe care le poți selecta și modifica (culoare, umplere, contur, font, grupare). Un grup care cuprinde tot desenul nu se păstrează, așa că fiecare text și formă se poate selecta separat. Ce nu se poate edita (degradeuri, filtre, măști…) se aproximează și un mesaj spune ce anume. Un SVG cu peste 3000 de elemente se deschide ca imagine needitabilă.</li>
-        <li><b>Canvas nou</b> — alege o mărime presetată sau scrie lățimea × înălțimea (16–8192 px), ori <b>∞ Infinit</b>, unde poți desena oriunde, fără margini — exportul se decupează automat pe desen, cu 10 px margine.</li>
-        <li><b>↩ În Markdown</b> — apare când ai venit din butonul ✏ Schiță al paginii Markdown: pune desenul în capitol, ca imagine, unde era cursorul. Venit din ✎ de pe o imagine a capitolului, imaginea se deschide aici, iar desenul o înlocuiește.</li>
-      </ul>
-      <h3>Unelte</h3>
-      <p>Panoul flotant „Unelte” are trei grupe: Bază (selectare, text, creion, evidențiere), Forme (dreptunghi, elipsă, romb, linie) și Săgeți (săgeată, săgeată curbă, curbă spline, polilinie). Panourile se pot muta prin tragere; butonul ⤢ din bara de sus le pune la loc.</p>
-      <h3>Text</h3>
-      <p>Cu unealta Text, click pe un loc gol începe un text nou, iar click pe un text existent îl deschide pentru modificare. Cu unealta de selectare, dublu-click (sau dublă atingere) pe un text face același lucru; un text dintr-un grup rămâne singur selectat, ca să-l poți edita. La un dreptunghi, dublu-click îi editează eticheta.</p>
-      <h3>Curba (spline) și polilinia</h3>
-      <p>Click pentru fiecare punct; <kbd>Enter</kbd> termină, <kbd>Escape</kbd> anulează, sau dublu-click pe ultimul punct. După ce ai desenat-o, tragi de puncte ca s-o remodelezi — panoul de selecție are un rând „Puncte” cu Colț / Șterge pentru fiecare vârf ales.</p>
-      <h3>Panoul de selecție</h3>
-      <p>Cu o formă selectată, panoul din dreapta îi arată proprietățile: culoare, umplere, grosime contur, stil schiță (Arhitect/Artist/Caricaturist), opacitate, rotație. Pentru un text selectat, câmpul „Text” din panou îi arată conținutul și îl poți edita direct acolo. La culoare și umplere, primul clic pe butonul rotund de culoare personalizată deschide paleta, într-un panou care arată deasupra ei codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale culorii curente (a formei selectate); un clic pe un cod îl copiază. Al doilea clic pe buton aplică exact culoarea pe care o arată. Trage colțul unei forme pentru redimensionare, mânerul de sus pentru rotire.</p>
-      <h3>Straturi</h3>
-      <p>Lista din dreapta are un rând pentru fiecare formă: apasă pe el ca s-o selectezi, 👁 o ascunde, ✕ o șterge. <b>✎</b> îi schimbă numele: scrie-l și apasă <kbd>Enter</kbd> (sau atinge în altă parte); <kbd>Escape</kbd> renunță, iar un nume gol aduce înapoi numele după tip. Numele se salvează odată cu desenul.</p>
-      <h3>Zoom și deplasare</h3>
-      <p>Rotița mouse-ului derulează; <kbd>Ctrl</kbd>+rotița face zoom. Butoanele − / 100% / + din bara de sus fac același lucru; <kbd>Ctrl+0</kbd> resetează. Pe touch: pinch pentru zoom, un deget pentru pan; rotește cele două degete ca să rotești pagina. Atingerea dublă cu două degete (sau butonul 100% / <kbd>Ctrl+0</kbd>) readuce pagina la poziția inițială: potrivită în fereastră, centrată și nerotită. Săgețile de pe tastatură deplasează vederea (<kbd>Shift</kbd> pentru pas mai mare).</p>
-      <h3>Captură și înregistrare ecran</h3>
-      <p>„Captură ecran” aduce o poză a ecranului direct în editor. „Înregistrează” filmează ecranul (cu sunet) live, cu pauză/reluare, direct pe canvas.</p>
-      <h3>Salvare</h3>
-      <ul>
-        <li><b>Salvează</b> — exportă imaginea curentă ca PNG, JPG sau SVG, în aceeași mărime ca și canvasul (sau decupată pe desen, pe pânza infinită). Fișierul primește numele celui deschis (<code>logo.svg</code> se salvează ca <code>logo.svg</code> / <code>logo.png</code>) și îl înlocuiește. Un SVG salvat aici se redeschide exact cum l-ai lăsat, dacă nu l-a modificat alt program între timp.</li>
-        <li><b>Toate mărimile</b> — exportă un .zip cu fiecare mărime presetată până la mărimea curentă.</li>
-        <li><b>Drive</b> — conectează contul Google și salvează direct într-un folder „Mazgaleste”, creat automat.</li>
-      </ul>
-      <h3 id="help-nas">Butonul NAS</h3>
-      <p>Butonul <b>NAS</b> din bara de sus ține ce lucrezi la fel cu un dosar de pe NAS-ul tău de acasă, în locul unui cont în cloud sau pe lângă el. Sistemul se conectează la NAS; în foaia butonului alegi dosarul o singură dată („Alege dosarul de pe NAS”). Aplicația nu cere și nu păstrează nicio parolă.</p>
-      <ul>
-        <li><b>Din pagina asta:</b> fiecare fișier salvat sau exportat aici se scrie și în dosarul <code>desen</code> de pe NAS, fără să suprascrie nimic. Evenimentele din calendar se sincronizează din orice pagină; capitolele, din pagina Markdown.</li>
-        <li><b>Departe de casă</b> fișierele salvate rămân pe acest dispozitiv și așteaptă (butonul arată câte); pleacă singure spre NAS data viitoare când o pagină e deschisă acasă.</li>
-        <li>Butonul arată starea: ◌ nu ești acasă, ● acasă, ↻ se sincronizează, ✓ sincronizat, ⚠ e nevoie de un clic ca să redeschizi dosarul, ✕ eroare. Foaia lui arată adresa dosarului de pe NAS și fișierele care mai așteaptă.</li>
-      </ul>
-      <p><b>Ești acasă, dar butonul rămâne ◌?</b> Pe Linux cu KDE, partajarea deschisă în Dolphin primește altă cale la fiecare autentificare (<code>/run/user/&lt;număr&gt;/kio-fuse-XXXXXX/…</code>). Dosarul ales înainte nu mai răspunde, deși NAS-ul merge, iar „Verifică din nou” întreabă tot calea veche. Apasă <b>NAS</b> → „Alege alt dosar” și alege din nou același dosar: aplicația îl recunoaște după fișierul de identitate și nu schimbă nimic în el. Ca să nu mai fie nevoie, montează partajarea permanent, de exemplu în <code>/mnt/nas</code> (pașii sunt în README.md și docs/NAS-SETUP.md), și alege dosarul de acolo.</p>
-      <h3>Scurtături</h3>
-      <p>
-        <kbd>Ctrl+Z</kbd> anulare · <kbd>Ctrl+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> refacere ·
-        <kbd>Ctrl+C</kbd> / <kbd>Ctrl+V</kbd> copiază/lipește ·
-        <kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd> grupează/degrupează ·
-        <kbd>Ctrl+=</kbd> / <kbd>Ctrl+-</kbd> zoom · <kbd>Ctrl+0</kbd> resetează zoom ·
-        <kbd>Delete</kbd> șterge selecția (sau un punct de curbă ales) ·
-        săgeți deplasare vedere (<kbd>Shift</kbd> = pas mare) ·
-        <kbd>V</kbd> selectare, <kbd>T</kbd> text, <kbd>R</kbd> dreptunghi, <kbd>O</kbd> elipsă, <kbd>D</kbd> romb,
-        <kbd>P</kbd> creion, <kbd>A</kbd> săgeată, <kbd>H</kbd> evidențiere, <kbd>L</kbd> linie,
-        <kbd>S</kbd> săgeată curbă, <kbd>C</kbd> curbă spline, <kbd>G</kbd> polilinie.
-      </p>
-    `
+    helpBtn:"Ajutor", helpTip:"Ajutor (se deschide într-o filă nouă)",
   },
   en:{
     openImage:"Open", newCanvas:"New canvas", saveImage:"Save",
@@ -2623,57 +2561,7 @@ const I18N = {
     noScreenRecording:"Screen recording isn't available in this browser/context. It needs a modern Chrome/Edge/Firefox and a secure context (https:// or localhost).",
     recordStartError:msg=>`Could not start screen recording: ${msg}`,
     videoRecordError:msg=>`This browser can't record video: ${msg}`,
-    helpBtn:"Help", helpTip:"Help", helpTitle:"Help — Mazgaleste",
-    helpBody:`
-      <h3>What this page does</h3>
-      <p>"Mazgaleste" (Image Marker) is a drawing/annotation canvas: load a picture, or start from a blank canvas, and draw shapes, text and arrows over it.</p>
-      <h3>Getting started</h3>
-      <ul>
-        <li><b>Open image</b> — load an existing JPG, PNG or SVG. An SVG opens as shapes and text you can select and change (colour, fill, stroke, font, grouping). A group around the whole drawing is not kept, so each text and shape can be picked on its own. What can't be edited (gradients, filters, masks…) is approximated, and a message says what. An SVG with more than 3000 elements opens as a picture that can't be edited.</li>
-        <li><b>New canvas</b> — pick a preset size or type the width × height (16–8192 px), or <b>∞ Infinite</b>, where you can draw anywhere with no edges — the export crops itself to your drawing, with a 10 px margin.</li>
-        <li><b>↩ To Markdown</b> — shown when you came from the Markdown page's ✏ Sketch button: puts the drawing into the chapter as a picture, where the cursor was. Coming from the ✎ on a chapter picture, that picture opens here and the drawing replaces it.</li>
-      </ul>
-      <h3>Tools</h3>
-      <p>The floating "Tools" panel has three groups: Basic (select, text, pencil, highlight), Shapes (rectangle, ellipse, rhombus, line) and Arrows (arrow, curved arrow, spline curve, polyline). Panels can be dragged around; the ⤢ button in the top bar puts them back.</p>
-      <h3>Text</h3>
-      <p>With the Text tool, a click on an empty spot starts new text and a click on existing text opens it for editing. With the select tool, double-click (or double-tap) a text to do the same; a text in a group is then selected on its own, so you can edit it. On a rectangle, double-click edits its label.</p>
-      <h3>The spline curve and polyline</h3>
-      <p>Click to place each point; <kbd>Enter</kbd> finishes, <kbd>Escape</kbd> cancels, or double-click the last point. Once drawn, drag its points any time to reshape it — the selection panel has a "Points" row with Corner / Remove for whichever vertex is picked.</p>
-      <h3>The selection panel</h3>
-      <p>With a shape selected, the panel on the right shows its properties: color, fill, stroke width, sketch style (Architect/Artist/Cartoonist), opacity, rotation. For a selected text, the panel's "Text" field shows its words and lets you edit them right there. For color and fill, the first click on the round custom-color button opens the palette in a panel that shows the <code>#RRGGBB</code> and <code>hsl(…)</code> codes of the current color (the selected shape's) above it; a click on a code copies it. A second click on the button applies exactly the color it shows. Drag a shape's corner to resize, the top handle to rotate.</p>
-      <h3>Layers</h3>
-      <p>The list on the right has a row for each shape: click it to select the shape, 👁 hides it, ✕ deletes it. <b>✎</b> renames it: type the name and press <kbd>Enter</kbd> (or tap elsewhere); <kbd>Escape</kbd> cancels, and an empty name brings back the name from its type. The name is saved with the drawing.</p>
-      <h3>Zoom and pan</h3>
-      <p>The mouse wheel scrolls; <kbd>Ctrl</kbd>+wheel zooms. The − / 100% / + buttons in the top bar do the same; <kbd>Ctrl+0</kbd> resets. On touch: pinch to zoom, one finger to pan; twist the two fingers to rotate the page. A two-finger double tap (or the 100% button / <kbd>Ctrl+0</kbd>) brings the page back to its initial position: fitted to the window, centred and unrotated. Arrow keys move the view (<kbd>Shift</kbd> for a bigger step).</p>
-      <h3>Screenshot and screen recording</h3>
-      <p>"Screenshot" brings a picture of your screen straight into the editor. "Record" films your screen (with audio) live, with pause/resume, directly onto the canvas.</p>
-      <h3>Saving</h3>
-      <ul>
-        <li><b>Save</b> — exports the current image as PNG, JPG or SVG, at the same size as the canvas (or cropped to the drawing, on the infinite canvas). The file takes the opened file's name (<code>logo.svg</code> saves as <code>logo.svg</code> / <code>logo.png</code>) and replaces it. An SVG saved here reopens exactly as you left it, unless another program changed it since.</li>
-        <li><b>All sizes</b> — exports a .zip with every preset size up to the current one.</li>
-        <li><b>Drive</b> — connects your Google account and saves straight into a "Mazgaleste" folder it creates automatically.</li>
-      </ul>
-      <h3 id="help-nas">The NAS button</h3>
-      <p>The <b>NAS</b> button in the top bar keeps your work in step with a folder on your own NAS at home, instead of a cloud account or beside one. Your system connects to the NAS; in the button's sheet you choose the folder once ("Choose the NAS folder"). The app never asks for or keeps a password.</p>
-      <ul>
-        <li><b>From this page:</b> every file you save or export here is also written into the <code>desen</code> folder on the NAS, overwriting nothing. Calendar events sync from every page; chapters, from the Markdown page.</li>
-        <li><b>Away from home</b> saved files stay on this device and wait (the button shows how many); they go to the NAS by themselves the next time a page is open at home.</li>
-        <li>The button shows the state: ◌ away, ● at home, ↻ syncing, ✓ in step, ⚠ one click needed to reopen the folder, ✕ error. Its sheet shows the folder's address on the NAS and the files still waiting.</li>
-      </ul>
-      <p><b>At home, but the button stays ◌?</b> On Linux with KDE, a share opened in Dolphin gets a new path at every login (<code>/run/user/&lt;number&gt;/kio-fuse-XXXXXX/…</code>). The folder chosen before no longer answers although the NAS works, and "Check again" keeps asking the old path. Press <b>NAS</b> → "Choose another folder" and pick the same folder again: the app recognises it by its identity file and changes nothing in it. To stop this, mount the share permanently, for example at <code>/mnt/nas</code> (the steps are in README.md and docs/NAS-SETUP.md), and choose the folder from there.</p>
-      <h3>Shortcuts</h3>
-      <p>
-        <kbd>Ctrl+Z</kbd> undo · <kbd>Ctrl+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> redo ·
-        <kbd>Ctrl+C</kbd> / <kbd>Ctrl+V</kbd> copy/paste ·
-        <kbd>Ctrl+G</kbd> / <kbd>Ctrl+Shift+G</kbd> group/ungroup ·
-        <kbd>Ctrl+=</kbd> / <kbd>Ctrl+-</kbd> zoom · <kbd>Ctrl+0</kbd> reset zoom ·
-        <kbd>Delete</kbd> deletes the selection (or a picked curve point) ·
-        arrow keys pan the view (<kbd>Shift</kbd> = bigger step) ·
-        <kbd>V</kbd> select, <kbd>T</kbd> text, <kbd>R</kbd> rectangle, <kbd>O</kbd> ellipse, <kbd>D</kbd> rhombus,
-        <kbd>P</kbd> pencil, <kbd>A</kbd> arrow, <kbd>H</kbd> highlight, <kbd>L</kbd> line,
-        <kbd>S</kbd> curved arrow, <kbd>C</kbd> spline curve, <kbd>G</kbd> polyline.
-      </p>
-    `
+    helpBtn:"Help", helpTip:"Help (opens in a new tab)",
   }
 };
 let UI = "ro";
@@ -2711,10 +2599,11 @@ function applyUILang(){
   const navBtn = document.getElementById("navLangBtn");
   if(navBtn) navBtn.textContent = UI === "ro" ? "EN" : "RO";
   try{ localStorage.setItem(LANG_KEY, UI); }catch(e){}
+  document.getElementById("helpBtn").setAttribute("href", "help/editor.html?lang=" + UI);
   const noFillSw = document.querySelector(".noFillSwatch");
   if(noFillSw) noFillSw.title = t("noFillTip");
 }
-window.addEventListener("scula-ui-lang", e => { UI = e.detail; applyUILang(); store.set(LANG_KEY, UI); if(helpOverlay && helpOverlay.classList.contains('open')) paintHelp(); });
+window.addEventListener("scula-ui-lang", e => { UI = e.detail; applyUILang(); store.set(LANG_KEY, UI); });
 (async function initUILang(){
   let saved = null;
   try{ saved = await store.get(LANG_KEY); }catch(e){}
@@ -2925,10 +2814,12 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
   e.target.value = '';
 });
 
-// Saves are named after the opened file (logo.svg saves logo.svg / logo.png,
-// newest wins); anything else saves as edited-image. The name waits in
-// pendingBaseName until the file actually opens (beginEditing).
-let fileBaseName = 'edited-image', pendingBaseName = null;
+// Saves are named after the opened file (logo.svg saves logo.svg / logo.png)
+// and replace its earlier ones: newest wins, no copies. Anything else saves as
+// edited-image, a name every unnamed drawing shares, so there a taken name gets
+// a number instead. The name waits in pendingBaseName until the file actually
+// opens (beginEditing).
+let fileBaseName = 'edited-image', fileOpened = false, pendingBaseName = null;
 function imageOpenFailed(){
   pendingBaseName = null;
   ScuLaFolder.toast(t('imageOpenError'));
@@ -3616,6 +3507,7 @@ function svgToLayers(svgRoot, report){
 function beginEditing(opts){
   opts = opts || {};
   fileBaseName = pendingBaseName || 'edited-image';
+  fileOpened = !!pendingBaseName;
   pendingBaseName = null;
   state.layers = [];
   state.selection = [];
@@ -4280,16 +4172,6 @@ window.addEventListener('blur', () => { spaceHeld = false; overlayCanvas.classLi
 // over the canvas. On the wrapper, not the canvas: pointer capture retargets
 // the compatibility mouse events to whatever element holds the capture.
 canvasWrap.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
-
-/* ===================== Help modal ===================== */
-const helpOverlay = document.getElementById('helpOverlay');
-function paintHelp(){ document.getElementById('helpBodyEl').innerHTML = t('helpBody'); }
-function openHelpModal(){ paintHelp(); helpOverlay.classList.add('open'); }
-function closeHelpModal(){ helpOverlay.classList.remove('open'); }
-document.getElementById('helpBtn').addEventListener('click', openHelpModal);
-document.getElementById('helpCloseBtn').addEventListener('click', closeHelpModal);
-helpOverlay.addEventListener('click', (e) => { if (ScuLaBackdrop.clicked(e, helpOverlay)) closeHelpModal(); });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && helpOverlay.classList.contains('open')) closeHelpModal(); });
 
 /* ===================== New canvas modal ===================== */
 const newCanvasOverlay = document.getElementById('newCanvasOverlay');
@@ -5760,7 +5642,7 @@ overlayCanvas.classList.add('selectTool');
 const paletteEl = document.getElementById('palette');
 PALETTE.forEach(c => {
   const sw = document.createElement('div');
-  sw.className = 'swatch'; sw.style.background = c;
+  sw.className = 'swatch'; sw.style.background = c; sw.dataset.color = c;
   if (c === state.color) sw.classList.add('selected');
   sw.addEventListener('click', () => {
     state.color = c;
@@ -5850,7 +5732,7 @@ noFillSwatch.addEventListener('click', () => {
 fillPaletteEl.appendChild(noFillSwatch);
 PALETTE.forEach(c => {
   const sw = document.createElement('div');
-  sw.className = 'swatch'; sw.style.background = c;
+  sw.className = 'swatch'; sw.style.background = c; sw.dataset.color = c;
   sw.title = c;
   sw.addEventListener('click', () => {
     state.fill = c;
@@ -5877,14 +5759,10 @@ function takesFill(l){ return isBoxShape(l) || isVertexShape(l) || l.type==='pat
 const reportCopy = (copied, code) => ScuLaFolder.toast(t(copied ? 'colorCopied' : 'colorCopyFailed', code));
 const wrapPicker = (id, popId, current) => window.ScuLaColorCodes && ScuLaColorCodes.wrap
   ? ScuLaColorCodes.wrap(document.getElementById(id), document.getElementById(popId), reportCopy, current) : null;
-const strokePicker = wrapPicker('customColorBtn', 'strokePop', () => {
-  const lined = selectedLayers().find(l => l.type!=='image');
-  return lined ? (isBoxShape(lined) ? lined.stroke : lined.color) : state.color;
-});
-wrapPicker('fillCustomColorBtn', 'fillPop', () => {
-  const filled = selectedLayers().find(takesFill);
-  return filled ? filled.fill : state.fill;
-});
+const shownColor = () => shownValue('rowColor', l => isBoxShape(l) ? l.stroke : l.color, state.color);
+const shownFill = () => shownValue('rowFill', l => l.fill, state.fill);
+const strokePicker = wrapPicker('customColorBtn', 'strokePop', shownColor);
+const fillPicker = wrapPicker('fillCustomColorBtn', 'fillPop', shownFill);
 
 function applyFillToSelection(c){
   const sel = selectedLayers().filter(takesFill);
@@ -5915,6 +5793,12 @@ document.getElementById('fontSelect').addEventListener('change', (e) => {
     document.fonts.load(`16px "${state.font}"`).then(() => renderAll()).catch(() => {});
   }
 });
+// A press anywhere else commits the number to the text it was typed for, before
+// that press can select another one.
+document.addEventListener('pointerdown', (e) => {
+  const field = document.getElementById('fontSize');
+  if (document.activeElement === field && e.target !== field) field.blur();
+}, true);
 document.getElementById('fontSize').addEventListener('change', (e) => {
   state.fontSize = parseInt(e.target.value,10) || 28;
   const sel = selectedLayers().filter(l => l.type==='text');
@@ -5934,7 +5818,7 @@ document.getElementById('highlightSize').addEventListener('input', (e) => {
   }
 });
 document.getElementById('boldBtn').addEventListener('click', () => {
-  state.bold = !state.bold;
+  state.bold = !shownValue('rowText', l => l.bold, state.bold);
   document.getElementById('boldBtn').classList.toggle('active', state.bold);
   const sel = selectedLayers().filter(l => l.type==='text');
   if (sel.length){
@@ -6311,11 +6195,58 @@ function syncSelectionPanel(){
   document.getElementById('selEmpty').hidden = haveContext;
   syncTextField();
   syncSplineControls();
+  syncPropertyControls();
   // the row changes just resized the panel - keep it inside the viewport
   const sp = document.getElementById('selectionPanel');
   if (!sp.hidden && sp.style.top){
     placePanel(sp, parseFloat(sp.style.left) || 0, parseFloat(sp.style.top) || 0);
   }
+}
+
+/* What a row's control shows: the selected shape's own value - the first one
+   the row applies to, when several are selected - or, with nothing selected,
+   the value the next shape will get. */
+function shownValue(row, own, next){
+  const l = selectedLayers().find(l => ROW_TYPES[row].includes(l.type));
+  return l ? own(l) : next;
+}
+
+/* Puts those values on the controls. It only shows them: neither the shapes
+   nor the values kept for the next one (state.color, state.strokeWidth, …)
+   change because something was selected. */
+function syncPropertyControls(){
+  const $ = id => document.getElementById(id);
+  const slider = (id, v, label) => { $(id).value = v; $(id + 'Label').textContent = label === undefined ? v : label; };
+  const round = v => Math.round((v || 0) * 10) / 10;   // an opened SVG can have a 2.6667 outline
+  slider('strokeWidth', round(shownValue('rowStrokeW', l => l.strokeWidth, state.strokeWidth)));
+  slider('highlightSize', round(shownValue('rowHiSize', l => l.h, state.highlightSize)));
+  slider('cornerRadius', round(shownValue('rowCorner', l => l.cornerRadius, state.cornerRadius)));
+  slider('arrowHead', round(shownValue('rowHead', l => l.headSize, state.arrowHead)));
+  slider('splineTension', Math.round(100 * shownValue('rowSplineTension', l => l.tension === undefined ? 1 : l.tension, state.splineTension)));
+  const opacity = Math.round(100 * shownValue('rowOpacity', l => l.opacity === undefined ? 1 : l.opacity, state.opacity));
+  slider('opacity', opacity, opacity + '%');
+
+  const rough = shownValue('rowRough', l => l.roughness || 0, state.roughness);
+  document.querySelectorAll('.rough-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.rough) === rough));
+
+  const font = shownValue('rowText', l => l.font, state.font), list = $('fontSelect');
+  list.value = font;
+  if (list.value !== font){ list.add(new Option(font, font)); list.value = font; }   // an opened SVG brought its own
+  if (document.activeElement !== $('fontSize')) $('fontSize').value = Math.round(shownValue('rowText', l => l.fontSize, state.fontSize));
+  $('boldBtn').classList.toggle('active', !!shownValue('rowText', l => l.bold, state.bold));
+
+  // the matching swatch is ringed; a colour that is not among them shows on
+  // the custom button. An opened SVG may name its colours ("red").
+  const swatches = (box, inputId, picker, color) => {
+    const codes = window.ScuLaColorCodes;
+    const hex = color && String(codes && codes.toHex ? codes.toHex(color) || '' : color).toLowerCase();
+    box.querySelectorAll('.swatch').forEach(s => s.classList.toggle('selected', color ? s.dataset.color === hex : s === noFillSwatch));
+    if (!hex || PALETTE.includes(hex) || $(inputId).value === hex) return;
+    $(inputId).value = hex;
+    if (picker) picker.refresh();
+  };
+  swatches(paletteEl, 'customColor', strokePicker, shownColor());
+  swatches(fillPaletteEl, 'fillCustomColor', fillPicker, shownFill());
 }
 
 /* The vertex the point controls act on. It only means anything while its own
@@ -7468,10 +7399,12 @@ function driveAutoUpload(filename, blob){
 // Everything this page writes goes through the shared nav block: into
 // <default folder>/desen on desktop, the OS share sheet on a phone, or a
 // download. It reports the outcome in the shared toast itself.
-const saveOut = (filename, blob) => {
+const saveOut = (filename, blob, opts) => {
   driveAutoUpload(filename, blob);
-  return ScuLaFolder.save(filename, blob);
+  return ScuLaFolder.save(filename, blob, opts);
 };
+// The drawing itself, under its file's name (see fileBaseName).
+const saveDrawing = (suffix, blob) => saveOut(fileBaseName + suffix, blob, { replace: fileOpened });
 
 const saveImageOverlay = document.getElementById('saveImageOverlay');
 const closeSaveImage = () => saveImageOverlay.classList.remove('open');
@@ -7481,12 +7414,12 @@ function saveImageAs(ext){
   if (!state.canvasReady) return;
   const rect = exportRect();
   if (ext === 'svg'){
-    saveOut(fileBaseName + '.svg', new Blob([renderSvg(rect)], { type: 'image/svg+xml' }));
+    saveDrawing('.svg', new Blob([renderSvg(rect)], { type: 'image/svg+xml' }));
     return;
   }
   const jpg = ext === 'jpg';
   const out = renderComposite(Math.max(1, Math.round(rect.w)), Math.max(1, Math.round(rect.h)), { rect, forceWhiteBg: jpg });
-  out.toBlob((blob) => { if (blob) saveOut(fileBaseName + '.' + ext, blob); },
+  out.toBlob((blob) => { if (blob) saveDrawing('.' + ext, blob); },
     jpg ? 'image/jpeg' : 'image/png', jpg ? 0.92 : undefined);
 }
 
@@ -7649,7 +7582,7 @@ document.getElementById('saveSizesConfirm').addEventListener('click', async () =
       files.push({ name: `${fileBaseName}_${s.suffix}.${ext}`, data });
     }
     const zipBlob = makeZip(files);
-    await saveOut(fileBaseName + '-sizes.zip', zipBlob);
+    await saveDrawing('-sizes.zip', zipBlob);
     saveSizesOverlay.classList.remove('open');
   } finally {
     btn.disabled = false; btn.textContent = origText;

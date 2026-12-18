@@ -1126,6 +1126,7 @@
   var STREAM_CAP = 32 * 1048576;            // a stream held as one Blob, as ScuLaFolder does
   var BACKOFF = [60000, 300000, 1800000];   // after a failure; then once every visit
   var ORPHAN_MS = 86400000;
+  var WAITED = 120000;                      // clocks of two devices closer than this count as equal
   var CHUNK = 4 * 1048576;
   var LOW_SPACE = 16 * 1048576;
   var LISTED = 50;
@@ -1266,6 +1267,9 @@
   // nothing to queue for, or { queued:false } when the device could not
   // take the file. `copy` marks the copy of a save that already went its
   // ordinary way: only then is a failure said here, in the shared toast.
+  // `replace` marks a file that goes over the one of its name on the NAS (a
+  // drawing opened from a file): what still waited under that name is older,
+  // and is dropped.
   function queue(subdir, directories, name, source, opts){
     return loaded.then(function(){
       // Off - or the 📁 folder is the NAS folder itself, and the save just
@@ -1279,11 +1283,12 @@
       return keepBody(source, size).then(function(body){
         var e = { subdir:subdir, dirs:dirs, name:fileName(name), size:size, type:String(source.type || ""),
                   created:Date.now(), tries:0, error:"", next:0, body:{ kind:body.kind, key:body.key } };
+        if(opts && opts.replace) e.replace = true;
         return dbTx(body.blob ? [OUTBOX, BYTES] : OUTBOX, "readwrite", function(t){
           if(body.blob) t.objectStore(BYTES).put(body.blob, body.key);
           return t.objectStore(OUTBOX).add(e);
         }).then(function(id){
-          return changed().then(function(){ return { queued:true, id:id }; });
+          return (e.replace ? dropOlder(e, id) : Promise.resolve()).catch(noop).then(changed).then(function(){ return { queued:true, id:id }; });
         }, function(err){
           return dropBody(body).then(function(){ throw err; });
         });
@@ -1294,6 +1299,15 @@
       }
       return r;
     });
+  }
+
+  // The earlier saves of the same file that still wait.
+  async function dropOlder(e, id){
+    var place = JSON.stringify([e.subdir, e.dirs, e.name]), list = await entries();
+    for(var i = 0; i < list.length; i++){
+      var o = list[i];
+      if(o.replace && o.id < id && JSON.stringify([o.subdir, o.dirs, o.name]) === place) await dropEntry(o);
+    }
   }
 
   async function sameBytes(a, b){
@@ -1314,6 +1328,21 @@
     var body = await bodyOf(e);
     var d = await nas.handle.getDirectoryHandle(e.subdir, { create:true });
     for(var k = 0; k < e.dirs.length; k++) d = await d.getDirectoryHandle(e.dirs[k], { create:true });
+
+    // A file that replaces its earlier save. The newest save wins: one that
+    // waited here while another device saved the same file stays behind. Only
+    // a file that waited is compared, so that two clocks a little apart never
+    // hold back one saved at home just now.
+    if(e.replace){
+      if(Date.now() - e.created > WAITED){
+        var old = null;
+        try{ old = await (await d.getFileHandle(e.name)).getFile(); }
+        catch(err){ if(!err || err.name !== "NotFoundError") throw err; }
+        if(old && old.lastModified > e.created + WAITED) return e.name;
+      }
+      await folderStore(nas.handle, nas.storeId).write([e.subdir].concat(e.dirs, e.name), body);
+      return e.name;
+    }
 
     // The name: the file's own, or the next free one. Nothing is overwritten.
     var dot = e.name.lastIndexOf("."), base = dot > 0 ? e.name.slice(0, dot) : e.name, ext = dot > 0 ? e.name.slice(dot) : "";

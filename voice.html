@@ -274,6 +274,13 @@
   .help-body b{color:var(--text)}
   .help-body code{font-family:var(--font-mono);font-size:12px;background:var(--surface-2);border-radius:4px;padding:1px 5px;color:var(--accent)}
   .help-body kbd{font-family:var(--font-mono);font-size:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 6px}
+  .help-body a:not(.btn){color:var(--accent);overflow-wrap:anywhere}
+  .help-body a.btn{width:100%;margin:4px 0 12px;text-decoration:none;color:var(--accent);border-color:var(--accent)}
+  .help-body ol{margin:0 0 8px;padding-left:20px}
+  .help-body figure{margin:8px 0 14px}
+  .help-body figure img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:10px}
+  .help-body figure.small img{max-width:420px}
+  .help-body figcaption{font-size:12px;line-height:1.5;color:var(--text-2);margin-top:6px}
 
   @media (prefers-reduced-motion: reduce){
     .ring{transition:none}
@@ -839,7 +846,9 @@
     }).catch(function(){ return null; });
   }
 
-  // Never overwrite: "a.png" taken -> "a-1.png", "a-2.png", …
+  // Never overwrite: "a.png" taken -> "a-1.png", "a-2.png", … Only a save that
+  // says { replace:true } - a file the person opened, saved again - goes over
+  // the one of its name.
   function freeName(d, filename){
     var dot = filename.lastIndexOf(".");
     var base = dot > 0 ? filename.slice(0, dot) : filename;
@@ -853,6 +862,21 @@
       }, function(){ return name; });
     }
     return attempt();
+  }
+
+  function writeInto(d, name, blob){
+    return d.getFileHandle(name, { create:true }).then(function(fh){
+      return fh.createWritable().then(function(w){
+        return Promise.resolve(w.write(blob)).then(function(){ return w.close(); });
+      }).then(function(){ return fh; });
+    });
+  }
+  // Over the old file. Chrome on Android over an SMB share leaves the end of
+  // a longer old file after the new one: then it is removed and written again.
+  function overwrite(d, name, blob){
+    return writeInto(d, name, blob).then(function(fh){ return fh.getFile(); }).then(function(f){
+      if(f.size > blob.size) return d.removeEntry(name).then(function(){ return writeInto(d, name, blob); });
+    });
   }
 
   function download(filename, blob){
@@ -917,9 +941,9 @@
   /* ---- NAS sync (js/shared/nas.js) ----
      The copy for the NAS is made after the route has the bytes; nothing
      waits for it. */
-  function nasCopy(folders, name, body){
+  function nasCopy(folders, name, body, replace){
     var N = window.ScuLaNas;
-    if(N && N.queue) N.queue(subdir(), folders, name, body, { copy:true });
+    if(N && N.queue) N.queue(subdir(), folders, name, body, { copy:true, replace:!!replace });
   }
 
   // The one call pages make. Always resolves. Read `message` to say what
@@ -970,7 +994,7 @@
 
   function save(filename, blob, opts){
     if(blob && !(blob instanceof Blob) && typeof blob.stream === "function") return saveStream(filename,blob,opts);
-    var quiet = !!(opts && opts.quiet), plain = !!(opts && opts.nas === false);
+    var quiet = !!(opts && opts.quiet), plain = !!(opts && opts.nas === false), replace = !!(opts && opts.replace);
     // Optional directories remain beneath this page's SUBDIR. On mobile,
     // callers include ownership in the filename; share/download stay flat.
     var folders = opts && opts.directories || [];
@@ -979,7 +1003,7 @@
     })) return Promise.resolve({ saved:false, message:tx("failed"), via:"folder" });
     // A save the person backed out of leaves no copy; { nas:false } asks for none.
     function copied(r){
-      if(!plain && r && !r.cancelled) nasCopy(folders, r.saved && r.via === "folder" ? r.name : filename, blob);
+      if(!plain && r && !r.cancelled) nasCopy(folders, r.saved && r.via === "folder" ? r.name : filename, blob, replace);
       return r;
     }
     var m = currentMode();
@@ -989,17 +1013,15 @@
       if(!d) return null;
       var nested = Promise.resolve(d);
       folders.forEach(function(p){ nested = nested.then(function(h){ return h.getDirectoryHandle(p, { create:true }); }); });
-      return nested.then(function(d){ return freeName(d, filename).then(function(name){
-        return d.getFileHandle(name, { create:true }).then(function(fh){
-          return fh.createWritable().then(function(w){
-            return Promise.resolve(w.write(blob)).then(function(){ return w.close(); });
-          }).then(function(){
+      return nested.then(function(d){
+        return (replace ? Promise.resolve(filename) : freeName(d, filename)).then(function(name){
+          return (replace ? overwrite : writeInto)(d, name, blob).then(function(){
             return { saved:true, via:"folder", name:name,
                      path: root.name + "/" + subdir() + "/" + (folders.length ? folders.join("/") + "/" : "") + name };
           });
         });
       });
-    }); }).catch(function(){ return { failed:true }; }).then(function(r){
+    }).catch(function(){ return { failed:true }; }).then(function(r){
       if(r && r.saved){ r.message = tx("saved")(r.path); return copied(report(r, quiet)); }
       return copied(downloadResult(filename, blob, quiet, r && r.failed ? tx("failed") : ""));
     });
@@ -2142,6 +2164,7 @@ const I18N = {
     transcribing:n=>"Se transcrie segmentul "+n+"…",
     doneSeg:n=>"Segmentul "+n+" e gata.",
     tidying:"Se corectează textul…",
+    tidyFailed:why=>"Textul a rămas necorectat"+(why?" ("+why+")":"")+".",
     ready:"Gata.",
     copied:"Copiat.",
     cleared:"Text șters.",
@@ -2166,24 +2189,57 @@ const I18N = {
     helpBtn:"Ajutor", helpTitle:"Ajutor — Caiet vocal", helpClose:"Închide",
     helpBody:`
       <h3>Ce face pagina asta</h3>
-      <p>„Caiet vocal” transformă vorbirea în text — fie direct în browser, fie trimițând sunetul către un motor de transcriere extern.</p>
-      <h3>Înregistrarea</h3>
+      <p>„Caiet vocal” transformă vorbirea în text. Pentru text precis, în română cu diacritice, sunetul merge la <b>Groq</b>, un serviciu online care rulează modelul Whisper. Ai nevoie de o cheie API Groq, pe care o faci o singură dată, cu un cont gratuit.</p>
+      <h3 id="help-groq">Pornește cu Groq, pas cu pas</h3>
+      <a class="btn" href="https://console.groq.com/keys" target="_blank" rel="noopener">Fă o cheie: console.groq.com/keys ↗</a>
+      <ol>
+        <li>Deschide <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> și intră cu Google, cu GitHub sau cu adresa de email. Dacă nu ai cont, se creează acum.
+          <figure class="small"><img src="help/img/groq-login.png" width="620" height="500" alt="Pagina Groq de conectare: butoane pentru Google, GitHub, SSO și email."><figcaption>Pagina Groq, înainte de conectare.</figcaption></figure></li>
+        <li>Apasă <b>Create API Key</b>, dă-i un nume (de exemplu „Caiet vocal”) și copiaz-o. Începe cu <code>gsk_</code> și se vede o singură dată; dacă ai pierdut-o, fă alta.</li>
+        <li>Înapoi aici, apasă <b>Setări</b> (A).
+          <figure><img src="help/img/ro/voice-start.png" width="620" height="142" alt="Partea de sus a paginii Caiet vocal, cu butonul Setări marcat A."><figcaption>Cât timp lipsește cheia, pagina o cere sub titlu.</figcaption></figure></li>
+        <li>La <b>Furnizor</b> (B) lasă <b>Groq — Whisper large v3</b>, lipește cheia la <b>Cheie API</b> (C), apoi apasă <b>Salvează</b>, în josul foii.
+          <figure><img src="help/img/ro/voice-settings.png" width="620" height="437" alt="Foaia Setări, cu Furnizor marcat B și Cheie API marcat C."><figcaption>Foaia Setări, cu Groq ales și cheia lipită.</figcaption></figure></li>
+        <li>Alege limba în care vorbești și motorul <b>Server (precis)</b>, apoi apasă butonul mare și vorbește. Apasă din nou ca să oprești; textul apare dedesubt.
+          <figure><img src="help/img/ro/voice-engine.png" width="620" height="179" alt="Butoanele Limba vorbită și Motor de transcriere, cu Română și Server (precis) alese."><figcaption>Limba vorbită și motorul de transcriere.</figcaption></figure></li>
+      </ol>
+      <p>Aceeași cheie merge și la butonul 🎙 din pagina Markdown, în același browser.</p>
+      <h3>Text mai bun de la Groq</h3>
       <ul>
-        <li>Apasă butonul mare pentru a începe; apasă din nou pentru a opri.</li>
-        <li>Ceasul de sub buton arată cât ai vorbit.</li>
-        <li><b>Limba vorbită</b> (Română / English / Automat) e separată de limba interfeței — poți dicta în română cu interfața în engleză, sau invers.</li>
+        <li><b>Limba vorbită:</b> alege Română sau English, nu Automat; Groq recunoaște mai bine și mai repede când știe limba. Limba interfeței nu contează.</li>
+        <li><b>Termeni utili:</b> scrie în Setări câteva nume și cuvinte rare pe care le folosești; se trimit odată cu sunetul.</li>
+        <li><b>Lungimea unui segment:</b> o înregistrare lungă se trimite pe bucăți, din 5 în 5 minute, deci textul apare în timp ce vorbești.</li>
+        <li><b>Model:</b> <code>whisper-large-v3</code> este cel mai precis; <code>whisper-large-v3-turbo</code> este mai rapid și mai ieftin.</li>
+        <li><b>Corectează punctuația și diacriticele:</b> trimite textul încă o dată, la modelul de limbaj <code>openai/gpt-oss-120b</code>.</li>
       </ul>
-      <h3>Motorul de transcriere</h3>
-      <p>Din <b>Setări</b> alegi între:</p>
+      <h3>Cât poți folosi gratuit</h3>
+      <p>În decembrie 2026, planul gratuit Groq dă, pentru fiecare model Whisper, 30 de minute de sunet pe oră și 2 ore pe zi, în cel mult 10 cereri pe minut și 100 pe zi. Fiecare segment sau fișier este o cerere, de cel mult 25 MB. Pe planul plătit, o oră de sunet costă 0,111 $ cu <code>whisper-large-v3</code> și 0,04 $ cu <code>turbo</code>. Valorile de azi: <a href="https://console.groq.com/docs/rate-limits" target="_blank" rel="noopener">limite</a>, <a href="https://console.groq.com/docs/speech-to-text" target="_blank" rel="noopener">prețuri și formate</a>.</p>
+      <h3>Cheia și sunetul tău</h3>
       <ul>
-        <li><b>Server (precis)</b> — trimite sunetul către Groq, OpenAI sau un server propriu; cere o cheie API, care rămâne pe acest dispozitiv.</li>
-        <li><b>Browser (fără cheie)</b> — dictare live, fără cont, cât timp browserul o suportă.</li>
+        <li>Cheia se păstrează în acest browser și pleacă doar spre Groq. Nu o da nimănui; dacă a ajuns la altcineva, șterge-o din <a href="https://console.groq.com/keys" target="_blank" rel="noopener">pagina cheilor</a> și fă alta.</li>
+        <li>Sunetul merge direct din browser la Groq. Groq spune că nu îl păstrează în mod obișnuit, dar că poate ține jurnale până la 30 de zile pentru defecțiuni și abuzuri; poți refuza asta în <a href="https://console.groq.com/settings/data-controls" target="_blank" rel="noopener">Data Controls</a>.</li>
       </ul>
-      <h3>Păstrează și sunetul</h3>
-      <p>Bifează căsuța <i>„Salvează și sunetul înregistrării”</i> <b>înainte</b> de a apăsa Înregistrează — nu în timpul înregistrării. Fișierul audio se salvează odată cu textul, sub același nume.</p>
-      <p>Bifează și <i>„Și ca WAV de calitate înaltă”</i> ca să primești în plus un <code>.wav</code> cu același nume: sunetul brut al microfonului, 24 de biți, la rata plăcii de sunet, fără anularea ecoului, fără reducerea zgomotului și fără compresie. E fișierul bun pentru editare; celălalt e cel mic, de ascultat.</p>
+      <h3>Dacă apare un mesaj</h3>
+      <ul>
+        <li><b>„Lipsește cheia API”</b> — nu e nicio cheie în Setări, sau nu ai apăsat Salvează.</li>
+        <li><b>„Cheie respinsă”</b> — cheia e copiată incomplet sau a fost ștearsă. Lipește-o din nou ori fă alta.</li>
+        <li><b>„Prea multe cereri”</b> — ai atins o limită Groq. Așteaptă puțin; limita zilnică cere mai mult.</li>
+        <li><b>„Fișier prea mare”</b> — peste 25 MB. Alege un segment mai scurt sau un fișier mai mic.</li>
+        <li><b>„Textul a rămas necorectat”</b> — transcrierea e întreagă, dar corectura nu a mers sau a schimbat cuvintele, deci nu a fost folosită. Cu HTTP 429 ai atins o limită; cu HTTP 400 sau 404, Groq a oprit probabil modelul: alege altul din <a href="https://console.groq.com/docs/models" target="_blank" rel="noopener">lista Groq</a> și scrie-l la „Model pentru corectură”.</li>
+        <li><b>„Cererea nu a ajuns la server”</b> — verifică internetul, apoi un blocator de reclame sau rețeaua de la serviciu.</li>
+      </ul>
+      <h3>Fără Groq</h3>
+      <ul>
+        <li><b>Browser (fără cheie)</b> — dictare live, fără cont, dacă browserul o are. E mai puțin precisă.</li>
+        <li><b>OpenAI</b> sau <b>Server propriu (proxy)</b> — se aleg în Setări, la Furnizor. OpenAI cere cheia lui.</li>
+      </ul>
       <h3>După transcriere</h3>
-      <p>Copiază, trimite (share), descarcă sau șterge textul cu butoanele de sub el. Poți transcrie și un fișier audio existent cu „Transcrie un fișier audio”.</p>
+      <p>Copiază, trimite, descarcă sau șterge textul cu butoanele de sub el. <b>Transcrie un fișier audio</b> trimite la Groq o înregistrare pe care o ai deja.</p>
+      <h3>Păstrează și sunetul</h3>
+      <p>Bifează <i>„Salvează și sunetul înregistrării”</i> <b>înainte</b> de a apăsa Înregistrează. Fișierul audio se salvează odată cu textul, sub același nume.</p>
+      <p>Bifează și <i>„Și ca WAV de calitate înaltă”</i> ca să primești în plus un <code>.wav</code>: sunetul brut al microfonului, 24 de biți, fără filtre și fără compresie. E fișierul bun pentru editare; celălalt e cel mic, de ascultat.</p>
+      <h3>Teleprompter</h3>
+      <p>Butonul <b>Teleprompter</b> afișează un scenariu care înaintează după vocea ta. Folosește recunoașterea browserului, nu Groq, deci nu cere cheie.</p>
       <h3>Melodie din înregistrare</h3>
       <p>Bifează <i>„Păstrează sunetul și pentru melodie”</i> <b>înainte</b> de a înregistra, apoi deschide panoul <b>🎵 Melodie din înregistrare</b> și apasă <b>Fă melodia</b>. Pagina urmărește înălțimea vocii cadru cu cadru, taie linia în note, găsește bătaia și le cântă la instrumentul ales, cu tobe, bas și acorduri sub ele.</p>
       <ul>
@@ -2205,7 +2261,7 @@ const I18N = {
       </ul>
       <p><b>Ești acasă, dar butonul rămâne ◌?</b> Pe Linux cu KDE, partajarea deschisă în Dolphin primește altă cale la fiecare autentificare (<code>/run/user/&lt;număr&gt;/kio-fuse-XXXXXX/…</code>). Dosarul ales înainte nu mai răspunde, deși NAS-ul merge, iar „Verifică din nou” întreabă tot calea veche. Apasă <b>NAS</b> → „Alege alt dosar” și alege din nou același dosar: aplicația îl recunoaște după fișierul de identitate și nu schimbă nimic în el. Ca să nu mai fie nevoie, montează partajarea permanent, de exemplu în <code>/mnt/nas</code> (pașii sunt în README.md și docs/NAS-SETUP.md), și alege dosarul de acolo.</p>
       <h3>Scurtături</h3>
-      <p><kbd>Esc</kbd> închide fereastra de Setări sau cea de alegere a folderului.</p>
+      <p><kbd>Esc</kbd> închide Ajutorul sau fereastra de alegere a folderului. Setările se închid cu un clic în afara lor.</p>
     `
   },
   en:{
@@ -2278,6 +2334,7 @@ const I18N = {
     transcribing:n=>"Transcribing segment "+n+"…",
     doneSeg:n=>"Segment "+n+" done.",
     tidying:"Cleaning up the text…",
+    tidyFailed:why=>"Text left uncorrected"+(why?" ("+why+")":"")+".",
     ready:"Ready.",
     copied:"Copied.",
     cleared:"Text cleared.",
@@ -2302,24 +2359,57 @@ const I18N = {
     helpBtn:"Help", helpTitle:"Help — Caiet vocal", helpClose:"Close",
     helpBody:`
       <h3>What this page does</h3>
-      <p>"Caiet vocal" (voice notebook) turns speech into text — either right in the browser, or by sending the audio to an external transcription engine.</p>
-      <h3>Recording</h3>
+      <p>"Caiet vocal" (voice notebook) turns speech into text. For accurate text, with Romanian diacritics, the sound goes to <b>Groq</b>, an online service that runs the Whisper model. You need a Groq API key, which you make once, with a free account.</p>
+      <h3 id="help-groq">Start with Groq, step by step</h3>
+      <a class="btn" href="https://console.groq.com/keys" target="_blank" rel="noopener">Make a key: console.groq.com/keys ↗</a>
+      <ol>
+        <li>Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> and sign in with Google, GitHub or your email address. If you have no account, this creates one.
+          <figure class="small"><img src="help/img/groq-login.png" width="620" height="500" alt="Groq's sign-in page: buttons for Google, GitHub, SSO and email."><figcaption>The Groq page before you sign in.</figcaption></figure></li>
+        <li>Click <b>Create API Key</b>, give it a name (for example "Caiet vocal") and copy it. It starts with <code>gsk_</code> and is shown only once; if you lose it, make another.</li>
+        <li>Back here, press <b>Settings</b> (A).
+          <figure><img src="help/img/en/voice-start.png" width="620" height="142" alt="The top of the Caiet vocal page, with the Settings button marked A."><figcaption>While the key is missing, the page asks for it under the title.</figcaption></figure></li>
+        <li>Under <b>Provider</b> (B) keep <b>Groq — Whisper large v3</b>, paste the key into <b>API key</b> (C), then press <b>Save</b> at the bottom of the sheet.
+          <figure><img src="help/img/en/voice-settings.png" width="620" height="437" alt="The Settings sheet, with Provider marked B and API key marked C."><figcaption>The Settings sheet with Groq chosen and the key pasted in.</figcaption></figure></li>
+        <li>Choose the language you speak and the <b>Server (accurate)</b> engine, then press the big button and talk. Press it again to stop; the text appears below.
+          <figure><img src="help/img/en/voice-engine.png" width="620" height="179" alt="The Spoken language and Transcription engine buttons, with Română and Server (accurate) chosen."><figcaption>The spoken language and the transcription engine.</figcaption></figure></li>
+      </ol>
+      <p>The same key also serves the 🎙 button on the Markdown page, in the same browser.</p>
+      <h3>Better text from Groq</h3>
       <ul>
-        <li>Press the big button to start; press again to stop.</li>
-        <li>The clock under the button shows how long you've spoken.</li>
-        <li>The <b>spoken language</b> (Romanian / English / Auto) is separate from the interface language — you can dictate Romanian with an English interface, or the other way round.</li>
+        <li><b>Spoken language:</b> choose Română or English rather than Auto; Groq is more accurate and faster when it knows the language. The interface language makes no difference.</li>
+        <li><b>Useful terms:</b> in Settings, write a few names and rare words you use; they are sent along with the sound.</li>
+        <li><b>Segment length:</b> a long recording is sent in pieces, every 5 minutes, so text appears while you are still talking.</li>
+        <li><b>Model:</b> <code>whisper-large-v3</code> is the most accurate; <code>whisper-large-v3-turbo</code> is faster and cheaper.</li>
+        <li><b>Fix punctuation and diacritics:</b> sends the text once more, to the language model <code>openai/gpt-oss-120b</code>.</li>
       </ul>
-      <h3>The transcription engine</h3>
-      <p>In <b>Settings</b> you choose between:</p>
+      <h3>How much is free</h3>
+      <p>In December 2026 Groq's free plan gives, for each Whisper model, 30 minutes of sound an hour and 2 hours a day, in at most 10 requests a minute and 100 a day. Each segment or file is one request of at most 25 MB. On the paid plan an hour of sound costs $0.111 with <code>whisper-large-v3</code> and $0.04 with <code>turbo</code>. Today's figures: <a href="https://console.groq.com/docs/rate-limits" target="_blank" rel="noopener">limits</a>, <a href="https://console.groq.com/docs/speech-to-text" target="_blank" rel="noopener">prices and formats</a>.</p>
+      <h3>Your key and your sound</h3>
       <ul>
-        <li><b>Server (accurate)</b> — sends the audio to Groq, OpenAI, or your own server; needs an API key, which stays on this device.</li>
-        <li><b>Browser (no key)</b> — live dictation, no account, as long as the browser supports it.</li>
+        <li>The key is kept in this browser and goes only to Groq. Give it to no one; if somebody else has it, delete it on the <a href="https://console.groq.com/keys" target="_blank" rel="noopener">keys page</a> and make another.</li>
+        <li>The sound goes straight from the browser to Groq. Groq says it does not normally keep it, but may hold logs for up to 30 days to look into faults and abuse; you can opt out in <a href="https://console.groq.com/settings/data-controls" target="_blank" rel="noopener">Data Controls</a>.</li>
       </ul>
-      <h3>Keeping the audio</h3>
-      <p>Tick <i>"Also save the sound of the recording"</i> <b>before</b> pressing Record — not mid-recording. The audio file is saved alongside the text, under the same name.</p>
-      <p>Also tick <i>"Also as a high-quality WAV"</i> to get a <code>.wav</code> under the same name as well: the raw microphone sound, 24-bit, at the sound card's rate, with no echo cancellation, no noise suppression and no compression. That is the file to edit; the other one is the small one to listen to.</p>
+      <h3>If a message appears</h3>
+      <ul>
+        <li><b>"API key missing"</b> — there is no key in Settings, or you did not press Save.</li>
+        <li><b>"Key rejected"</b> — the key was copied incompletely or has been deleted. Paste it again or make another.</li>
+        <li><b>"Too many requests"</b> — you reached a Groq limit. Wait a little; the daily limit takes longer.</li>
+        <li><b>"File is too large"</b> — over 25 MB. Choose a shorter segment or a smaller file.</li>
+        <li><b>"Text left uncorrected"</b> — the transcript is complete, but the correction did not work, or changed the words and was not used. With HTTP 429 you reached a limit; with HTTP 400 or 404 Groq has probably shut the model down: pick another from <a href="https://console.groq.com/docs/models" target="_blank" rel="noopener">Groq's list</a> and type it under "Model for the cleanup pass".</li>
+        <li><b>"The request never reached the server"</b> — check the internet connection, then any ad blocker or workplace network.</li>
+      </ul>
+      <h3>Without Groq</h3>
+      <ul>
+        <li><b>Browser (no key)</b> — live dictation, no account, if the browser has it. It is less accurate.</li>
+        <li><b>OpenAI</b> or <b>Your own server (proxy)</b> — chosen in Settings, under Provider. OpenAI needs its own key.</li>
+      </ul>
       <h3>After transcribing</h3>
-      <p>Copy, share, download or clear the text with the buttons below it. You can also transcribe an existing audio file with "Transcribe an audio file".</p>
+      <p>Copy, share, download or clear the text with the buttons below it. <b>Transcribe an audio file</b> sends Groq a recording you already have.</p>
+      <h3>Keeping the audio</h3>
+      <p>Tick <i>"Also save the sound of the recording"</i> <b>before</b> pressing Record. The audio file is saved alongside the text, under the same name.</p>
+      <p>Also tick <i>"Also as a high-quality WAV"</i> to get a <code>.wav</code> as well: the raw microphone sound, 24-bit, with no filters and no compression. That is the file to edit; the other one is the small one to listen to.</p>
+      <h3>Teleprompter</h3>
+      <p>The <b>Teleprompter</b> button shows a script that moves along with your voice. It uses the browser's recognition, not Groq, so it needs no key.</p>
       <h3>Melody from the recording</h3>
       <p>Tick <i>"Also keep the sound for the melody"</i> <b>before</b> recording, then open the <b>🎵 Melody from the recording</b> panel and press <b>Make the melody</b>. The page tracks the pitch of your voice frame by frame, cuts that line into notes, finds the beat, and plays it on the instrument you picked, with drums, bass and chords underneath.</p>
       <ul>
@@ -2341,7 +2431,7 @@ const I18N = {
       </ul>
       <p><b>At home, but the button stays ◌?</b> On Linux with KDE, a share opened in Dolphin gets a new path at every login (<code>/run/user/&lt;number&gt;/kio-fuse-XXXXXX/…</code>). The folder chosen before no longer answers although the NAS works, and "Check again" keeps asking the old path. Press <b>NAS</b> → "Choose another folder" and pick the same folder again: the app recognises it by its identity file and changes nothing in it. To stop this, mount the share permanently, for example at <code>/mnt/nas</code> (the steps are in README.md and docs/NAS-SETUP.md), and choose the folder from there.</p>
       <h3>Shortcuts</h3>
-      <p><kbd>Esc</kbd> closes the Settings sheet or the folder-picker sheet.</p>
+      <p><kbd>Esc</kbd> closes Help or the folder-picker sheet. A click outside closes Settings.</p>
     `
   }
 };
@@ -2351,12 +2441,14 @@ function t(k,a){ const v = I18N[UI][k]; return typeof v === "function" ? v(a) : 
 /* ============================================================
    2. Providers
    ============================================================ */
+// Shut down by Groq on 2026-08-16 but still in settings saved before then.
+const RETIRED_TIDY = "llama-3.3-70b-versatile";
 const PROVIDERS = {
   groq:{
     url:"https://api.groq.com/openai/v1/audio/transcriptions",
     models:["whisper-large-v3","whisper-large-v3-turbo"],
     chatUrl:"https://api.groq.com/openai/v1/chat/completions",
-    chatModel:"llama-3.3-70b-versatile",
+    chatModel:"openai/gpt-oss-120b",
     keyPlaceholder:"gsk_…", tip:"keyTipGroq"
   },
   openai:{
@@ -2402,7 +2494,7 @@ const store = (function(){
 const S = {
   ui:"ro", lang:"ro", engine:"api",
   provider:"groq", key:"", model:"whisper-large-v3", endpoint:"",
-  hint:"", segMin:5, tidy:false, tidyModel:"llama-3.3-70b-versatile",
+  hint:"", segMin:5, tidy:false, tidyModel:"openai/gpt-oss-120b",
   keepAudio:false, keepWav:false,
   melody:false, melLead:"piano", melChord:"strings",
   melDrums:true, melBass:true, melChords:true,
@@ -2519,6 +2611,7 @@ async function load(){
   let raw = null;
   try{ raw = await store.get(KEY); }catch(e){}
   if(raw){ try{ Object.assign(S, JSON.parse(raw)); }catch(e){} }
+  if(S.provider === "groq" && S.tidyModel === RETIRED_TIDY) S.tidyModel = PROVIDERS.groq.chatModel;
   // Shared LANG_KEY (docs/I18N.md) is the source of truth once it exists;
   // S.ui (from the per-app settings blob above) is the back-compat fallback.
   let sharedLang = null;
@@ -2896,9 +2989,14 @@ async function pump(){
   try{
     if(item.blob.size > 25*1024*1024) throw new Error(t("tooBig"));
     let text = await transcribe(item.blob, item.ext, tailPrompt());
-    if(text && S.tidy){ say(t("tidying"), "busy"); text = await tidyUp(text); }
+    // Silence comes back as "..." or the like: nothing to insert, and the
+    // correction model would answer it with words nobody said.
+    if(!foldWords(text).length) text = "";
+    let failed = null;
+    if(text && S.tidy){ say(t("tidying"), "busy"); ({ text, failed } = await tidyUp(text)); }
     appendText(text);
-    say(t("doneSeg", idx));
+    if(failed === null) say(t("doneSeg", idx));
+    else say(t("doneSeg", idx) + " " + t("tidyFailed", failed), "err");
   }catch(e){
     say(String(e.message || e), "err");
   }
@@ -2950,10 +3048,27 @@ async function transcribe(blob, ext, promptText){
   return String(data.text || "").trim();
 }
 
+/* The same two checks as js/markdown/dictation.js. Comparable word tokens:
+   lower case, no diacritics, split on anything that is not a letter or digit. */
+function foldWords(s){
+  return String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+    .split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+/* Whether the correction kept what was said: at least 80% of the raw words are
+   still there and the length stayed within 0.8x-1.25x. Punctuation and
+   diacritics pass; a translation, a summary or a cut-off answer does not. */
+function keepsWords(raw, out){
+  const rawWords = foldWords(raw), outWords = foldWords(out), outSet = new Set(outWords);
+  const ratio = outWords.length / rawWords.length;
+  return rawWords.filter(w => outSet.has(w)).length / rawWords.length >= 0.8 && ratio >= 0.8 && ratio <= 1.25;
+}
+/* The corrected text, or the raw one with `failed`: the HTTP status when the
+   provider refused the request, "" when there was no answer to use or it
+   changed the words. */
 async function tidyUp(text){
   const p = PROVIDERS[S.provider] || PROVIDERS.groq;
   const url = S.provider === "custom" ? "" : p.chatUrl;
-  if(!url || !S.tidyModel) return text;
+  if(!url || !S.tidyModel) return { text, failed:null };
   const sys = "You edit raw speech-to-text output. Fix punctuation, capitalisation and missing Romanian diacritics. " +
               "Never translate, never rephrase, never add or remove words. Reply with the corrected text only.";
   try{
@@ -2965,11 +3080,12 @@ async function tidyUp(text){
         messages: [{role:"system", content:sys}, {role:"user", content:text}]
       })
     });
-    if(!res.ok) return text;
+    if(!res.ok) return { text, failed:"HTTP " + res.status };
     const j = await res.json();
     const out = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-    return out ? String(out).trim() : text;
-  }catch(e){ return text; }
+    const trimmed = out ? String(out).trim() : "";
+    return trimmed && keepsWords(text, trimmed) ? { text:trimmed, failed:null } : { text, failed:"" };
+  }catch(e){ return { text, failed:"" }; }
 }
 
 /* ============================================================

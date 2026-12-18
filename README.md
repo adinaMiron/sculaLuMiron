@@ -1,11 +1,11 @@
-# webPages
+# SculaLuMiron English
 
-Seven standalone browser tools that work together. No build step, no
+
+For standalone browser tools that work together. No build step, no
 dependencies to install — open any `.html` file in a browser and it runs.
 
 The pages below are listed in the order of the nav bar at the top of every
-page. Calendar, Kanban and Hartă are not in the nav bar: they open from the
-Markdown page and link back to the chapter you came from.
+page. 
 
 | Nav bar | File | What it does |
 |---|---|---|
@@ -187,8 +187,9 @@ Android, choosing the folder, Chrome's "Allow on every visit") is in
 - **At home** — the folder answers — chapters (from the Markdown page) and
   calendar events (from every page) are brought in step in both directions, and
   every file a page saves is also written into that page's subfolder on the NAS
-  (`transcript`, `retete`, `desen`, `calendar`, `harta`), overwriting
-  nothing.
+  (`transcript`, `retete`, `desen`, `calendar`, `harta`), overwriting nothing —
+  except a Mazgaleste drawing opened from a file and saved again, which replaces
+  the old one.
 - **Away from home** everything stays on the device. Saved files wait in a
   queue (the button shows how many) and go to the NAS the next time a page is
   open at home.
@@ -808,15 +809,15 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
   beside the chapter and a link to it. From the ✎ on a chapter picture, that
   picture opens here and the drawing replaces it.
 - The floating **Tools** panel: Basic (select, text, pencil, highlight), Shapes
-  (rectangle, ellipse, rhombus, line) and Arrows (arrow, curved arrow, spline,
-  polyline). Drag panels to move them; ⤢ puts them back.
+  (line, spline, polyline, rectangle, ellipse, rhombus) and Arrows (arrow,
+  curved arrow). Drag panels to move them; ⤢ puts them back.
 - **Text:** with the Text tool, click an empty spot for new text or a text to
   edit it; with the select tool, double-click a text (or a rectangle's label).
 - **Spline and polyline:** click to add points; <kbd>Enter</kbd> or a
   double-click on the last point finishes, <kbd>Escape</kbd> cancels. Drag
   points to reshape; the **Points** row has Corner and Remove.
-- **Selection panel:** colour, fill, stroke width, sketch style (Architect /
-  Artist / Cartoonist), opacity and rotation; a selected text's words are
+- **Selection panel** shows and changes the selected shape's own values: colour, fill, stroke width, sketch style (Architect /
+  Artist / Cartoonist) and opacity; a selected text's words are
   shown and editable in its **Text** field. The colour button's first click
   shows the palette with `#RRGGBB` / `hsl(…)` codes; the second applies it. Drag
   a corner to resize and the top handle to rotate; <kbd>Shift</kbd>+click selects
@@ -828,9 +829,11 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 - **Screenshot** loads a screen capture; **Record** films the screen with audio
   onto the canvas, with pause/resume.
 - **Save** exports PNG, JPG or SVG at canvas size, under the opened file's name;
-  an SVG saved here reopens exactly as you left it. **All sizes** exports a ZIP
+  an SVG saved here reopens exactly as you left it. In the 📁 folder, a drawing
+  opened from a file replaces its earlier save; an unnamed one gets a new number. **All sizes** exports a ZIP
   of preset sizes up to the current one. **Drive** saves into a `Mazgaleste`
   folder in Google Drive. Saved files go into `desen/`.
+- **❓ Help** opens the illustrated help, with search, in a new tab.
 
 | Shortcut | Action |
 |---|---|

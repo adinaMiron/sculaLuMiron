@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14201A">
+<title>Ajutor — Mazgaleste</title>
+<!-- Help for editor.html (Mazgaleste), opened in its own tab by the
+     top bar's Help link. Static: both languages are <template>s below; help.js
+     shows one and runs the search, help.css draws both help pages. Screenshots
+     and img/manifest.js come from scripts/help-screenshots.js. -->
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<header class="hp-bar" id="hp-bar">
+  <button type="button" class="hp-btn" id="hp-toc-btn" aria-controls="hp-toc" aria-expanded="false">☰ <span data-t="toc">Cuprins</span></button>
+  <h1 class="hp-title"><span data-t="heading">Ajutor</span> <span class="hp-sub">/ <span data-t="sub">Mazgaleste</span></span></h1>
+  <form class="hp-search" id="hp-search" role="search" autocomplete="off">
+    <label class="hp-sr" for="hp-q" data-t="label">Caută în ajutor</label>
+    <div class="hp-field">
+      <input type="search" class="hp-q" id="hp-q" spellcheck="false" enterkeyhint="search" data-t-placeholder="q" placeholder="Caută în ajutor…  ( / )">
+      <button type="button" id="hp-clear" data-t-title="clear" title="Șterge căutarea (Esc)" hidden>✕</button>
+    </div>
+    <button type="submit" class="hp-btn" id="hp-go" data-t-title="goTip" title="Caută; Enter trece la rezultatul următor">🔍 <span data-t="go">Caută</span></button>
+    <button type="button" class="hp-btn" id="hp-prev" data-t-title="prev" title="Rezultatul anterior (Shift+Enter)" disabled>↑</button>
+    <button type="button" class="hp-btn" id="hp-next" data-t-title="next" title="Rezultatul următor (Enter)" disabled>↓</button>
+    <span id="hp-count" aria-live="polite"></span>
+  </form>
+  <button type="button" class="hp-btn" id="hp-lang" data-t-title="langTip" title="English">EN</button>
+</header>
+<div class="hp-layout">
+  <nav class="toc" id="hp-toc" data-t-aria="toc" aria-label="Cuprins"></nav>
+  <main class="help-body" id="help-body" tabindex="-1"></main>
+</div>
+<button type="button" id="hp-top" data-t-title="top" title="Sus" hidden>↑</button>
+
+<template id="help-ro">
+    <div class="hp-group" data-group="start">
+      <h2 id="g-start">Primii pași</h2>
+      <section data-sec="overview">
+        <h3 id="overview">Ce face pagina asta</h3>
+        <p>„Mazgaleste” e o pânză de desen și adnotare: deschizi o poză, faci o captură de ecran sau pornești de la un canvas gol și pui peste ea forme, text, săgeți și desen liber. Fișierul deschis nu se schimbă cât desenezi: lucrezi pe o copie, iar rezultatul îl salvezi tu.</p>
+        <figure class="wide"><img data-shot="ed-overview" alt="Pagina Mazgaleste, cu părțile ei numerotate"><figcaption>Părțile paginii:
+          <ol class="hp-legend">
+            <li><b>Bara paginilor</b> — celelalte aplicații, <b>📁 Dosar</b>, <b>NAS</b> și limba (RO/EN).</li>
+            <li><b>Bara de sus</b> — deschidere, canvas nou, salvare, anulare, zoom, captură și înregistrare, panouri, Ajutor.</li>
+            <li><b>Panoul Instrumente</b> — cu ce desenezi.</li>
+            <li><b>Pânza</b> — desenul tău.</li>
+            <li><b>Panoul Selecție</b> — culoare, umplere, contur și restul proprietăților.</li>
+            <li><b>Straturile</b> — fiecare formă e un rând în listă.</li>
+          </ol></figcaption></figure>
+      </section>
+      <section data-sec="first-drawing">
+        <h3 id="first-drawing">Primul desen, pas cu pas</h3>
+        <ol>
+          <li>Apasă <b>Canvas nou</b>, alege o dimensiune și apasă <b>Creează canvas</b> — sau <b>Deschide</b> și alege o poză.</li>
+          <li>În panoul <b>Instrumente</b> apasă o unealtă, de exemplu <b>Dreptunghi</b>, și trage pe pânză.</li>
+          <li>Forma abia desenată rămâne selectată: alege-i culoarea, umplerea și grosimea conturului din panoul <b>Selecție</b>.</li>
+          <li>Ca să muți sau să mărești ceva, apasă <b>Selectează</b> (<kbd>V</kbd>), apoi pe formă.</li>
+          <li>Dacă ai greșit, <kbd>Ctrl+Z</kbd> anulează.</li>
+          <li><b>Salvează</b> → <b>PNG</b> pentru o imagine obișnuită, <b>SVG</b> dacă vrei să continui desenul altă dată.</li>
+        </ol>
+        <p><b>Atenție:</b> desenul nu se păstrează singur. La reîncărcarea sau închiderea paginii, la „Deschide” sau la „Canvas nou”, desenul de pe ecran se pierde fără întrebare. Salvează-l înainte.</p>
+      </section>
+      <section data-sec="buttons">
+        <h3 id="buttons">Butoanele, pe scurt</h3>
+        <p>Fiecare buton, așa cum arată pe ecran, cu explicația pe care o arată când ții mouse-ul pe el. Numele secțiunii din dreapta duce la explicația completă.</p>
+        <figure class="wide"><img data-shot="ed-toolbar" alt="Bara de sus întreagă, pe un ecran lat."><figcaption>Bara de sus întreagă, pe un ecran lat. Sub 900 px lățime rămân doar pictogramele.</figcaption></figure>
+        <h4>Fișierul</h4>
+        <div class="hp-glossary" data-group="file"></div>
+        <h4>Anulare, zoom, ecran, panouri</h4>
+        <div class="hp-glossary" data-group="view"></div>
+        <h4>Panoul Instrumente</h4>
+        <div class="hp-glossary" data-group="tools"></div>
+        <h4>Panoul Selecție</h4>
+        <div class="hp-glossary" data-group="selection"></div>
+        <h4>Straturile</h4>
+        <div class="hp-glossary" data-group="layers"></div>
+        <h4>Bara paginilor</h4>
+        <div class="hp-glossary" data-group="nav"></div>
+      </section>
+    </div>
+    <div class="hp-group" data-group="open">
+      <h2 id="g-open">De la ce pornești</h2>
+      <section data-sec="open-image">
+        <h3 id="open-image">O poză: JPG sau PNG</h3>
+        <p><b>Deschide</b> încarcă o imagine de pe dispozitiv. Poza devine fundalul desenului, la dimensiunea ei în pixeli, iar tot ce desenezi stă deasupra, în straturi separate. Fișierele salvate primesc numele pozei deschise.</p>
+      </section>
+      <section data-sec="open-svg">
+        <h3 id="open-svg">Un SVG, cu forme și text editabile</h3>
+        <p>Un fișier SVG deschis cu <b>Deschide</b> nu intră ca o poză: formele și textele lui devin straturi pe care le selectezi și le modifici — culoare, umplere, contur, font, grupare.</p>
+        <figure><img data-shot="ed-svg" alt="Un SVG deschis: cercul e selectat, iar fiecare formă și text are rândul lui în Straturi."><figcaption>Un SVG deschis: cercul e selectat, iar fiecare formă și text are rândul lui în Straturi.</figcaption></figure>
+        <ul>
+          <li>Un grup care cuprinde tot desenul nu se păstrează, așa că fiecare text și formă se poate selecta separat. Grupurile mai mici rămân grupuri.</li>
+          <li>Ce nu se poate edita — degradeuri, modele de umplere, filtre, măști, decupări — se aproximează, iar un mesaj spune ce anume. Un degradeu rămâne cu prima lui culoare.</li>
+          <li>Un SVG cu peste 3000 de elemente se deschide ca imagine needitabilă.</li>
+          <li>Un SVG salvat din pagina asta se redeschide exact cum l-ai lăsat (vezi <a href="#continue-later">Continuă desenul altă dată</a>).</li>
+        </ul>
+      </section>
+      <section data-sec="new-canvas">
+        <h3 id="new-canvas">Un canvas gol, și pânza infinită</h3>
+        <figure class="small"><img data-shot="ed-new-canvas" alt="Fereastra Canvas nou: dimensiune, orientare și fundal."><figcaption>Fereastra Canvas nou: dimensiune, orientare și fundal.</figcaption></figure>
+        <ul>
+          <li><b>Dimensiune</b> — una dintre cele șapte presetate sau orice lățime × înălțime scrisă în câmpuri, între 16 și 8192 px. O valoare în afara limitelor revine la ultima bună.</li>
+          <li><b>∞ Infinit</b> — o pânză fără margini: derulezi și desenezi oriunde. La salvare, imaginea se decupează pe desen, cu 10 px margine de jur împrejur. Dacă te-ai rătăcit, butonul cu procentul de zoom (sau <kbd>Ctrl+0</kbd>) aduce tot desenul pe ecran.</li>
+          <li><b>Orientare</b> — peisaj sau portret; nu se aplică la pânza infinită.</li>
+          <li><b>Fundal</b> — o culoare sau transparent. Transparentul se vede pe ecran ca o tablă de șah deschisă la culoare și rămâne transparent în PNG și SVG; în JPG devine alb.</li>
+        </ul>
+      </section>
+      <section data-sec="screenshot">
+        <h3 id="screenshot">O captură de ecran</h3>
+        <p><b>Captură ecran</b> deschide fereastra browserului în care alegi ecranul, o fereastră sau o filă. Pagina ia o singură poză, oprește partajarea și pune poza pe pânză, gata de adnotat.</p>
+        <p>Are nevoie de un browser de calculator (Chrome, Edge sau Firefox) și, de obicei, de pagina deschisă prin <code>https://</code> sau <code>localhost</code>. Pe telefon și tabletă butonul nu apare, pentru că browserele de acolo nu permit captura.</p>
+      </section>
+      <section data-sec="record">
+        <h3 id="record">Filmează ecranul și desenează pe el</h3>
+        <p><b>Înregistrează</b> aduce ecranul ales direct pe pânză, în mișcare. Cât filmezi, desenezi peste el cu orice unealtă, iar desenul intră în film. Pentru sunet, bifează partajarea sunetului în fereastra browserului.</p>
+        <figure><img data-shot="ed-recording" alt="În timpul înregistrării: butonul arată timpul scurs, lângă el e Pauză, iar săgeata și chenarul desenate intră în film."><figcaption>În timpul înregistrării: butonul arată timpul scurs, lângă el e Pauză, iar săgeata și chenarul desenate intră în film.</figcaption></figure>
+        <ul>
+          <li><b>Pauză</b> oprește filmarea pentru un timp, <b>Reluare</b> o continuă.</li>
+          <li><b>Oprește</b> (sau „Nu mai partaja” din bara browserului) încheie filmul. Cât filmezi, „Deschide”, „Canvas nou” și „Captură ecran” sunt dezactivate.</li>
+          <li>La final se deschide previzualizarea: redare, derulare, volum, ecran complet. <b>💾 Descarcă</b> salvează filmul ca <code>screen-recording.mp4</code> sau <code>.webm</code>, după ce poate browserul.</li>
+          <li>Ultimul cadru rămâne pe pânză ca imagine, cu tot ce ai desenat pe el, și îl poți adnota mai departe.</li>
+        </ul>
+        <figure class="small"><img data-shot="ed-recplay" alt="Previzualizarea înregistrării, cu butonul Descarcă."><figcaption>Previzualizarea înregistrării, cu butonul Descarcă.</figcaption></figure>
+        <p>Ca la captură, butonul nu apare pe telefon și tabletă.</p>
+      </section>
+      <section data-sec="to-markdown">
+        <h3 id="to-markdown">O schiță pentru un capitol Markdown</h3>
+        <p>Din pagina Markdown, <b>✏ Schiță</b> deschide Mazgaleste cu fereastra „Canvas nou” și un buton în plus, primul din bară: <b>↩ În Markdown</b>.</p>
+        <figure><img data-shot="ed-to-markdown" alt="Venit din pagina Markdown, bara începe cu butonul ↩ În Markdown."><figcaption>Venit din pagina Markdown, bara începe cu butonul ↩ În Markdown.</figcaption></figure>
+        <ul>
+          <li><b>↩ În Markdown</b> pune desenul în capitol, ca imagine, unde era cursorul, și te duce înapoi acolo.</li>
+          <li>Venit din <b>✎</b> de pe o imagine a capitolului, imaginea se deschide aici, iar desenul o înlocuiește.</li>
+          <li>Dacă pleci prin bara paginilor, în capitol nu se pune nimic.</li>
+          <li>Pentru un desen prea mare, un mesaj îți cere un canvas mai mic.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="hp-group" data-group="draw">
+      <h2 id="g-draw">Desenatul</h2>
+      <section data-sec="tools">
+        <h3 id="tools">Panoul Instrumente</h3>
+        <figure class="small"><img data-shot="ed-tools" alt="Panoul Instrumente, cu cele trei grupe."><figcaption>Panoul Instrumente, cu cele trei grupe.</figcaption></figure>
+        <p>Trei grupe: <b>De bază</b> (Selectează, Text, Desenează, Evidențiază), <b>Forme</b> (Linie, Spline, Polilinie, Dreptunghi, Elipsă, Romb) și <b>Săgeți</b> (Săgeată, Curbată). Unealta aleasă e colorată și rămâne aleasă după ce desenezi, ca să pui mai multe forme la rând. Fiecare are și o literă — vezi <a href="#shortcuts">Scurtături</a>.</p>
+        <p>Cu o unealtă aleasă și nimic selectat, panoul <b>Selecție</b> arată setările pentru ce urmează să desenezi.</p>
+      </section>
+      <section data-sec="shapes">
+        <h3 id="shapes">Dreptunghi, elipsă, romb, linie</h3>
+        <figure class="wide"><img data-shot="ed-shapes" alt="Formele: dreptunghi cu etichetă, elipsă, cerc, romb și linie."><figcaption>Formele: dreptunghi cu etichetă, elipsă, cerc, romb și linie.</figcaption></figure>
+        <ul>
+          <li>Trage de la un colț la altul. Ține <kbd>Ctrl</kbd> cât tragi pentru un pătrat, un cerc sau un romb cu laturi egale (la elipsă și romb merge și <kbd>Shift</kbd>).</li>
+          <li>La <b>Linie</b>, <kbd>Shift</kbd> o ține la unghiuri de 45°, iar <kbd>Ctrl</kbd> o face orizontală sau verticală.</li>
+          <li><b>Text într-un dreptunghi:</b> cu „Selectează”, dublu clic pe dreptunghi îi deschide eticheta, centrată în el. Elipsa și rombul nu au etichetă; pune un text deasupra.</li>
+          <li><b>Rază colț</b> rotunjește colțurile dreptunghiului.</li>
+        </ul>
+      </section>
+      <section data-sec="freehand">
+        <h3 id="freehand">Desen liber și evidențiere</h3>
+        <figure class="wide"><img data-shot="ed-freehand" alt="O linie desenată liber și un text evidențiat."><figcaption>O linie desenată liber și un text evidențiat.</figcaption></figure>
+        <ul>
+          <li><b>Desenează</b> (creionul) urmează mâna, degetul sau stiloul și netezește tremuratul. Grosimea e „Contur”.</li>
+          <li><b>Evidențiază</b> trage o bandă orizontală, semitransparentă, ca un marker. Are grosimea ei, <b>Grosime</b>, și ia culoarea aleasă la „Culoare” — galbenul e potrivit pe text negru.</li>
+        </ul>
+      </section>
+      <section data-sec="arrows">
+        <h3 id="arrows">Săgeți</h3>
+        <figure class="wide"><img data-shot="ed-arrows" alt="O săgeată, o săgeată ținută dreaptă cu Ctrl și o săgeată curbată."><figcaption>O săgeată, o săgeată ținută dreaptă cu Ctrl și o săgeată curbată.</figcaption></figure>
+        <ul>
+          <li><b>Săgeată</b> — trage dinspre coadă spre vârf. <kbd>Ctrl</kbd> o face orizontală sau verticală.</li>
+          <li><b>Curbată</b> — invers: apasă unde vrei vârful și, fără să ridici, desenează coada liber.</li>
+          <li><b>Dimensiune vârf</b> mărește sau micșorează vârful.</li>
+        </ul>
+      </section>
+      <section data-sec="text">
+        <h3 id="text">Text</h3>
+        <figure><img data-shot="ed-text" alt="Un text selectat: câmpul Text din panou îi arată cuvintele."><figcaption>Un text selectat: câmpul „Text” din panou îi arată cuvintele.</figcaption></figure>
+        <ul>
+          <li>Cu unealta <b>Text</b>, un clic pe un loc gol începe un text nou, iar un clic pe un text existent îl deschide pentru modificare. <kbd>Enter</kbd> trece pe rândul următor; <kbd>Esc</kbd> sau un clic în altă parte încheie.</li>
+          <li>Cu <b>Selectează</b>, dublu clic (sau dublă atingere) pe un text îl deschide la fel. Un text dintr-un grup rămâne singur selectat, ca să-l poți edita.</li>
+          <li>Cu un singur text selectat, câmpul <b>Text</b> din panou îi arată cuvintele și le poți schimba direct acolo.</li>
+          <li><b>Font</b>, <b>Dimensiune</b> (6–300) și <b>B</b> (îngroșat) se aplică textului selectat. Tragerea de colț schimbă și dimensiunea literelor.</li>
+          <li><b>Contur</b>, mișcat cu un text selectat, îngroașă literele.</li>
+        </ul>
+      </section>
+      <section data-sec="spline">
+        <h3 id="spline">Curba (spline) și polilinia</h3>
+        <p>Sunt formele cu puncte pe care le poți muta oricând după aceea. <b>Spline</b> trece lin prin puncte; <b>Polilinie</b> le unește cu linii drepte.</p>
+        <figure><img data-shot="ed-spline" alt="O curbă selectată: cercurile sunt punctele ei, cel plin e cel ales, iar rândul Puncte lucrează pe el."><figcaption>O curbă selectată: cercurile sunt punctele ei, cel plin e cel ales, iar rândul „Puncte” lucrează pe el.</figcaption></figure>
+        <h4>Desenarea</h4>
+        <ul>
+          <li>Câte un clic pentru fiecare punct. <kbd>Enter</kbd>, dublu clic pe ultimul punct sau alegerea altei unelte încheie forma.</li>
+          <li>Un clic pe primul punct o închide, ca pe un contur plin.</li>
+          <li><kbd>Esc</kbd> renunță la ea.</li>
+        </ul>
+        <h4>Modificarea, cu „Selectează”</h4>
+        <ul>
+          <li>Trage un punct ca să-l muți; dublu clic pe linie adaugă un punct acolo.</li>
+          <li><kbd>Ctrl</kbd>+clic pe un punct îl șterge; la fel <kbd>Delete</kbd> sau <b>Șterge</b> din rândul „Puncte”, după ce l-ai ales. Rămân cel puțin două puncte.</li>
+          <li>La spline, dublu clic pe un punct (sau <b>Colț</b>) îl schimbă între curbă lină, desenată cu cerc, și colț ascuțit, desenat cu pătrat.</li>
+          <li><b>Închisă</b> unește ultimul punct cu primul, iar <b>Curbură</b> spune cât de rotundă e curba: la 0 devine linie frântă.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="hp-group" data-group="edit">
+      <h2 id="g-edit">Modificarea</h2>
+      <section data-sec="select">
+        <h3 id="select">Selectează, mută, redimensionează, rotește</h3>
+        <figure class="small"><img data-shot="ed-handles" alt="O formă selectată, cu mânerele ei numerotate."><figcaption>O formă selectată:
+          <ol class="hp-legend">
+            <li><b>Colțurile</b> — trage unul ca să redimensionezi.</li>
+            <li><b>Mânerul de sus</b> — trage-l în jurul formei ca să o rotești.</li>
+            <li><b>Forma</b> — trage de ea ca să o muți.</li>
+          </ol></figcaption></figure>
+        <ul>
+          <li>Alege <b>Selectează</b> (<kbd>V</kbd>) și apasă pe o formă — sau pe rândul ei din Straturi.</li>
+          <li><kbd>Shift</kbd>+clic adaugă și alte forme la selecție. Mai multe forme selectate se mută împreună; mânerele apar doar când e selectată una singură.</li>
+          <li>Un clic pe un loc gol golește selecția.</li>
+          <li><kbd>Delete</kbd> sau <b>🗑 Șterge</b> din panou șterge ce e selectat.</li>
+        </ul>
+      </section>
+      <section data-sec="selection-panel">
+        <h3 id="selection-panel">Panoul Selecție</h3>
+        <figure class="small"><img data-shot="ed-selection" alt="Panoul Selecție pentru o polilinie: culoare, umplere, contur, puncte, stil schiță, opacitate."><figcaption>Panoul Selecție pentru o polilinie. Rândurile se schimbă după ce ai selectat.</figcaption></figure>
+        <p>Panoul arată valorile formei selectate, iar orice control mișcat aici o schimbă pe loc. Cu mai multe forme selectate, arată valorile primei și le schimbă pe toate. Cu nimic selectat, arată și schimbă valorile pentru ce desenezi în continuare.</p>
+        <table class="hp-keys">
+          <tr><td><b>Culoare</b></td><td>Conturul formei, linia, săgeata sau literele textului.</td></tr>
+          <tr><td><b>Umplere</b></td><td>Dreptunghi, elipsă, romb, spline, polilinie. Pătrățelul tăiat înseamnă „fără umplere”.</td></tr>
+          <tr><td><b>Contur</b></td><td>Grosimea liniei, 1–40. La text, îngroașă literele.</td></tr>
+          <tr><td><b>Grosime</b></td><td>Înălțimea benzii de evidențiere, 6–120.</td></tr>
+          <tr><td><b>Rază colț</b></td><td>Cât de rotunde sunt colțurile unui dreptunghi.</td></tr>
+          <tr><td><b>Dimensiune vârf</b></td><td>Vârful săgeților.</td></tr>
+          <tr><td><b>Curbură</b>, <b>Puncte</b></td><td>Doar la <a href="#spline">curbe și polilinii</a>.</td></tr>
+          <tr><td><b>Stil schiță</b></td><td>Linii precise sau ca desenate de mână — vezi <a href="#sketch-style">Stil schiță</a>.</td></tr>
+          <tr><td><b>Opacitate</b></td><td>Cât de transparentă e forma: 100% plină, 0% invizibilă.</td></tr>
+        </table>
+      </section>
+      <section data-sec="color">
+        <h3 id="color">Culori: paletă, coduri, pipetă</h3>
+        <figure class="small"><img data-shot="ed-color" alt="Panoul culorii de umplere, cu codurile HEX și HSL de copiat."><figcaption>Panoul culorii de umplere, cu codurile HEX și HSL de copiat.</figcaption></figure>
+        <ul>
+          <li><b>Cerculețele</b> sunt opt culori gata alese; un clic aplică una.</li>
+          <li><b>Butonul rotund mai mare</b> e culoarea personalizată; pe el apare și culoarea formei selectate, când nu e una dintre cele opt. Primul clic deschide paleta browserului și un panou cu codurile <code>#RRGGBB</code> și <code>hsl(…)</code> ale culorii formei selectate; un clic pe un cod îl copiază. Al doilea clic pe buton aplică exact culoarea pe care o arată.</li>
+          <li><b>💧 Pipeta</b> ia o culoare de oriunde de pe ecran și o pune la „Culoare”; <kbd>Esc</kbd> renunță. Merge în Chrome și Edge pe calculator; în alte browsere butonul e gri.</li>
+          <li><b>HEX → HSL</b> și <b>HSL → RGB</b> sunt un convertor: scrii un cod într-un câmp și îl citești pe celălalt dedesubt. Nu schimbă desenul.</li>
+        </ul>
+      </section>
+      <section data-sec="sketch-style">
+        <h3 id="sketch-style">Stil schiță: linii precise sau de mână</h3>
+        <figure class="wide"><img data-shot="ed-rough" alt="Același dreptunghi și aceeași elipsă în cele trei stiluri."><figcaption>Același dreptunghi și aceeași elipsă în cele trei stiluri.</figcaption></figure>
+        <p><b>Arhitect</b> desenează curat, <b>Artist</b> tremură puțin linia (așa pornește pagina), <b>Caricaturist</b> o tremură mult. Merge la toate formele, săgețile și liniile; textul nu se schimbă. O formă își păstrează tremuratul, nu se redesenează altfel de fiecare dată.</p>
+      </section>
+      <section data-sec="layers">
+        <h3 id="layers">Straturi: ordine, nume, ascundere</h3>
+        <figure class="small"><img data-shot="ed-layers" alt="Lista straturilor: un rând ascuns, unul selectat, un grup și un nume care se schimbă."><figcaption>De sus în jos: un strat ascuns (🚫), patru straturi dintr-un grup (G), unul selectat și unul căruia i se schimbă numele.</figcaption></figure>
+        <p>Fiecare formă are un rând. Cel de sus e în față.</p>
+        <ul>
+          <li>Un clic pe rând selectează forma; <kbd>Shift</kbd>+clic adaugă la selecție.</li>
+          <li><b>✎</b> îi schimbă numele: scrie-l și apasă <kbd>Enter</kbd> (sau atinge în altă parte); <kbd>Esc</kbd> renunță, iar un nume gol aduce înapoi numele după tip. Numele se păstrează în SVG-ul salvat.</li>
+          <li><b>👁</b> ascunde sau arată forma. Una ascunsă nu intră nici în imaginea salvată.</li>
+          <li><b>✕</b> șterge forma.</li>
+          <li><b>Sus</b> și <b>Jos</b> mută selecția cu câte un strat, spre față sau spre spate.</li>
+        </ul>
+      </section>
+      <section data-sec="copy-group">
+        <h3 id="copy-group">Copiază și grupează</h3>
+        <ul>
+          <li><b>Copiază</b> (<kbd>Ctrl+C</kbd>) și <b>Lipește</b> (<kbd>Ctrl+V</kbd>) dublează formele selectate; copia apare puțin mai jos și mai la dreapta. Ce ai copiat rămâne și după „Canvas nou” sau „Deschide”, așa că poți muta forme dintr-un desen în altul cât pagina e deschisă.</li>
+          <li><kbd>Ctrl+V</kbd> lipește doar forme copiate aici, nu poze copiate din alte programe. Pentru o poză folosește „Deschide”.</li>
+          <li><b>Grupează</b> (<kbd>Ctrl+G</kbd>) leagă două sau mai multe forme: un clic pe una le selectează pe toate și se mută împreună. În listă au eticheta <b>G</b>. <b>Degrupează</b> (<kbd>Ctrl+Shift+G</kbd>) le desface.</li>
+        </ul>
+      </section>
+      <section data-sec="undo">
+        <h3 id="undo">Anulează și refă</h3>
+        <p><b>↶ Anulează</b> (<kbd>Ctrl+Z</kbd>) dă înapoi ultima modificare, <b>↷ Refă</b> (<kbd>Ctrl+Shift+Z</kbd> sau <kbd>Ctrl+Y</kbd>) o aduce la loc. Un text scris e un singur pas. Istoricul începe de la zero la fiecare imagine deschisă sau canvas nou.</p>
+      </section>
+    </div>
+    <div class="hp-group" data-group="view">
+      <h2 id="g-view">Vederea</h2>
+      <section data-sec="zoom">
+        <h3 id="zoom">Zoom și deplasare</h3>
+        <table class="hp-keys">
+          <tr><td>Rotița mouse-ului</td><td>Derulează; cu <kbd>Shift</kbd>, pe orizontală.</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+rotița</td><td>Mărește sau micșorează în jurul cursorului.</td></tr>
+          <tr><td><b>−</b> / <b>+</b>, <kbd>Ctrl+-</kbd> / <kbd>Ctrl+=</kbd></td><td>Zoom din centrul ecranului.</td></tr>
+          <tr><td>Butonul cu procentul, <kbd>Ctrl+0</kbd></td><td>Readuce desenul: potrivit în fereastră, centrat și nerotit. Pe pânza infinită arată tot desenul.</td></tr>
+          <tr><td>Trage pe fundalul din jurul pânzei</td><td>Mută vederea.</td></tr>
+          <tr><td><kbd>Alt</kbd>+trage, <kbd>Spațiu</kbd>+trage, butonul din mijloc</td><td>Mută vederea și de pe desen, cu orice unealtă.</td></tr>
+          <tr><td>Săgețile de pe tastatură</td><td>Mută vederea; <kbd>Shift</kbd> pentru un pas mai mare.</td></tr>
+        </table>
+        <p>Zoomul și rotirea vederii nu schimbă desenul și nici ce se salvează.</p>
+      </section>
+      <section data-sec="touch">
+        <h3 id="touch">Pe telefon și tabletă</h3>
+        <figure class="small"><img data-shot="ed-phone" alt="Mazgaleste pe telefon: bara are doar pictograme, iar straturile sunt sub pânză."><figcaption>Pe telefon: bara are doar pictograme, iar straturile sunt sub pânză. 🧰 și 🎛 închid panourile, ca să vezi tot desenul.</figcaption></figure>
+        <ul>
+          <li><b>Un deget pe desen</b> — unealta aleasă. <b>Un deget pe fundalul din jur</b> — mută vederea.</li>
+          <li><b>Două degete</b> — apropie-le sau depărtează-le pentru zoom, plimbă-le ca să muți vederea, rotește-le ca să rotești pagina. Rotirea pornește abia la o răsucire clară, ca să nu se întâmple din greșeală la zoom, și se oprește dreaptă lângă 90°.</li>
+          <li><b>Dublă atingere cu două degete</b> (sau butonul cu procentul) — readuce pagina potrivită în fereastră, centrată și nerotită.</li>
+          <li><b>Dublă atingere</b> pe un text sau un dreptunghi — îi editează textul.</li>
+          <li>Punctele unei curbe se șterg și se fac colț din rândul „Puncte” al panoului Selecție.</li>
+          <li>„Captură ecran” și „Înregistrează” lipsesc: browserele de telefon și tabletă nu le permit.</li>
+        </ul>
+        <figure><img data-shot="ed-turned" alt="Pe tabletă, pagina rotită cu două degete."><figcaption>Pe tabletă, pagina rotită cu două degete. Desenul salvat rămâne drept.</figcaption></figure>
+      </section>
+      <section data-sec="panels">
+        <h3 id="panels">Panourile Instrumente și Selecție</h3>
+        <ul>
+          <li>Trage de bara de titlu ca să muți un panou. Nu poate ieși din ecran.</li>
+          <li><b>▾</b> îl restrânge la titlu, <b>✕</b> îl închide. <b>🧰 Instrumente</b> și <b>🎛 Selecție</b> din bara de sus îl arată sau îl ascund.</li>
+          <li><b>⤢</b> readuce panourile la locurile lor.</li>
+          <li>Pozițiile sunt ținute minte în acest browser.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="hp-group" data-group="save">
+      <h2 id="g-save">Salvarea</h2>
+      <section data-sec="save">
+        <h3 id="save">PNG, JPG sau SVG</h3>
+        <figure class="small"><img data-shot="ed-save" alt="Fereastra de salvare: PNG, JPG sau SVG."><figcaption>Fereastra de salvare: PNG, JPG sau SVG.</figcaption></figure>
+        <ul>
+          <li><b>Salvează</b> — alegi PNG, JPG sau SVG. Imaginea are mărimea canvasului, în pixeli; de pe pânza infinită se decupează pe desen, cu 10 px margine.</li>
+          <li><b>PNG</b> — imagine clară, păstrează fundalul transparent. Bună aproape pentru orice.</li>
+          <li><b>JPG</b> — fișier mai mic pentru poze; fundalul transparent devine alb.</li>
+          <li><b>SVG</b> — rămâne clar la orice mărime și se poate deschide din nou aici, cu toate straturile.</li>
+        </ul>
+        <p><b>Numele:</b> cel al fișierului deschis (<code>logo.svg</code> se salvează ca <code>logo.svg</code>, <code>logo.png</code> sau <code>logo.jpg</code>), altfel <code>edited-image</code>.</p>
+        <p><b>Salvat din nou:</b> în dosarul ales cu 📁, un desen deschis dintr-un fișier îl înlocuiește pe cel salvat înainte: rămâne un singur <code>logo.svg</code>, cel mai nou. La fel se întâmplă cu o poză deschisă chiar din subdosarul <code>desen</code> și salvată în același format; ca să păstrezi originalul, salvează în alt format. Un desen fără nume nu suprascrie nimic: <code>edited-image.svg</code>, apoi <code>edited-image-1.svg</code>.</p>
+      </section>
+      <section data-sec="continue-later">
+        <h3 id="continue-later">Continuă desenul altă dată</h3>
+        <p>Pagina nu ține minte desenul după ce o închizi. Ca să-l continui, salvează-l ca <b>SVG</b> și deschide mai târziu fișierul cu <b>Deschide</b>: se întorc toate straturile, cu nume, grupuri, puncte și stil, exact cum le-ai lăsat. Dacă fișierul a fost modificat între timp cu alt program, se deschide cu modificările de acolo, ca orice SVG.</p>
+        <p>Un PNG sau JPG se redeschide doar ca poză, cu desenul lipit în ea.</p>
+      </section>
+      <section data-sec="all-sizes">
+        <h3 id="all-sizes">Toate dimensiunile, într-o arhivă</h3>
+        <figure class="small"><img data-shot="ed-sizes" alt="Fereastra arată ce dimensiuni se vor salva."><figcaption>Fereastra arată ce dimensiuni se vor salva.</figcaption></figure>
+        <p><b>Toate dimensiunile</b> salvează o arhivă <code>.zip</code> cu desenul la fiecare dimensiune presetată, de la 320 × 240 până la mărimea lui curentă, ca PNG sau JPG. Un desen mai mic de 320 px nu are ce exporta. Dimensiunile au proporții fixe, așa că un desen cu alte proporții iese întins; pentru proporțiile lui exacte folosește „Salvează”.</p>
+      </section>
+      <section data-sec="files-go">
+        <h3 id="files-go">Unde ajung fișierele</h3>
+        <figure class="small"><img data-shot="ed-folder" alt="Alegerea locului în care se salvează fișierele."><figcaption>Alegerea locului în care se salvează fișierele.</figcaption></figure>
+        <ul>
+          <li><b>Pe calculator</b>, <b>📁 Dosar</b> din bara de sus alege o singură dată un dosar pentru toate paginile. Ce salvezi aici intră în subdosarul <code>desen</code>. Clic dreapta pe buton renunță la dosar.</li>
+          <li><b>Fără dosar ales</b>, fișierele merg în Descărcări.</li>
+          <li><b>Pe un telefon fără alegere de dosar</b> (iPhone), se deschide fereastra de partajare, de unde alegi locul. Dacă mesajul arată un buton <b>Salvează</b>, mai atinge-l o dată.</li>
+          <li>După fiecare salvare, un mesaj jos pe ecran spune unde a ajuns fișierul.</li>
+        </ul>
+      </section>
+      <section data-sec="drive">
+        <h3 id="drive">Google Drive</h3>
+        <figure class="small"><img data-shot="ed-drive" alt="După conectare, butonul e colorat și se numește Salvează în Drive."><figcaption>După conectare, butonul e colorat și se numește „Salvează în Drive”.</figcaption></figure>
+        <ul>
+          <li>Primul clic pe <b>Drive</b> conectează contul Google și creează dosarul „Mazgaleste” în Drive-ul tău. Pagina vede doar fișierele făcute de ea.</li>
+          <li>Apoi <b>Salvează în Drive</b> trimite desenul ca PNG, cu data și ora în nume.</li>
+          <li>Cât ești conectat, orice fișier salvat din pagină — PNG, JPG, SVG, arhivă sau film — ajunge singur și în Drive.</li>
+          <li>Conectarea ține cam o oră. Când butonul revine la „Drive”, mai apasă-l o dată.</li>
+          <li>Clic dreapta pe buton te deconectează.</li>
+          <li>Merge doar cu pagina deschisă de pe un site (<code>https://</code>), nu direct ca fișier de pe disc.</li>
+        </ul>
+      </section>
+      <section data-sec="help-nas">
+        <h3 id="help-nas">Butonul NAS</h3>
+        <p>Butonul <b>NAS</b> din bara de sus ține ce lucrezi la fel cu un dosar de pe NAS-ul tău de acasă, în locul unui cont în cloud sau pe lângă el. Sistemul se conectează la NAS; în foaia butonului alegi dosarul o singură dată („Alege dosarul de pe NAS”). Aplicația nu cere și nu păstrează nicio parolă.</p>
+        <figure class="small"><img data-shot="nas" alt="Foaia butonului NAS, înainte să alegi dosarul."><figcaption>Foaia butonului NAS, înainte să alegi dosarul.</figcaption></figure>
+        <ul>
+          <li><b>Din pagina asta:</b> fiecare fișier salvat sau exportat aici se scrie și în dosarul <code>desen</code> de pe NAS. Un desen deschis dintr-un fișier îl înlocuiește și acolo pe cel salvat înainte; restul primesc un nume liber. Evenimentele din calendar se sincronizează din orice pagină; capitolele, din pagina Markdown.</li>
+          <li><b>Departe de casă</b> fișierele salvate rămân pe acest dispozitiv și așteaptă (butonul arată câte); pleacă singure spre NAS data viitoare când o pagină e deschisă acasă.</li>
+          <li>Butonul arată starea: ◌ nu ești acasă, ● acasă, ↻ se sincronizează, ✓ sincronizat, ⚠ e nevoie de un clic ca să redeschizi dosarul, ✕ eroare. Foaia lui arată adresa dosarului de pe NAS și fișierele care mai așteaptă.</li>
+        </ul>
+        <p><b>Ești acasă, dar butonul rămâne ◌?</b> Pe Linux cu KDE, partajarea deschisă în Dolphin primește altă cale la fiecare autentificare (<code>/run/user/&lt;număr&gt;/kio-fuse-XXXXXX/…</code>). Dosarul ales înainte nu mai răspunde, deși NAS-ul merge, iar „Verifică din nou” întreabă tot calea veche. Apasă <b>NAS</b> → „Alege alt dosar” și alege din nou același dosar: aplicația îl recunoaște după fișierul de identitate și nu schimbă nimic în el. Ca să nu mai fie nevoie, montează partajarea permanent, de exemplu în <code>/mnt/nas</code> (pașii sunt în README.md și docs/NAS-SETUP.md), și alege dosarul de acolo.</p>
+      </section>
+    </div>
+    <div class="hp-group" data-group="keys">
+      <h2 id="g-keys">Tastatura și întrebări</h2>
+      <section data-sec="shortcuts">
+        <h3 id="shortcuts">Scurtături</h3>
+        <p>Pe Mac, <kbd>Cmd</kbd> în loc de <kbd>Ctrl</kbd>. Cât scrii într-un câmp, literele sunt text, nu unelte.</p>
+        <h4>Unelte</h4>
+        <table class="hp-keys">
+          <tr><td><kbd>V</kbd></td><td>Selectează</td></tr>
+          <tr><td><kbd>T</kbd></td><td>Text</td></tr>
+          <tr><td><kbd>P</kbd></td><td>Desenează (creion)</td></tr>
+          <tr><td><kbd>H</kbd></td><td>Evidențiază</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Linie</td></tr>
+          <tr><td><kbd>C</kbd></td><td>Spline (curbă)</td></tr>
+          <tr><td><kbd>G</kbd></td><td>Polilinie</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Dreptunghi</td></tr>
+          <tr><td><kbd>O</kbd></td><td>Elipsă</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Romb</td></tr>
+          <tr><td><kbd>A</kbd></td><td>Săgeată</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Săgeată curbată</td></tr>
+        </table>
+        <h4>Modificare</h4>
+        <table class="hp-keys">
+          <tr><td><kbd>Ctrl+Z</kbd></td><td>Anulează</td></tr>
+          <tr><td><kbd>Ctrl+Shift+Z</kbd>, <kbd>Ctrl+Y</kbd></td><td>Refă</td></tr>
+          <tr><td><kbd>Ctrl+C</kbd>, <kbd>Ctrl+V</kbd></td><td>Copiază, lipește formele</td></tr>
+          <tr><td><kbd>Ctrl+G</kbd>, <kbd>Ctrl+Shift+G</kbd></td><td>Grupează, degrupează</td></tr>
+          <tr><td><kbd>Delete</kbd>, <kbd>Backspace</kbd></td><td>Șterge punctul ales al unei curbe, altfel selecția</td></tr>
+          <tr><td><kbd>Enter</kbd>, <kbd>Esc</kbd></td><td>Încheie curba care se desenează, renunță la ea</td></tr>
+        </table>
+        <h4>Vedere</h4>
+        <table class="hp-keys">
+          <tr><td><kbd>Ctrl+=</kbd>, <kbd>Ctrl+-</kbd></td><td>Mărește, micșorează</td></tr>
+          <tr><td><kbd>Ctrl+0</kbd></td><td>Potrivește în fereastră, nerotit</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></td><td>Mută vederea (<kbd>Shift</kbd> = pas mare)</td></tr>
+        </table>
+      </section>
+      <section data-sec="trouble">
+        <h3 id="trouble">Când ceva nu merge</h3>
+        <ul>
+          <li><b>Desenul a dispărut.</b> Pagina reîncărcată, „Canvas nou” și „Deschide” pornesc de la zero, iar „Anulează” nu trece de ele. Salvează ca SVG înainte.</li>
+          <li><b>Nu mai găsesc desenul pe ecran.</b> Apasă butonul cu procentul de zoom sau <kbd>Ctrl+0</kbd>.</li>
+          <li><b>Nu văd panoul cu unelte.</b> Apasă <b>🧰</b>; dacă e într-un loc nepotrivit, <b>⤢</b>.</li>
+          <li><b>Nu pot selecta o formă.</b> Verifică să fie aleasă unealta „Selectează”. O formă ascunsă (🚫 în Straturi) nu se poate apăsa pe pânză. La o curbă sau polilinie fără umplere, apasă pe linia ei, nu în mijloc.</li>
+          <li><b>Nu se schimbă umplerea.</b> Doar dreptunghiul, elipsa, rombul, curba, polilinia și traseele din SVG au umplere.</li>
+          <li><b>Nu pot face captură sau înregistrare.</b> E nevoie de un browser de calculator și de pagina deschisă prin <code>https://</code> sau <code>localhost</code>.</li>
+          <li><b>Drive spune că nu merge cu <code>file://</code>.</b> Deschide pagina de pe site, nu fișierul de pe disc.</li>
+        </ul>
+      </section>
+    </div>
+</template>
+<template id="help-en">
+    <div class="hp-group" data-group="start">
+      <h2 id="g-start">Getting started</h2>
+      <section data-sec="overview">
+        <h3 id="overview">What this page does</h3>
+        <p>"Mazgaleste" is a canvas for drawing and annotating: open a picture, take a screenshot or start from a blank canvas, and put shapes, text, arrows and freehand drawing over it. The file you open does not change while you draw: you work on a copy and save the result yourself.</p>
+        <figure class="wide"><img data-shot="ed-overview" alt="The Mazgaleste page, its parts numbered"><figcaption>The parts of the page:
+          <ol class="hp-legend">
+            <li><b>The page bar</b> — the other apps, <b>📁 Folder</b>, <b>NAS</b> and the language (RO/EN).</li>
+            <li><b>The top bar</b> — open, new canvas, save, undo, zoom, screenshot and recording, panels, Help.</li>
+            <li><b>The Tools panel</b> — what you draw with.</li>
+            <li><b>The canvas</b> — your drawing.</li>
+            <li><b>The Selection panel</b> — colour, fill, stroke and the other properties.</li>
+            <li><b>The layers</b> — each shape is a row in the list.</li>
+          </ol></figcaption></figure>
+      </section>
+      <section data-sec="first-drawing">
+        <h3 id="first-drawing">Your first drawing, step by step</h3>
+        <ol>
+          <li>Press <b>New canvas</b>, pick a size and press <b>Create canvas</b> — or <b>Open</b> and choose a picture.</li>
+          <li>In the <b>Tools</b> panel press a tool, for example <b>Rect</b>, and drag on the canvas.</li>
+          <li>The shape you have just drawn stays selected: choose its colour, fill and stroke width in the <b>Selection</b> panel.</li>
+          <li>To move or resize something, press <b>Select</b> (<kbd>V</kbd>), then the shape.</li>
+          <li>If something went wrong, <kbd>Ctrl+Z</kbd> undoes it.</li>
+          <li><b>Save</b> → <b>PNG</b> for an ordinary picture, <b>SVG</b> if you want to go on with the drawing another time.</li>
+        </ol>
+        <p><b>Mind this:</b> the drawing is not kept by itself. Reloading or closing the page, "Open" and "New canvas" drop the drawing on screen without asking. Save it first.</p>
+      </section>
+      <section data-sec="buttons">
+        <h3 id="buttons">The buttons at a glance</h3>
+        <p>Every button as it looks on screen, with the tooltip it shows when the mouse rests on it. The section name on the right leads to the full explanation.</p>
+        <figure class="wide"><img data-shot="ed-toolbar" alt="The whole top bar, on a wide screen."><figcaption>The whole top bar, on a wide screen. Under 900 px of width only the icons are left.</figcaption></figure>
+        <h4>The file</h4>
+        <div class="hp-glossary" data-group="file"></div>
+        <h4>Undo, zoom, screen, panels</h4>
+        <div class="hp-glossary" data-group="view"></div>
+        <h4>The Tools panel</h4>
+        <div class="hp-glossary" data-group="tools"></div>
+        <h4>The Selection panel</h4>
+        <div class="hp-glossary" data-group="selection"></div>
+        <h4>The layers</h4>
+        <div class="hp-glossary" data-group="layers"></div>
+        <h4>The page bar</h4>
+        <div class="hp-glossary" data-group="nav"></div>
+      </section>
+    </div>
+    <div class="hp-group" data-group="open">
+      <h2 id="g-open">What you start from</h2>
+      <section data-sec="open-image">
+        <h3 id="open-image">A picture: JPG or PNG</h3>
+        <p><b>Open</b> loads a picture from your device. It becomes the background of the drawing, at its own size in pixels, and everything you draw lies above it in separate layers. Saved files take the name of the picture you opened.</p>
+      </section>
+      <section data-sec="open-svg">
+        <h3 id="open-svg">An SVG, with shapes and text you can edit</h3>
+        <p>An SVG file opened with <b>Open</b> does not come in as a picture: its shapes and texts become layers you can select and change — colour, fill, stroke, font, grouping.</p>
+        <figure><img data-shot="ed-svg" alt="An opened SVG: the circle is selected, and each shape and text has its row in Layers."><figcaption>An opened SVG: the circle is selected, and each shape and text has its row in Layers.</figcaption></figure>
+        <ul>
+          <li>A group around the whole drawing is not kept, so each text and shape can be picked on its own. Smaller groups stay groups.</li>
+          <li>What can't be edited — gradients, patterns, filters, masks, clip paths — is approximated, and a message says what. A gradient keeps its first colour.</li>
+          <li>An SVG with more than 3000 elements opens as a picture that can't be edited.</li>
+          <li>An SVG saved from this page reopens exactly as you left it (see <a href="#continue-later">Go on with a drawing later</a>).</li>
+        </ul>
+      </section>
+      <section data-sec="new-canvas">
+        <h3 id="new-canvas">A blank canvas, and the infinite one</h3>
+        <figure class="small"><img data-shot="ed-new-canvas" alt="The New canvas dialog: size, orientation and background."><figcaption>The New canvas dialog: size, orientation and background.</figcaption></figure>
+        <ul>
+          <li><b>Size</b> — one of the seven presets, or any width × height typed in the fields, from 16 to 8192 px. A value outside the limits goes back to the last good one.</li>
+          <li><b>∞ Infinite</b> — a canvas with no edges: scroll and draw anywhere. When you save, the picture is cropped to the drawing with a 10 px margin all round. If you get lost, the zoom % button (or <kbd>Ctrl+0</kbd>) brings the whole drawing on screen.</li>
+          <li><b>Orientation</b> — landscape or portrait; it does not apply to the infinite canvas.</li>
+          <li><b>Background</b> — a colour, or transparent. Transparent shows on screen as a light checkerboard and stays transparent in PNG and SVG; in JPG it becomes white.</li>
+        </ul>
+      </section>
+      <section data-sec="screenshot">
+        <h3 id="screenshot">A screenshot</h3>
+        <p><b>Screenshot</b> opens the browser's own window, where you choose the screen, a window or a tab. The page takes one picture, stops sharing and puts the picture on the canvas, ready to annotate.</p>
+        <p>It needs a desktop browser (Chrome, Edge or Firefox) and, usually, the page opened over <code>https://</code> or <code>localhost</code>. On phones and tablets the button is not shown, because browsers there do not allow it.</p>
+      </section>
+      <section data-sec="record">
+        <h3 id="record">Film the screen and draw on it</h3>
+        <p><b>Record</b> brings the screen you choose straight onto the canvas, moving. While it records you draw over it with any tool, and the drawing becomes part of the film. For sound, tick the share-audio box in the browser's window.</p>
+        <figure><img data-shot="ed-recording" alt="While recording: the button shows the time, Pause is beside it, and the arrow and frame drawn here end up in the film."><figcaption>While recording: the button shows the time, Pause is beside it, and the arrow and frame drawn here end up in the film.</figcaption></figure>
+        <ul>
+          <li><b>Pause</b> stops filming for a while, <b>Resume</b> goes on.</li>
+          <li><b>Stop</b> (or "Stop sharing" in the browser's bar) ends the film. While recording, "Open", "New canvas" and "Screenshot" are switched off.</li>
+          <li>The preview opens at the end: play, seek, volume, fullscreen. <b>💾 Download</b> saves the film as <code>screen-recording.mp4</code> or <code>.webm</code>, whichever the browser can make.</li>
+          <li>The last frame stays on the canvas as a picture, with everything you drew on it, and you can keep annotating it.</li>
+        </ul>
+        <figure class="small"><img data-shot="ed-recplay" alt="The recording preview, with the Download button."><figcaption>The recording preview, with the Download button.</figcaption></figure>
+        <p>As with the screenshot, the button is not shown on phones and tablets.</p>
+      </section>
+      <section data-sec="to-markdown">
+        <h3 id="to-markdown">A sketch for a Markdown chapter</h3>
+        <p>From the Markdown page, <b>✏ Sketch</b> opens Mazgaleste with the "New canvas" dialog and one more button, first in the bar: <b>↩ To Markdown</b>.</p>
+        <figure><img data-shot="ed-to-markdown" alt="Coming from the Markdown page, the bar starts with the ↩ To Markdown button."><figcaption>Coming from the Markdown page, the bar starts with the ↩ To Markdown button.</figcaption></figure>
+        <ul>
+          <li><b>↩ To Markdown</b> puts the drawing into the chapter as a picture, where the cursor was, and takes you back there.</li>
+          <li>Coming from the <b>✎</b> on a chapter picture, that picture opens here and the drawing replaces it.</li>
+          <li>If you leave through the page bar, nothing is put into the chapter.</li>
+          <li>For a drawing that is too large, a message asks for a smaller canvas.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="hp-group" data-group="draw">
+      <h2 id="g-draw">Drawing</h2>
+      <section data-sec="tools">
+        <h3 id="tools">The Tools panel</h3>
+        <figure class="small"><img data-shot="ed-tools" alt="The Tools panel, with its three groups."><figcaption>The Tools panel, with its three groups.</figcaption></figure>
+        <p>Three groups: <b>Basic</b> (Select, Text, Draw, Highlight), <b>Shapes</b> (Line, Spline, Polyline, Rect, Ellipse, Rhombus) and <b>Arrows</b> (Arrow, Curved). The chosen tool is coloured and stays chosen after you draw, so you can put down several shapes in a row. Each has a letter too — see <a href="#shortcuts">Shortcuts</a>.</p>
+        <p>With a tool chosen and nothing selected, the <b>Selection</b> panel shows the settings for what you are about to draw.</p>
+      </section>
+      <section data-sec="shapes">
+        <h3 id="shapes">Rectangle, ellipse, rhombus, line</h3>
+        <figure class="wide"><img data-shot="ed-shapes" alt="The shapes: rectangle with a label, ellipse, circle, rhombus and line."><figcaption>The shapes: rectangle with a label, ellipse, circle, rhombus and line.</figcaption></figure>
+        <ul>
+          <li>Drag from one corner to the other. Hold <kbd>Ctrl</kbd> while dragging for a square, a circle or a rhombus with equal sides (for the ellipse and the rhombus <kbd>Shift</kbd> works too).</li>
+          <li>For the <b>Line</b>, <kbd>Shift</kbd> keeps it at 45° angles and <kbd>Ctrl</kbd> makes it horizontal or vertical.</li>
+          <li><b>Text inside a rectangle:</b> with "Select", double-click the rectangle to open its label, centred in it. The ellipse and the rhombus have no label; put a text on top.</li>
+          <li><b>Corner radius</b> rounds the rectangle's corners.</li>
+        </ul>
+      </section>
+      <section data-sec="freehand">
+        <h3 id="freehand">Freehand drawing and highlighting</h3>
+        <figure class="wide"><img data-shot="ed-freehand" alt="A freehand line and a highlighted text."><figcaption>A freehand line and a highlighted text.</figcaption></figure>
+        <ul>
+          <li><b>Draw</b> (the pencil) follows your hand, finger or stylus and smooths the tremor. Its thickness is "Stroke".</li>
+          <li><b>Highlight</b> pulls a horizontal, see-through band, like a marker. It has its own <b>Thickness</b> and takes the colour chosen at "Color" — yellow suits black text.</li>
+        </ul>
+      </section>
+      <section data-sec="arrows">
+        <h3 id="arrows">Arrows</h3>
+        <figure class="wide"><img data-shot="ed-arrows" alt="An arrow, an arrow kept straight with Ctrl, and a curved arrow."><figcaption>An arrow, an arrow kept straight with Ctrl, and a curved arrow.</figcaption></figure>
+        <ul>
+          <li><b>Arrow</b> — drag from the tail to the head. <kbd>Ctrl</kbd> makes it horizontal or vertical.</li>
+          <li><b>Curved</b> — the other way round: press where the head goes and, without letting go, draw the tail freely.</li>
+          <li><b>Head size</b> makes the head bigger or smaller.</li>
+        </ul>
+      </section>
+      <section data-sec="text">
+        <h3 id="text">Text</h3>
+        <figure><img data-shot="ed-text" alt="A selected text: the panel's Text field shows its words."><figcaption>A selected text: the panel's "Text" field shows its words.</figcaption></figure>
+        <ul>
+          <li>With the <b>Text</b> tool, a click on an empty spot starts a new text and a click on an existing one opens it for editing. <kbd>Enter</kbd> goes to the next line; <kbd>Esc</kbd> or a click elsewhere finishes.</li>
+          <li>With <b>Select</b>, a double click (or double tap) on a text opens it the same way. A text in a group is then selected on its own, so you can edit it.</li>
+          <li>With a single text selected, the panel's <b>Text</b> field shows its words and you can change them right there.</li>
+          <li><b>Font</b>, <b>Size</b> (6–300) and <b>B</b> (bold) apply to the selected text. Dragging a corner changes the letter size too.</li>
+          <li><b>Stroke</b>, moved with a text selected, makes the letters heavier.</li>
+        </ul>
+      </section>
+      <section data-sec="spline">
+        <h3 id="spline">The spline curve and the polyline</h3>
+        <p>These are the shapes with points you can move any time afterwards. <b>Spline</b> passes smoothly through the points; <b>Polyline</b> joins them with straight lines.</p>
+        <figure><img data-shot="ed-spline" alt="A selected curve: the circles are its points, the filled one is picked, and the Points row works on it."><figcaption>A selected curve: the circles are its points, the filled one is picked, and the "Points" row works on it.</figcaption></figure>
+        <h4>Drawing one</h4>
+        <ul>
+          <li>One click for each point. <kbd>Enter</kbd>, a double click on the last point or choosing another tool finishes the shape.</li>
+          <li>A click on the first point closes it, as a full outline.</li>
+          <li><kbd>Esc</kbd> gives it up.</li>
+        </ul>
+        <h4>Changing it, with "Select"</h4>
+        <ul>
+          <li>Drag a point to move it; double-click the line to add a point there.</li>
+          <li><kbd>Ctrl</kbd>+click on a point removes it; so does <kbd>Delete</kbd> or <b>Remove</b> in the "Points" row, once you have picked it. At least two points remain.</li>
+          <li>On a spline, a double click on a point (or <b>Corner</b>) switches it between a smooth bend, drawn as a circle, and a sharp corner, drawn as a square.</li>
+          <li><b>Closed</b> joins the last point to the first, and <b>Curve</b> sets how round the curve is: at 0 it becomes a broken line.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="hp-group" data-group="edit">
+      <h2 id="g-edit">Changing things</h2>
+      <section data-sec="select">
+        <h3 id="select">Select, move, resize, rotate</h3>
+        <figure class="small"><img data-shot="ed-handles" alt="A selected shape, its handles numbered."><figcaption>A selected shape:
+          <ol class="hp-legend">
+            <li><b>The corners</b> — drag one to resize.</li>
+            <li><b>The top handle</b> — drag it around the shape to rotate it.</li>
+            <li><b>The shape</b> — drag it to move it.</li>
+          </ol></figcaption></figure>
+        <ul>
+          <li>Choose <b>Select</b> (<kbd>V</kbd>) and press a shape — or its row in Layers.</li>
+          <li><kbd>Shift</kbd>+click adds more shapes to the selection. Several selected shapes move together; the handles show only when a single one is selected.</li>
+          <li>A click on an empty spot clears the selection.</li>
+          <li><kbd>Delete</kbd>, or <b>🗑 Delete</b> in the panel, deletes what is selected.</li>
+        </ul>
+      </section>
+      <section data-sec="selection-panel">
+        <h3 id="selection-panel">The Selection panel</h3>
+        <figure class="small"><img data-shot="ed-selection" alt="The Selection panel for a polyline: color, fill, stroke, points, sloppiness, opacity."><figcaption>The Selection panel for a polyline. The rows change with what is selected.</figcaption></figure>
+        <p>The panel shows the values of the selected shape, and any control you move here changes it at once. With several shapes selected, it shows the values of the first and changes them all. With nothing selected, it shows and changes the values for what you draw next.</p>
+        <table class="hp-keys">
+          <tr><td><b>Color</b></td><td>The shape's outline, the line, the arrow or the letters of a text.</td></tr>
+          <tr><td><b>Fill</b></td><td>Rectangle, ellipse, rhombus, spline, polyline. The crossed-out square means "no fill".</td></tr>
+          <tr><td><b>Stroke</b></td><td>The line's thickness, 1–40. On a text, it makes the letters heavier.</td></tr>
+          <tr><td><b>Thickness</b></td><td>The height of the highlighter band, 6–120.</td></tr>
+          <tr><td><b>Corner radius</b></td><td>How round a rectangle's corners are.</td></tr>
+          <tr><td><b>Head size</b></td><td>The head of the arrows.</td></tr>
+          <tr><td><b>Curve</b>, <b>Points</b></td><td>Only for <a href="#spline">curves and polylines</a>.</td></tr>
+          <tr><td><b>Sloppiness</b></td><td>Precise lines, or lines as if drawn by hand — see <a href="#sketch-style">Sloppiness</a>.</td></tr>
+          <tr><td><b>Opacity</b></td><td>How solid the shape is: 100% solid, 0% invisible.</td></tr>
+        </table>
+      </section>
+      <section data-sec="color">
+        <h3 id="color">Colours: palette, codes, eyedropper</h3>
+        <figure class="small"><img data-shot="ed-color" alt="The fill colour panel, with the HEX and HSL codes to copy."><figcaption>The fill colour panel, with the HEX and HSL codes to copy.</figcaption></figure>
+        <ul>
+          <li><b>The small circles</b> are eight ready-made colours; one click applies one.</li>
+          <li><b>The bigger round button</b> is the custom colour; it also shows the selected shape's colour when that is not one of the eight. The first click opens the browser's palette and a panel with the <code>#RRGGBB</code> and <code>hsl(…)</code> codes of the selected shape's colour; a click on a code copies it. A second click on the button applies exactly the colour it shows.</li>
+          <li><b>💧 The eyedropper</b> takes a colour from anywhere on the screen and sets it as "Color"; <kbd>Esc</kbd> cancels. It works in Chrome and Edge on a computer; in other browsers the button is grey.</li>
+          <li><b>HEX → HSL</b> and <b>HSL → RGB</b> are a converter: type a code in one field and read the other below it. It does not change the drawing.</li>
+        </ul>
+      </section>
+      <section data-sec="sketch-style">
+        <h3 id="sketch-style">Sloppiness: precise lines or hand-drawn ones</h3>
+        <figure class="wide"><img data-shot="ed-rough" alt="The same rectangle and ellipse in the three styles."><figcaption>The same rectangle and ellipse in the three styles.</figcaption></figure>
+        <p><b>Architect</b> draws cleanly, <b>Artist</b> wobbles the line a little (the page starts this way), <b>Cartoonist</b> wobbles it a lot. It works on all shapes, arrows and lines; text does not change. A shape keeps its wobble, it is not redrawn differently each time.</p>
+      </section>
+      <section data-sec="layers">
+        <h3 id="layers">Layers: order, names, hiding</h3>
+        <figure class="small"><img data-shot="ed-layers" alt="The list of layers: a hidden row, a selected one, a group, and a name being changed."><figcaption>From top to bottom: a hidden layer (🚫), four layers in a group (G), a selected one, and one whose name is being changed.</figcaption></figure>
+        <p>Each shape has a row. The top one is in front.</p>
+        <ul>
+          <li>A click on a row selects the shape; <kbd>Shift</kbd>+click adds to the selection.</li>
+          <li><b>✎</b> renames it: type the name and press <kbd>Enter</kbd> (or tap elsewhere); <kbd>Esc</kbd> cancels, and an empty name brings back the name from its type. The name is kept in the saved SVG.</li>
+          <li><b>👁</b> hides or shows the shape. A hidden one is left out of the saved picture too.</li>
+          <li><b>✕</b> deletes the shape.</li>
+          <li><b>Fwd</b> and <b>Back</b> move the selection by one layer, forward or backward.</li>
+        </ul>
+      </section>
+      <section data-sec="copy-group">
+        <h3 id="copy-group">Copy and group</h3>
+        <ul>
+          <li><b>Copy</b> (<kbd>Ctrl+C</kbd>) and <b>Paste</b> (<kbd>Ctrl+V</kbd>) duplicate the selected shapes; the copy appears a little lower and to the right. What you copied survives "New canvas" and "Open", so you can carry shapes from one drawing to another while the page is open.</li>
+          <li><kbd>Ctrl+V</kbd> pastes only shapes copied here, not pictures copied in other programs. For a picture use "Open".</li>
+          <li><b>Group</b> (<kbd>Ctrl+G</kbd>) ties two or more shapes together: a click on one selects them all, and they move together. In the list they carry the <b>G</b> tag. <b>Ungroup</b> (<kbd>Ctrl+Shift+G</kbd>) takes them apart.</li>
+        </ul>
+      </section>
+      <section data-sec="undo">
+        <h3 id="undo">Undo and redo</h3>
+        <p><b>↶ Undo</b> (<kbd>Ctrl+Z</kbd>) takes back the last change, <b>↷ Redo</b> (<kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd>) brings it back. A typed text is a single step. The history starts afresh with each opened picture or new canvas.</p>
+      </section>
+    </div>
+    <div class="hp-group" data-group="view">
+      <h2 id="g-view">The view</h2>
+      <section data-sec="zoom">
+        <h3 id="zoom">Zoom and pan</h3>
+        <table class="hp-keys">
+          <tr><td>Mouse wheel</td><td>Scrolls; with <kbd>Shift</kbd>, sideways.</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+wheel</td><td>Zooms in or out around the cursor.</td></tr>
+          <tr><td><b>−</b> / <b>+</b>, <kbd>Ctrl+-</kbd> / <kbd>Ctrl+=</kbd></td><td>Zoom from the middle of the screen.</td></tr>
+          <tr><td>The button with the percentage, <kbd>Ctrl+0</kbd></td><td>Brings the drawing back: fitted to the window, centred and unrotated. On the infinite canvas it shows the whole drawing.</td></tr>
+          <tr><td>Drag on the background around the canvas</td><td>Moves the view.</td></tr>
+          <tr><td><kbd>Alt</kbd>+drag, <kbd>Space</kbd>+drag, the middle button</td><td>Moves the view from the drawing too, with any tool.</td></tr>
+          <tr><td>The arrow keys</td><td>Move the view; <kbd>Shift</kbd> for a bigger step.</td></tr>
+        </table>
+        <p>Zooming and rotating the view change neither the drawing nor what is saved.</p>
+      </section>
+      <section data-sec="touch">
+        <h3 id="touch">On a phone or tablet</h3>
+        <figure class="small"><img data-shot="ed-phone" alt="Mazgaleste on a phone: the bar has only icons, and the layers are under the canvas."><figcaption>On a phone: the bar has only icons, and the layers are under the canvas. 🧰 and 🎛 close the panels, so you can see the whole drawing.</figcaption></figure>
+        <ul>
+          <li><b>One finger on the drawing</b> — the chosen tool. <b>One finger on the background around it</b> — moves the view.</li>
+          <li><b>Two fingers</b> — bring them together or apart to zoom, slide them to move the view, twist them to rotate the page. Rotation starts only at a clear twist, so it does not happen by accident while zooming, and settles straight near 90°.</li>
+          <li><b>A two-finger double tap</b> (or the button with the percentage) — brings the page back fitted to the window, centred and unrotated.</li>
+          <li><b>A double tap</b> on a text or a rectangle — edits its text.</li>
+          <li>A curve's points are removed and made into corners from the "Points" row of the Selection panel.</li>
+          <li>"Screenshot" and "Record" are missing: phone and tablet browsers do not allow them.</li>
+        </ul>
+        <figure><img data-shot="ed-turned" alt="On a tablet, the page rotated with two fingers."><figcaption>On a tablet, the page rotated with two fingers. The saved drawing stays straight.</figcaption></figure>
+      </section>
+      <section data-sec="panels">
+        <h3 id="panels">The Tools and Selection panels</h3>
+        <ul>
+          <li>Drag the title bar to move a panel. It cannot leave the screen.</li>
+          <li><b>▾</b> folds it to its title, <b>✕</b> closes it. <b>🧰 Tools</b> and <b>🎛 Selection</b> in the top bar show or hide it.</li>
+          <li><b>⤢</b> puts the panels back in their places.</li>
+          <li>The positions are remembered in this browser.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="hp-group" data-group="save">
+      <h2 id="g-save">Saving</h2>
+      <section data-sec="save">
+        <h3 id="save">PNG, JPG or SVG</h3>
+        <figure class="small"><img data-shot="ed-save" alt="The save dialog: PNG, JPG or SVG."><figcaption>The save dialog: PNG, JPG or SVG.</figcaption></figure>
+        <ul>
+          <li><b>Save</b> — choose PNG, JPG or SVG. The picture has the size of the canvas, in pixels; from the infinite canvas it is cropped to the drawing, with a 10 px margin.</li>
+          <li><b>PNG</b> — a sharp picture that keeps a transparent background. Good for almost anything.</li>
+          <li><b>JPG</b> — a smaller file for photos; a transparent background becomes white.</li>
+          <li><b>SVG</b> — stays sharp at any size and can be opened here again, with all its layers.</li>
+        </ul>
+        <p><b>The name:</b> that of the file you opened (<code>logo.svg</code> saves as <code>logo.svg</code>, <code>logo.png</code> or <code>logo.jpg</code>), otherwise <code>edited-image</code>.</p>
+        <p><b>Saved again:</b> in the folder chosen with 📁, a drawing opened from a file replaces the one saved before: a single <code>logo.svg</code> remains, the newest. The same goes for a picture opened from the <code>desen</code> subfolder itself and saved in the same format; to keep the original, save in another format. A drawing with no name overwrites nothing: <code>edited-image.svg</code>, then <code>edited-image-1.svg</code>.</p>
+      </section>
+      <section data-sec="continue-later">
+        <h3 id="continue-later">Go on with a drawing later</h3>
+        <p>The page does not remember the drawing after you close it. To go on with it, save it as <b>SVG</b> and open the file later with <b>Open</b>: all the layers come back, with names, groups, points and style, exactly as you left them. If another program changed the file in between, it opens with those changes, like any SVG.</p>
+        <p>A PNG or JPG reopens only as a picture, with the drawing stuck to it.</p>
+      </section>
+      <section data-sec="all-sizes">
+        <h3 id="all-sizes">All sizes, in one archive</h3>
+        <figure class="small"><img data-shot="ed-sizes" alt="The dialog shows which sizes will be saved."><figcaption>The dialog shows which sizes will be saved.</figcaption></figure>
+        <p><b>All sizes</b> saves a <code>.zip</code> archive with the drawing at every preset size, from 320 × 240 up to its current size, as PNG or JPG. A drawing smaller than 320 px has nothing to export. The sizes have fixed proportions, so a drawing with other proportions comes out stretched; for its exact proportions use "Save".</p>
+      </section>
+      <section data-sec="files-go">
+        <h3 id="files-go">Where the files go</h3>
+        <figure class="small"><img data-shot="ed-folder" alt="Choosing where files are saved."><figcaption>Choosing where files are saved.</figcaption></figure>
+        <ul>
+          <li><b>On a computer</b>, <b>📁 Folder</b> in the top bar chooses one folder, once, for all the pages. What you save here goes into its <code>desen</code> subfolder. Right-click the button to forget the folder.</li>
+          <li><b>With no folder chosen</b>, files go to Downloads.</li>
+          <li><b>On a phone with no folder chooser</b> (iPhone), the share sheet opens and you pick the place there. If the message shows a <b>Save</b> button, tap it once more.</li>
+          <li>After each save, a message at the bottom of the screen says where the file went.</li>
+        </ul>
+      </section>
+      <section data-sec="drive">
+        <h3 id="drive">Google Drive</h3>
+        <figure class="small"><img data-shot="ed-drive" alt="Once connected, the button is coloured and reads Save to Drive."><figcaption>Once connected, the button is coloured and reads "Save to Drive".</figcaption></figure>
+        <ul>
+          <li>The first click on <b>Drive</b> connects your Google account and creates the "Mazgaleste" folder in your Drive. The page sees only the files it made itself.</li>
+          <li>After that, <b>Save to Drive</b> sends the drawing as a PNG, with the date and time in its name.</li>
+          <li>While you are connected, every file saved from the page — PNG, JPG, SVG, archive or film — also goes to Drive by itself.</li>
+          <li>The connection lasts about an hour. When the button reads "Drive" again, press it once more.</li>
+          <li>A right click on the button disconnects you.</li>
+          <li>It works only with the page opened from a site (<code>https://</code>), not straight as a file on disk.</li>
+        </ul>
+      </section>
+      <section data-sec="help-nas">
+        <h3 id="help-nas">The NAS button</h3>
+        <p>The <b>NAS</b> button in the top bar keeps your work in step with a folder on your own NAS at home, instead of a cloud account or beside one. Your system connects to the NAS; in the button's sheet you choose the folder once ("Choose the NAS folder"). The app never asks for or keeps a password.</p>
+        <figure class="small"><img data-shot="nas" alt="The NAS button's sheet, before you choose the folder."><figcaption>The NAS button's sheet, before you choose the folder.</figcaption></figure>
+        <ul>
+          <li><b>From this page:</b> every file you save or export here is also written into the <code>desen</code> folder on the NAS. A drawing opened from a file replaces the one saved before there too; the rest get a free name. Calendar events sync from every page; chapters, from the Markdown page.</li>
+          <li><b>Away from home</b> saved files stay on this device and wait (the button shows how many); they go to the NAS by themselves the next time a page is open at home.</li>
+          <li>The button shows the state: ◌ away, ● at home, ↻ syncing, ✓ in step, ⚠ one click needed to reopen the folder, ✕ error. Its sheet shows the folder's address on the NAS and the files still waiting.</li>
+        </ul>
+        <p><b>At home, but the button stays ◌?</b> On Linux with KDE, a share opened in Dolphin gets a new path at every login (<code>/run/user/&lt;number&gt;/kio-fuse-XXXXXX/…</code>). The folder chosen before no longer answers although the NAS works, and "Check again" keeps asking the old path. Press <b>NAS</b> → "Choose another folder" and pick the same folder again: the app recognises it by its identity file and changes nothing in it. To stop this, mount the share permanently, for example at <code>/mnt/nas</code> (the steps are in README.md and docs/NAS-SETUP.md), and choose the folder from there.</p>
+      </section>
+    </div>
+    <div class="hp-group" data-group="keys">
+      <h2 id="g-keys">Keyboard and questions</h2>
+      <section data-sec="shortcuts">
+        <h3 id="shortcuts">Shortcuts</h3>
+        <p>On a Mac, <kbd>Cmd</kbd> instead of <kbd>Ctrl</kbd>. While you type in a field, letters are text, not tools.</p>
+        <h4>Tools</h4>
+        <table class="hp-keys">
+          <tr><td><kbd>V</kbd></td><td>Select</td></tr>
+          <tr><td><kbd>T</kbd></td><td>Text</td></tr>
+          <tr><td><kbd>P</kbd></td><td>Draw (pencil)</td></tr>
+          <tr><td><kbd>H</kbd></td><td>Highlight</td></tr>
+          <tr><td><kbd>L</kbd></td><td>Line</td></tr>
+          <tr><td><kbd>C</kbd></td><td>Spline (curve)</td></tr>
+          <tr><td><kbd>G</kbd></td><td>Polyline</td></tr>
+          <tr><td><kbd>R</kbd></td><td>Rectangle</td></tr>
+          <tr><td><kbd>O</kbd></td><td>Ellipse</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Rhombus</td></tr>
+          <tr><td><kbd>A</kbd></td><td>Arrow</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Curved arrow</td></tr>
+        </table>
+        <h4>Changing</h4>
+        <table class="hp-keys">
+          <tr><td><kbd>Ctrl+Z</kbd></td><td>Undo</td></tr>
+          <tr><td><kbd>Ctrl+Shift+Z</kbd>, <kbd>Ctrl+Y</kbd></td><td>Redo</td></tr>
+          <tr><td><kbd>Ctrl+C</kbd>, <kbd>Ctrl+V</kbd></td><td>Copy, paste the shapes</td></tr>
+          <tr><td><kbd>Ctrl+G</kbd>, <kbd>Ctrl+Shift+G</kbd></td><td>Group, ungroup</td></tr>
+          <tr><td><kbd>Delete</kbd>, <kbd>Backspace</kbd></td><td>Deletes a curve's picked point, otherwise the selection</td></tr>
+          <tr><td><kbd>Enter</kbd>, <kbd>Esc</kbd></td><td>Finishes the curve being drawn, gives it up</td></tr>
+        </table>
+        <h4>View</h4>
+        <table class="hp-keys">
+          <tr><td><kbd>Ctrl+=</kbd>, <kbd>Ctrl+-</kbd></td><td>Zoom in, zoom out</td></tr>
+          <tr><td><kbd>Ctrl+0</kbd></td><td>Fit to the window, unrotated</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></td><td>Move the view (<kbd>Shift</kbd> = bigger step)</td></tr>
+        </table>
+      </section>
+      <section data-sec="trouble">
+        <h3 id="trouble">When something doesn't work</h3>
+        <ul>
+          <li><b>The drawing is gone.</b> A reloaded page, "New canvas" and "Open" start from nothing, and "Undo" does not go past them. Save as SVG first.</li>
+          <li><b>I can't find the drawing on screen.</b> Press the button with the zoom percentage or <kbd>Ctrl+0</kbd>.</li>
+          <li><b>I don't see the panel with the tools.</b> Press <b>🧰</b>; if it is in an awkward place, <b>⤢</b>.</li>
+          <li><b>I can't select a shape.</b> Check that the "Select" tool is chosen. A hidden shape (🚫 in Layers) can't be pressed on the canvas. For a curve or polyline without fill, press its line, not the middle.</li>
+          <li><b>The fill doesn't change.</b> Only the rectangle, ellipse, rhombus, curve, polyline and the paths of an SVG have a fill.</li>
+          <li><b>I can't take a screenshot or record.</b> You need a desktop browser and the page opened over <code>https://</code> or <code>localhost</code>.</li>
+          <li><b>Drive says it can't work with <code>file://</code>.</b> Open the page from the site, not the file on disk.</li>
+        </ul>
+      </section>
+    </div>
+</template>
+
+<script src="img/manifest.js"></script>
+<script>window.HELP_PAGE = { ro: 'Mazgaleste', en: 'Mazgaleste', buttons: 'editorButtons' };</script>
+<script src="help.js"></script>
+</body>
+</html>
