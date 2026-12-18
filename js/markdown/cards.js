@@ -345,7 +345,7 @@ function cdCardHtml(card, R) {
   const hasInputs = card.blocks.some(b => b.t === 'inputs');
   const flush = card.blocks.length === 1 && card.blocks[0].t === 'table' && !card.caption;
   const cls = ['cd-card', card.solid ? 'cd-solid' : '', card.wide ? 'cd-wide' : '', flush ? 'cd-flush' : ''].filter(Boolean).join(' ');
-  let h = `<section class="${cls}" style="--cd:${card.color};--cd-on:${cdOn(card.color)}"${card.id ? ` data-cd-id="${attrEsc(card.id)}"` : ''}>`;
+  let h = `<section class="${cls}" style="--cd:${card.color};--cd-on:${cdOn(card.color)}">`;
   if (hasInputs && !R.forExport) h += `<button type="button" class="cd-reset" data-i="cdReset" data-i-title="cdResetTip" title="${attrEsc(t('cdResetTip'))}">${attrEsc(t('cdReset'))}</button>`;
   if (card.caption) h += `<div class="cd-cap">${cdInline(card.caption, R)}</div>`;
   for (const b of card.blocks) {

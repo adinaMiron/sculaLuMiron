@@ -252,7 +252,7 @@ function renderWikiLink(bang, target, alias, opts) {
     : t('wlUnresolvedTip', p.name);
   return `<a class="${cls}" role="link" tabindex="0"` +
     ` data-wl-name="${attrEsc(p.name)}" data-wl-heading="${attrEsc(p.heading)}"` +
-    ` data-wl-block="${attrEsc(p.block)}" data-wl-note="${attrEsc(note ? note.id : '')}"` +
+    ` data-wl-block="${attrEsc(p.block)}"` +
     ` title="${attrEsc(tip)}">${embed ? '↪ ' : ''}${label}</a>`;
 }
 
@@ -1748,7 +1748,6 @@ function paintNavTaskBar(bar, counts, total) {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = `nav-task-chip nav-task-${status}` + (navTaskHidden.has(status) ? ' off' : '');
-    chip.dataset.status = status;
     chip.textContent = TASK_STATUS_ICONS[status] + ' ' + counts[status];
     chip.setAttribute('aria-pressed', String(!navTaskHidden.has(status)));
     chip.title = t('navTaskChipTip', t(key));

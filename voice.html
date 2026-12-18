@@ -1057,7 +1057,6 @@
 
   window.ScuLaFolder = {
     supported: supported,
-    canShareFiles: canShareFiles,
     isSet: function(){ return !!root; },
     name: function(){ return root ? root.name : null; },
     mode: currentMode,
@@ -1070,7 +1069,6 @@
     dir: dir,
     rootDir: rootDir,
     save: save,
-    download: download,
     toast: toast
   };
 })();
@@ -1589,10 +1587,6 @@
     colorHex: colorHex,
     ready: all().then(function(){ return true; }, function(){ return false; }),
     all: all,
-    get: function(id){ return all().then(function(l){
-      for(var i=0;i<l.length;i++) if(l[i].id === id) return l[i];
-      return null;
-    }); },
     put: put,
     putMany: putMany,
     remove: remove,
@@ -1607,7 +1601,6 @@
     hm: hm,
     dayStart: dayStart,
     addDays: addDays,
-    tz: tzName,
     markRe: markRe,
     readMark: readMark,
     findMarks: findMarks,
@@ -1616,9 +1609,7 @@
     toGoogleJSON: toGoogleJSON,
     meta: metaGet,
     setMeta: metaSet,
-    onChange: function(f){ subs.push(f); },
-    offChange: function(f){ subs = subs.filter(function(x){ return x !== f; }); },
-    changed: fire
+    onChange: function(f){ subs.push(f); }
   };
 })();
 
@@ -1695,7 +1686,6 @@
     }
     return out;
   }
-  function has(text){ return findMarks(text).length > 0; }
 
   function tagsOf(line){
     var re = /(^|[\s(\[{])#([\p{L}\p{N}_\/-]*[\p{L}_][\p{L}\p{N}_\/-]*)/gu, m, out = [];
@@ -1800,7 +1790,6 @@
     coords: coords,
     read: read,
     findMarks: findMarks,
-    has: has,
     scan: scan,
     send: send,
     received: received
@@ -2794,7 +2783,7 @@ async function startWav(fallback){
 // instead of the 4 a float copy would hold - and fold the blocks into a Blob
 // every few seconds, which the browser is free to page out of memory.
 function wavTake(buf){
-  const n = buf.length, ch = wav.ch;
+  const ch = wav.ch;
   const chans = [];
   for(let c = 0; c < ch; c++) chans.push(buf.getChannelData(Math.min(c, buf.numberOfChannels - 1)));
   const out = ScuLaPCM.pack24(chans);
@@ -3250,7 +3239,7 @@ const {decodeMono,normalise,decimate2,trackPitch,segmentNotes,onsetEnvelope,dete
 
 /* --- arrangement --------------------------------------------------- */
 const mel = {
-  src:null, srcKind:"", raw:null, rawFor:null, score:null, out:null, parts:null,
+  src:null, raw:null, rawFor:null, score:null, out:null, parts:null,
   lead:"piano", back:{ drums:true, bass:true, chords:true },
   busy:false, playing:false, trimmed:false, ctx:null, node:null, msg:null
 };
@@ -3474,7 +3463,7 @@ function melStale(){
   melButtons();
 }
 function melSetSource(blob, kind){
-  mel.src = blob; mel.srcKind = kind;
+  mel.src = blob;
   mel.raw = null; mel.rawFor = null; mel.score = null; mel.out = null; mel.parts = null;
   melStop();
   melSay(() => t(kind === "file" ? "melodySrcFile" : "melodySrcRec"));

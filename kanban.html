@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kanban — Scula lu Miron</title>
 <style>
-  :root { --bg:#14201A; --surface:#1B2A22; --surface-2:#22342A; --border:#2E4739; --accent:#C1BB45; --text:#F3EEE1; --muted:#9FB3A5; --quiet:#789084; --danger:#C4643C; --ok:#6E9E8A; }
+  :root { --bg:#14201A; --surface:#1B2A22; --surface-2:#22342A; --border:#2E4739; --accent:#C1BB45; --text:#F3EEE1; --muted:#9FB3A5; --quiet:#789084; --danger:#C4643C; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
   button, input, select { font:inherit; }
@@ -832,7 +832,6 @@
 
   window.ScuLaFolder = {
     supported: supported,
-    canShareFiles: canShareFiles,
     isSet: function(){ return !!root; },
     name: function(){ return root ? root.name : null; },
     mode: currentMode,
@@ -845,7 +844,6 @@
     dir: dir,
     rootDir: rootDir,
     save: save,
-    download: download,
     toast: toast
   };
 })();
@@ -1364,10 +1362,6 @@
     colorHex: colorHex,
     ready: all().then(function(){ return true; }, function(){ return false; }),
     all: all,
-    get: function(id){ return all().then(function(l){
-      for(var i=0;i<l.length;i++) if(l[i].id === id) return l[i];
-      return null;
-    }); },
     put: put,
     putMany: putMany,
     remove: remove,
@@ -1382,7 +1376,6 @@
     hm: hm,
     dayStart: dayStart,
     addDays: addDays,
-    tz: tzName,
     markRe: markRe,
     readMark: readMark,
     findMarks: findMarks,
@@ -1391,9 +1384,7 @@
     toGoogleJSON: toGoogleJSON,
     meta: metaGet,
     setMeta: metaSet,
-    onChange: function(f){ subs.push(f); },
-    offChange: function(f){ subs = subs.filter(function(x){ return x !== f; }); },
-    changed: fire
+    onChange: function(f){ subs.push(f); }
   };
 })();
 
@@ -1470,7 +1461,6 @@
     }
     return out;
   }
-  function has(text){ return findMarks(text).length > 0; }
 
   function tagsOf(line){
     var re = /(^|[\s(\[{])#([\p{L}\p{N}_\/-]*[\p{L}_][\p{L}\p{N}_\/-]*)/gu, m, out = [];
@@ -1575,7 +1565,6 @@
     coords: coords,
     read: read,
     findMarks: findMarks,
-    has: has,
     scan: scan,
     send: send,
     received: received

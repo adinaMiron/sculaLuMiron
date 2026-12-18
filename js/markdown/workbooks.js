@@ -1341,7 +1341,6 @@ function wbInlineRenameById(type, id) {
 function wbBindName(span, type, id, singleClick) {
   span.tabIndex = 0;
   span.dataset.wbId = id;
-  span.dataset.wbType = type;
   span.title = t('wbRenameHint');
   span.addEventListener('focus', () => { wbLastName = { type, id }; });
   span.addEventListener('click', (e) => {

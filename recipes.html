@@ -1382,7 +1382,6 @@
 
   window.ScuLaFolder = {
     supported: supported,
-    canShareFiles: canShareFiles,
     isSet: function(){ return !!root; },
     name: function(){ return root ? root.name : null; },
     mode: currentMode,
@@ -1395,7 +1394,6 @@
     dir: dir,
     rootDir: rootDir,
     save: save,
-    download: download,
     toast: toast
   };
 })();
@@ -1914,10 +1912,6 @@
     colorHex: colorHex,
     ready: all().then(function(){ return true; }, function(){ return false; }),
     all: all,
-    get: function(id){ return all().then(function(l){
-      for(var i=0;i<l.length;i++) if(l[i].id === id) return l[i];
-      return null;
-    }); },
     put: put,
     putMany: putMany,
     remove: remove,
@@ -1932,7 +1926,6 @@
     hm: hm,
     dayStart: dayStart,
     addDays: addDays,
-    tz: tzName,
     markRe: markRe,
     readMark: readMark,
     findMarks: findMarks,
@@ -1941,9 +1934,7 @@
     toGoogleJSON: toGoogleJSON,
     meta: metaGet,
     setMeta: metaSet,
-    onChange: function(f){ subs.push(f); },
-    offChange: function(f){ subs = subs.filter(function(x){ return x !== f; }); },
-    changed: fire
+    onChange: function(f){ subs.push(f); }
   };
 })();
 
@@ -2020,7 +2011,6 @@
     }
     return out;
   }
-  function has(text){ return findMarks(text).length > 0; }
 
   function tagsOf(line){
     var re = /(^|[\s(\[{])#([\p{L}\p{N}_\/-]*[\p{L}_][\p{L}\p{N}_\/-]*)/gu, m, out = [];
@@ -2125,7 +2115,6 @@
     coords: coords,
     read: read,
     findMarks: findMarks,
-    has: has,
     scan: scan,
     send: send,
     received: received
@@ -2710,7 +2699,6 @@ const I18N = {
     /* căutare, filtre, așezare pe zile */
     searchPh:"Caută un preparat sau un ingredient…",
     ingPh:"Ingrediente, separate prin virgulă: ou, făină, lapte — rețetele care le au pe toate",
-    fAll:"Toate",
     expandAll:"Desfă tot",
     collapseAll:"Strânge tot",
     foundDays:(s, tot) => s === tot
@@ -3093,7 +3081,6 @@ const I18N = {
 
     searchPh:"Search a dish or an ingredient…",
     ingPh:"Ingredients, comma-separated: egg, flour, milk — recipes that have them all",
-    fAll:"All",
     expandAll:"Open all",
     collapseAll:"Close all",
     foundDays:(s, tot) => s === tot
@@ -3698,9 +3685,7 @@ const Jpx = (function(){
       }
     }
     if(segSymbol){
-      let v = 0;
-      for(let k = 0; k < 4; k++) v = (v << 1) | this.bit(dec, CX_UNI);
-      if(v !== 0x0a) this.segError = true;
+      for(let k = 0; k < 4; k++) this.bit(dec, CX_UNI);
     }
     for(let i = 0; i < f.length; i++) f[i] &= ~P_VISIT;
   };
@@ -3824,7 +3809,7 @@ const Jpx = (function(){
     const ty0 = Math.max(siz.YTOsiz + q * siz.YTsiz, siz.YOsiz);
     const tx1 = Math.min(siz.XTOsiz + (p + 1) * siz.XTsiz, siz.Xsiz);
     const ty1 = Math.min(siz.YTOsiz + (q + 1) * siz.YTsiz, siz.Ysiz);
-    const tile = { index: tileIndex, tx0, ty0, tx1, ty1, comps: [] };
+    const tile = { index: tileIndex, comps: [] };
 
     for(let c = 0; c < siz.comps.length; c++){
       const sc = siz.comps[c];
@@ -3834,7 +3819,7 @@ const Jpx = (function(){
       const qcd = perTileQ[c] || ctx.qcd[c] || ctx.qcdMain;
       const tcx0 = ceilDiv(tx0, sc.dx), tcx1 = ceilDiv(tx1, sc.dx);
       const tcy0 = ceilDiv(ty0, sc.dy), tcy1 = ceilDiv(ty1, sc.dy);
-      const comp = { c, cod, qcd, tcx0, tcy0, tcx1, tcy1,
+      const comp = { c, cod, qcd, tcx0, tcy0,
                      w: tcx1 - tcx0, h: tcy1 - tcy0, resolutions: [],
                      wanted: want < 0 || want === c };
       const NL = cod.levels;
@@ -4169,7 +4154,6 @@ const Jpx = (function(){
 
   function parseSIZ(d, p){
     const siz = {
-      Rsiz: readU16(d, p),
       Xsiz: readU32(d, p + 2), Ysiz: readU32(d, p + 6),
       XOsiz: readU32(d, p + 10), YOsiz: readU32(d, p + 14),
       XTsiz: readU32(d, p + 18), YTsiz: readU32(d, p + 22),
@@ -4394,7 +4378,7 @@ const Jpx = (function(){
         }
       }
     }
-    return { width: W, height: H, rgba, components: n };
+    return { width: W, height: H, rgba };
   }
 
   return { decode, toRGBA };
@@ -4424,11 +4408,6 @@ const PdfText = (function(){
       s += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + CH, bytes.length)));
     }
     return s;
-  }
-  function bytesOf(str){
-    const b = new Uint8Array(str.length);
-    for(let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 0xff;
-    return b;
   }
 
   async function inflate(bytes){
@@ -5317,19 +5296,17 @@ const PdfText = (function(){
     const { objs, pages } = await parseDoc(buffer);
     const chunks = [];
     const memo = new Map();                  // forms shared between pages
-    const perPage = [];
     for(const page of pages){
       let fonts = new Map();
       try{ fonts = await fontsOf(page.resources, objs); }catch(e){}
       let forms = new Map();
       try{ forms = await formsOf(page.resources, objs, 0, memo); }catch(e){}
       const content = await contentOf(page, objs);
-      if(!content){ perPage.push(""); continue; }
+      if(!content) continue;
       const text = joinLines(pageText(content, fonts, forms));
-      perPage.push(text);
       if(text.trim()) chunks.push(text);
     }
-    return { pages: pages.length, text: chunks.join("\n\n"), perPage };
+    return { pages: pages.length, text: chunks.join("\n\n") };
   }
 
   // Page-ordered pictures, for the OCR route. Each is either the raw JPEG
@@ -5357,7 +5334,7 @@ const PdfText = (function(){
     return out;
   }
 
-  return { extract, images, _latin1: latin1, _bytesOf: bytesOf, _pageText: pageText, _parseCMap: parseCMap };
+  return { extract, images };
 })();
 
 /* ============================================================
@@ -5969,8 +5946,7 @@ const Recipes = (function(){
     return { days, source };
   }
 
-  return { parse, parseIngredient, splitSteps, splitIngredients, isStep, newDay, newMeal, mealKind,
-           fromMarkdown, looksLikeMarkdown, mdCells, fromHtml, looksLikeRecipeHtml };
+  return { parse, newDay, newMeal, fromMarkdown, looksLikeMarkdown, fromHtml, looksLikeRecipeHtml };
 })();
 
 /* ============================================================
@@ -7069,7 +7045,7 @@ const RO_ALIAS = {
     if(!hasValues(r)) return b;
     return { id, desc:r.desc, kcal:+r.kcal || 0, prot:+r.prot || 0, fat:+r.fat || 0, carb:+r.carb || 0,
              piece:+r.piece || 0, cup:+r.cup || 0, tbsp:+r.tbsp || 0,
-             local: b ? b.local : true, edited: !!b, custom: !b };
+             local: b ? b.local : true, custom: !b };
   }
 
   let FOODS = [];
@@ -7358,7 +7334,7 @@ const RO_ALIAS = {
       });
     }));
     if(added) book.updated = new Date().toISOString();
-    return { added, known, unknown, total: known + unknown };
+    return { added, known, total: known + unknown };
   }
 
   function toJSON(){
@@ -7432,7 +7408,7 @@ const RO_ALIAS = {
     const keys = Object.keys(book.items);
     let known = 0;
     keys.forEach(k => { if(entryFood(book.items[k])) known++; });
-    return { total:keys.length, known, unknown:keys.length - known, updated:book.updated };
+    return { total:keys.length, known, updated:book.updated };
   }
 
   function setBook(d){ book.items = (d && d.items) || {}; book.updated = (d && d.updated) || ""; }
@@ -7685,7 +7661,7 @@ const RO_ALIAS = {
 
   rebuild();
 
-  return { foods, food, byDesc, match, nfold, head, qtyValue, grams,
+  return { foods, food, byDesc, match, nfold, qtyValue, grams,
            forIngredient, forMeal, forDay, num,
            micros, microGroups, microsOf, microRow, microSum,
            learn, remember, rematch, toJSON, fromJSON, stats, setBook, rawBook, book,
@@ -7713,7 +7689,7 @@ const els = {
   pickKinds:$("pickKinds"), pickQ:$("pickQ"), pickList:$("pickList"), libCount:$("libCount"),
   btnLibFile:$("btnLibFile"), libFile:$("libFile"), btnLibManual:$("btnLibManual"),
   btnLibClear:$("btnLibClear"), btnPickClose:$("btnPickClose"),
-  targetCard:$("targetCard"), tgKcal:$("tgKcal"), tgProt:$("tgProt"),
+  tgKcal:$("tgKcal"), tgProt:$("tgProt"),
   tgCarb:$("tgCarb"), tgFat:$("tgFat"), tgNote:$("tgNote"), btnTgClear:$("btnTgClear"),
   filters:$("filters"), qBox:$("qBox"), ingBox:$("ingBox"), kindChips:$("kindChips"), btnExpand:$("btnExpand"),
   found:$("found"), btnArrange:$("btnArrange"), optOnlyShown:$("optOnlyShown"),
@@ -7721,7 +7697,7 @@ const els = {
   mdCard:$("mdCard"), mdPreview:$("mdPreview"), mdText:$("mdText"),
   tabPreview:$("tabPreview"), tabSource:$("tabSource"),
   wbName:$("wbName"), optSource:$("optSource"), optTotals:$("optTotals"), optNutri:$("optNutri"),
-  nutriBox:$("nutriBox"), nutriStats:$("nutriStats"), bookFile:$("bookFile"),
+  nutriStats:$("nutriStats"), bookFile:$("bookFile"),
   btnNutriRescan:$("btnNutriRescan"), btnBookSave:$("btnBookSave"), btnBookPick:$("btnBookPick"),
   usdaList:$("usdaList"),
   foodModal:$("foodModal"), foodListView:$("foodListView"), foodQ:$("foodQ"), foodFilter:$("foodFilter"),
@@ -8199,7 +8175,6 @@ function markTerms(terms){
   return kept.length ? kept : terms;
 }
 function ingFolded(ing){ return fold([ing.item, ing.group].join(" ")); }
-function ingHasTerm(ing, term){ return ingFolded(ing).indexOf(term) >= 0; }
 function ingIsHit(ing, terms){ return termScore(ingFolded(ing), terms) > 0; }
 
 // The ingredient lines and steps of a meal that carry the search terms,
@@ -12394,12 +12369,12 @@ jrEls.btnClose.addEventListener("click", closeJournal);
 // The parser and the PDF reader are the two pieces worth testing on their
 // own — tests/recipes.js drives them through this handle.
 window.ScuLaRecipes = { Recipes, PdfText, Jpx, Nutrition, model, analyse, allMarkdown,
-                        buildDayMarkdown, buildHtmlDoc, renderDays, renderMarkdown,
-                        prepImage, OCR, saveBookFile, readBookFile, learnFrom,
-                        openPicker, closePicker, libAdd, saveLibrary, renderLibrary, paintFlow,
-                        targets, readTargets, paintTargets, goalOf, targetsSet,
-                        Journal, loadJournal, renderJournal, closeJournal, refreshJournal, jr,
-                        syncFoods, loadFoods, openFoods, closeFoods, openFoodForm };
+                        buildHtmlDoc, renderDays, renderMarkdown,
+                        prepImage, OCR, readBookFile,
+                        openPicker, closePicker, libAdd, saveLibrary,
+                        targets,
+                        Journal, loadJournal, closeJournal, jr,
+                        syncFoods, openFoodForm };
 
 })();
 </script>

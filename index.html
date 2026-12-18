@@ -3630,7 +3630,6 @@
 
   window.ScuLaFolder = {
     supported: supported,
-    canShareFiles: canShareFiles,
     isSet: function(){ return !!root; },
     name: function(){ return root ? root.name : null; },
     mode: currentMode,
@@ -3643,7 +3642,6 @@
     dir: dir,
     rootDir: rootDir,
     save: save,
-    download: download,
     toast: toast
   };
 })();
@@ -4162,10 +4160,6 @@
     colorHex: colorHex,
     ready: all().then(function(){ return true; }, function(){ return false; }),
     all: all,
-    get: function(id){ return all().then(function(l){
-      for(var i=0;i<l.length;i++) if(l[i].id === id) return l[i];
-      return null;
-    }); },
     put: put,
     putMany: putMany,
     remove: remove,
@@ -4180,7 +4174,6 @@
     hm: hm,
     dayStart: dayStart,
     addDays: addDays,
-    tz: tzName,
     markRe: markRe,
     readMark: readMark,
     findMarks: findMarks,
@@ -4189,9 +4182,7 @@
     toGoogleJSON: toGoogleJSON,
     meta: metaGet,
     setMeta: metaSet,
-    onChange: function(f){ subs.push(f); },
-    offChange: function(f){ subs = subs.filter(function(x){ return x !== f; }); },
-    changed: fire
+    onChange: function(f){ subs.push(f); }
   };
 })();
 
@@ -4268,7 +4259,6 @@
     }
     return out;
   }
-  function has(text){ return findMarks(text).length > 0; }
 
   function tagsOf(line){
     var re = /(^|[\s(\[{])#([\p{L}\p{N}_\/-]*[\p{L}_][\p{L}\p{N}_\/-]*)/gu, m, out = [];
@@ -4373,7 +4363,6 @@
     coords: coords,
     read: read,
     findMarks: findMarks,
-    has: has,
     scan: scan,
     send: send,
     received: received

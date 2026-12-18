@@ -1227,7 +1227,6 @@
 
   window.ScuLaFolder = {
     supported: supported,
-    canShareFiles: canShareFiles,
     isSet: function(){ return !!root; },
     name: function(){ return root ? root.name : null; },
     mode: currentMode,
@@ -1240,7 +1239,6 @@
     dir: dir,
     rootDir: rootDir,
     save: save,
-    download: download,
     toast: toast
   };
 })();
@@ -1759,10 +1757,6 @@
     colorHex: colorHex,
     ready: all().then(function(){ return true; }, function(){ return false; }),
     all: all,
-    get: function(id){ return all().then(function(l){
-      for(var i=0;i<l.length;i++) if(l[i].id === id) return l[i];
-      return null;
-    }); },
     put: put,
     putMany: putMany,
     remove: remove,
@@ -1777,7 +1771,6 @@
     hm: hm,
     dayStart: dayStart,
     addDays: addDays,
-    tz: tzName,
     markRe: markRe,
     readMark: readMark,
     findMarks: findMarks,
@@ -1786,9 +1779,7 @@
     toGoogleJSON: toGoogleJSON,
     meta: metaGet,
     setMeta: metaSet,
-    onChange: function(f){ subs.push(f); },
-    offChange: function(f){ subs = subs.filter(function(x){ return x !== f; }); },
-    changed: fire
+    onChange: function(f){ subs.push(f); }
   };
 })();
 
@@ -1865,7 +1856,6 @@
     }
     return out;
   }
-  function has(text){ return findMarks(text).length > 0; }
 
   function tagsOf(line){
     var re = /(^|[\s(\[{])#([\p{L}\p{N}_\/-]*[\p{L}_][\p{L}\p{N}_\/-]*)/gu, m, out = [];
@@ -1970,7 +1960,6 @@
     coords: coords,
     read: read,
     findMarks: findMarks,
-    has: has,
     scan: scan,
     send: send,
     received: received
@@ -3539,7 +3528,6 @@ document.getElementById('snapshotBtn').addEventListener('click', async () => {
     if (err && err.name !== 'NotAllowedError') alert(t('captureError', err && err.message ? err.message : err));
     return;
   }
-  const track = stream.getVideoTracks()[0];
   const video = document.createElement('video');
   video.srcObject = stream;
   video.muted = true;
@@ -5917,10 +5905,8 @@ function copySelection(){
 }
 function pasteClipboard(){
   if (!state.clipboard.length) return;
-  const idMap = {};
   const clones = deepClone(state.clipboard).map(l => {
-    const newId = uid(); idMap[l.id] = newId;
-    l.id = newId; l.x += 24; l.y += 24;
+    l.id = uid(); l.x += 24; l.y += 24;
     return l;
   });
   // remap group ids so pasted group stays linked but separate from source
@@ -6788,7 +6774,6 @@ function onDown(e){
     l.color = state.color; l.strokeWidth = state.strokeWidth; l.headSize = state.arrowHead;
     l.points = [{nx:0, ny:0}]; // points[0] is the arrowhead tip - this first click
     state.drag = { mode:'create-splinearrow', start: p, layer: l, raw:[p], previewLayer: l };
-    return;
   }
 }
 
@@ -7674,7 +7659,6 @@ function driveForget(tokenOnly){
     localStorage.removeItem('gdrive_token_exp');
     if (!tokenOnly) {
       localStorage.removeItem('gdrive_folder');
-      localStorage.removeItem('gdrive_folder_id');
       localStorage.removeItem('gdrive_autosync');
     }
   } catch (e) {}

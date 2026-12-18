@@ -249,7 +249,7 @@ function ckSvg(model, sel) {
     const { c, cx } = L, up = c.c >= c.o, color = c.color || (up ? model.up : model.down);
     const yT = Y(Math.max(c.o, c.c)), yB = Y(Math.min(c.o, c.c)), yH = Y(c.h), yL = Y(c.l);
     const off = p => c.off[p] || [0, 0];
-    let s = `<g class="ck-candle" data-up="${up}">`;
+    let s = `<g class="ck-candle">`;
     s += `<line class="ck-wick" x1="${dgF(cx)}" y1="${dgF(yH)}" x2="${dgF(cx)}" y2="${dgF(yL)}" stroke-width="2"/>`;
     if (yB - yT < 2) s += `<rect class="ck-doji" x="${dgF(cx - BW / 2)}" y="${dgF((yT + yB) / 2 - 1)}" width="${BW}" height="2"/>`;
     else s += `<rect class="ck-body" x="${dgF(cx - BW / 2)}" y="${dgF(yT)}" width="${BW}" height="${dgF(yB - yT)}" fill="${color}"/>`;
