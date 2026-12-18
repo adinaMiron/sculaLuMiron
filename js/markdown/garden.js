@@ -777,7 +777,6 @@ function gdDateHeadings(text, atOnly) {
   });
   return changed ? out.join('\n') : src;
 }
-function gdBookOfChapter(ch) { return ch ? wbBook(ch.workbookId) : null; }
 
 // Every chapter of every garden workbook, open in the editor or not.
 async function gdConvertAll() {

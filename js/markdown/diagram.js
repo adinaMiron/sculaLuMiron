@@ -34,12 +34,10 @@ function dgEncode(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\n
 function dgParseFlow(text) {
   const model = { nodes: [], edges: [], extra: [] };
   const byId = new Map();
-  const edgeLines = [];
   String(text || '').split('\n').forEach(raw => {
     if (!raw.trim()) return;
     let m = raw.match(DG_EDGE_RE);
     if (m) {
-      edgeLines.push(m);
       model.edges.push({ from: m[1], fromPort: m[2] || null, op: m[3], to: m[4], toPort: m[5] || null, color: m[6] || null, label: dgDecode(m[7]) });
       return;
     }

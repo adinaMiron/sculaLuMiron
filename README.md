@@ -275,8 +275,9 @@ share that the app uses).
   `*Last updated: …*` line at the top of every chapter, kept up to date; the
   same button removes it.
 - A workbook whose name contains `TODO` gets a ☑ button showing only chapters
-  with open tasks. **▣ Tasks only** works across all workbooks and shows only the
-  unchecked `- [ ]` lines of the open chapter.
+  with open tasks. The task-state select in the toolbar (To do, In work, On hold,
+  Blocked, Done) works across all workbooks and shows only the chapters, and the
+  lines of the open chapter, with tasks in that state.
 - Drag the line between source and preview to resize them; drag it to an edge
   to hide a pane, double-click it for equal halves. <kbd>‹</kbd> <kbd>›</kbd>
   push it aside, <kbd>⤢</kbd> keeps one pane, <kbd>◫</kbd> shows both, and

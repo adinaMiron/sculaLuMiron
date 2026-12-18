@@ -484,24 +484,6 @@ function insertOrderedList() {
   updatePreview(); updateStatus();
 }
 
-function insertTodoList() {
-  editor.focus();
-  const start = editor.selectionStart, end = editor.selectionEnd;
-  const sel = editor.value.substring(start, end);
-  if (sel) {
-    editor.setRangeText(sel.split('\n').map(l => '- [ ] ' + l).join('\n'), start, end, 'end');
-  } else {
-    const val = editor.value;
-    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
-    const lineEnd = val.indexOf('\n', start);
-    const lineEndPos = lineEnd === -1 ? val.length : lineEnd;
-    const line = val.substring(lineStart, lineEndPos);
-    if (!/^[-*+]\s+\[[ xX]\]\s/.test(line)) editor.setRangeText('- [ ] ' + line, lineStart, lineEndPos, 'end');
-    else insertAtCursor('\n- [ ] ');
-  }
-  updatePreview(); updateStatus();
-}
-
 // The three middle states stay plain Markdown markers after an unchecked
 // task box. A checked box is always done; an unmarked open box is to do.
 const TASK_STATUS_MARKERS = { inwork: '~inwork', onhold: '~onhold', blocked: '~blocked' };
@@ -694,33 +676,6 @@ function selectAndCopySectionText() {
   if (!copied && navigator.clipboard && navigator.clipboard.writeText)
     navigator.clipboard.writeText(val.slice(bodyStart, bodyEnd)).catch(() => {});
   return true;
-}
-
-function toggleTodoDone() {
-  editor.focus();
-  const start = editor.selectionStart, end = editor.selectionEnd;
-  const val = editor.value;
-  const toggleLine = l => {
-    const task = l.match(TASK_LINE_RE);
-    if (task) {
-      return taskSetLineStatus(l, task[2] === ' ' ? 'done' : 'todo');
-    }
-    if (/^\s*[-*+]\s+/.test(l)) {
-      return l.replace(/^(\s*[-*+]\s+)/, '$1[ ] ');
-    }
-    return l;
-  };
-  if (start !== end) {
-    const sel = val.substring(start, end);
-    editor.setRangeText(sel.split('\n').map(toggleLine).join('\n'), start, end, 'end');
-  } else {
-    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
-    const lineEnd = val.indexOf('\n', start);
-    const lineEndPos = lineEnd === -1 ? val.length : lineEnd;
-    const line = val.substring(lineStart, lineEndPos);
-    editor.setRangeText(toggleLine(line), lineStart, lineEndPos, 'end');
-  }
-  updatePreview(); updateStatus(); scheduleAutosave();
 }
 
 function insertFontSize(size) {
@@ -1091,7 +1046,7 @@ window.addEventListener('scula-folder', () => {
 
 /* ── Image Explorer Panel ── */
 let workingFolderHandle = null;
-let selectedImageEntry = null;   // { relativePath, fileHandle, objectUrl }
+let selectedImageEntry = null;   // { relPath }
 const IMAGE_EXTS = new Set(['.png','.jpg','.jpeg','.gif','.webp','.svg','.avif','.bmp','.ico','.tiff','.tif']);
 
 function isImage(name) {
@@ -1455,7 +1410,7 @@ function createImageItem(name, relPath, fileHandle) {
     // deselect previous
     document.querySelectorAll('.tree-img-item.selected').forEach(el => el.classList.remove('selected'));
     item.classList.add('selected');
-    showImageDetail(name, relPath, fileHandle, thumb.dataset.objUrl || thumb.src);
+    showImageDetail(name, relPath, thumb.dataset.objUrl || thumb.src);
   });
 
   item.addEventListener('dblclick', () => {
@@ -1465,8 +1420,8 @@ function createImageItem(name, relPath, fileHandle) {
   return item;
 }
 
-function showImageDetail(name, relPath, fileHandle, objUrl) {
-  selectedImageEntry = { relPath, fileHandle, objUrl };
+function showImageDetail(name, relPath, objUrl) {
+  selectedImageEntry = { relPath };
   const detail = document.getElementById('img-detail');
   document.getElementById('detail-img').src = objUrl;
   document.getElementById('detail-info').textContent = relPath;

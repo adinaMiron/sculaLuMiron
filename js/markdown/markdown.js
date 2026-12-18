@@ -1195,7 +1195,7 @@ function parseMarkdownBlocks(md, opts) {
     // above the table (js/markdown/chart.js, docs/FEATURES.md § W).
     if (typeof chTableHtml === 'function') {
       const shown = calc ? body.map((cells, r) => cells.map((c, i) => calc[r + 1][i] ? calc[r + 1][i].text : c)) : body;
-      const chart = chTableHtml(headers, shown, opts);
+      const chart = chTableHtml(headers, shown);
       if (chart) out.push(chart);
     }
     out.push('<table>');

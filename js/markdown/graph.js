@@ -90,7 +90,7 @@ var gvLangReady = false;      // var: applyUILang() reads it before this runs
 
 const gv = {
   open: false, booted: false,
-  nodes: [], links: [], byId: new Map(),
+  nodes: [], links: [],
   loops: [], loopPin: -1, loopHot: -1,   // causality mode: the feedback loops
                                           // found, and the one being lit up
   pos: new Map(),                 // survives a rebuild, so a filter toggle
@@ -316,7 +316,7 @@ function buildCauseScope(nodes, add) {
     if (had) { had.notes.add(note.title); return had; }
     return add({
       id, kind: 'keyword', label: term.label, path: term.label,
-      noteId: note.id, chapterId: note.chapterId,
+      chapterId: note.chapterId,
       anchor: st.section ? st.section.slug : '',
       notes: new Set([note.title])
     });
@@ -458,7 +458,7 @@ function buildNoteScope(nodes, add, join, tagNode, attNode, unresNode) {
   add({
     id: rootId, kind: 'note', active: true, label: home.title,
     path: (home.bookName ? home.bookName + ' › ' : '') + home.title,
-    noteId: home.id, chapterId: home.chapterId, anchor: merged ? merged.slug : ''
+    chapterId: home.chapterId, anchor: merged ? merged.slug : ''
   });
 
   const headId = slug => (merged && slug === merged.slug) ? rootId : 'head:' + home.id + ':' + slug;
@@ -471,7 +471,7 @@ function buildNoteScope(nodes, add, join, tagNode, attNode, unresNode) {
     if (h !== merged) {
       add({
         id: headId(h.slug), kind: 'heading', label: h.text, path: home.title + ' › ' + h.text,
-        level: h.level, noteId: home.id, chapterId: home.chapterId, anchor: h.slug
+        level: h.level, chapterId: home.chapterId, anchor: h.slug
       });
       join(stack.length ? headId(stack[stack.length - 1].slug) : rootId, headId(h.slug), 'outline');
     }
@@ -481,7 +481,7 @@ function buildNoteScope(nodes, add, join, tagNode, attNode, unresNode) {
   scan.blocks.forEach(b => {
     add({
       id: blockId(b.id), kind: 'block', label: b.text || ('^' + b.id), path: '^' + b.id,
-      noteId: home.id, chapterId: home.chapterId, anchor: 'block-' + b.id
+      chapterId: home.chapterId, anchor: 'block-' + b.id
     });
     join(sectionOf(b.section), blockId(b.id), 'outline');
   });
@@ -508,7 +508,7 @@ function buildNoteScope(nodes, add, join, tagNode, attNode, unresNode) {
     join(from, add({
       id: 'note:' + note.id, kind: 'note', label: note.title,
       path: (note.bookName ? note.bookName + ' › ' : '') + note.title,
-      noteId: note.id, chapterId: note.chapterId, external: true
+      chapterId: note.chapterId
     }).id, kind);
   });
 }
@@ -522,14 +522,13 @@ function buildNotesScope(scope, add, join, tagNode, attNode, unresNode) {
   const inScope = scope === 'vault'
     ? all
     : all.filter(n => (bookId ? n.bookId === bookId : n.loose));
-  const inSet = new Set(inScope.map(n => n.id));
 
   const nodeOf = n => add({
     id: 'note:' + n.id, kind: 'note',
     active: n.chapterId ? n.chapterId === wbCurrentId : (n.loose && !wbCurrentId),
     label: n.title,
     path: (n.bookName ? n.bookName + ' › ' : '') + n.title,
-    noteId: n.id, chapterId: n.chapterId, external: !inSet.has(n.id)
+    chapterId: n.chapterId
   });
 
   inScope.forEach(nodeOf);
@@ -915,7 +914,6 @@ function gvRebuild() {
 
   gv.nodes = g.nodes;
   gv.links = g.links;
-  gv.byId = byId;
   gv.hover = null;
   gvKick(0.9);
   gvPaintStats();

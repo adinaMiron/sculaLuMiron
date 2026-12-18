@@ -345,7 +345,6 @@ async function nasRound(store, opts, run) {
   const day = nasDay();
   const toTrash = path => [NSYNC.TRASH, day].concat(path);
   const at = (folder, file) => folder.toLowerCase() + '/' + file.toLowerCase();
-  const typing = lc => lc.id === wbCurrentId && (wbDirty || editor.value !== (lc.content || ''));
   const only = opts && opts.only ? wbChapter(opts.only) : null;
   if (opts && opts.only && !(only && wbBook(only.workbookId))) return;
   const ours = id => !only || id === only.id;        // a chapter this round trades

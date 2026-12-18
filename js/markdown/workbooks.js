@@ -219,12 +219,6 @@ function wbChapterHasOpenTask(ch, content) {
   return !!ch && WB_OPEN_TASK_RE.test(content === undefined ? ch.content || '' : content);
 }
 function wbIsTodoBook(book) { return !!book && /todo/i.test(book.name || ''); }
-/* Same regex, applied line by line to the open chapter's own text: what the
-   preview shows while "▣ Tasks only" is on — every unchecked "- [ ]" line
-   and nothing else (no "- [x]", no surrounding prose). */
-function wbOpenTasksOnly(text) {
-  return (text || '').split('\n').filter(line => WB_OPEN_TASK_RE.test(line)).join('\n');
-}
 
 /* Toolbar status select filters every workbook and the open chapter preview. */
 function filterTodoByStatus(status) {

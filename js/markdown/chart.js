@@ -132,7 +132,7 @@ function chTimeTicks(lo, hi) {
    in a <polyline>, so each stretch between two points is its own <line>.
    The points are buttons over the drawing: each carries its own tooltip,
    which shows on hover and focus even in the exported page, with no script. */
-function chTableHtml(headers, rows, opts) {
+function chTableHtml(headers, rows) {
   const model = chModel(headers, rows);
   if (!model) return '';
   const { points, series, notes } = model;
