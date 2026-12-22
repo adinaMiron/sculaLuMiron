@@ -5257,6 +5257,10 @@ Use the toolbar above to insert formatting.
           <option value="placidus" data-i="asPlacidus">Placidus</option>
           <option value="whole" data-i="asWhole">Whole signs</option>
         </select>
+        <select id="dg-as-zodiac" data-i-title="asZodiac" data-i-aria="asZodiac">
+          <option value="tropical" data-i="asTropical">Tropical</option>
+          <option value="sidereal" data-i="asSiderealPick">Sidereal (Lahiri)</option>
+        </select>
         <div class="dg-seg" role="group" data-i-title="asShowTip" data-i-aria="asShowTip">
           <button type="button" class="dg-btn" data-show="asteroids" aria-pressed="true" data-i="asAsteroids">Asteroids</button>
           <button type="button" class="dg-btn" data-show="lilith" aria-pressed="true" data-i="asLilith">Lilith</button>
@@ -5365,8 +5369,8 @@ Use the toolbar above to insert formatting.
       <div id="af-rows"></div>
       <button type="button" class="dg-btn" id="af-add" data-i="afAdd" data-i-title="afAddTip">+ Aspect</button>
       <div class="dg-xform af-when">
-        <label><span data-i="afFrom">From</span><input type="number" id="af-from" min="1800" max="2100" value="1800"></label>
-        <label><span data-i="afTo">to</span><input type="number" id="af-to" min="1800" max="2100" value="2100"></label>
+        <label data-i-title="afYearTip"><span data-i="afFrom">From</span><input type="number" id="af-from" min="-8000" max="2100" value="1800"></label>
+        <label data-i-title="afYearTip"><span data-i="afTo">to</span><input type="number" id="af-to" min="-8000" max="2100" value="2100"></label>
         <label data-i-title="afOrbTip"><span data-i="afOrb">Orb °</span><input type="number" id="af-orb" min="0.1" max="10" step="any" value="1"></label>
         <button type="button" class="btn btn-primary" id="af-go">Search</button>
       </div>

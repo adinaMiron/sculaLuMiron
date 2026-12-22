@@ -184,6 +184,7 @@ function exportHtml() {
   const htmlFilename = mdFilename.replace(/\.(md|txt)$/i, '') + '.html';
   const title = mdFilename.replace(/\.(md|txt)$/i, '');
   const bodyHtml = parseMarkdown(editor.value, {forExport: true});
+  if (asLoading) { asLoading.then(exportHtml); return; }   // an astrology chart of an old date waits for its data (astrocalc.js)
   const fullHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>

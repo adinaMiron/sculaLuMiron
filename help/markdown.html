@@ -571,6 +571,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
           <li>O deschizi din <b>◇ Diagramă</b> → <b>Astrologie</b>. Alegi data, ora și locul: un oraș din listă își aduce și fusul orar; pentru alt loc scrii latitudinea și longitudinea (<code>44.43, 26.10</code>) și fusul. Ora de vară se socotește singură, și pentru anii trecuți.</li>
           <li><b>☆</b> de lângă fusul orar ține minte locul scris de tine, cu numele și fusul lui, în acest browser; îl găsești apoi în lista de orașe. <b>★</b> înseamnă că e salvat; apasă din nou ca să-l uite.</li>
           <li>Casele: <b>Placidus</b> sau <b>Semne întregi</b>. Dincolo de cercurile polare Placidus nu există, iar harta trece la semne întregi. Fără oră sau fără loc nu se desenează case, iar pozițiile sunt pentru amiază.</li>
+          <li>Zodiacul: <b>Tropical</b>, cel obișnuit, sau <b>Sideral (Lahiri)</b>. Semnele tropicale se numără de la echinocțiul de primăvară, iar cele siderale de la stele; de aceea sunt azi la vreo 24° distanță. Constelațiile sunt chiar grupurile de stele, de mărimi inegale, pe când semnele au toate câte 30°. Relațiile rămân aceleași. În text: <code>zodiac sideral</code>.</li>
           <li>Butoanele <b>Asteroizi</b> (Chiron, Ceres, Pallas, Juno, Vesta), <b>Lilith</b>, <b>Priap</b>, <b>Noduri</b> și <b>Tabel</b> arată sau ascund. La fel relațiile: <b>Conjuncție</b> (0°), <b>Opoziție</b> (180°), <b>Trigon</b> (120°), <b>Careu</b> (90°), <b>Sextil</b> (60°), <b>Inconjuncție</b> (150°). Ține cursorul pe un simbol sau pe o linie ca să vezi ce este.</li>
           <li>Abaterea acceptată (orbul): 8° la conjuncție și opoziție, 7° la trigon și careu, 5° la sextil, 3° la inconjuncție; cel mult 2° când participă un asteroid, Lilith, Priap sau un nod. Ascendentul și Mijlocul cerului au orbul planetelor; butonul <b>ASC / MC</b> ascunde relațiile cu ele. O schimbi în text: <code>aspecte trigon 5, careu 4</code>.</li>
           <li>În text: <code>title</code>, <code>data 1990-05-12 14:30</code>, <code>fus Europe/Bucharest</code>, <code>loc 44.43, 26.10 | București</code>, <code>case placidus</code> sau <code>case semne întregi</code>, <code>arată lilith, noduri</code>, <code>tabel nu</code>.</li>
@@ -581,7 +582,8 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
           <li><b>🔍 Caută date</b> arată când a avut loc o relație: alegi planeta, semnul și gradul ei (sau orice semn), relația și a doua planetă, de exemplu Jupiter în Vărsător la 0°, conjuncție, Saturn. <b>+ Relație</b> adaugă altele; se caută perioadele în care au loc toate deodată. Alegi anii și orbul; cu mai multe relații, un orb mai mare găsește mai mult. Gradul 0 înseamnă de la 0°00' la 0°59'.</li>
           <li>Fiecare perioadă are datele exacte; dacă relația nu ajunge exactă, scrie cât de aproape a fost. Apasă pe o dată ca să vezi cerul ei: se schimbă data tranzitelor sau, fără tranzite, data hărții (↶ o aduce înapoi). Ora apare numai la Lună; la planetele lente ziua exactă poate diferi puțin. Căutarea nu se păstrează în text: <b>Copiază</b> ia lista, ca s-o lipești în capitol. Cu Luna sau Mercur, toți cei 300 de ani durează mai mult; poți opri oricând.</li>
           <li>Fără dată rămâne roata goală. Pozițiile se pot scrie și cu mâna: <code>soare Leu 12:30</code>, <code>ascendent Rac 5</code>, cu <code>r</code> la sfârșit pentru retrograd.</li>
-          <li>Zodiac tropical, anii 1800–2100, date în calendarul gregorian (în România, înainte de aprilie 1919, actele foloseau de obicei calendarul iulian, rămas în urmă cu 12–13 zile). Precizia: cam un minut de arc, câteva minute la noduri. Lilith și Priap sunt cele medii, nodurile cele adevărate.</li>
+          <li><b>Anii vechi</b>: în <b>🔍 Caută date</b> scrie un an de la 8000 î.Hr. încoace; <code>-7</code> înseamnă 7 î.Hr. (anul 0 nu există). Se caută cu Soarele și planetele; Luna numai din 700 î.Hr., iar asteroizii, Lilith, Priap și nodurile numai din 1800. Harta unei zile dinainte de 1800 nu are case, Ascendent sau Mijloc al cerului. În text: <code>data -7-05-27</code> sau <code>data 27.05.7 î.Hr.</code></li>
+          <li>Datele dinainte de 15.10.1582 sunt în calendarul iulian, celelalte în cel gregorian (în România, înainte de aprilie 1919, actele foloseau de obicei calendarul iulian, rămas în urmă cu 12–13 zile). Precizia: cam un minut de arc, câteva minute la noduri și în mileniile de la început; în vechime ora nu se cunoaște exact, fiindcă rotația Pământului a încetinit. Lilith și Priap sunt cele medii, nodurile cele adevărate.</li>
         </ul>
         <pre>```astro
 title Harta de exemplu
@@ -614,6 +616,22 @@ exterior data 2026-12-22
 a treia tranzite
 a treia data 2026-12-22 12:00
 ```</pre>
+        <h4>Cum se calculează</h4>
+        <p>Totul se calculează în browserul tău, din date venite odată cu aplicația. Data și locul nașterii nu sunt trimise nicăieri.</p>
+        <ul>
+          <li><b>Timpul</b>: ora scrisă de tine devine timp universal, după fusul locului și ora de vară din acel an. Se adaugă apoi o mică corecție, fiindcă Pământul nu se rotește perfect uniform: azi cam un minut, în vechime ore întregi.</li>
+          <li><b>Planetele și asteroizii</b>: aplicația are orbitele lor de la NASA (JPL Horizons), notate la intervale de 200–1600 de zile. Pentru momentul ales pornește de la cele două orbite vecine, duce planeta pe fiecare până în acel moment și îmbină rezultatele.</li>
+          <li><b>Văzute de pe Pământ</b>: din locul planetei se scade locul Pământului. Se ține cont de timpul în care lumina ajunge la noi și de mișcările lente ale axei Pământului (precesia și nutația). Rezultatul este longitudinea, de la 0° la 360°; fiecare 30° sunt un semn. O planetă este retrogradă (<code>r</code>) când longitudinea ei scade.</li>
+          <li><b>Luna</b> se calculează cu formulele lui Jean Meeus: o mișcare medie, la care se adună zeci de corecții.</li>
+          <li><b>Nodurile</b> sunt punctele în care orbita Lunii taie drumul aparent al Soarelui. <b>Lilith</b> este punctul mediu cel mai depărtat de Pământ al orbitei Lunii, iar <b>Priap</b> cel mai apropiat, exact opus.</li>
+          <li><b>Ascendentul</b> este gradul zodiacului care răsare la orizont în acel moment și loc, iar <b>Mijlocul cerului</b> cel care trece prin meridian. Se schimbă cam cu un grad la 4 minute, de aceea au nevoie de oră exactă.</li>
+          <li><b>Casele</b>: Placidus împarte în trei părți egale timpul în care un grad al zodiacului urcă de la răsărit la meridian și, la fel, partea de sub orizont. La semne întregi, casa 1 este tot semnul Ascendentului, iar celelalte sunt semnele care urmează.</li>
+          <li><b>Zodiacul sideral</b>: din longitudinea tropicală se scade distanța Lahiri din acel moment (23°51' la 1 ianuarie 2000), care crește cu aproximativ 1,4° pe secol.</li>
+          <li><b>Relațiile</b>: se ia diferența de longitudine dintre două corpuri. Dacă este destul de aproape de unghiul relației, adică în limita orbului, se trage linia.</li>
+          <li><b>🔍 Caută date</b> nu încearcă fiecare zi. Din distanța rămasă și viteza cea mai mare a celor două corpuri află cât timp relația sigur nu poate avea loc și sare peste el; apoi restrânge intervalul până la momentul exact. Așa prinde și trecerile repetate din timpul retrogradării.</li>
+          <li><b>Înainte de 1800</b> se folosește un al doilea set de orbite, de 2 MB, încărcat numai când ceri o dată atât de veche.</li>
+          <li><b>Verificare</b>: pozițiile au fost comparate cu Swiss Ephemeris și cu JPL Horizons; de acolo vine precizia scrisă mai sus.</li>
+        </ul>
       </section>
     </div>
     <div class="hp-group" data-group="panels">
@@ -1251,6 +1269,7 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
           <li>Open it from <b>◇ Diagram</b> → <b>Astrology</b>. Choose the date, the time and the place: a city from the list brings its time zone; for another place write the latitude and longitude (<code>44.43, 26.10</code>) and the zone. Summer time is worked out for you, past years included.</li>
           <li><b>☆</b> next to the time zone remembers a place you wrote, with its name and zone, in this browser; it is then in the list of cities. <b>★</b> means it is saved; press again to forget it.</li>
           <li>Houses: <b>Placidus</b> or <b>Whole signs</b>. Placidus does not exist inside the polar circles, so the chart uses whole signs there. With no time or no place there are no houses, and the positions are for noon.</li>
+          <li>The zodiac: <b>Tropical</b>, the usual one, or <b>Sidereal (Lahiri)</b>. Tropical signs are counted from the spring equinox and sidereal ones from the stars, so today they are about 24° apart. Constellations are the star groups themselves, of unequal sizes, while every sign is 30°. The relationships stay the same. In the text: <code>zodiac sidereal</code>.</li>
           <li>The buttons <b>Asteroids</b> (Chiron, Ceres, Pallas, Juno, Vesta), <b>Lilith</b>, <b>Priapus</b>, <b>Nodes</b> and <b>Table</b> show or hide. So do the relationships: <b>Conjunction</b> (0°), <b>Opposition</b> (180°), <b>Trine</b> (120°), <b>Square</b> (90°), <b>Sextile</b> (60°), <b>Inconjunct</b> (150°). Rest the pointer on a symbol or a line to see what it is.</li>
           <li>The accepted difference (orb): 8° for conjunction and opposition, 7° for trine and square, 5° for sextile, 3° for inconjunct; at most 2° when an asteroid, Lilith, Priapus or a node takes part. The Ascendant and Midheaven have the planets' orbs; the <b>ASC / MC</b> button hides the relationships to them. Change it in the text: <code>aspects trine 5, square 4</code>.</li>
           <li>In the text: <code>title</code>, <code>date 1990-05-12 14:30</code>, <code>zone Europe/Bucharest</code>, <code>place 44.43, 26.10 | Bucharest</code>, <code>houses placidus</code> or <code>houses whole</code>, <code>show lilith, nodes</code>, <code>table off</code>.</li>
@@ -1261,7 +1280,8 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
           <li><b>🔍 Find dates</b> shows when an aspect took place: choose the planet, its sign and degree (or any sign), the aspect and the second planet, for example Jupiter in Aquarius at 0°, conjunction, Saturn. <b>+ Aspect</b> adds others; the search is for the periods when they all happen at once. Choose the years and the orb; with several aspects a larger orb finds more. Degree 0 means from 0°00' to 0°59'.</li>
           <li>Each period has its exact dates; if the aspect never becomes exact, it says how close it came. Press a date to see its sky: it changes the date of the transits or, without transits, the date of the chart (↶ brings it back). The time of day appears only with the Moon; for slow planets the exact day can be slightly off. The search is not kept in the text: <b>Copy</b> takes the list, to paste into the chapter. With the Moon or Mercury all 300 years take longer; you can stop at any time.</li>
           <li>With no date the wheel is empty. Positions can also be written by hand: <code>sun Leo 12:30</code>, <code>asc Cancer 5</code>, with <code>r</code> at the end for retrograde.</li>
-          <li>Tropical zodiac, years 1800–2100, dates in the Gregorian calendar (in Romania, records before April 1919 usually used the Julian calendar, 12–13 days behind). Precision: about one minute of arc, a few minutes for the nodes. Lilith and Priapus are the mean ones, the nodes the true ones.</li>
+          <li><b>Older years</b>: in <b>🔍 Find dates</b> write a year from 8000 BC on; <code>-7</code> means 7 BC (there is no year 0). The search covers the Sun and the planets; the Moon only from 700 BC, and the asteroids, Lilith, Priapus and the nodes only from 1800. The chart of a day before 1800 has no houses, Ascendant or Midheaven. In the text: <code>date -7-05-27</code> or <code>date 27.05.7 BC</code>.</li>
+          <li>Dates before 15.10.1582 are in the Julian calendar, the others in the Gregorian one (in Romania, records before April 1919 usually used the Julian calendar, 12–13 days behind). Precision: about one minute of arc, a few minutes for the nodes and in the earliest millennia; in ancient times the hour is not known exactly, because the Earth's rotation has slowed down. Lilith and Priapus are the mean ones, the nodes the true ones.</li>
         </ul>
         <pre>```astro
 title Example chart
@@ -1294,6 +1314,22 @@ outer date 2026-12-22
 third transits
 third date 2026-12-22 12:00
 ```</pre>
+        <h4>How it is computed</h4>
+        <p>Everything is computed in your browser, from data that comes with the app. The birth date and place are not sent anywhere.</p>
+        <ul>
+          <li><b>Time</b>: the hour you write becomes universal time, using the zone of the place and the summer time of that year. A small correction is then added, because the Earth does not turn perfectly evenly: about a minute today, whole hours in ancient times.</li>
+          <li><b>Planets and asteroids</b>: the app has their orbits from NASA (JPL Horizons), noted every 200–1600 days. For the chosen moment it starts from the two neighbouring orbits, carries the planet along each one to that moment and blends the results.</li>
+          <li><b>Seen from the Earth</b>: the Earth's place is subtracted from the planet's. The time light takes to reach us and the slow movements of the Earth's axis (precession and nutation) are taken into account. The result is the longitude, from 0° to 360°; every 30° is a sign. A planet is retrograde (<code>r</code>) when its longitude is decreasing.</li>
+          <li><b>The Moon</b> is computed with Jean Meeus's formulas: an average motion, plus dozens of corrections.</li>
+          <li><b>The nodes</b> are the points where the Moon's orbit crosses the Sun's apparent path. <b>Lilith</b> is the mean point of the Moon's orbit farthest from the Earth, and <b>Priapus</b> the nearest one, exactly opposite.</li>
+          <li><b>The Ascendant</b> is the degree of the zodiac rising on the horizon at that moment and place, and <b>the Midheaven</b> the one crossing the meridian. They move by about one degree every 4 minutes, which is why they need the exact time.</li>
+          <li><b>Houses</b>: Placidus divides into three equal parts the time a degree of the zodiac takes to climb from rising to the meridian, and the part below the horizon in the same way. With whole signs, house 1 is the whole sign of the Ascendant, and the others are the signs that follow.</li>
+          <li><b>The sidereal zodiac</b>: the Lahiri distance of that moment (23°51' on 1 January 2000) is subtracted from the tropical longitude. It grows by about 1.4° a century.</li>
+          <li><b>Relationships</b>: the difference in longitude between two bodies is taken. If it is close enough to the angle of the relationship, that is within the orb, the line is drawn.</li>
+          <li><b>🔍 Find dates</b> does not try every day. From the distance left and the greatest speed of the two bodies it works out how long the aspect certainly cannot happen, and jumps over that time; then it narrows the interval down to the exact moment. This way it also catches the repeated passes during a retrograde.</li>
+          <li><b>Before 1800</b> a second set of orbits is used, 2 MB in size, loaded only when you ask for a date that old.</li>
+          <li><b>Checking</b>: the positions were compared with Swiss Ephemeris and with JPL Horizons; the precision given above comes from there.</li>
+        </ul>
       </section>
     </div>
     <div class="hp-group" data-group="panels">

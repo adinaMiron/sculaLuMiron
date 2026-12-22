@@ -697,11 +697,13 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 
 The zodiac wheel with signs, houses, planets, asteroids (Chiron, Ceres, Pallas,
 Juno, Vesta), Lilith, Priapus, the lunar nodes and the aspects between them,
-computed offline for any moment from 1800 to 2100.
+computed offline for any moment from 1800 to 2100, and the Sun and planets back
+to 8000 BC (the Moon to 700 BC), without houses.
 
 - Open **◇ Diagram** → **Astrology**; choose the date, the time and the place
   (a city from the list, or `latitude, longitude` and a time zone), and
-  **Placidus** or **Whole signs**. **☆** remembers a place you wrote, with its
+  **Placidus** or **Whole signs**, the **Tropical** or the **Sidereal (Lahiri)**
+  zodiac. **☆** remembers a place you wrote, with its
   time zone, in this browser; **★** forgets it.
 - Buttons show or hide the asteroids, Lilith, Priapus, the nodes, the aspects to
   the Ascendant and midheaven (**ASC / MC**), the table and each aspect: conjunction, opposition, trine, square, sextile, inconjunct.
@@ -712,7 +714,8 @@ computed offline for any moment from 1800 to 2100.
   and **2–3** choose which.
 - **🔍 Find dates** lists when an aspect took place between 1800 and 2100:
   Jupiter conjunct Saturn, in any sign or in Aquarius at 0°. **+ Aspect** adds
-  more, all at the same time. Click a date to see its sky.
+  more, all at the same time. Click a date to see its sky. Earlier years work too,
+  back to 8000 BC: `-7` is 7 BC.
 - With no date the wheel is empty; `sun Leo 12:30` places a body by hand.
 
 ````

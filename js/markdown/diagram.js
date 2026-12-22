@@ -699,6 +699,7 @@ function dgBlocks(text) {
 }
 async function dgDownload(kind, text, fmt, n) {
   try {
+    if (kind === 'astro') { dgExportSvg(kind, text); await asLoading; }   // an old date's data may still be on its way
     const blob = fmt === 'png' ? await dgExportPng(kind, text) : new Blob([dgExportSvg(kind, text)], { type: 'image/svg+xml' });
     await ScuLaFolder.save(dgFileName(kind, n, fmt), blob);
   } catch (e) {

@@ -5,10 +5,11 @@
 
      ```astro
      title Harta mea
-     date 1990-05-12 14:30
+     date 1990-05-12 14:30            (or 12.05.1990 14:30; 7 BC: -0007-05-27, 27.05.7 BC; Julian before 15.10.1582)
      zone Europe/Bucharest
      place 44.4268, 26.1025 | București
      houses placidus                  (or whole)
+     zodiac sidereal                  (Lahiri; tropical when missing)
      show asteroids, lilith, nodes    (also priapus, angles; all when missing; none)
      aspects trine, square 5          (all six when missing; a number is the orb)
      table off
@@ -48,7 +49,7 @@ Object.entries({
   aries: 'berbec', taurus: 'taur', gemini: 'gemeni', cancer: 'rac', leo: 'leu', virgo: 'fecioara', libra: 'balanta', scorpio: 'scorpion',
   sagittarius: 'sagetator', capricorn: '', aquarius: 'varsator', pisces: 'pesti',
   conjunction: 'conjunctie', opposition: 'opozitie', trine: 'trigon', square: 'careu cuadratura', sextile: 'sextil', quincunx: 'inconjunct inconjunction inconjunctie quinconx',
-  asteroids: 'asteroizi', nodes: 'noduri', asc: 'ascendent', placidus: '', whole: 'semne intregi',
+  asteroids: 'asteroizi', nodes: 'noduri', asc: 'ascendent', placidus: '', whole: 'semne intregi', tropical: '', sidereal: 'sideral',
   angles: 'unghiuri axe', synastry: 'sinastrie', transits: 'transit tranzite tranzit', progressions: 'progression progresii progresie'
 }).forEach(([k, v]) => [k, ...v.split(' ')].forEach(w => { if (w) AS_WORDS[w] = k; }));
 const asPlain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -58,7 +59,7 @@ const asWord = s => AS_WORDS[asPlain(s)] || '';
 const AS_LINE = {
   title: /^title\s+(.+)$/i, date: /^dat[ea]\s+(.+)$/i, zone: /^(?:zone|fus)\s+(.+)$/i, place: /^(?:place|loc)\s+(.+)$/i,
   houses: /^(?:houses|case)\s+(.+)$/i, show: /^(?:show|arat[aă])\s+(.+)$/i, aspects: /^aspect[se]\s+(.+)$/i, table: /^(?:table|tabel)\s+(on|off|da|nu)$/i,
-  name: /^(?:name|nume)\s+(.+)$/i, pairs: /^(?:pairs|perechi)\s+(.+)$/i
+  name: /^(?:name|nume)\s+(.+)$/i, zodiac: /^zodiac\s+(.+)$/i, pairs: /^(?:pairs|perechi)\s+(.+)$/i
 };
 const AS_OUTER = /^(?:(outer|exterior)|third|(?:a\s+)?treia)\s+(.+)$/i, AS_OUTER_KEYS = ['name', 'date', 'zone', 'place'];
 // A line's ring ('', 'outer', 'third'), key and value: 'date', 'outer date', 'outer' (its kind) …; no key: a position by hand or not understood.
@@ -69,13 +70,22 @@ function asSplit(raw) {
   return { ring, key: k ? (o ? ring + ' ' : '') + k : '', v: k ? line.match(AS_LINE[k])[1].trim() : '', line };
 }
 const AS_NONE = /^(none|nimic|niciunul)$/i;
+// People have no year 0: -7 is 7 BC, astronomical year -6. asYearOf: from the written year, NaN for 0; asYearSaid: 'YYYY', '7 BC', '7 AD'.
+const asYearOf = v => (v < 0 ? v + 1 : v || NaN);
+const asYearSaid = y => (y < 1 ? t('asBC', 1 - y) : y < 100 ? t('asAD', y) : String(y));
+const asTwo = v => String(v).padStart(2, '0');
+const asStamp = d => `${d.y < 1 ? '-' : ''}${String(d.y < 1 ? 1 - d.y : d.y).padStart(4, '0')}-${asTwo(d.mo)}-${asTwo(d.d)}`;   // as in the text
+const asDaySaid = d => `${asTwo(d.d)}.${asTwo(d.mo)}.${asYearSaid(d.y)}`;
+// A positive year has four digits, or three, or its era: '12-05-19' and '12.05.90' are not years of antiquity.
 function asDate(s) {
-  let m = s.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]+(\d{1,2}):(\d{2}))?$/);
-  if (!m && (m = s.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2}))?$/))) m = [m[0], m[3], m[2], m[1], m[4], m[5]];
+  let m = s.trim().match(/^(-\d{1,4}|\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]+(\d{1,2}):(\d{2}))?$/);
+  if (!m && (m = s.trim().match(/^(\d{1,2})\.(\d{1,2})\.(?:(-\d{1,4}|\d{3,4})|(\d{1,4})\s*(?:([îi]\.?\s*Hr\.?|BC)|d\.?\s*Hr\.?|AD))(?:\s+(\d{1,2}):(\d{2}))?$/i)))
+    m = [m[0], m[3] || (m[5] ? '-' : '') + m[4], m[2], m[1], m[6], m[7]];
   if (!m) return null;
-  const d = { y: +m[1], mo: +m[2], d: +m[3], h: m[4] == null ? 12 : +m[4], mi: +(m[5] || 0), timed: m[4] != null };
-  const real = new Date(Date.UTC(d.y, d.mo - 1, d.d));
-  return d.y >= AS_YEARS[0] && d.y <= AS_YEARS[1] && real.getUTCMonth() === d.mo - 1 && d.h < 24 && d.mi < 60 ? d : null;
+  const d = { y: asYearOf(+m[1]), mo: +m[2], d: +m[3], h: m[4] == null ? 12 : +m[4], mi: +(m[5] || 0), timed: m[4] != null };
+  if (!(d.y >= AS_FIRST && d.y <= AS_YEARS[1]) || d.h > 23 || d.mi > 59) return null;
+  const real = asCalendar(asMs(d.y, d.mo, d.d, 0, 0));   // no 31 February, no 10.10.1582
+  return real.mo === d.mo && real.d === d.d ? d : null;
 }
 function asPlace(s) {
   const [at, ...name] = s.split('|'), m = at.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/);
@@ -88,7 +98,7 @@ function asHand(line) {   // `sun Leo 12:30 r`
   return (id === 'asc' || AS_BODIES.includes(id)) && sign >= 0 && deg < 30 && min < 60 ? { id, lon: sign * 30 + deg + min / 60, retro: !!m[5] } : null;
 }
 function asParse(text) {
-  const m = { title: '', date: null, zone: AS_ZONE, place: null, houses: 'placidus', show: new Set(Object.keys(AS_GROUPS)),
+  const m = { title: '', date: null, zone: AS_ZONE, place: null, houses: 'placidus', zodiac: 'tropical', show: new Set(Object.keys(AS_GROUPS)),
     aspects: {}, table: true, name: '', hand: {}, outer: null, third: null, pairs: new Set(AS_PAIRS), extra: [], body: String(text || '') };   // aspects: type → its orb, null = the usual one
   Object.keys(AS_ASPECTS).forEach(k => { m.aspects[k] = null; });
   const chart = ring => m[ring] || (m[ring] = { type: 'synastry', name: '', date: null, zone: '', place: null, hand: {} });
@@ -111,6 +121,7 @@ function asParse(text) {
     else if (key === 'zone' && asZoneOffset(v, 0) !== null) m.zone = v;
     else if (key === 'place' && (r = asPlace(v))) m.place = r;
     else if (key === 'houses' && /^(placidus|whole)$/.test(r = asWord(v.split(/\s+/)[0]))) m.houses = r;
+    else if (key === 'zodiac' && /^(tropical|sidereal)$/.test(r = asWord(v.replace(/\s*(\(lahiri\)|lahiri)$/i, '')))) m.zodiac = r;
     else if (key === 'table') m.table = /^(on|da)$/i.test(v);
     else if (key === 'show' && AS_NONE.test(v)) m.show = new Set();
     else if (key === 'show' && items.every(x => AS_GROUPS[asWord(x)])) m.show = new Set(items.map(asWord));
@@ -131,25 +142,41 @@ const asSky = new Map();   // the preview redraws on every key: the last few mom
 function asSkyAt(jd) {
   if (!asSky.has(jd)) {
     if (asSky.size > 20) asSky.clear();
-    asSky.set(jd, Object.fromEntries(AS_BODIES.map(id => [id, asBody(id, jd)])));
+    asSky.set(jd, Object.fromEntries(AS_BODIES.filter(id => asHas(id, jd)).map(id => [id, asBody(id, jd)])));
   }
   return asSky.get(jd);
 }
-// One moment's bodies and houses. `p`: {date, zone, place, hand}; house: the body's place in its own chart.
+// The older years' file came, or could not be read: astrocalc.js.
+function asRedraw() {
+  updatePreview();
+  if (dg.open && dg.kind === 'astro') dgRender();
+}
+// The moment a chart's sky is for: null without a date.
 // Progressions are the first chart's own, carried to `p`'s date: nothing without its birth date.
+function asAt(p, m) {
+  const jd = p.date ? asJulian(p.date, p.zone) : null, birth = p.type === 'progressions' && m.date ? asJulian(m.date, m.zone) : null;
+  return { jd, birth, at: p.type !== 'progressions' ? jd : jd === null || birth === null ? null : asProgressed(birth, jd) };
+}
+// One moment's bodies and houses. `p`: {date, zone, place, hand}; house: the body's place in its own chart.
+// Each body and axis has `lon`, in the chart's zodiac, and `sky`, tropical: in a sidereal chart each moment has its own
+// ayanamsa, so angles between two charts are measured on `sky`. A chart by hand with no date takes another chart's.
 function asPart(p, m) {
-  const jd = p.date ? asJulian(p.date, p.zone) : null, moved = p.type === 'progressions', birth = moved && m.date ? asJulian(m.date, m.zone) : null;
-  const at = !moved ? jd : jd === null || birth === null ? null : asProgressed(birth, jd), sky = at === null ? {} : asSkyAt(at);
+  const { jd, birth, at } = asAt(p, m), moved = p.type === 'progressions', waiting = at !== null && at < AS_OLD && !asLongReady();
+  if (waiting && !asLongFailed) asLoadLong();   // draws again when it is here
+  const sky = at === null || waiting ? {} : asSkyAt(at), housed = at !== null && at >= AS_OLD && (!moved || birth >= AS_OLD);   // the hour is not known well enough before
+  const when = [at, ...[m, m.outer, m.third].map(x => x && asAt(x, m).at)].find(x => x != null), shift = when === undefined ? 0 : asShift(m.zodiac, when);
+  const turned = (lon, by) => (by ? asMod(lon + by) : lon);
   let h = null;
-  if (at !== null && moved) { if (m.date.timed && m.place) h = asHousesProgressed(birth, at, m.place.lat, m.place.lon, m.houses); }
-  else if (at !== null && p.date.timed && p.place) h = asHouses(jd, p.place.lat, p.place.lon, m.houses);
+  if (housed && moved) { if (m.date.timed && m.place) h = asHousesProgressed(birth, at, m.place.lat, m.place.lon, m.houses); }
+  else if (housed && p.date.timed && p.place) h = asHouses(jd, p.place.lat, p.place.lon, m.houses);
+  if (h && shift) h = { ...h, asc: turned(h.asc, -shift), mc: turned(h.mc, -shift), cusps: h.system === 'whole' ? asWhole(h.asc - shift) : h.cusps.map(c => turned(c, -shift)) };
   if (p.hand.asc) h = { asc: p.hand.asc.lon, mc: null, system: 'whole', cusps: asWhole(p.hand.asc.lon) };
   const hidden = Object.keys(AS_GROUPS).filter(k => !m.show.has(k)).flatMap(k => AS_GROUPS[k]);
-  const bodies = AS_BODIES.filter(id => !hidden.includes(id)).map(id => p.hand[id] || (sky[id] && { id, ...sky[id] })).filter(Boolean)
+  const bodies = AS_BODIES.filter(id => !hidden.includes(id)).map(id => (p.hand[id] ? { ...p.hand[id], sky: turned(p.hand[id].lon, shift) } : sky[id] && { id, ...sky[id], lon: turned(sky[id].lon, -shift), sky: sky[id].lon })).filter(Boolean)
     .map(b => ({ ...b, house: h ? asHouseOf(h.cusps, b.lon) : null }));
   // The Ascendant and midheaven; a transit has none worth showing.
-  const axes = h && p.type !== 'transits' ? [['asc', h.asc], ['mc', h.mc]].filter(a => a[1] !== null).map(([id, lon]) => ({ id, word: id.toUpperCase(), lon })) : [];
-  return { bodies, axes, houses: h, jd, model: p };
+  const axes = h && p.type !== 'transits' ? [['asc', h.asc], ['mc', h.mc]].filter(a => a[1] !== null).map(([id, lon]) => ({ id, word: id.toUpperCase(), lon, sky: turned(lon, shift) })) : [];
+  return { bodies, axes, houses: h, jd, model: p, waiting };
 }
 // With more charts: `rings`, their bodies in the first one's houses, and the aspects are between charts,
 // from the inner of the two (a) to the outer (b); i, j: which charts, 0 the first.
@@ -163,7 +190,7 @@ function asChart(m) {
     const widest = rings.length ? Math.min(...kinds.map(k => k[0])) : Infinity, points = rings.length ? Math.min(...kinds.map(k => k[1])) : AS_POINT_ORB;
     taking(all[i]).forEach((a, n) => (i === j ? taking(all[j]).slice(n + 1) : taking(all[j])).forEach(b => {
       if (i === j && ((a.id === 'lilith' && b.id === 'priapus') || (a.id === 'node' && b.id === 'south') || (a.word && b.word))) return;   // opposite by definition; the angles of one chart
-      const d = Math.abs(asDiff(a.lon, b.lon)), minor = point(a) || point(b);
+      const d = Math.abs(asDiff(a.sky, b.sky)), minor = point(a) || point(b);
       let best = null;
       Object.entries(m.aspects).forEach(([type, own]) => {
         const off = Math.abs(d - AS_ASPECTS[type][0]), orb = own === null ? Math.min(AS_ASPECTS[type][1], widest) : own;
@@ -296,6 +323,7 @@ function asSvg(m) {
   const cap = asCaption(m, c);
   for (let i = c.rings.length; i > 0; i--) { const s = asMoment(c.rings[i - 1].model, c.rings[i - 1]); if (s) say(who[i] + ': ' + s, 13); }
   if (cap) say((two || m.name ? who[0] + ': ' : '') + cap, 13);
+  if ([c, ...c.rings].some(p => p.waiting)) say(t(asLongFailed ? 'asOldFail' : 'asOldLoad'), 13);
   if (m.title) say(m.title, 18, true);
 
   if (m.table && [c, ...c.rings].some(p => p.bodies.length)) {
@@ -336,11 +364,13 @@ function asSvg(m) {
 }
 function asMoment(p, c) {   // '12.05.1990 14:30 (UTC+3) · București'
   if (!p.date) return '';
-  const d = p.date, two = v => String(v).padStart(2, '0');
-  let s = `${two(d.d)}.${two(d.mo)}.${d.y}`;
+  const d = p.date, two = asTwo;
+  let s = asDaySaid(d);
+  if (d.y * 10000 + d.mo * 100 + d.d < 15821015) s += ' (' + t('asJulianDate') + ')';
+  if (d.y < 1) return s;   // the Earth's turning is not known to the hour
   if (p.type === 'progressions') return s;   // the birth place's, and an hour moves them by nothing
   if (d.timed) {
-    const off = Math.round((Date.UTC(d.y, d.mo - 1, d.d, d.h, d.mi) / 86400000 + 2440587.5 - c.jd) * 1440), a = Math.abs(off);
+    const off = Math.round((asMs(d.y, d.mo, d.d, d.h, d.mi) / 86400000 + 2440587.5 - c.jd) * 1440), a = Math.abs(off);
     s += ` ${two(d.h)}:${two(d.mi)} (UTC${off < 0 ? '−' : '+'}${Math.floor(a / 60)}${a % 60 ? ':' + two(a % 60) : ''})`;
   } else s += ' · ' + t('asNoTime');
   return s + (p.place ? ' · ' + (p.place.name || `${p.place.lat}, ${p.place.lon}`) : '');
@@ -348,6 +378,7 @@ function asMoment(p, c) {   // '12.05.1990 14:30 (UTC+3) · București'
 function asCaption(m, c) {
   const out = [asMoment(m, c)].filter(Boolean);
   if (c.houses) out.push(t(c.houses.system === 'whole' ? 'asWhole' : 'asPlacidus') + (c.jd !== null && c.houses.system !== m.houses && !m.hand.asc ? ' (' + t('asPolar') + ')' : ''));
+  if (m.zodiac === 'sidereal') out.push(t('asSidereal'));
   return out.join(' · ');
 }
 
@@ -436,9 +467,9 @@ function asEdit(lines, drop) {
 // The fields of the two charts: the start of their ids and of their lines.
 const AS_FIELDS = [['dg-as-', '', () => dg.as], ...AS_RINGS.map(k => [`dg-as-${k}-`, k + ' ', () => dg.as[k]])];
 function asSetDate(id, pre) {
-  const d = dgEl(id + 'date').value, h = dgEl(id + 'time').value;
-  if (d && !asDate(d)) { ScuLaFolder.toast(t('asYears', AS_YEARS.join('–'))); dgState(); return; }
-  asEdit({ [pre + 'date']: d ? d + (h ? ' ' + h : '') : null });
+  const el = dgEl(id + 'date'), v = el.value.trim(), h = dgEl(id + 'time').value, d = asDate(v);
+  if (v && (!d || (el.type === 'date' && d.y < AS_YEARS[0]))) { ScuLaFolder.toast(t('asYears', AS_YEARS.join('–'))); dgState(); return; }   // a calendar field passes through the year 19 on the way to 1990
+  asEdit({ [pre + 'date']: d ? asStamp(d) + (d.timed ? ` ${asTwo(d.h)}:${asTwo(d.mi)}` : h ? ' ' + h : '') : null });
 }
 function asSetPlace(raw, pre, part) {
   const v = raw.trim(), own = asPlaces.find(x => asPlain(x.name) === asPlain(v)), c = AS_CITIES.find(x => x.names.some(n => asPlain(n) === asPlain(v)));
@@ -479,7 +510,8 @@ function asBarState() {
     const p = part();
     if (!p) return;
     set(id + 'name', p.name);
-    set(id + 'date', p.date ? `${p.date.y}-${two(p.date.mo)}-${two(p.date.d)}` : '');
+    dgEl(id + 'date').type = p.date && p.date.y < AS_YEARS[0] ? 'text' : 'date';   // a calendar field has no years BC and no Julian dates
+    set(id + 'date', p.date ? asStamp(p.date) : '');
     set(id + 'time', p.date && p.date.timed ? `${two(p.date.h)}:${two(p.date.mi)}` : '');
     set(id + 'place', p.place ? p.place.name || `${p.place.lat}, ${p.place.lon}` : '');
     set(id + 'zone', p.zone);
@@ -499,6 +531,8 @@ function asBarState() {
   dgEl('dg-as-pairs').hidden = !m.outer || !m.third;
   document.querySelectorAll('#dg-as-pairs [data-pair]').forEach(b => b.setAttribute('aria-pressed', m.pairs.has(b.dataset.pair)));
   dgEl('dg-as-houses').value = m.houses;
+  dgEl('dg-as-zodiac').value = m.zodiac;
+  afZodiac();   // astrofind.js
   document.querySelectorAll('#dg-as-bar [data-show]').forEach(b => b.setAttribute('aria-pressed', m.show.has(b.dataset.show)));
   document.querySelectorAll('#dg-as-bar [data-aspect]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aspect in m.aspects));
   dgEl('dg-as-table').setAttribute('aria-pressed', m.table);
@@ -529,6 +563,7 @@ function asInit() {
   });
   AS_RINGS.forEach(k => on('dg-as-' + k, v => asSetRing(k, v)));
   on('dg-as-houses', v => asEdit({ houses: v }));
+  on('dg-as-zodiac', v => asEdit({ zodiac: v === 'tropical' ? null : v }));
   document.querySelectorAll('#dg-as-bar [data-show]').forEach(b => b.addEventListener('click', () => asToggle('show', b.dataset.show)));
   document.querySelectorAll('#dg-as-bar [data-aspect]').forEach(b => b.addEventListener('click', () => asToggle('aspects', b.dataset.aspect)));
   document.querySelectorAll('#dg-as-pairs [data-pair]').forEach(b => b.addEventListener('click', () => asToggle('pairs', b.dataset.pair)));
