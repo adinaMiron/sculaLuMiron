@@ -18,8 +18,9 @@
    "$name = …" names a value or a formula; a line that starts with "=" is a
    formula, and the preview writes its result after its last "=". The rest is
    text, and a table there has formula cells that may use the names. Lines are
-   worked out from top to bottom, so a name holds from its line down and may
-   be given a new value. The source keeps only what was typed.
+   worked out from top to bottom, so a name holds from its line down, in the
+   chapter's later ```calc blocks too, and may be given a new value. The source
+   keeps only what was typed.
 
    The engine is sheet.js's (shParse, shSheet, SH_FN); loaded right after it. */
 
@@ -72,12 +73,17 @@ function calcResultHtml(v, src) {
     : `<span class="calc-out">${attrEsc(text)}</span>`;
 }
 
-function calcBlockHtml(lines, opts) {
+// scope: what the chapter's blocks share, one object per parseMarkdown() —
+// vars, a Map of shVarKey(name) → value or ShErr, and typed, the typed values.
+function calcBlockHtml(lines, opts, scope = { vars: new Map(), typed: [] }) {
   const parts = calcParse(lines);
-  // One decimal mark and one date shape for the block's results.
-  shSetFmt([].concat(...parts.map(p => p.t === 'table' ? [].concat(...p.grid) : p.t === 'var' && p.typed ? [attrEsc(p.src)] : [])));
-  const vars = new Map();
-  let sheet = shSheet([], vars);            // "B2" is a cell of the last table above
+  // One decimal mark and one date shape for the block's results; the values
+  // typed in the blocks above count too, after its own.
+  const typed = p => p.t === 'var' && p.typed ? [attrEsc(p.src)] : [];
+  shSetFmt([].concat(...parts.map(p => p.t === 'table' ? [].concat(...p.grid) : typed(p)), scope.typed));
+  scope.typed.push(...[].concat(...parts.map(typed)));
+  const vars = scope.vars;
+  let sheet = shSheet([], vars);            // "B2" is a cell of the last table above, in this block
   const work = src => {
     try {
       const tree = shParse(src, true);

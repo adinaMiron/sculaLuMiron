@@ -1101,10 +1101,10 @@ function renderCodeBlock(codeLines, codeLang, forExport) {
 /* A ```flow / ```mindmap / ```fishbone / ```sequence / ```cards / ```candles / ```astro fence is a diagram (js/markdown/diagram.js,
    js/markdown/cards.js, js/markdown/candles.js, js/markdown/astro.js, docs/FEATURES.md § U), a ```math fence an equation (js/markdown/math.js,
    § X), a ```calc fence a calculator (js/markdown/calc.js, § Y); every other fence stays a code block. */
-function mdFenceHtml(codeLines, codeLang, codeStart, opts) {
+function mdFenceHtml(codeLines, codeLang, codeStart, opts, calcScope) {
   const kind = codeLang.trim().toLowerCase();
   if (kind === 'notes') return mdNotesHtml(codeLines, opts);
-  if (kind === 'calc' && typeof calcBlockHtml === 'function') return calcBlockHtml(codeLines, opts);
+  if (kind === 'calc' && typeof calcBlockHtml === 'function') return calcBlockHtml(codeLines, opts, calcScope);
   if (kind === 'math' && typeof mathBlockHtml === 'function') return mathBlockHtml(codeLines);
   if ((kind === 'flow' || kind === 'mindmap' || kind === 'fishbone' || kind === 'sequence' || kind === 'cards' || kind === 'candles' || kind === 'astro') && typeof renderDiagramBlock === 'function')
     return renderDiagramBlock(codeLines, kind, codeStart, opts);
@@ -1215,6 +1215,7 @@ function parseMarkdownBlocks(md, opts) {
   let mathEnd = null; let mathLines = [];   // inside "$$" … "$$" (or "\[" … "\]")
   let tableBuffer = []; let tableStart = 0; let mathStart = 0;
   let timelineBuffer = [];
+  const calcScope = { vars: new Map(), typed: [] };   // the $variables its ```calc blocks share
   const slugSeen = {};      // keeps two headings of the same name apart
 
   // The sum of the time ranges since the last heading, shown where the
@@ -1274,7 +1275,7 @@ function parseMarkdownBlocks(md, opts) {
         codeLines = [];
         codeStart = lineIdx;
       } else {
-        out.push(mdSrcLine(mdFenceHtml(codeLines, codeLang, codeStart, opts), at(codeStart)));
+        out.push(mdSrcLine(mdFenceHtml(codeLines, codeLang, codeStart, opts, calcScope), at(codeStart)));
         inCode = false; codeLines = []; codeLang = '';
       }
       continue;
@@ -1413,7 +1414,7 @@ function parseMarkdownBlocks(md, opts) {
       : mdSrcLine(mdAnimate(`<p${pb.id ? ` id="block-${attrEsc(pb.id)}"` : ''}>${applyInline(pb.text, opts)}</p>`, anim), at(lineIdx)));
   }
   flushTable(); flushTimeline();
-  if (inCode) out.push(mdSrcLine(mdFenceHtml(codeLines, codeLang, codeStart, opts), at(codeStart)));
+  if (inCode) out.push(mdSrcLine(mdFenceHtml(codeLines, codeLang, codeStart, opts, calcScope), at(codeStart)));
   if (mathEnd) out.push(mdSrcLine(mathBlockHtml(mathLines), at(mathStart)));
   if (inUL) out.push('</ul>');
   if (inOL) out.push('</ol>');

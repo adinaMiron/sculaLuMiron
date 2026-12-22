@@ -491,9 +491,11 @@ $total = SUM(D2:D3)
 - The operators and functions are the ones of tables, plus `SIN` `COS` `TAN`
   `ASIN` `ACOS` `ATAN` (radians), `RADIANS`, `DEGREES`; comparisons are joined
   with `AND` `OR` `NOT`, or `&&` `||` `!`.
-- Lines are worked out from top to bottom, and variables hold only inside
-  their block. A table's cells may use them, and the formulas below the table
-  read its cells (`D2`, `SUM(D2:D3)`). Any other line is text.
+- Lines are worked out from top to bottom. A variable also holds in every
+  ` ```calc ` block further down the chapter, where it may be given another
+  value; other chapters do not see it. A table's cells may use them, and the formulas below the table
+  read its cells (`D2`, `SUM(D2:D3)`); to use a cell in a later block, name it:
+  `$total = D2`. Any other line is text.
 
 #### Charts, diagrams and sketches
 
@@ -699,7 +701,8 @@ computed offline for any moment from 1800 to 2100.
 
 - Open **◇ Diagram** → **Astrology**; choose the date, the time and the place
   (a city from the list, or `latitude, longitude` and a time zone), and
-  **Placidus** or **Whole signs**.
+  **Placidus** or **Whole signs**. **☆** remembers a place you wrote, with its
+  time zone, in this browser; **★** forgets it.
 - Buttons show or hide the asteroids, Lilith, Priapus, the nodes, the aspects to
   the Ascendant and midheaven (**ASC / MC**), the table and each aspect: conjunction, opposition, trine, square, sextile, inconjunct.
 - **Synastry**, **Transits** or **Progressions** instead of **One chart** adds a

@@ -370,6 +370,43 @@ Toronto 43.6532 -79.3832 America/Toronto;Montréal 45.5017 -73.5673 America/Toro
   .split(/[;\n]/).map(s => { const m = s.match(/^(.+?) (-?[\d.]+) (-?[\d.]+)(?: (\S+))?$/); return { names: m[1].split('/'), lat: m[2], lon: m[3], zone: m[4] || AS_ZONE }; });
 const asCityName = c => c.names[UI === 'ro' ? 0 : c.names.length - 1];
 
+// The person's own places, [{name, lat, lon, zone}], in the workbooks' IndexedDB (meta store). They come before the cities.
+const AS_PLACES_KEY = 'astroPlaces';
+let asPlaces = [];
+const asSamePlace = (a, p, zone) => +a.lat === p.lat && +a.lon === p.lon && a.zone === zone;
+const asSavedPlace = part => asPlaces.find(x => asPlain(x.name) === asPlain(part.place.name) && asSamePlace(x, part.place, part.zone));
+const asIsCity = part => AS_CITIES.some(c => c.names.some(n => asPlain(n) === asPlain(part.place.name)) && asSamePlace(c, part.place, part.zone));
+function asPlacesShow(list) {
+  asPlaces = Array.isArray(list) ? list : [];
+  const names = [...asPlaces.map(p => p.name), ...AS_CITIES.map(asCityName)];
+  dgEl('dg-as-cities').innerHTML = [...new Set(names)].map(n => `<option value="${dgEsc(n)}"></option>`).join('');
+  if (dg.open && dg.kind === 'astro') asBarState();
+}
+// ☆ keeps the chart's place under its name (asked for when it has none), the newest under one name; ★ forgets it.
+async function asSavePlace(pre, getPart) {
+  dgSourceFlush();
+  const part = getPart();
+  if (!part || !part.place) return;
+  const { lat, lon } = part.place, zone = part.zone, forget = !!asSavedPlace(part);
+  const name = part.place.name || (prompt(t('asSavePlaceName'), '') || '').trim();
+  if (!name) return;
+  let list = [];
+  try {
+    await wbTx(WB_META, 'readwrite', s => {   // read and written in one transaction: another tab may have saved too
+      const q = s.get(AS_PLACES_KEY);
+      q.onsuccess = () => {
+        list = (q.result || []).filter(x => asPlain(x.name) !== asPlain(name));
+        if (!forget) list.push({ name, lat, lon, zone });
+        list.sort((a, b) => a.name.localeCompare(b.name, 'ro'));
+        s.put(list, AS_PLACES_KEY);
+      };
+    });
+  } catch (e) { ScuLaFolder.toast(t('asSavePlaceFail')); return; }
+  const now = dg.open && dg.kind === 'astro' && getPart();
+  if (now && now.place && !now.place.name && now.place.lat === lat && now.place.lon === lon) asEdit({ [pre + 'place']: `${lat}, ${lon} | ${name}` });
+  asPlacesShow(list);
+}
+
 function asNow() {   // on Romania's clock
   const p = {}, two = v => String(v).padStart(2, '0');
   new Intl.DateTimeFormat('en-US', { timeZone: AS_ZONE, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date()).forEach(x => { p[x.type] = +x.value; });
@@ -404,8 +441,9 @@ function asSetDate(id, pre) {
   asEdit({ [pre + 'date']: d ? d + (h ? ' ' + h : '') : null });
 }
 function asSetPlace(raw, pre, part) {
-  const v = raw.trim(), c = AS_CITIES.find(x => x.names.some(n => asPlain(n) === asPlain(v)));
+  const v = raw.trim(), own = asPlaces.find(x => asPlain(x.name) === asPlain(v)), c = AS_CITIES.find(x => x.names.some(n => asPlain(n) === asPlain(v)));
   if (!v) asEdit({ [pre + 'place']: null });
+  else if (own) asEdit({ [pre + 'place']: `${own.lat}, ${own.lon} | ${own.name}`, [pre + 'zone']: own.zone });
   else if (c) asEdit({ [pre + 'place']: `${c.lat}, ${c.lon} | ${asCityName(c)}`, [pre + 'zone']: c.zone });
   else if (asPlace(v)) asEdit({ [pre + 'place']: v });
   else if (!part.place || v !== part.place.name) { ScuLaFolder.toast(t('asPlaceUnknown')); dgState(); }
@@ -445,6 +483,10 @@ function asBarState() {
     set(id + 'time', p.date && p.date.timed ? `${two(p.date.h)}:${two(p.date.mi)}` : '');
     set(id + 'place', p.place ? p.place.name || `${p.place.lat}, ${p.place.lon}` : '');
     set(id + 'zone', p.zone);
+    const save = dgEl(id + 'save'), kept = !!p.place && !!asSavedPlace(p);
+    save.hidden = !p.place || (!kept && asIsCity(p)) || !['', 'synastry'].includes(p.type || '');
+    save.textContent = kept ? '★' : '☆';
+    save.setAttribute('aria-pressed', kept);
   });
   AS_RINGS.forEach(k => {
     const type = m[k] ? m[k].type : '', id = 'dg-as-' + k;
@@ -462,7 +504,8 @@ function asBarState() {
   dgEl('dg-as-table').setAttribute('aria-pressed', m.table);
 }
 function asBarLang() {
-  dgEl('dg-as-cities').innerHTML = AS_CITIES.map(c => `<option value="${dgEsc(asCityName(c))}"></option>`).join('');
+  asPlacesShow(asPlaces);
+  wbMetaGet(AS_PLACES_KEY).then(asPlacesShow, () => {});   // no IndexedDB: the cities alone
   document.querySelectorAll('#dg-as-bar [data-aspect]').forEach(b => { b.textContent = asName(b.dataset.aspect); });
 }
 function asInit() {
@@ -478,6 +521,7 @@ function asInit() {
     on(id + 'date', () => asSetDate(id, pre));
     on(id + 'time', () => asSetDate(id, pre));
     on(id + 'place', v => asSetPlace(v, pre, part()));
+    dgEl(id + 'save').addEventListener('click', () => asSavePlace(pre, part));
     on(id + 'zone', v => {
       const z = v.trim();
       if (z && asZoneOffset(z, 0) === null) { ScuLaFolder.toast(t('asZoneUnknown')); dgState(); } else asEdit({ [pre + 'zone']: z || null });

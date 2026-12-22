@@ -302,8 +302,8 @@ Udăm dimineața, culegem seara {pulse}</pre>
           <li>Un rând care începe cu <code>=</code> este o formulă: <code>= $total / 12 =</code>. Previzualizarea scrie rezultatul după ultimul <code>=</code> (pe care îl poți și lăsa deoparte). Textul tău rămâne neschimbat; „Export HTML” și ▶ Prezintă arată rezultatele.</li>
           <li>Merg toate operațiile și funcțiile din tabele (mai sus), plus <code>SIN</code>, <code>COS</code>, <code>TAN</code>, <code>ASIN</code>, <code>ACOS</code>, <code>ATAN</code> (în radiani), <code>RADIANS</code> și <code>DEGREES</code>. În formule zecimalele se scriu cu punct.</li>
           <li>Logică: comparațiile se leagă cu <code>AND</code>, <code>OR</code>, <code>NOT</code> sau <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>: <code>= $a &gt; 3 AND $b &lt; 9 =</code>. <code>IF(condiție, da, nu)</code> alege între două valori.</li>
-          <li>Rândurile se calculează de sus în jos: definește variabila înainte s-o folosești; mai jos îi poți da altă valoare. Variabilele sunt valabile doar în calculatorul lor.</li>
-          <li>Un tabel din calculator poate folosi variabile în celule (<code>=B2*C2*(1+$tva)</code>), iar formulele de sub el îi citesc celulele: <code>= SUM(D2:D3) =</code>. Orice alt rând este text.</li>
+          <li>Rândurile se calculează de sus în jos: definește variabila înainte s-o folosești; mai jos îi poți da altă valoare. O variabilă merge și în toate calculatoarele de mai jos din același capitol, nu și în alte capitole.</li>
+          <li>Un tabel din calculator poate folosi variabile în celule (<code>=B2*C2*(1+$tva)</code>), iar formulele de sub el îi citesc celulele: <code>= SUM(D2:D3) =</code>. Ca să folosești o celulă în alt calculator, dă-i un nume: <code>$total = D2</code>. Orice alt rând este text.</li>
         </ul>
         <pre>```calc
 Zugrăvirea **camerei**
@@ -569,6 +569,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
         <figure><img data-shot="astro" alt="Exemplul de mai jos, desenat."><figcaption>Exemplul de mai jos, desenat.</figcaption></figure>
         <ul>
           <li>O deschizi din <b>◇ Diagramă</b> → <b>Astrologie</b>. Alegi data, ora și locul: un oraș din listă își aduce și fusul orar; pentru alt loc scrii latitudinea și longitudinea (<code>44.43, 26.10</code>) și fusul. Ora de vară se socotește singură, și pentru anii trecuți.</li>
+          <li><b>☆</b> de lângă fusul orar ține minte locul scris de tine, cu numele și fusul lui, în acest browser; îl găsești apoi în lista de orașe. <b>★</b> înseamnă că e salvat; apasă din nou ca să-l uite.</li>
           <li>Casele: <b>Placidus</b> sau <b>Semne întregi</b>. Dincolo de cercurile polare Placidus nu există, iar harta trece la semne întregi. Fără oră sau fără loc nu se desenează case, iar pozițiile sunt pentru amiază.</li>
           <li>Butoanele <b>Asteroizi</b> (Chiron, Ceres, Pallas, Juno, Vesta), <b>Lilith</b>, <b>Priap</b>, <b>Noduri</b> și <b>Tabel</b> arată sau ascund. La fel relațiile: <b>Conjuncție</b> (0°), <b>Opoziție</b> (180°), <b>Trigon</b> (120°), <b>Careu</b> (90°), <b>Sextil</b> (60°), <b>Inconjuncție</b> (150°). Ține cursorul pe un simbol sau pe o linie ca să vezi ce este.</li>
           <li>Abaterea acceptată (orbul): 8° la conjuncție și opoziție, 7° la trigon și careu, 5° la sextil, 3° la inconjuncție; cel mult 2° când participă un asteroid, Lilith, Priap sau un nod. Ascendentul și Mijlocul cerului au orbul planetelor; butonul <b>ASC / MC</b> ascunde relațiile cu ele. O schimbi în text: <code>aspecte trigon 5, careu 4</code>.</li>
@@ -979,8 +980,8 @@ Water in the morning, pick in the evening {pulse}</pre>
           <li>A line that starts with <code>=</code> is a formula: <code>= $total / 12 =</code>. The preview writes the result after the last <code>=</code> (which you may leave out). Your text is not changed; "Export HTML" and ▶ Present show the results.</li>
           <li>All the operations and functions of tables (above) work, plus <code>SIN</code>, <code>COS</code>, <code>TAN</code>, <code>ASIN</code>, <code>ACOS</code>, <code>ATAN</code> (in radians), <code>RADIANS</code> and <code>DEGREES</code>. Inside formulas, decimals use a point.</li>
           <li>Logic: join comparisons with <code>AND</code>, <code>OR</code>, <code>NOT</code> or <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>: <code>= $a &gt; 3 AND $b &lt; 9 =</code>. <code>IF(condition, yes, no)</code> chooses between two values.</li>
-          <li>Lines are worked out from top to bottom: define a variable before you use it; further down you may give it another value. Variables hold only inside their own calculator.</li>
-          <li>A table in the calculator may use variables in its cells (<code>=B2*C2*(1+$vat)</code>), and the formulas below it read its cells: <code>= SUM(D2:D3) =</code>. Any other line is text.</li>
+          <li>Lines are worked out from top to bottom: define a variable before you use it; further down you may give it another value. A variable also works in every calculator further down the same chapter, but not in other chapters.</li>
+          <li>A table in the calculator may use variables in its cells (<code>=B2*C2*(1+$vat)</code>), and the formulas below it read its cells: <code>= SUM(D2:D3) =</code>. To use a cell in another calculator, name it: <code>$total = D2</code>. Any other line is text.</li>
         </ul>
         <pre>```calc
 Painting the **room**
@@ -1246,6 +1247,7 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
         <figure><img data-shot="astro" alt="The example below, drawn."><figcaption>The example below, drawn.</figcaption></figure>
         <ul>
           <li>Open it from <b>◇ Diagram</b> → <b>Astrology</b>. Choose the date, the time and the place: a city from the list brings its time zone; for another place write the latitude and longitude (<code>44.43, 26.10</code>) and the zone. Summer time is worked out for you, past years included.</li>
+          <li><b>☆</b> next to the time zone remembers a place you wrote, with its name and zone, in this browser; it is then in the list of cities. <b>★</b> means it is saved; press again to forget it.</li>
           <li>Houses: <b>Placidus</b> or <b>Whole signs</b>. Placidus does not exist inside the polar circles, so the chart uses whole signs there. With no time or no place there are no houses, and the positions are for noon.</li>
           <li>The buttons <b>Asteroids</b> (Chiron, Ceres, Pallas, Juno, Vesta), <b>Lilith</b>, <b>Priapus</b>, <b>Nodes</b> and <b>Table</b> show or hide. So do the relationships: <b>Conjunction</b> (0°), <b>Opposition</b> (180°), <b>Trine</b> (120°), <b>Square</b> (90°), <b>Sextile</b> (60°), <b>Inconjunct</b> (150°). Rest the pointer on a symbol or a line to see what it is.</li>
           <li>The accepted difference (orb): 8° for conjunction and opposition, 7° for trine and square, 5° for sextile, 3° for inconjunct; at most 2° when an asteroid, Lilith, Priapus or a node takes part. The Ascendant and Midheaven have the planets' orbs; the <b>ASC / MC</b> button hides the relationships to them. Change it in the text: <code>aspects trine 5, square 4</code>.</li>
