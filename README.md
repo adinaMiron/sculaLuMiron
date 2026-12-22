@@ -332,7 +332,7 @@ share that the app uses).
 - **▤ Gantt** lays the chapter's tasks across days, unsaved edits included.
   Give a task an ID such as `#1` and refer to it from dependent tasks with
   `$1`; arrows show dependencies. Undated tasks appear today; click a title to
-  jump to its line.
+  jump to its line. **See an example** shows a sample text and its chart.
 
 #### Dates, places, time and timelines
 
@@ -469,10 +469,15 @@ in calculations. A day that does not exist (`31.02.2026`) stays text.
   **⊞+ Row** adds a row with the current date and time. Hover or touch the chart for values; <kbd>Tab</kbd> reaches it and
   <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> move between points.
 - **◇ Diagram** opens a full-screen editor for a **flowchart** (` ```flow `), a
-  **mind map** (` ```mindmap `) or a **sequence diagram** (` ```sequence `);
+  **mind map** (` ```mindmap `), a **fishbone** (` ```fishbone `) or a **sequence diagram** (` ```sequence `);
   **Insert into note** writes it as text. **✎ Edit** or a double-click on the
   drawing reopens it; **⤓ SVG** / **⤓ PNG** download it; **Margin** sets the
   frame space.
+- The **fishbone (5 whys)** looks for the root cause of a problem: categories
+  along a spine, and under each cause the answers to the next "why?", numbered.
+  <kbd>Tab</kbd> writes an answer and opens the next why, <kbd>Enter</kbd> adds
+  another cause, **◎ Root cause** marks the one you found, and a box dragged
+  onto another moves under it.
 - The same editor draws **cards** (` ```cards `): coloured boxes with text,
   tables, fields and calculations — see [Cards](#cards) below.
 - And trading **candlesticks** (` ```candles `): candles with their parts named
@@ -713,8 +718,8 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 | <kbd>V</kbd>, <kbd>A</kbd>, <kbd>R</kbd>, <kbd>D</kbd>, <kbd>E</kbd>, <kbd>T</kbd> | Flowchart: select, connector, rectangle, decision, ellipse, text |
 | <kbd>F2</kbd> / <kbd>Enter</kbd> / double-click | Flowchart: edit the label |
 | Arrow keys (<kbd>Shift</kbd>: 1 px) | Flowchart: nudge the selected shape |
-| <kbd>Tab</kbd> / <kbd>Enter</kbd> / <kbd>F2</kbd> | Mind map: child / sibling / rename |
-| Arrow keys | Mind map: move the selection |
+| <kbd>Tab</kbd> / <kbd>Enter</kbd> / <kbd>F2</kbd> | Mind map: child / sibling / rename; fishbone: next why / another cause / rename |
+| Arrow keys | Mind map, fishbone: move the selection |
 | <kbd>Del</kbd> | Delete the selection (in a mind map, the branch) |
 | <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> | Undo / redo in the diagram |
 | <kbd>Esc</kbd> | Cancel |

@@ -9,7 +9,9 @@ const DG_MM_ATTR_RE = /^(.*?)\s+\{((?:\s*(?:-?\d+,-?\d+|#[0-9a-fA-F]{6}|from=(?:
 const DG_SEQ_PART_RE = /^\s*participant\s+([\p{L}\p{N}_-]+)\s*(?:\|\s?(.*))?$/u;
 const DG_SEQ_NOTE_RE = /^\s*note\s+([\p{L}\p{N}_-]+)\s*\|\s?(.*)$/u;
 const DG_SEQ_MSG_RE = /^\s*([\p{L}\p{N}_-]+?)\s*(-->|->)\s*([\p{L}\p{N}_-]+)\s*(?:\|\s?(.*))?$/u;
-const DG_KINDS = ['flow', 'mindmap', 'sequence', 'cards', 'candles'];   // cards: js/markdown/cards.js, drawn as HTML; candles: js/markdown/candles.js
+const DG_KINDS = ['flow', 'mindmap', 'fishbone', 'sequence', 'cards', 'candles'];   // cards: js/markdown/cards.js, drawn as HTML; candles: js/markdown/candles.js; fishbone: js/markdown/fishbone.js
+// The two kinds whose model is an indented outline (`dg.mm`).
+const dgIsTree = kind => kind === 'mindmap' || kind === 'fishbone';
 // The 8 connection dots; the second order breaks ties when an end is automatic.
 const DG_PORTS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 const DG_PORT_ORDER = ['n', 'e', 's', 'w', 'ne', 'se', 'sw', 'nw'];
@@ -123,7 +125,7 @@ function dgSerializeMindmap(model) {
     if (n.color) tok.push(n.color.toUpperCase());
     if (n.fromPort) tok.push('from=' + n.fromPort);
     if (n.toPort) tok.push('to=' + n.toPort);
-    out.push('  '.repeat(depth) + n.label + (tok.length ? ' {' + tok.join(' ') + '}' : ''));
+    out.push('  '.repeat(depth) + (n.mark ? '! ' : '') + n.label + (tok.length ? ' {' + tok.join(' ') + '}' : ''));
     n.children.forEach(c => walk(c, depth + 1));
   })(model.root || { label: '', children: [] }, 0);
   return model.root ? out.join('\n') : '';
@@ -168,7 +170,7 @@ function dgSerializeSequence(model) {
    then hugs the drawing. Absent = the default. docs/FEATURES.md § U. */
 const DG_MARGIN_RE = /^\s*%%\s*margin\s*:\s*(\d+)\s*$/i;
 const DG_MARGIN_MAX = 80;
-const DG_PAD = { flow: 20, mindmap: 24, sequence: 20, candles: 20 };   // the default space, inside the frame's 12px padding
+const DG_PAD = { flow: 20, mindmap: 24, fishbone: 24, sequence: 20, candles: 20 };   // the default space, inside the frame's 12px padding
 function dgParseKind(kind, text) {
   let margin = null;
   const body = String(text || '').split('\n').filter(l => {
@@ -176,7 +178,7 @@ function dgParseKind(kind, text) {
     if (m) margin = Math.min(DG_MARGIN_MAX, +m[1]);
     return !m;
   }).join('\n');
-  const model = kind === 'mindmap' ? dgParseMindmap(body) : kind === 'sequence' ? dgParseSequence(body) : kind === 'candles' ? ckParse(body) : dgParseFlow(body);
+  const model = kind === 'mindmap' ? dgParseMindmap(body) : kind === 'fishbone' ? fbParse(body) : kind === 'sequence' ? dgParseSequence(body) : kind === 'candles' ? ckParse(body) : dgParseFlow(body);
   model.margin = margin;
   return model;
 }
@@ -619,14 +621,14 @@ function dgSeqNum(cx, cy, n) {
 
 // One drawing function per kind: → { svg, box, lay }.
 function dgSvgFor(kind, model, sel) {
-  const r = kind === 'mindmap' ? dgMindmapSvg(model, sel && sel.path) : kind === 'sequence' ? dgSeqSvg(model, sel) : kind === 'candles' ? ckSvg(model, sel) : dgFlowSvg(model, sel);
+  const r = kind === 'mindmap' ? dgMindmapSvg(model, sel && sel.path) : kind === 'fishbone' ? fbSvg(model, sel && sel.path) : kind === 'sequence' ? dgSeqSvg(model, sel) : kind === 'candles' ? ckSvg(model, sel) : dgFlowSvg(model, sel);
   if (r.box && model.margin != null) {   // `%% margin: N` in place of the default space
     const d = (DG_PAD[kind] || DG_PAD.flow) - model.margin, b = r.box;
     r.box = { x: b.x + d, y: b.y + d, w: b.w - 2 * d, h: b.h - 2 * d };
   }
   return r;
 }
-const DG_KIND_KEY = { flow: 'dgKindFlow', mindmap: 'dgKindMindmap', sequence: 'dgKindSequence', candles: 'dgKindCandles' };
+const DG_KIND_KEY = { flow: 'dgKindFlow', mindmap: 'dgKindMindmap', fishbone: 'dgKindFishbone', sequence: 'dgKindSequence', candles: 'dgKindCandles' };
 
 /* ── Preview and export (called from parseMarkdown) ── */
 function renderDiagramBlock(lines, kind, lineIdx, opts) {
@@ -644,7 +646,7 @@ function renderDiagramBlock(lines, kind, lineIdx, opts) {
     html += `<div class="dg-actions"><button type="button" class="dg-edit" data-i="dgEdit" data-i-title="dgEditTip" title="${dgEsc(t('dgEditTip'))}">${dgEsc(t('dgEdit'))}</button>` +
       `<button type="button" class="dg-dl" data-fmt="svg" data-i="dgDlSvg" data-i-title="dgDlSvgTip" title="${dgEsc(t('dgDlSvgTip'))}">${dgEsc(t('dgDlSvg'))}</button>` +
       `<button type="button" class="dg-dl" data-fmt="png" data-i="dgDlPng" data-i-title="dgDlPngTip" title="${dgEsc(t('dgDlPngTip'))}">${dgEsc(t('dgDlPng'))}</button></div>`;
-    if (kind !== 'mindmap' && model.extra.length) html += `<p class="dg-warn">${dgEsc(t('dgIgnored', model.extra.length))}</p>`;
+    if (!dgIsTree(kind) && model.extra.length) html += `<p class="dg-warn">${dgEsc(t('dgIgnored', model.extra.length))}</p>`;
   }
   return html + '</figure>';
 }
@@ -679,7 +681,7 @@ function dgExportPng(kind, text) {
 }
 function dgFileName(kind, n, ext) {
   const ch = typeof wbChapter === 'function' && typeof wbCurrentId !== 'undefined' && wbCurrentId ? wbChapter(wbCurrentId) : null;
-  const word = { flow: 'flowchart', mindmap: 'mindmap', sequence: 'sequence', candles: 'candlestick' }[kind] || 'flowchart';
+  const word = { flow: 'flowchart', mindmap: 'mindmap', fishbone: 'fishbone', sequence: 'sequence', candles: 'candlestick' }[kind] || 'flowchart';
   return wbSlug(ch && ch.title, 'diagrama') + '-' + word + '-' + n + '.' + ext;
 }
 // Every diagram block in the text, in order: [{open, kind}].
@@ -732,6 +734,7 @@ function dgCanon() {
 function dgSeed(kind) {
   if (kind === 'cards') return t('cdTplCards');
   if (kind === 'candles') return t('ckTplAnatomy');
+  if (kind === 'fishbone') return fbSeed();
   if (kind === 'sequence') return ['participant Ana', 'participant Bogdan',
     'Ana -> Bogdan | ' + t('dgSeqSend'), 'Bogdan --> Ana | ' + t('dgSeqReply'),
     'Bogdan -> Bogdan | ' + t('dgSeqCheck'), 'note Bogdan | ' + t('dgSeqNote')].join('\n');
@@ -752,7 +755,7 @@ function dgLoad(kind, text) {
   const model = dgParseKind(kind, text);
   dg.kind = kind; dg.margin = model.margin;
   dg.flow = kind === 'flow' ? model : null;
-  dg.mm = kind === 'mindmap' ? model : null;
+  dg.mm = dgIsTree(kind) ? model : null;
   dg.seq = kind === 'sequence' ? model : null;
   dg.ck = kind === 'candles' ? model : null;
 }
@@ -799,7 +802,7 @@ function openDiagram(opts) {
   dg.open = true; dg.dirty = false; dg.tool = 'select'; dg.sel = null; dg.label = null; dg.drag = null; dg.pinch = null;
   dg.pointers.clear();
   dgUndo = []; dgRedo = []; dg.srcLast = 0;   // a new session's first typing burst is its own undo step
-  if (dg.kind === 'mindmap' && dg.mm.root) dg.sel = { type: 'mm', path: '' };
+  if (dgIsTree(dg.kind) && dg.mm.root) dg.sel = { type: 'mm', path: '' };
   dgEl('diagram-modal').hidden = false;
   dgSourceShow(dgSeqSourceFirst());
   dgEl('dg-label-input').hidden = true;
@@ -834,7 +837,7 @@ function dgApply() {
   let start = -1, end = -1;
   if (dg.mode === 'edit') {
     const e = dg.edit, lines = val.split('\n');
-    const now = /^```\s*(flow|mindmap|sequence|cards|candles)\s*$/i.test(lines[e.open] || '') ? dgBlockAt(val, e.open, true) : null;
+    const now = /^```\s*(flow|mindmap|fishbone|sequence|cards|candles)\s*$/i.test(lines[e.open] || '') ? dgBlockAt(val, e.open, true) : null;
     if (now && now.body === e.body && (now.close < 0) === (e.close < 0)) {
       start = lines.slice(0, e.open).join('\n').length + (e.open ? 1 : 0);
       end = now.close < 0 ? val.length : start + now.block.length;
@@ -899,7 +902,7 @@ function dgPaint() {
   m.querySelectorAll('[data-i-aria]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i-aria'))); });
 }
 function dgChrome() {
-  const flow = dg.kind === 'flow', mm = dg.kind === 'mindmap', seq = dg.kind === 'sequence', cards = dg.kind === 'cards', ck = dg.kind === 'candles';
+  const flow = dg.kind === 'flow', mm = dgIsTree(dg.kind), fish = dg.kind === 'fishbone', seq = dg.kind === 'sequence', cards = dg.kind === 'cards', ck = dg.kind === 'candles';
   dgPaint();
   document.querySelectorAll('#dg-kind [data-kind]').forEach(b => {
     b.classList.toggle('active', b.dataset.kind === dg.kind);
@@ -911,6 +914,12 @@ function dgChrome() {
   dgEl('dg-colors').hidden = seq || cards || ck;
   dgEl('dg-color-auto').hidden = !mm;
   dgEl('dg-mm-tools').hidden = !mm;
+  dgEl('dg-mm-auto').hidden = fish;   // a fishbone is always laid out by itself
+  dgEl('dg-fb-mark').hidden = !fish;
+  if (!fish) {   // the names fbState() changes
+    [['dg-mm-child', 'dgAddChild'], ['dg-mm-sibling', 'dgAddSibling']].forEach(([id, key]) => { dgEl(id).setAttribute('data-i', key); dgEl(id).textContent = t(key); });
+    dgEl('dg-mm-sibling').hidden = false;
+  }
   dgEl('dg-seq-tools').hidden = !seq;
   dgEl('dg-stage').classList.toggle('dg-placing', flow && DG_SHAPES.includes(dg.tool));
   // Cards are HTML with their text as the only model: no stage, shapes, zoom, margin or downloads.
@@ -941,7 +950,8 @@ function dgState() {
   dgEl('dg-redo').disabled = !dgRedo.length;
   if (dg.kind === 'sequence') dgSeqState(sel); else dgEl('dg-seq-edit').hidden = true;
   if (dg.kind === 'candles') ckBarState();
-  if (dg.kind === 'mindmap') {
+  if (dg.kind === 'fishbone') fbState();
+  if (dgIsTree(dg.kind)) {
     // The swatches mark the selected node's own colour; none when it follows its branch.
     const n = sel && sel.type === 'mm' ? dgMmGet(sel.path) : null, own = n && n.color;
     document.querySelectorAll('#dg-colors [data-color]').forEach(b => b.classList.toggle('active', !!own && b.dataset.color === own));
@@ -1005,7 +1015,7 @@ function dgSetKind(kind) {
   if (dg.dirty && !confirm(t('dgDiscardAsk'))) return;
   dgLabelEnd(false);
   dgLoad(kind, dgSeed(kind));
-  dg.sel = kind === 'mindmap' ? { type: 'mm', path: '' } : null;
+  dg.sel = dgIsTree(kind) ? { type: 'mm', path: '' } : null;
   dg.tool = 'select'; dg.dirty = false; dgUndo = []; dgRedo = [];
   if (dgSeqSourceFirst()) dgSourceShow(true);
   dgChrome(); dgRender(); dgFit();
@@ -1126,7 +1136,7 @@ function dgDelete() {
 function dgSetColor(c) {
   dg.color = c;
   const sel = dg.sel;
-  if (dg.kind === 'mindmap') {
+  if (dgIsTree(dg.kind)) {
     const n = sel && sel.type === 'mm' ? dgMmGet(sel.path) : null;
     if (n && n.color !== c) { dgPush(); n.color = c; }
     dgRender(); return;
@@ -1167,7 +1177,8 @@ function dgMmAdd(sibling) {
   }
   const path = dg.sel && dg.sel.type === 'mm' ? dg.sel.path : '';
   dgPush();
-  const node = dgMmBlank(t('dgNewNode'));   // no x,y: placed beside its parent
+  const fish = dg.kind === 'fishbone', top = path === '' || (sibling && !path.includes('.'));   // top: under the root
+  const node = dgMmBlank(t(!fish ? 'dgNewNode' : top ? 'fbNewCat' : 'fbNewWhy'));   // no x,y: placed beside its parent
   let newPath;
   if (sibling && path !== '') {
     const parts = path.split('.'), idx = +parts.pop(), pp = parts.join('.');
@@ -1180,9 +1191,11 @@ function dgMmAdd(sibling) {
   }
   dg.sel = { type: 'mm', path: newPath };
   dgRender();
+  if (fish) fbReveal();
   dgLabelStart(true);
 }
 function dgMmMove(key) {
+  if (dg.kind === 'fishbone') { fbMove(key); return; }
   const L = dg.lay && dg.sel && dg.lay.byPath.get(dg.sel.path);
   if (!L) return;
   let T = null;
@@ -1245,14 +1258,14 @@ function dgLabelEnd(commit) {
   if (!L) return;
   dg.label = null;
   const inp = dgEl('dg-label-input');
-  const mm = dg.kind === 'mindmap';
+  const mm = dgIsTree(dg.kind);
   let v = inp.value;
   if (mm) v = v.replace(/\s*\n\s*/g, ' ').trim();
   inp.hidden = true;
   const removeNew = mm && L.isNew && (!commit || !v);
   if (removeNew) {
     // "Tab, Esc" leaves nothing behind: undo the creation outright.
-    if (dgUndo.length === L.undoLen && dgUndo.length) { dgLoad('mindmap', dgUndo.pop()); if (!dgUndo.length) dg.dirty = false; }
+    if (dgUndo.length === L.undoLen && dgUndo.length) { dgLoad(dg.kind, dgUndo.pop()); if (!dgUndo.length) dg.dirty = false; }
     const parts = L.sel.path.split('.'); parts.pop();
     dg.sel = dg.mm.root ? { type: 'mm', path: L.sel.path === '' ? '' : parts.join('.') } : null;
   } else if (commit && v !== L.tg.get() && !(mm && !v)) {
@@ -1428,7 +1441,7 @@ function dgCancelDrag() {
   else if (d.type === 'rubber' || d.type === 'end') { d.line.remove(); dgTargets(null); }
   else if (d.type === 'seqnew') d.line.remove();
   else if (d.type === 'mmmove') { (d.nodes || []).forEach(q => { q.node.x = q.ox; q.node.y = q.oy; }); dgRender(); }
-  else if (d.type === 'seqmove') dgRender();
+  else if (d.type === 'seqmove' || d.type === 'fbmove') dgRender();
   else if (d.type.startsWith('ck')) ckCancelDrag(d);
   else if (d.type === 'pan') { dg.panX = d.px; dg.panY = d.py; dgView(); }
 }
@@ -1463,12 +1476,13 @@ function dgPointerDown(e) {
       : { type: 'seqclick', i: +el.dataset.i, sx, sy };
     return;
   }
-  if (dg.kind === 'mindmap') {
+  if (dgIsTree(dg.kind)) {
     if (hit && hit.type === 'end' && dg.sel && dg.sel.path) { dgEndStart(hit.end, e); return; }
     const path = !hit ? null : hit.type === 'mm' ? hit.path : hit.type === 'port' && dg.sel ? dg.sel.path : null;
     if (path === null) { pan(); return; }
     // Re-render only when the selection changes (the double-click rule below).
     if (!dg.sel || dg.sel.path !== path) { dg.sel = { type: 'mm', path }; dgRender(); }
+    if (dg.kind === 'fishbone') { if (path === '') pan(); else dg.drag = { type: 'fbmove', path, sx, sy, moved: false }; return; }
     dg.drag = { type: 'mmmove', path, sx, sy, moved: false, before: dgCanon(), nodes: null };
     return;
   }
@@ -1520,6 +1534,7 @@ function dgPointerMove(e) {
     dgTargets(r && (d.type !== 'rubber' || r.key !== d.from || r.port) ? r : null);
     return;
   }
+  if (d.type === 'fbmove') { fbDragMove(d, e); return; }
   if (d.type === 'seqclick') return;
   if (d.type === 'seqnew') { d.line.setAttribute('x2', dgToWorld(e.clientX, e.clientY).x); return; }
   if (d.type === 'seqmove') {
@@ -1564,6 +1579,7 @@ function dgPointerUp(e) {
     dgEndDrop(d.end, r);
     return;
   }
+  if (d.type === 'fbmove') { fbDrop(d, e); return; }
   if (d.type === 'mmmove') {
     if (!d.moved) return;
     if (!d.ddx && !d.ddy) { dg.drag = d; dgCancelDrag(); return; }
@@ -1749,12 +1765,20 @@ function dgDblClick(e) {
 
 /* ── Keys: everything the modal handles, on the modal ── */
 function dgKeyDown(e) {
-  // A mind map's stage keeps Tab for "add a child"; everywhere else Tab walks the modal only.
-  if (!(dg.kind === 'mindmap' && e.target === dgEl('dg-stage')) && dgTrapTab(dgEl('diagram-modal'), e)) return;
+  // A fishbone goes from why to why without leaving the keyboard: Tab writes this answer and opens the next.
+  if (dg.kind === 'fishbone' && dg.label && e.target === dgEl('dg-label-input') && e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    const empty = !e.target.value.trim();
+    dgLabelEnd(true);
+    if (!empty) dgMmAdd(false);
+    return;
+  }
+  // The stage of a mind map or a fishbone keeps Tab for "add a child"; everywhere else Tab walks the modal only.
+  if (!(dgIsTree(dg.kind) && e.target === dgEl('dg-stage')) && dgTrapTab(dgEl('diagram-modal'), e)) return;
   const inp = dgEl('dg-label-input');
   if (e.target === inp) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dgLabelEnd(false); }
-    else if (e.key === 'Enter' && (!e.shiftKey || dg.kind === 'mindmap')) { e.preventDefault(); dgLabelEnd(true); }
+    else if (e.key === 'Enter' && (!e.shiftKey || dgIsTree(dg.kind))) { e.preventDefault(); dgLabelEnd(true); }
     return;
   }
   if (e.target === dgEl('dg-source')) {
@@ -1773,7 +1797,7 @@ function dgKeyDown(e) {
     e.preventDefault();
     if (dg.drag && dg.drag.type !== 'pan') dgCancelDrag();
     else if (dg.kind === 'flow' && dg.tool !== 'select') dgSetTool('select');
-    else if (dg.sel && dg.kind !== 'mindmap') { dg.sel = null; dgRender(); }
+    else if (dg.sel && !dgIsTree(dg.kind)) { dg.sel = null; dgRender(); }
     else closeDiagram(false);
     return;
   }
@@ -1781,7 +1805,7 @@ function dgKeyDown(e) {
   const k = e.key, sel = dg.sel;
   let done = true;
   if (k === 'Delete' || k === 'Backspace') dgDelete();
-  else if (k === 'F2' || (k === 'Enter' && dg.kind !== 'mindmap')) { if (sel) { if (dg.kind === 'candles') ckFocusField(); else dgLabelStart(false); } }
+  else if (k === 'F2' || (k === 'Enter' && !dgIsTree(dg.kind))) { if (sel) { if (dg.kind === 'candles') ckFocusField(); else dgLabelStart(false); } }
   else if (dg.kind === 'sequence') {
     const d = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[k];
     const fits = sel && (sel.type === 'part' ? /Left|Right/ : /Up|Down/).test(k);
@@ -1819,6 +1843,7 @@ function dgInit() {
   dgEl('dg-mm-child').addEventListener('click', () => dgMmAdd(false));
   dgEl('dg-mm-sibling').addEventListener('click', () => dgMmAdd(true));
   dgEl('dg-mm-rename').addEventListener('click', () => dgLabelStart(false));
+  dgEl('dg-fb-mark').addEventListener('click', back(() => fbToggleMark()));
   dgEl('dg-mm-auto').addEventListener('click', back(dgMmAutoLayout));
   dgEl('dg-seq-add-part').addEventListener('click', dgSeqAddPart);
   dgEl('dg-seq-add-msg').addEventListener('click', dgSeqAddMsg);

@@ -797,6 +797,8 @@
   .gantt-head h2 { margin: 0; font-size: 18px; flex: 1; }
   .gantt-head .btn { flex: none; }
   .gantt-help { padding: 8px 18px; color: var(--text-2); font-size: 12px; border-bottom: 1px solid var(--border); }
+  #gantt-example { padding: 0; border: 0; background: none; color: var(--accent-2); font: inherit; text-decoration: underline; cursor: pointer; }
+  #gantt-source { flex: none; margin: 0; padding: 12px 18px; overflow-x: auto; white-space: pre; background: var(--surface-2); border-bottom: 1px solid var(--border); color: var(--text); font: 13px/1.6 var(--font-mono); }
   #gantt-notice { padding: 8px 18px; color: var(--imp-important); font-size: 12px; }
   #gantt-notice:empty { display: none; }
   .gantt-body { display: flex; flex: 1; min-height: 0; overflow: auto; }
@@ -818,7 +820,7 @@
   .gantt-bar span { display: block; padding: 4px 7px; font-size: 11px; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .gantt-arrows { position: absolute; top: 44px; left: 0; pointer-events: none; z-index: 2; overflow: visible; }
   .gantt-empty { padding: 28px; color: var(--text-2); }
-  @media (max-width: 700px) { .gantt-labels { flex-basis: min(170px, 40%); } .gantt-head { padding: 10px; } .gantt-help { padding: 7px 10px; } }
+  @media (max-width: 700px) { .gantt-labels { flex-basis: min(170px, 40%); } .gantt-head { padding: 10px; } .gantt-help { padding: 7px 10px; } #gantt-source { padding: 10px; } }
   .field label { display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 5px; }
   .field input, .field select, .field textarea {
     width: 100%;
@@ -1911,13 +1913,15 @@
   /* The diagram modal — full screen, above .image-modal */
   .dg-modal { position: fixed; inset: 0; z-index: 120; background: var(--bg); display: flex; flex-direction: column; }
   .dg-modal[hidden] { display: none; }
+  /* The full-screen views cover #site-nav, which carries the status bar's inset, so they carry it too. */
+  .dg-modal, #graph-view, #garden-view, #media-view { padding-top: env(safe-area-inset-top); }
   .dg-bar {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
     padding: 6px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border);
   }
   .dg-title { font-weight: 700; color: var(--accent-2); margin-right: 6px; }
   .dg-seg { display: flex; gap: 2px; }
-  .dg-seg[hidden], .dg-colors[hidden], #dg-edge-kind[hidden], .dg-btn[hidden] { display: none; }
+  .dg-seg[hidden], .dg-seg button[hidden], .dg-colors[hidden], #dg-edge-kind[hidden], .dg-btn[hidden] { display: none; }
   .dg-seg button, .dg-btn, #dg-edge-kind, .dg-xform select {
     font-family: var(--font-ui); font-size: 12px; min-width: 28px; padding: 4px 8px;
     color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; cursor: pointer;
@@ -4893,7 +4897,8 @@ Use the toolbar above to insert formatting.
 <div class="image-modal" id="gantt-modal" role="dialog" aria-modal="true" aria-labelledby="gantt-title" tabindex="-1">
   <div class="modal-box gantt-box">
     <div class="gantt-head"><h2 id="gantt-title" data-i="ganttTitle">Chapter Gantt</h2><button class="btn" id="gantt-close" type="button" onclick="closeGantt()" data-i="closeBtn">Close</button></div>
-    <div class="gantt-help" data-i="ganttHelp">Use #1 on a prerequisite task and $1 on each task that depends on it. Dates: start@2026-09-24 and end@2026-09-30.</div>
+    <div class="gantt-help"><span data-i="ganttHelp">Use #1 on a prerequisite task and $1 on each task that depends on it. Dates: start@2026-09-24 and end@2026-09-30.</span> <button id="gantt-example" type="button" onclick="toggleGanttExample()">See an example</button></div>
+    <pre id="gantt-source" hidden></pre>
     <div id="gantt-notice" role="status"></div>
     <div class="gantt-body" id="gantt-body"><div class="gantt-labels" id="gantt-labels"></div><div class="gantt-chart" id="gantt-chart"></div></div>
   </div>
@@ -4906,6 +4911,7 @@ Use the toolbar above to insert formatting.
     <div class="dg-seg" id="dg-kind">
       <button type="button" data-kind="flow" data-i="dgKindFlow">Flowchart</button>
       <button type="button" data-kind="mindmap" data-i="dgKindMindmap">Mind map</button>
+      <button type="button" data-kind="fishbone" data-i="dgKindFishbone">Fishbone (5 whys)</button>
       <button type="button" data-kind="sequence" data-i="dgKindSequence">Sequence</button>
       <button type="button" data-kind="cards" data-i="dgKindCards">Cards</button>
       <button type="button" data-kind="candles" data-i="dgKindCandles">Candlesticks</button>
@@ -4984,6 +4990,7 @@ Use the toolbar above to insert formatting.
       <button type="button" id="dg-mm-child" data-i="dgAddChild">+ Child (Tab)</button>
       <button type="button" id="dg-mm-sibling" data-i="dgAddSibling">+ Sibling (Enter)</button>
       <button type="button" id="dg-mm-rename" data-i="dgRename">Rename (F2)</button>
+      <button type="button" class="dg-btn" id="dg-fb-mark" aria-pressed="false" data-i="fbMark" data-i-title="fbMarkTip" hidden>◎ Root cause</button>
       <button type="button" id="dg-mm-auto" data-i="dgAutoLayout">↺ Auto layout</button>
     </div>
     <div class="dg-seg" id="dg-seq-tools">
@@ -5360,6 +5367,7 @@ Use the toolbar above to insert formatting.
 <script src="js/markdown/diagram.js"></script>
 <script src="js/markdown/cards.js"></script>
 <script src="js/markdown/candles.js"></script>
+<script src="js/markdown/fishbone.js"></script>
 <script src="js/markdown/sketch.js"></script>
 <script src="js/markdown/gantt.js"></script>
 <script src="js/markdown/workbooks.js"></script>

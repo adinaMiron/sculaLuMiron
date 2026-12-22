@@ -208,9 +208,13 @@
         <h3 id="task-status">Starea sarcinilor</h3>
         <p>O sarcină poate fi de făcut (<code>- [ ]</code>), în lucru (<code>- [ ] ~inwork</code>), în așteptare (<code>- [ ] ~onhold</code>), blocată (<code>- [ ] ~blocked</code>) sau terminată (<code>- [x]</code>). Alege starea din bara de instrumente pentru rândul de la cursor sau pentru sarcinile selectate — ori, mai repede, <kbd>Ctrl+Shift+7</kbd> de făcut, <kbd>Ctrl+Shift+8</kbd> în lucru, <kbd>Ctrl+Shift+9</kbd> terminată: un paragraf obișnuit devine sarcină, una existentă își schimbă starea, iar cursorul rămâne pe loc. Panoul ☰ Navigare arată sarcinile sub titlurile lor, cu câte una din fiecare stare; o stare apăsată acolo se ascunde, iar pictograma din fața unei sarcini o duce la starea următoare. Bifa din previzualizare marchează sarcina ca terminată ori o readuce la „de făcut”.</p>
         <figure><img data-shot="tasks" alt="Sarcini în fiecare stare, cu responsabilul lor."><figcaption>Sarcini în fiecare stare, cu responsabilul lor.</figcaption></figure>
-        <figure class="wide"><img data-shot="gantt" alt="▤ Gantt: sarcinile pe zile, cu dependențele #1 → $1."><figcaption>▤ Gantt: sarcinile pe zile, cu dependențele <code>#1</code> → <code>$1</code>.</figcaption></figure>
         <p>Butonul ▦ Kanban deschide capitolul curent ca panou de sarcini. Poți alege un capitol, un caiet sau toate caietele, apoi poți căuta, filtra și muta sarcinile între stări. Scrie <code>start@2026-09-24</code> sau <code>end@2026-09-30</code> în sarcină pentru a arăta începutul ori termenul.</p>
         <p>Butonul ▤ Gantt desenează sarcinile din capitolul curent pe zile, inclusiv modificările nesalvate. Pune <code>#1</code> pe o sarcină și <code>$1</code> pe cele care depind de ea; săgețile arată dependențele. Datele <code>start@</code> și <code>end@</code> stabilesc intervalul; o sarcină fără dată apare în ziua de azi. Apasă pe numele unei sarcini ca să ajungi la rândul ei în editor.</p>
+        <figure class="wide"><img data-shot="gantt" alt="▤ Gantt: sarcinile pe zile, cu dependențele #1 → $1."><figcaption>▤ Gantt: sarcinile pe zile, cu dependențele <code>#1</code> → <code>$1</code>.</figcaption></figure>
+        <p>Textul din capitol care a produs diagrama de mai sus:</p>
+        <pre>- [ ] Schiță #1 start@2026-12-01 end@2026-12-04
+- [ ] Text $1 start@2026-12-05 end@2026-12-12
+- [ ] Corectură $1 start@2026-12-08 end@2026-12-14</pre>
       </section>
       <section data-sec="importance">
         <h3 id="importance">Marcaje de importanță</h3>
@@ -259,7 +263,7 @@
       <section data-sec="diagrams">
         <h3 id="diagrams">Diagrame</h3>
         <ul>
-          <li>Butonul ◇ Diagramă deschide un editor pe tot ecranul pentru o <b>schemă logică</b>, o <b>hartă mentală</b>, o <b>diagramă de secvență</b>, <b>carduri</b> sau <b>lumânări</b> bursiere; „Inserează în notă” scrie diagrama ca bloc de text în capitol. <code>✎ Editează</code> sau dublu-clic pe desenul din previzualizare o redeschide.</li>
+          <li>Butonul ◇ Diagramă deschide un editor pe tot ecranul pentru o <b>schemă logică</b>, o <b>hartă mentală</b>, un <b>os de pește</b> (5 de ce), o <b>diagramă de secvență</b>, <b>carduri</b> sau <b>lumânări</b> bursiere; „Inserează în notă” scrie diagrama ca bloc de text în capitol. <code>✎ Editează</code> sau dublu-clic pe desenul din previzualizare o redeschide.</li>
           <li>Schemă logică: <code>```flow</code>, apoi rânduri ca <code>start: pill 40,40 160x60 | Început</code>, <code>pas: rect | Pas</code>, <code>start -> pas | da</code> (<code>-></code> săgeată, <code>--></code> punctată, <code>--</code> linie, <code>&lt;-></code> dublă).</li>
           <li>Hartă mentală: <code>```mindmap</code>, apoi o listă indentată — <code>Idee</code>, <code>&nbsp;&nbsp;Ramura 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detaliu</code>. Așezarea e automată.</li>
           <li>În schemă: <kbd>V</kbd> selectează, <kbd>A</kbd> conector, <kbd>R</kbd> dreptunghi, <kbd>D</kbd> decizie, <kbd>E</kbd> elipsă, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> sau dublu-clic scrie eticheta; <kbd>Del</kbd> șterge.</li>
@@ -267,6 +271,7 @@
           <li>În harta mentală: <kbd>Tab</kbd> copil, <kbd>Enter</kbd> frate, <kbd>F2</kbd> redenumește, săgețile mută selecția, <kbd>Del</kbd> șterge ramura.</li>
           <li>Punctele de conectare: selectează o formă sau un nod și trage din unul din cele 8 puncte; lăsat pe un punct, capătul rămâne prins acolo (<code>ask.e -> end.nw</code>), lăsat pe corp e automat. Capetele unei săgeți selectate se pot muta.</li>
           <li>Harta mentală e liberă: trage un nod și ramura lui vine cu el (<code>{140,-80 #C4643C}</code> în text); o culoare aleasă e doar a nodului; <code>↺ Aranjare automată</code> le readuce pe toate.</li>
+          <li><b>Os de pește (5 de ce)</b> (<code>```fishbone</code>): caută cauza rădăcină a unei probleme — vezi „Os de pește (5 de ce)” mai jos.</li>
           <li>Diagramă de secvență: <code>```sequence</code>, apoi <code>participant Ana</code>, <code>Ana -> Bogdan | trimite</code>, <code>Bogdan --> Ana | răspunde</code> (punctată), <code>note Bogdan | text</code>. Pașii se numerotează singuri. În editor: clic pe un participant, mesaj sau notă ca să-l rescrii; trage un participant ca să-i schimbi locul; trage de pe o linie de viață pe alta ca să adaugi un mesaj; <b>+ Participant</b>, <b>+ Mesaj</b>, <b>+ Notă</b> adaugă elemente; la un mesaj selectat alegi De la / Către, săgeata plină sau punctată, ⇄ sensul și ↑ ↓ ordinea; Del șterge.</li>
           <li>Un rând al unei forme scris ca lanț cauză-efect — <code>stres -&gt; insomnie</code>, <code>efort ~| oboseală</code>, <code>Cumpărători -[cumpără]&gt; acțiuni</code> — se desenează în formă, cu cuvintele-cheie și săgețile dintre ele, în toate diagramele.</li>
           <li><b>Carduri</b> (<code>```cards</code>): casete colorate cu text, tabele, câmpuri și calcule — vezi „Carduri” și „Calcule în carduri” mai jos.</li>
@@ -280,6 +285,43 @@
         <figure><img data-shot="flow" alt="Aceeași schemă logică, în previzualizare."><figcaption>Aceeași schemă logică, în previzualizare.</figcaption></figure>
         <figure><img data-shot="mindmap" alt="O hartă mentală."><figcaption>O hartă mentală.</figcaption></figure>
         <figure><img data-shot="sequence" alt="O diagramă de secvență."><figcaption>O diagramă de secvență.</figcaption></figure>
+      </section>
+      <section data-sec="fishbone">
+        <h3 id="fishbone">Os de pește (5 de ce)</h3>
+        <p>Pornești de la o problemă și întrebi „de ce?” până ajungi la cauza ei rădăcină. Problema stă în dreapta, categoriile pe oase, iar sub fiecare cauză vine răspunsul la următorul „de ce?”.</p>
+        <figure><img data-shot="fishbone" alt="Exemplul de mai jos, desenat."><figcaption>Exemplul de mai jos, desenat.</figcaption></figure>
+        <ol>
+          <li>Apasă ◇ Diagramă și alege <b>Os de pește (5 de ce)</b>. Găsești problema și șase categorii: Oameni, Metode, Echipamente, Materiale, Mediu, Măsurare; le poți redenumi, șterge sau adăuga.</li>
+          <li>Problema e deja selectată: <kbd>F2</kbd> (sau dublu-clic), scrie-o, <kbd>Enter</kbd>.</li>
+          <li>Selectează o categorie, apasă <kbd>Tab</kbd> și scrie prima cauză.</li>
+          <li>Apasă iar <kbd>Tab</kbd>: cauza se păstrează și se deschide următorul „De ce?”. Numărul din casetă arată al câtelea „de ce” este; poți trece de cinci.</li>
+          <li>La cauza găsită, apasă <kbd>Enter</kbd>, apoi <b>◎ Cauză rădăcină</b>.</li>
+          <li>„Inserează în notă” pune diagrama în capitol.</li>
+        </ol>
+        <ul>
+          <li>Altă cauză la același nivel: <kbd>Enter</kbd> închide textul, încă un <kbd>Enter</kbd> adaugă caseta. Pe tabletă și telefon, aceleași acțiuni sunt butoane în bară.</li>
+          <li>Săgețile mută selecția, <kbd>Del</kbd> șterge cauza cu tot ce e sub ea, <kbd>Ctrl+Z</kbd> anulează.</li>
+          <li>Trage o casetă peste alta ca s-o muți sub ea, cu toate „de ce”-urile ei; trasă peste problemă, devine categorie. Așezarea e automată.</li>
+          <li>Culoarea aleasă pentru o categorie sau o cauză se aplică și la tot ce e sub ea.</li>
+          <li>Se poate scrie și direct în text: o listă indentată, cu <code>! </code> în fața cauzei rădăcină. O hartă mentală devine os de pește dacă schimbi <code>mindmap</code> în <code>fishbone</code>.</li>
+        </ul>
+        <p>Exemplu:</p>
+        <pre>```fishbone
+Clientul a primit comanda târziu
+  Oameni
+    Curierul nu știa adresa
+      Adresa lipsea de pe etichetă
+        Eticheta se scrie de mână
+          Imprimanta e stricată
+            ! Nimeni nu răspunde de ea
+  Metode
+    Lista se tipărește o dată pe zi
+  Echipamente
+    Mașina s-a defectat
+      Revizia a fost amânată
+  Materiale
+    Lipsă cutii
+```</pre>
       </section>
       <section data-sec="cards">
         <h3 id="cards">Carduri</h3>
@@ -661,9 +703,13 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
         <h3 id="task-status">Task status</h3>
         <p>A task can be to do (<code>- [ ]</code>), in work (<code>- [ ] ~inwork</code>), on hold (<code>- [ ] ~onhold</code>), blocked (<code>- [ ] ~blocked</code>), or done (<code>- [x]</code>). Pick a status in the toolbar for the task at the caret or the selected tasks — or, faster, <kbd>Ctrl+Shift+7</kbd> to do, <kbd>Ctrl+Shift+8</kbd> in work, <kbd>Ctrl+Shift+9</kbd> done: a plain paragraph becomes a task, an existing one changes state, and the caret stays put. The ☰ Navigation panel lists the tasks under their headings, with a count per state; pressing a state there hides it, and the icon in front of a task moves it to the next state. The preview checkbox marks a task done or returns it to to do.</p>
         <figure><img data-shot="tasks" alt="Tasks in each state, with their assignees."><figcaption>Tasks in each state, with their assignees.</figcaption></figure>
-        <figure class="wide"><img data-shot="gantt" alt="▤ Gantt: tasks across days, with #1 → $1 dependencies."><figcaption>▤ Gantt: tasks across days, with <code>#1</code> → <code>$1</code> dependencies.</figcaption></figure>
         <p>The ▦ Kanban button opens the current chapter as a task board. Select one chapter, one workbook, or every workbook, then search, filter, and move tasks between states. Write <code>start@2026-09-24</code> or <code>end@2026-09-30</code> in a task to show its start or due date.</p>
         <p>The ▤ Gantt button draws the current chapter's tasks across days, including unsaved edits. Put <code>#1</code> on a task and <code>$1</code> on tasks that depend on it; arrows show the dependencies. <code>start@</code> and <code>end@</code> set the date range; an undated task appears on today's date. Click a task title to jump to its line in the editor.</p>
+        <figure class="wide"><img data-shot="gantt" alt="▤ Gantt: tasks across days, with #1 → $1 dependencies."><figcaption>▤ Gantt: tasks across days, with <code>#1</code> → <code>$1</code> dependencies.</figcaption></figure>
+        <p>The chapter text that produced the chart above:</p>
+        <pre>- [ ] Outline #1 start@2026-12-01 end@2026-12-04
+- [ ] Text $1 start@2026-12-05 end@2026-12-12
+- [ ] Proofreading $1 start@2026-12-08 end@2026-12-14</pre>
       </section>
       <section data-sec="importance">
         <h3 id="importance">Importance markers</h3>
@@ -712,7 +758,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
       <section data-sec="diagrams">
         <h3 id="diagrams">Diagrams</h3>
         <ul>
-          <li>The ◇ Diagram button opens a full-screen editor for a <b>flowchart</b>, a <b>mind map</b>, a <b>sequence diagram</b>, <b>cards</b> or trading <b>candlesticks</b>; "Insert into note" writes the diagram into the chapter as a block of text. <code>✎ Edit</code> or a double-click on the drawing in the preview reopens it.</li>
+          <li>The ◇ Diagram button opens a full-screen editor for a <b>flowchart</b>, a <b>mind map</b>, a <b>fishbone</b> (5 whys), a <b>sequence diagram</b>, <b>cards</b> or trading <b>candlesticks</b>; "Insert into note" writes the diagram into the chapter as a block of text. <code>✎ Edit</code> or a double-click on the drawing in the preview reopens it.</li>
           <li>Flowchart: <code>```flow</code>, then lines like <code>start: pill 40,40 160x60 | Start</code>, <code>step: rect | Step</code>, <code>start -> step | yes</code> (<code>-></code> arrow, <code>--></code> dashed, <code>--</code> line, <code>&lt;-></code> both ways).</li>
           <li>Mind map: <code>```mindmap</code>, then an indented outline — <code>Idea</code>, <code>&nbsp;&nbsp;Branch 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detail</code>. The layout is automatic.</li>
           <li>In a flowchart: <kbd>V</kbd> select, <kbd>A</kbd> connector, <kbd>R</kbd> rectangle, <kbd>D</kbd> decision, <kbd>E</kbd> ellipse, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> or a double-click writes the label; <kbd>Del</kbd> deletes.</li>
@@ -720,6 +766,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
           <li>In a mind map: <kbd>Tab</kbd> child, <kbd>Enter</kbd> sibling, <kbd>F2</kbd> rename, the arrow keys move the selection, <kbd>Del</kbd> deletes the branch.</li>
           <li>Connection dots: select a shape or a node and drag from one of its 8 dots; dropped on a dot, the end stays pinned there (<code>ask.e -> end.nw</code>), dropped on the body it is automatic. The ends of a selected arrow can be moved.</li>
           <li>Mind maps are free: drag a node and its branch comes with it (<code>{140,-80 #C4643C}</code> in the text); a colour you pick belongs to that node only; <code>↺ Auto layout</code> puts everything back.</li>
+          <li><b>Fishbone (5 whys)</b> (<code>```fishbone</code>): looks for the root cause of a problem — see "Fishbone (5 whys)" below.</li>
           <li>Sequence diagram: <code>```sequence</code>, then <code>participant Ana</code>, <code>Ana -> Bogdan | sends</code>, <code>Bogdan --> Ana | replies</code> (dashed), <code>note Bogdan | text</code>. Steps are numbered for you. In the editor: click a participant, message or note to rewrite it; drag a participant to move it; drag from one lifeline to another to add a message; <b>+ Participant</b>, <b>+ Message</b>, <b>+ Note</b> add elements; for a selected message pick From / To, a solid or dashed arrow, ⇄ the direction and ↑ ↓ the order; Del deletes.</li>
           <li>A line of a shape written as a cause-and-effect chain — <code>stress -&gt; insomnia</code>, <code>effort ~| fatigue</code>, <code>Buyers -[buy]&gt; shares</code> — is drawn inside the shape, with its key words and the arrows between them, in every diagram.</li>
           <li><b>Cards</b> (<code>```cards</code>): coloured boxes with text, tables, fields and calculations — see "Cards" and "Calculations in cards" below.</li>
@@ -733,6 +780,43 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
         <figure><img data-shot="flow" alt="The same flowchart in the preview."><figcaption>The same flowchart in the preview.</figcaption></figure>
         <figure><img data-shot="mindmap" alt="A mind map."><figcaption>A mind map.</figcaption></figure>
         <figure><img data-shot="sequence" alt="A sequence diagram."><figcaption>A sequence diagram.</figcaption></figure>
+      </section>
+      <section data-sec="fishbone">
+        <h3 id="fishbone">Fishbone (5 whys)</h3>
+        <p>Start from a problem and keep asking "why?" until you reach its root cause. The problem is on the right, the categories are on the bones, and under each cause comes the answer to the next "why?".</p>
+        <figure><img data-shot="fishbone" alt="The example below, drawn."><figcaption>The example below, drawn.</figcaption></figure>
+        <ol>
+          <li>Press ◇ Diagram and choose <b>Fishbone (5 whys)</b>. You get the problem and six categories: People, Methods, Equipment, Materials, Environment, Measurement; rename, delete or add to them.</li>
+          <li>The problem is already selected: <kbd>F2</kbd> (or a double-click), write it, <kbd>Enter</kbd>.</li>
+          <li>Select a category, press <kbd>Tab</kbd> and write the first cause.</li>
+          <li>Press <kbd>Tab</kbd> again: the cause is kept and the next "Why?" opens. The number in a box tells which why it is; you can go past five.</li>
+          <li>At the cause you were looking for, press <kbd>Enter</kbd>, then <b>◎ Root cause</b>.</li>
+          <li>"Insert into note" puts the diagram into the chapter.</li>
+        </ol>
+        <ul>
+          <li>Another cause at the same level: <kbd>Enter</kbd> closes the text, another <kbd>Enter</kbd> adds the box. On a tablet or phone the same actions are buttons in the bar.</li>
+          <li>The arrow keys move the selection, <kbd>Del</kbd> deletes a cause with everything under it, <kbd>Ctrl+Z</kbd> undoes.</li>
+          <li>Drag a box onto another to move it under that one, with all its whys; dropped on the problem, it becomes a category. The layout is automatic.</li>
+          <li>The colour you pick for a category or a cause also applies to everything under it.</li>
+          <li>You can also write it straight in the text: an indented outline, with <code>! </code> before a root cause. A mind map becomes a fishbone if you change <code>mindmap</code> to <code>fishbone</code>.</li>
+        </ul>
+        <p>Example:</p>
+        <pre>```fishbone
+The customer got the order late
+  People
+    The courier did not know the address
+      The address was missing from the label
+        Labels are written by hand
+          The printer is broken
+            ! Nobody is in charge of it
+  Methods
+    The list is printed once a day
+  Equipment
+    The van broke down
+      Its service was put off
+  Materials
+    Out of boxes
+```</pre>
       </section>
       <section data-sec="cards">
         <h3 id="cards">Cards</h3>

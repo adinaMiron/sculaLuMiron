@@ -79,8 +79,13 @@ function ganttOpenLine(index) {
   editor.focus(); editor.setSelectionRange(start, start + (editor.value.split('\n')[index] || '').length);
   editor.scrollTop = Math.max(0, (editor.scrollHeight - editorRoom) * start / Math.max(1, editor.value.length) - editor.clientHeight / 2);
 }
+let ganttExampleOn = false;
 function paintGantt() {
-  const { tasks, definitions, problems } = ganttParse(editor.value);
+  // The example goes through the same renderer; the chapter is not touched.
+  ganttEl('gantt-example').textContent = t(ganttExampleOn ? 'ganttExampleBack' : 'ganttExampleBtn');
+  ganttEl('gantt-source').hidden = !ganttExampleOn;
+  ganttEl('gantt-source').textContent = ganttExampleOn ? t('ganttExample') : '';
+  const { tasks, definitions, problems } = ganttParse(ganttExampleOn ? t('ganttExample') : editor.value);
   const labels = ganttEl('gantt-labels'), chart = ganttEl('gantt-chart');
   labels.replaceChildren(); chart.replaceChildren(); chart.style.width = '';
   ganttEl('gantt-notice').textContent = problems.join(' ');
@@ -124,7 +129,8 @@ function paintGantt() {
   const rows = [];
   for (const [index, task] of tasks.entries()) {
     const label = ganttNode('div', 'gantt-label');
-    const link = ganttNode('a', '', task.title); link.href = '#'; link.title = task.title; link.addEventListener('click', e => { e.preventDefault(); ganttOpenLine(task.lineIndex); });
+    const link = ganttNode('a', '', task.title); link.title = task.title;
+    if (!ganttExampleOn) { link.href = '#'; link.addEventListener('click', e => { e.preventDefault(); ganttOpenLine(task.lineIndex); }); }
     label.append(link);
     const metadata = [task.problem, task.owners.join(', '), task.importance && '!' + task.importance, task.dates.start && t('ganttStart') + ': ' + task.dates.start, task.dates.end && t('ganttEnd') + ': ' + task.dates.end, task.inferred && t('ganttNoDate'), task.deps.length && t('ganttDepends') + ': ' + task.deps.map(n => '#' + n).join(', ')].filter(Boolean).join(' · ');
     label.append(ganttNode('small', '', metadata)); label.title = metadata; labels.append(label);
@@ -156,7 +162,8 @@ function paintGantt() {
   }));
   chart.append(svg);
 }
-function openGantt() { paintGantt(); openOrdinaryDialog('gantt-modal', 'gantt-close'); }
+function toggleGanttExample() { ganttExampleOn = !ganttExampleOn; paintGantt(); ganttEl('gantt-body').scrollTo(0, 0); }
+function openGantt() { ganttExampleOn = false; paintGantt(); openOrdinaryDialog('gantt-modal', 'gantt-close'); }
 function closeGantt() { closeOrdinaryDialog('gantt-modal'); }
 ganttEl('gantt-modal').addEventListener('click', e => { if (ScuLaBackdrop.clicked(e, e.currentTarget)) closeGantt(); });
 window.addEventListener('scula-ui-lang', () => { if (ganttEl('gantt-modal').classList.contains('open')) paintGantt(); });

@@ -212,6 +212,8 @@
   .layerItem .lname{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .layerItem .micro{ border:none; background:none; cursor:pointer; padding:0.143rem; font-size:0.857rem; color:var(--text-2); }
   .layerItem .micro:hover{ color:var(--text); }
+  .layerItem .micro[data-act="lock"]:not(.on){ opacity:.35; }
+  .layerItem .micro[data-act="lock"]:not(.on):hover{ opacity:1; }
   .layerItem .lrename{ flex:1; min-width:0; font:inherit; padding:0.143rem 0.286rem; color:var(--text);
     background:var(--surface); border:1px solid var(--accent); border-radius:0.286rem;
     -webkit-user-select:text; user-select:text; }
@@ -2434,7 +2436,8 @@ const I18N = {
     groupBtn:"Grupează", groupTip:"Grupează (Ctrl+G)", ungroupBtn:"Degrupează", ungroupTip:"Degrupează (Ctrl+Shift+G)",
     fwdBtn:"Sus", fwdTip:"Adu în față", backBtn:"Jos", backTip:"Trimite în spate",
     renameLayerTip:"Redenumește stratul",
-    hintText:"Apasă pe un strat pentru a-l selecta. Shift‑clic pentru a selecta mai multe. ✎ îi schimbă numele. Trage colțul unei forme pentru a redimensiona, mânerul de sus pentru a roti. Ctrl+Z / Ctrl+Shift+Z (sau Ctrl+Y) pentru anulare/refacere.",
+    lockTip:"Blochează (Shift+L)", unlockTip:"Deblochează (Shift+L)", lockedNoDelete:"Stratul este blocat. Deblochează-l cu Shift+L sau 🔒.",
+    hintText:"Apasă pe un strat pentru a-l selecta. Shift‑clic pentru a selecta mai multe. ✎ îi schimbă numele, 🔒 (Shift+L) îl blochează pe loc. Trage colțul unei forme pentru a redimensiona, mânerul de sus pentru a roti. Ctrl+Z / Ctrl+Shift+Z (sau Ctrl+Y) pentru anulare/refacere.",
     layerText:p=>`Text: ${p}`, layerRect:"Dreptunghi", layerRectText:"Dreptunghi + text",
     layerFreehand:"Desen liber", layerArrowLabel:"Săgeată", layerHighlightLabel:"Evidențiere",
     layerCircle:"Cerc", layerEllipseLabel:"Elipsă", layerRhombusLabel:"Romb", layerLineLabel:"Linie",
@@ -2537,7 +2540,8 @@ const I18N = {
     groupBtn:"Group", groupTip:"Group (Ctrl+G)", ungroupBtn:"Ungroup", ungroupTip:"Ungroup (Ctrl+Shift+G)",
     fwdBtn:"Fwd", fwdTip:"Bring forward", backBtn:"Back", backTip:"Send backward",
     renameLayerTip:"Rename layer",
-    hintText:"Click a layer to select it. Shift‑click to select several. ✎ renames it. Drag a shape's corner handle to resize, the top handle to rotate. Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y) to undo/redo.",
+    lockTip:"Lock (Shift+L)", unlockTip:"Unlock (Shift+L)", lockedNoDelete:"The layer is locked. Unlock it with Shift+L or 🔒.",
+    hintText:"Click a layer to select it. Shift‑click to select several. ✎ renames it, 🔒 (Shift+L) locks it in place. Drag a shape's corner handle to resize, the top handle to rotate. Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y) to undo/redo.",
     layerText:p=>`Text: ${p}`, layerRect:"Rectangle", layerRectText:"Rectangle + text",
     layerFreehand:"Freehand drawing", layerArrowLabel:"Arrow", layerHighlightLabel:"Highlight",
     layerCircle:"Circle", layerEllipseLabel:"Ellipse", layerRhombusLabel:"Rhombus", layerLineLabel:"Line",
@@ -5445,11 +5449,20 @@ function renderOverlay(){
       const c = layerCenter(single);
       octx.translate(c.x, c.y); octx.rotate(toRad(single.rotation||0)); octx.translate(-c.x,-c.y);
       strokeSelBox(single.x, single.y, single.w, single.h);
-      drawHandles(single);
-      // inside the layer's own rotation, which is the space the vertices live in
-      if (isVertexShape(single)) drawSplineVertices(single);
+      if (!single.locked){
+        drawHandles(single);
+        // inside the layer's own rotation, which is the space the vertices live in
+        if (isVertexShape(single)) drawSplineVertices(single);
+      }
     } else {
       strokeSelBox(box.x, box.y, box.w, box.h);
+    }
+    // a locked selection has a padlock where the rotate handle would be
+    if (sel.every(l => l.locked)){
+      const b = single || box;
+      octx.font = '16px sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'bottom';
+      octx.fillStyle = CHROME.accent;
+      octx.fillText('🔒', b.x + b.w/2, b.y - 6);
     }
     octx.restore();
   }
@@ -5529,6 +5542,7 @@ function renderLayerList(){
       row.dataset.id = l.id;
       row.innerHTML = `<span class="lname"></span>
         <button class="micro" data-act="ren" data-i-title="renameLayerTip" title="${t('renameLayerTip')}">✎</button>
+        <button class="micro" data-act="lock"></button>
         <button class="micro" data-act="vis"></button>
         <button class="micro" data-act="del">✕</button>`;
       layerRows.set(l.id, row);
@@ -5542,6 +5556,13 @@ function renderLayerList(){
     else if (l.groupId && !tag) row.insertAdjacentHTML('afterbegin', '<span class="groupTag">G</span>');
     if (name.textContent !== label) name.textContent = label;
     if (eye.textContent !== vis) eye.textContent = vis;
+    const lock = row.querySelector('[data-act="lock"]'), lockKey = l.locked ? 'unlockTip' : 'lockTip';
+    if (lock.getAttribute('data-i-title') !== lockKey){   // the key also lets a language switch re-translate it
+      lock.setAttribute('data-i-title', lockKey);
+      lock.title = t(lockKey);
+      lock.textContent = l.locked ? '🔒' : '🔓';
+      lock.classList.toggle('on', !!l.locked);
+    }
     if (row === next) next = next.nextSibling;
     else layerListEl.insertBefore(row, next);
   }
@@ -5554,6 +5575,7 @@ layerListEl.addEventListener('click', (e) => {
   if (!l) return;
   const act = e.target.closest('[data-act]');
   if (act && act.dataset.act === 'vis'){ l.visible = l.visible===false ? true : false; pushHistory(); renderAll(); return; }
+  if (act && act.dataset.act === 'lock'){ toggleLock([l]); return; }
   if (act && act.dataset.act === 'del'){ deleteLayers([l.id]); return; }
   if (act && act.dataset.act === 'ren'){ renameLayer(row, l.id); return; }
   selectLayerFromList(l, e.shiftKey);
@@ -5893,10 +5915,25 @@ document.getElementById('ungroupBtn').addEventListener('click', ungroupSelection
 document.getElementById('upBtn').addEventListener('click', () => reorderSelection(1));
 document.getElementById('downBtn').addEventListener('click', () => reorderSelection(-1));
 
+/* Locked layers (`locked: true`) stay selectable, so they can be unlocked the
+   way they were locked, but cannot be moved, resized, rotated, reshaped by
+   their points or deleted. A group is always locked or unlocked as a whole. */
+function toggleLock(layers){
+  if (!layers.length) return;
+  const on = layers.some(l => !l.locked);
+  const ids = new Set(layers.map(l => l.id)), groups = new Set(layers.map(l => l.groupId).filter(Boolean));
+  state.layers.forEach(l => { if (ids.has(l.id) || groups.has(l.groupId)) setLocked(l, on); });
+  pushHistory(); renderAll();
+}
+function setLocked(l, on){ if (on) l.locked = true; else delete l.locked; }
+
 function deleteLayers(ids){
   if (!ids.length) return;
-  state.layers = state.layers.filter(l => !ids.includes(l.id));
-  state.selection = [];
+  const locked = ids.filter(id => (getLayer(id) || {}).locked);
+  if (locked.length) ScuLaFolder.toast(t('lockedNoDelete'));
+  if (locked.length === ids.length) return;
+  state.layers = state.layers.filter(l => l.locked || !ids.includes(l.id));
+  state.selection = locked;
   pushHistory(); renderAll();
 }
 
@@ -5907,6 +5944,7 @@ function pasteClipboard(){
   if (!state.clipboard.length) return;
   const clones = deepClone(state.clipboard).map(l => {
     l.id = uid(); l.x += 24; l.y += 24;
+    setLocked(l, false);   // a copy is there to be moved
     return l;
   });
   // remap group ids so pasted group stays linked but separate from source
@@ -5925,7 +5963,8 @@ function groupSelection(){
   const sel = selectedLayers();
   if (sel.length < 2) return;
   const gid = uid();
-  sel.forEach(l => l.groupId = gid);
+  const locked = sel.some(l => l.locked);   // one locked member holds the whole group in place
+  sel.forEach(l => { l.groupId = gid; setLocked(l, locked); });
   pushHistory(); renderAll();
 }
 function ungroupSelection(){
@@ -6243,14 +6282,14 @@ function pickedVertex(){
   const vs = state.vertexSel;
   if (!vs) return null;
   const l = getLayer(vs.layerId);
-  if (!isVertexShape(l) || !l.points || vs.index >= l.points.length) return null;
+  if (!isVertexShape(l) || l.locked || !l.points || vs.index >= l.points.length) return null;
   if (state.selection.length !== 1 || state.selection[0] !== l.id) return null;
   return { layer: l, index: vs.index };
 }
 
 function syncSplineControls(){
   const sel = selectedLayers().filter(isVertexShape);
-  const one = sel.length === 1 ? sel[0] : null;
+  const one = sel.length === 1 && !sel[0].locked ? sel[0] : null;
   const poly = !!one && one.type === 'polyline';
   const v = pickedVertex();
   if (!v) state.vertexSel = null;   // stale pick, e.g. its shape was deselected
@@ -6649,8 +6688,8 @@ function onDown(e){
 
   if (state.tool === 'select'){
     // check handles on current single selection first
-    if (state.selection.length === 1){
-      const l = getLayer(state.selection[0]);
+    const l = state.selection.length === 1 ? getLayer(state.selection[0]) : null;
+    if (l && !l.locked){
       // A curve's own vertices come before the bounding box's handles: at a
       // corner the two sit on top of each other, and the vertex is the more
       // specific target. Ctrl/Cmd+click deletes one (Alt can't be used - the
@@ -6679,9 +6718,13 @@ function onDown(e){
       } else if (!state.selection.includes(hit.id)){
         state.selection = ids;
       }
-      const origs = {};
-      state.selection.forEach(id => origs[id] = deepClone(getLayer(id)));
-      state.drag = { mode: 'move', start: p, origs };
+      // a drag that starts on a locked shape moves nothing, and locked shapes
+      // in a mixed selection stay where they are
+      if (!hit.locked){
+        const origs = {};
+        selectedLayers().forEach(l => { if (!l.locked) origs[l.id] = deepClone(l); });
+        state.drag = { mode: 'move', start: p, origs };
+      }
     } else {
       state.selection = [];
     }
@@ -6919,7 +6962,7 @@ function onDblClick(e){
   // on a vertex, flip it between a corner and a smooth bend; on the curve
   // itself, add a vertex there.
   const single = state.selection.length === 1 ? getLayer(state.selection[0]) : null;
-  if (isVertexShape(single)){
+  if (isVertexShape(single) && !single.locked){
     const vi = splineVertexAt(single, p);
     // a polyline's vertices are all corners already, so there is nothing to flip
     if (vi !== -1){ if (single.type === 'spline') toggleSplineCorner(single, vi); return; }
@@ -7060,6 +7103,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') panBy(-step, 0);
     return;
   }
+  if (e.shiftKey && !meta && !e.altKey && e.key.toLowerCase() === 'l'){ e.preventDefault(); if (!e.repeat) toggleLock(selectedLayers()); return; }
   const map = { v:'select', t:'text', r:'rect', o:'ellipse', d:'rhombus', p:'pencil', a:'arrow', h:'highlight', l:'line', s:'splineArrow', c:'spline', g:'polyline' };
   if (map[e.key.toLowerCase()]){ document.querySelector(`button[data-tool="${map[e.key.toLowerCase()]}"]`).click(); }
 });

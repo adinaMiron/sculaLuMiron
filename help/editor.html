@@ -251,12 +251,13 @@
         <p><b>Arhitect</b> desenează curat, <b>Artist</b> tremură puțin linia (așa pornește pagina), <b>Caricaturist</b> o tremură mult. Merge la toate formele, săgețile și liniile; textul nu se schimbă. O formă își păstrează tremuratul, nu se redesenează altfel de fiecare dată.</p>
       </section>
       <section data-sec="layers">
-        <h3 id="layers">Straturi: ordine, nume, ascundere</h3>
+        <h3 id="layers">Straturi: ordine, nume, blocare, ascundere</h3>
         <figure class="small"><img data-shot="ed-layers" alt="Lista straturilor: un rând ascuns, unul selectat, un grup și un nume care se schimbă."><figcaption>De sus în jos: un strat ascuns (🚫), patru straturi dintr-un grup (G), unul selectat și unul căruia i se schimbă numele.</figcaption></figure>
         <p>Fiecare formă are un rând. Cel de sus e în față.</p>
         <ul>
           <li>Un clic pe rând selectează forma; <kbd>Shift</kbd>+clic adaugă la selecție.</li>
           <li><b>✎</b> îi schimbă numele: scrie-l și apasă <kbd>Enter</kbd> (sau atinge în altă parte); <kbd>Esc</kbd> renunță, iar un nume gol aduce înapoi numele după tip. Numele se păstrează în SVG-ul salvat.</li>
+          <li><b>🔓</b> (<kbd>Shift+L</kbd> pentru selecție) blochează forma, ca să n-o muți din greșeală: nu se mai mută, nu se mărește, nu se rotește și nu se șterge. Culoarea și textul se pot schimba în continuare. Când e blocată, pe rând apare <b>🔒</b>, iar același buton sau aceeași scurtătură o deblochează. Un grup se blochează întreg. Blocarea se păstrează în SVG-ul salvat; o copie lipită e deblocată.</li>
           <li><b>👁</b> ascunde sau arată forma. Una ascunsă nu intră nici în imaginea salvată.</li>
           <li><b>✕</b> șterge forma.</li>
           <li><b>Sus</b> și <b>Jos</b> mută selecția cu câte un strat, spre față sau spre spate.</li>
@@ -397,6 +398,7 @@
           <tr><td><kbd>Ctrl+Shift+Z</kbd>, <kbd>Ctrl+Y</kbd></td><td>Refă</td></tr>
           <tr><td><kbd>Ctrl+C</kbd>, <kbd>Ctrl+V</kbd></td><td>Copiază, lipește formele</td></tr>
           <tr><td><kbd>Ctrl+G</kbd>, <kbd>Ctrl+Shift+G</kbd></td><td>Grupează, degrupează</td></tr>
+          <tr><td><kbd>Shift+L</kbd></td><td>Blochează, deblochează selecția</td></tr>
           <tr><td><kbd>Delete</kbd>, <kbd>Backspace</kbd></td><td>Șterge punctul ales al unei curbe, altfel selecția</td></tr>
           <tr><td><kbd>Enter</kbd>, <kbd>Esc</kbd></td><td>Încheie curba care se desenează, renunță la ea</td></tr>
         </table>
@@ -638,12 +640,13 @@
         <p><b>Architect</b> draws cleanly, <b>Artist</b> wobbles the line a little (the page starts this way), <b>Cartoonist</b> wobbles it a lot. It works on all shapes, arrows and lines; text does not change. A shape keeps its wobble, it is not redrawn differently each time.</p>
       </section>
       <section data-sec="layers">
-        <h3 id="layers">Layers: order, names, hiding</h3>
+        <h3 id="layers">Layers: order, names, locking, hiding</h3>
         <figure class="small"><img data-shot="ed-layers" alt="The list of layers: a hidden row, a selected one, a group, and a name being changed."><figcaption>From top to bottom: a hidden layer (🚫), four layers in a group (G), a selected one, and one whose name is being changed.</figcaption></figure>
         <p>Each shape has a row. The top one is in front.</p>
         <ul>
           <li>A click on a row selects the shape; <kbd>Shift</kbd>+click adds to the selection.</li>
           <li><b>✎</b> renames it: type the name and press <kbd>Enter</kbd> (or tap elsewhere); <kbd>Esc</kbd> cancels, and an empty name brings back the name from its type. The name is kept in the saved SVG.</li>
+          <li><b>🔓</b> (<kbd>Shift+L</kbd> for the selection) locks the shape so you can't move it by mistake: it no longer moves, resizes, rotates or gets deleted. Its colour and text can still be changed. While it is locked the row shows <b>🔒</b>, and the same button or shortcut unlocks it. A group is locked as a whole. The lock is kept in the saved SVG; a pasted copy is unlocked.</li>
           <li><b>👁</b> hides or shows the shape. A hidden one is left out of the saved picture too.</li>
           <li><b>✕</b> deletes the shape.</li>
           <li><b>Fwd</b> and <b>Back</b> move the selection by one layer, forward or backward.</li>
@@ -784,6 +787,7 @@
           <tr><td><kbd>Ctrl+Shift+Z</kbd>, <kbd>Ctrl+Y</kbd></td><td>Redo</td></tr>
           <tr><td><kbd>Ctrl+C</kbd>, <kbd>Ctrl+V</kbd></td><td>Copy, paste the shapes</td></tr>
           <tr><td><kbd>Ctrl+G</kbd>, <kbd>Ctrl+Shift+G</kbd></td><td>Group, ungroup</td></tr>
+          <tr><td><kbd>Shift+L</kbd></td><td>Lock, unlock the selection</td></tr>
           <tr><td><kbd>Delete</kbd>, <kbd>Backspace</kbd></td><td>Deletes a curve's picked point, otherwise the selection</td></tr>
           <tr><td><kbd>Enter</kbd>, <kbd>Esc</kbd></td><td>Finishes the curve being drawn, gives it up</td></tr>
         </table>

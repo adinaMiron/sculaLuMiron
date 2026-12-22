@@ -72,6 +72,10 @@ stacks; `beginEditing()` calls it for every new canvas/image.
 Every layer: `{ id, type, x, y, w, h, rotation, groupId, visible, opacity }`
 + type-specific fields below, and an optional `name` (typed with ✎ in the
 layer list, `renameLayer()`; without it the row shows `typeLabelFor()`).
+Optional `locked: true` (🔒 in the row, Shift+L, `toggleLock()`): still
+selectable, but no move/resize/rotate/vertex edit/delete; styling and text
+stay editable. Groups are locked as a whole (grouping with a locked member
+locks all); pasted copies are unlocked.
 A row's hold is the tablet browser's (select/copy bar), so renaming is a
 button, and `.layerItem` is `user-select:none` everywhere. `x,y,w,h` are always axis-aligned pre-rotation
 bounding-box coords in the canvas's *natural* pixel space (never CSS/zoom

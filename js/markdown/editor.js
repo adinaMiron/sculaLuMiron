@@ -1468,7 +1468,8 @@ function editorEndTop() { return Math.max(0, editor.scrollHeight - editor.client
   nav.style.position = 'fixed';
   nav.style.left = '0';
   nav.style.right = '0';
-  nav.style.zIndex = '10000';
+  // Over the floating panels (50), under the modals (100) and the full-screen views (120).
+  nav.style.zIndex = '90';
   nav.style.boxSizing = 'border-box';
   function place() {
     nav.style.top = (vv ? vv.offsetTop : 0) + 'px';
