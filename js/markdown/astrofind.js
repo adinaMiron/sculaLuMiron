@@ -75,7 +75,7 @@ function* afSearch(rows, orb, from, to, zodiac) {
 }
 
 /* ── The panel ── */
-const af = { rows: [{ a: 'jupiter', b: 'saturn', aspect: 'conjunction', sign: null, deg: null }], open: false, run: 0, busy: false, found: null };   // found: {rows, orb, zodiac, hits}
+const af = { rows: [{ a: 'jupiter', b: 'saturn', aspect: 'conjunction', sign: null, deg: null }], open: false, line: false, run: 0, busy: false, found: null };   // found: {rows, orb, zodiac, hits, from, to}; line: the timeline is wanted
 // A date found goes to the transits when the chart has them, else to the chart itself.
 const afRing = () => AS_RINGS.find(k => dg.as && dg.as[k] && dg.as[k].type === 'transits') || '';
 const afZone = () => (dg.as ? (afRing() ? dg.as[afRing()] : dg.as).zone : AS_ZONE);
@@ -89,9 +89,11 @@ const afBarred = (a, b) => a === b || AF_TWINS[a] === b;
 const afNumber = n => (UI === 'ro' ? n.replace('.', ',') : n);
 const afSpot = (id, lon) => { const p = asDeg(lon); return `${asName(id)} ${p.text} ${asName(AS_SIGNS[p.sign])}`; };
 const afRowName = r => `${asName(r.a)}${r.sign === null ? '' : ` (${asName(AS_SIGNS[r.sign])}${r.deg === null ? '' : ' ' + r.deg + '°'})`} – ${asName(r.aspect)} – ${asName(r.b)}`;
-// One time found: {head, rows: [{name, moments: [{jd, when, note}]}]}. Hours only for the Moon: the others are not known so closely.
+// Hours only for the Moon: the others are not known so closely.
+const afDay = (jd, rows) => { const w = afWhen(jd); return w.day + (rows.some(r => r.a === 'moon' || r.b === 'moon') ? ' ' + w.time : ''); };
+// One time found: {head, rows: [{name, moments: [{jd, when, note}]}]}.
 function afSay(hit, rows) {
-  const moon = rows.some(r => r.a === 'moon' || r.b === 'moon'), when = jd => { const w = afWhen(jd); return w.day + (moon ? ' ' + w.time : ''); };
+  const when = jd => afDay(jd, rows);
   const a = when(hit.from), b = when(hit.to);
   return {
     head: a === b && !hit.open[0] && !hit.open[1] ? a : `${hit.open[0] ? '… ' : ''}${a} – ${b}${hit.open[1] ? ' …' : ''}`,
@@ -112,7 +114,8 @@ function afStatus(at) {
   const s = af.found && af.found.since, note = s ? t('afSince', [s.ids.map(asName).join(', '), asYearSaid(s.y)]) : '';
   dgEl('af-status').textContent = [note, af.busy ? (at === undefined ? t('asOldLoad') : t('afBusy', asYearSaid(at))) : !af.found || (s && s.never) ? '' : n ? t('afFound', n) : t('afNone', afNumber(String(af.found.orb)))].filter(Boolean).join(' · ');
   dgEl('af-go').textContent = t(af.busy ? 'afStop' : 'afGoFind');
-  dgEl('af-copy').hidden = af.busy || !n;
+  dgEl('af-copy').hidden = dgEl('af-line').hidden = af.busy || !n;
+  afLineShow();
 }
 function afRows() {
   const option = (v, name, now, off) => `<option value="${v}"${v === String(now) ? ' selected' : ''}${off ? ' disabled' : ''}>${dgEsc(name)}</option>`;
@@ -136,7 +139,7 @@ function afShow() {   // from dgChrome: another kind of diagram, another languag
   const on = dg.kind === 'astro' && af.open;
   dgEl('dg-as-find').hidden = !on;
   dgEl('dg-as-find-btn').setAttribute('aria-pressed', on);
-  if (!on) { if (af.busy) afClear(); return; }
+  if (!on) { if (af.busy) afClear(); afLineShow(); return; }
   afRows();
   if (af.found) dgEl('af-list').innerHTML = af.found.hits.map(afHitHtml).join('');
   afStatus();
@@ -161,7 +164,8 @@ function afFind() {
   if (y1 < first.y) { af.found.since = { ...first, never: y2 < first.y }; y1 = first.y; }
   if (y1 > y2) { afStatus(); return; }
   af.busy = true;
-  const search = afSearch(af.found.rows, orb, asDayNumber(y1, 1, 1), asDayNumber(y2, 12, 31), af.found.zodiac);
+  const from = asDayNumber(y1, 1, 1), to = asDayNumber(y2, 12, 31), search = afSearch(af.found.rows, orb, from, to, af.found.zodiac);
+  af.found.from = af.found.to = from;   // `to`: as far as the search got
   let year = y1;
   const slice = () => {   // a little at a time: the page stays alive
     if (run !== af.run) return;
@@ -172,11 +176,11 @@ function afFind() {
       s = search.next();
       if (s.done) break;
       if (s.value && s.value.hit) fresh.push(s.value.hit);
-      else if (s.value) year = asCalendar((s.value.at - 2440587.5) * 86400000).y;
+      else if (s.value) { af.found.to = s.value.at; year = asCalendar((s.value.at - 2440587.5) * 86400000).y; }
     } while (performance.now() < until);
     af.found.hits.push(...fresh);
     if (fresh.length) dgEl('af-list').insertAdjacentHTML('beforeend', fresh.map(afHitHtml).join(''));
-    if (s.done) af.busy = false; else setTimeout(slice, 0);
+    if (s.done) { af.busy = false; af.found.to = to; } else setTimeout(slice, 0);
     afStatus(year);
   };
   if (y1 >= AS_YEARS[0] || asLongReady()) { slice(); return; }
@@ -195,6 +199,145 @@ function afCopy() {
     return ['- ' + s.head, ...s.rows.flatMap(r => r.moments.map(m => `  - ${r.name ? r.name + ': ' : ''}${m.when}, ${m.note}`))];
   })].join('\n');
   copyPreviewCode({ textContent: text }, t('afCopied'));
+}
+
+/* ── The timeline above the wheel: every date found, at scale ── */
+const AF_LINE = { left: 12, axis: 62, rows: [14, 29, 44], least: 20 };   // px, and the fewest days it zooms to
+// All the moments in order, once per search: [{jd, exact, hit, row, k}].
+function afLineAll() {
+  const f = af.found;
+  if (!f.all) f.all = f.hits.flatMap(hit => hit.rows.flatMap((m, row) => m.moments.map((x, k) => ({ jd: x.jd, exact: m.exact, hit, row, k })))).sort((a, b) => a.jd - b.jd);
+  return f.all;
+}
+function afLineShow() {   // from afStatus and afShow
+  const box = dgEl('dg-as-line'), on = dg.kind === 'astro' && af.line && !af.busy && !!af.found && af.found.hits.length > 0;
+  dgEl('af-line').setAttribute('aria-pressed', af.line);
+  const turned = box.hidden === on;
+  box.hidden = !on;
+  if (on) afLineDraw();
+  if (turned && dg.kind === 'astro') dgFit();
+}
+// {width, px a day, from, to, x(jd)}: the part of the searched years in view. The right margin keeps room for the last date.
+function afLineScale() {
+  const f = af.found, width = dgEl('af-axis').clientWidth, end = Math.max(f.to, f.from + AF_LINE.least);
+  const [from, to] = f.view || [f.from, end], room = Math.max(60, width - AF_LINE.left - 16 - 6.3 * afDay(f.hits[f.hits.length - 1].from, f.rows).length);
+  const px = room / (to - from);
+  return { width, room, px, from, to, end, x: jd => AF_LINE.left + (jd - from) * px };
+}
+function afLineView(from, days) {   // kept inside the searched years
+  const f = af.found, s = afLineScale(), all = s.end - f.from, span = Math.min(all, Math.max(AF_LINE.least, days));
+  const a = Math.min(s.end - span, Math.max(f.from, from));
+  f.view = span >= all ? null : [a, a + span];
+  afLineDraw();
+}
+function afLineZoom(by, at) {   // at: px from the left edge that stay in place
+  const s = afLineScale(), px = at === undefined ? s.room / 2 : at - AF_LINE.left, span = Math.min(s.end - af.found.from, Math.max(AF_LINE.least, (s.to - s.from) / by));
+  afLineView(s.from + px / s.px - px * span / s.room, span);
+}
+// The marks of the axis, [{jd, text}]: years, months or days, whichever leaves 80 px between them.
+function afLineMarks(from, to, px) {
+  const cal = jd => asCalendar((jd - 2440587.5) * 86400000), one = cal(from), two = cal(to), out = [];
+  const add = (y, mo, d, text) => { const jd = asDayNumber(y, mo, d) - 0.5; if (jd >= from && jd <= to) out.push({ jd, text }); };   // midnight
+  const said = y => (y < 1 ? y - 1 : y);   // there is no year 0: round numbers are those that are said
+  const years = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(n => n * 365.25 * px >= 80) || 10000;
+  const months = [1, 2, 3, 6].find(n => n * 30.4 * px >= 80), days = [1, 2, 5, 10].find(n => n * px >= 80);
+  if (!months) {
+    for (let s = Math.floor(said(one.y) / years) * years; s <= said(two.y); s += years) if (s || years > 1) { const y = asYearOf(s || 1); add(y, 1, 1, asYearSaid(y)); }
+    return out;
+  }
+  for (let m = one.y * 12 + one.mo - 1; m <= two.y * 12 + two.mo - 1; m++) {
+    const y = Math.floor(m / 12), mo = m - y * 12 + 1;
+    if (days) for (let d = 1; d <= 31 - days / 2; d += days) { const jd = asDayNumber(y, mo, d) - 0.5; if (cal(jd).mo === mo) add(y, mo, d, asDaySaid({ y, mo, d })); }
+    else if ((mo - 1) % months === 0) add(y, mo, 1, `${asTwo(mo)}.${asYearSaid(y)}`);
+  }
+  return out;
+}
+function afLineDraw() {
+  const s = afLineScale(), { axis, rows } = AF_LINE, svg = dgEl('af-axis'), at = v => v.toFixed(1);
+  if (!s.width) return;
+  const last = s.from + (s.width - AF_LINE.left) / s.px, first = s.from - AF_LINE.left / s.px, stop = Math.min(last, s.end);
+  let out = `<path class="af-axis-line" d="M${at(Math.max(0, s.x(af.found.from)))} ${axis}H${at(Math.min(s.width, s.x(s.end)))}"/>`;
+  afLineMarks(Math.max(first, af.found.from - 1), stop, s.px).forEach(m => {
+    const x = s.x(m.jd);
+    out += `<path class="af-axis-line" d="M${at(x)} ${axis}v8"/>`;
+    if (x + m.text.length * 3.2 < s.width) out += `<text class="af-axis-mark" x="${at(Math.max(x, m.text.length * 3.2))}" y="${axis + 20}" text-anchor="middle">${dgEsc(m.text)}</text>`;
+  });
+  let done = -1;   // what falls on the same pixel is drawn once
+  af.found.hits.forEach(h => {
+    const a = Math.max(0, s.x(h.from)), b = Math.min(s.width, s.x(h.to));
+    if (b < a || Math.round(b) <= done) return;
+    out += `<rect class="af-span" x="${at(a)}" y="${axis - 5}" width="${at(Math.max(1, b - a))}" height="10"/>`;
+    done = Math.round(b);
+  });
+  // A date is written like a flag to the right of its line, on the highest row where neither meets another.
+  const ends = rows.map(() => -Infinity);
+  let dots = '';
+  done = -1;
+  afLineAll().forEach(m => {
+    const x = s.x(m.jd);
+    if (x < 0 || x > s.width || Math.round(x) === done) return;
+    done = Math.round(x);
+    dots += `<circle class="af-dot${m.exact ? '' : ' af-near'}" cx="${at(x)}" cy="${axis}" r="4"/>`;
+    const row = rows.findIndex((_, i) => ends.slice(i).every(e => e < x));
+    if (row < 0) return;
+    const text = afDay(m.jd, af.found.rows), end = x + 4 + text.length * 6.3;
+    if (end > s.width) return;
+    ends[row] = end + 4;
+    out += `<path class="af-flag" d="M${at(x)} ${axis}V${rows[row] - 9}"/><text class="af-date" data-jd="${m.jd}" x="${at(x + 4)}" y="${rows[row]}">${dgEsc(text)}</text>`;
+  });
+  svg.innerHTML = out + dots;
+}
+function afLineNear(e) {   // the moment under the pointer: its written date, or the closest dot
+  const jd = e.target.closest('[data-jd]'), all = afLineAll();
+  if (jd) return all.find(m => m.jd === +jd.dataset.jd);
+  const s = afLineScale(), r = dgEl('af-axis').getBoundingClientRect(), x = e.clientX - r.left;
+  if (Math.abs(e.clientY - r.top - AF_LINE.axis) > 14) return null;
+  const best = all.reduce((b, m) => { const d = Math.abs(s.x(m.jd) - x); return d < b.d ? { d, m } : b; }, { d: 12, m: null });
+  return best.m;
+}
+function afLineInit() {
+  const svg = dgEl('af-axis');
+  let drag = null, moved = false;
+  dgEl('af-line').addEventListener('click', () => {
+    const phone = matchMedia('(max-width: 720px)').matches;   // there the panel covers the timeline
+    af.line = phone || !af.line;
+    if (phone) { af.open = false; afShow(); dgFit(); } else afLineShow();
+  });
+  dgEl('af-line-close').addEventListener('click', () => { af.line = false; afLineShow(); dgEl(af.open ? 'af-line' : 'dg-as-find-btn').focus(); });
+  dgEl('af-line-in').addEventListener('click', () => afLineZoom(2));
+  dgEl('af-line-out').addEventListener('click', () => afLineZoom(0.5));
+  svg.addEventListener('wheel', e => { e.preventDefault(); afLineZoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - svg.getBoundingClientRect().left); }, { passive: false });
+  svg.addEventListener('pointerdown', e => { if (e.button) return; const s = afLineScale(); drag = { x: e.clientX, from: s.from, days: s.to - s.from, px: s.px }; moved = false; });
+  svg.addEventListener('pointermove', e => {
+    if (drag && !e.buttons) drag = null;
+    if (drag) {
+      if (!moved && Math.abs(e.clientX - drag.x) < 5) return;
+      if (!moved) { moved = true; svg.setPointerCapture(e.pointerId); }   // not before: a click would lose its target
+      afLineView(drag.from - (e.clientX - drag.x) / drag.px, drag.days);
+      return;
+    }
+    const m = afLineNear(e), tip = dgEl('af-axis-tip');
+    svg.style.cursor = m ? 'pointer' : '';
+    if (!m) { tip.removeAttribute('title'); return; }
+    const said = afSay(m.hit, af.found.rows).rows[m.row], x = said.moments[m.k];
+    tip.title = `${said.name ? said.name + '\n' : ''}${x.when}, ${x.note}`;
+  });
+  ['pointerup', 'pointercancel'].forEach(k => svg.addEventListener(k, () => { drag = null; }));
+  svg.addEventListener('click', e => { const m = moved ? null : afLineNear(e); if (m) afGoTo(m.jd); });
+  svg.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const s = afLineScale(), step = { ArrowLeft: -0.2, ArrowRight: 0.2 }[e.key];
+    if (step) afLineView(s.from + step * (s.to - s.from), s.to - s.from);
+    else if (e.key === '+' || e.key === '=') afLineZoom(2);
+    else if (e.key === '-') afLineZoom(0.5);
+    else return;
+    e.preventDefault();
+  });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!dgEl('dg-as-line').hidden) afLineDraw(); }).observe(dgEl('af-axis-tip'));
+}
+function afGoTo(jd) {   // the sky of a moment found
+  const ring = afRing();
+  asEdit({ [(ring ? ring + ' ' : '') + 'date']: afWhen(jd).line });
 }
 function afInit() {
   if (!dgEl('dg-as-find')) return;
@@ -226,10 +369,11 @@ function afInit() {
   });
   dgEl('af-go').addEventListener('click', afFind);
   dgEl('af-copy').addEventListener('click', afCopy);
+  afLineInit();
   dgEl('af-list').addEventListener('click', e => {
-    const b = e.target.closest('[data-jd]'), ring = afRing();
+    const b = e.target.closest('[data-jd]');
     if (!b) return;
-    asEdit({ [(ring ? ring + ' ' : '') + 'date']: afWhen(+b.dataset.jd).line });
+    afGoTo(+b.dataset.jd);
     if (matchMedia('(max-width: 720px)').matches) { af.open = false; afShow(); }   // there the panel covers the wheel
     dgFit();
   });

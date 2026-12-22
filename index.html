@@ -2046,7 +2046,8 @@
   .dg-swatch.active { border-color: var(--text); }
   .dg-spacer { flex: 1; }
   .dg-body { flex: 1; display: flex; min-height: 0; position: relative; }
-  .dg-stage { flex: 1; position: relative; overflow: hidden; touch-action: none; outline: none; cursor: default; }
+  .dg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .dg-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; outline: none; cursor: default; }
   .dg-stage.dg-placing { cursor: crosshair; }
   #dg-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
   #dg-grid circle { fill: var(--border); }
@@ -2107,6 +2108,21 @@
   #af-list li { padding: 6px 0; border-top: 1px solid var(--border); line-height: 1.7; content-visibility: auto; contain-intrinsic-size: auto 54px; }
   #af-list .dg-btn { padding: 1px 6px; }
   .af-name { color: var(--text-3); }
+  .af-line { flex: none; display: flex; gap: 6px; padding: 4px 6px 4px 0; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .af-line[hidden] { display: none; }
+  #af-axis-tip { flex: 1; min-width: 0; }
+  #af-axis { display: block; width: 100%; height: 90px; touch-action: none; user-select: none; -webkit-user-select: none; font-family: var(--font-ui); font-size: 11px; }
+  #af-axis:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .af-line-tools { display: flex; flex-direction: column; justify-content: space-between; }
+  .af-line-tools .dg-btn { width: 32px; height: 28px; padding: 0; }
+  .af-axis-line { stroke: var(--text-3); fill: none; }
+  .af-axis-mark { fill: var(--text-3); }
+  .af-span { fill: var(--accent); opacity: 0.35; }
+  .af-flag { stroke: var(--border); fill: none; }
+  .af-date { fill: var(--text); }
+  .af-date:hover { fill: var(--accent-2); }
+  .af-dot { fill: var(--accent); stroke: var(--surface); }
+  .af-dot.af-near { fill: var(--surface); stroke: var(--accent); }
   @media (max-width: 720px) { .dg-find { position: absolute; inset: 0; width: 100%; z-index: 3; } }
   .dg-margin[hidden], #dg-cd-tpl[hidden], #dg-ck-tpl[hidden], #dg-cd-fmt[hidden] { display: none; }
   #dg-cd-fmt { display: flex; gap: 2px; }
@@ -5360,11 +5376,21 @@ Use the toolbar above to insert formatting.
     <button type="button" class="btn btn-primary" id="dg-apply" data-i="dgInsert">Insert into note</button>
   </div>
   <div class="dg-body">
+    <div class="dg-main">
+    <div class="af-line" id="dg-as-line" role="group" data-i-aria="afLineTip" hidden>
+      <div id="af-axis-tip"><svg id="af-axis" tabindex="0" role="group" data-i-aria="afLineTip" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="af-line-tools">
+        <button type="button" class="dg-btn" id="af-line-close" data-i-title="closeBtn" data-i-aria="closeBtn">×</button>
+        <button type="button" class="dg-btn" id="af-line-in" data-i-title="dgZoomInTip" data-i-aria="dgZoomInTip">+</button>
+        <button type="button" class="dg-btn" id="af-line-out" data-i-title="dgZoomOutTip" data-i-aria="dgZoomOutTip">−</button>
+      </div>
+    </div>
     <div class="dg-stage" id="dg-stage" tabindex="0">
       <svg id="dg-svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dg-grid" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.8"/></pattern></defs><rect class="dg-grid-bg" width="100%" height="100%" fill="url(#dg-grid)"/><g id="dg-world"></g></svg>
       <textarea id="dg-label-input" rows="1" spellcheck="false" hidden></textarea>
     </div>
     <div class="dg-cards-view" id="dg-cards-view" hidden></div>
+    </div>
     <section class="dg-find" id="dg-as-find" data-i-aria="afOpenTip" hidden>
       <div id="af-rows"></div>
       <button type="button" class="dg-btn" id="af-add" data-i="afAdd" data-i-title="afAddTip">+ Aspect</button>
@@ -5374,7 +5400,7 @@ Use the toolbar above to insert formatting.
         <label data-i-title="afOrbTip"><span data-i="afOrb">Orb °</span><input type="number" id="af-orb" min="0.1" max="10" step="any" value="1"></label>
         <button type="button" class="btn btn-primary" id="af-go">Search</button>
       </div>
-      <div class="af-head"><span id="af-status" role="status"></span><button type="button" class="dg-btn" id="af-copy" data-i="afCopy" hidden>Copy</button></div>
+      <div class="af-head"><span id="af-status" role="status"></span><button type="button" class="dg-btn" id="af-line" aria-pressed="false" data-i="afLine" data-i-title="afLineTip" hidden>Timeline</button><button type="button" class="dg-btn" id="af-copy" data-i="afCopy" hidden>Copy</button></div>
       <ol id="af-list"></ol>
     </section>
     <textarea id="dg-source" spellcheck="false" hidden></textarea>

@@ -715,7 +715,7 @@ to 8000 BC (the Moon to 700 BC), without houses.
 - **🔍 Find dates** lists when an aspect took place between 1800 and 2100:
   Jupiter conjunct Saturn, in any sign or in Aquarius at 0°. **+ Aspect** adds
   more, all at the same time. Click a date to see its sky. Earlier years work too,
-  back to 8000 BC: `-7` is 7 BC.
+  back to 8000 BC: `-7` is 7 BC. **Timeline** puts all the dates found on a line, at scale, above the chart.
 - With no date the wheel is empty; `sun Leo 12:30` places a body by hand.
 
 ````
