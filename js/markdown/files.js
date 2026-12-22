@@ -199,6 +199,7 @@ function exportHtml() {
     p { margin: 0 0 1em; }
     ul, ol { margin: 0 0 1em 1.5em; padding: 0; }
     li { margin: 0.3em 0; }
+    hr.md-break { border: none; border-top: 1px solid #ccc; margin: 1.6em 0; }
     a { color: #4a6cf7; text-decoration: none; } a:hover { text-decoration: underline; }
     .wikilink { color: #6b5bd6; border-bottom: 1px dashed #b3aae8; }
     .wikilink.is-unresolved { color: #999; border-bottom-color: #ccc; }
@@ -254,7 +255,16 @@ function exportHtml() {
     .tl-what { flex: 1 1 auto; min-width: 0; }
     .tl-what img { max-width: 100%; height: auto; border-radius: 4px; margin: 4px 0 0; }
     @media (max-width: 640px) { .tl-item { flex-wrap: wrap; } .tl-what { flex-basis: 100%; } }
+    .cr-note { padding: 10px 14px; border-left: 4px solid #8A6A1F; background: #f7f4ea; }
+    .cr-atentie { border-left-color: #a1421c; background: #fbeee8; }
+    .cr-surse { padding-left: 14px; border-left: 2px solid #ddd; } .cr-quote blockquote { margin: 0; font-style: italic; }
+    dfn { font-style: normal; border-bottom: 1px dotted #8a6a1f; }
+    .cr-img { margin: 0 0 1em; text-align: center; } .cr-img figcaption, .cr-table caption { color: #555; font-size: 0.92em; } .cr-img details { text-align: left; }
+    .cr-slot { margin: 0 0 1em; padding: 12px 14px; border: 1px dashed #bbb; border-radius: 6px; }
+    .cr-table { overflow-x: auto; }
     .md-calc { font-variant-numeric: tabular-nums; } .md-calc-err { color: #a1421c; font-weight: 600; }
+    .md-calcbox { margin: 0 0 1em; padding: 10px 14px; border: 1px solid #e0e0e0; border-radius: 6px; background: #f6f8fa; overflow-x: auto; }
+    .calc-row { font-family: 'Courier New', monospace; font-size: 0.92em; overflow-wrap: anywhere; } .calc-name { color: #8a6a1f; } .calc-out { font-weight: 700; } .calc-gap { height: 0.7em; }
     .md-chart { margin: 14px 0 8px; padding: 10px 14px 4px; border: 1px solid #e2e2e2; border-radius: 8px; background: #fafafa; }
     .ch-s0 { --ch-c: #8A6A1F; } .ch-s1 { --ch-c: #3F7A63; } .ch-s2 { --ch-c: #C08A1E; } .ch-s3 { --ch-c: #A1421C; } .ch-s4 { --ch-c: #5F7468; } .ch-noted { --ch-c: #2F6DB5; }
     .ch-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.88em; }
@@ -292,6 +302,8 @@ function exportHtml() {
     .ck-wick { stroke: #222; }
     .ck-doji { fill: #222; }
     .ck-grid { stroke: #e2e2e2; }
+    .as-ink { stroke: #222; }
+    .as-line { stroke: #999; }
     .dg-seq-num text { fill: #222; }
     .dg-edge-label-bg { fill: #fafafa; }
     .md-diagram.md-diagram-cards { padding: 0; border: none; background: none; overflow: visible; container-type: inline-size; }

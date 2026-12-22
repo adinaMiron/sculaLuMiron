@@ -636,6 +636,15 @@
   }
   .pane-focus:hover, .pane-focus:focus-visible { color: var(--accent-2); border-color: var(--border); background: var(--surface-2); }
   .pane-focus[aria-pressed="true"] { color: var(--accent-2); }
+  .pane-tools { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); display: flex; gap: 2px; background: var(--surface); }
+  .pane-tools .pane-focus { position: static; transform: none; font-size: 12px; padding: 3px 8px; white-space: nowrap; overflow: hidden; }
+  #preview-pane .pane-header { container-type: inline-size; }
+  @container (max-width: 330px) { .pane-tools .pane-focus { width: 24px; padding: 3px 0 3px 5px; text-align: left; } .pane-tools #present-btn { width: 19px; } }   /* the icons alone */
+  @container (max-width: 210px) { #preview-pane .pane-header > span[data-i] { visibility: hidden; } }
+  .toolbar :is(#btn-anim, #btn-present) { display: none; }   /* where the preview's header, or its small buttons, are missing */
+  @media (max-width: 700px), (max-width: 1024px) and (max-height: 500px), (hover: none) and (pointer: coarse) {
+    .toolbar :is(#btn-anim, #btn-present) { display: inline-flex; }
+  }
   #pane-divider {
     flex: 0 0 7px; position: relative; z-index: 3;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -733,30 +742,84 @@
     line-height: 1.8;
     color: var(--text);
   }
-  #preview h1 { font-size: 2em; font-weight: 700; margin: 0 0 9.6px; color: var(--accent-2); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-  #preview h2 { font-size: 1.55em; font-weight: 600; margin: 14.4px 0 7.2px; color: var(--accent-2); }
-  #preview h3 { font-size: 1.3em; font-weight: 600; margin: 12px 0 6px; color: var(--text); }
-  #preview h4 { font-size: 1.1em; font-weight: 600; margin: 9.6px 0 4.8px; color: var(--text); }
-  #preview h5 { font-size: 1em; font-weight: 600; margin: 8.4px 0 3.6px; color: var(--text-2); }
-  #preview h6 { font-size: 0.9em; font-weight: 600; margin: 7.2px 0 3.6px; color: var(--text-3); }
-  #preview p { margin: 0 0 8.4px; }
-  #preview ul { margin: 0 0 14px 22px; }
-  #preview ol { margin: 0 0 14px 22px; }
-  #preview li { margin: 4px 0; }
-  #preview ul.task-list { list-style: none; margin-left: 4px; }
-  #preview li.task-list-item { margin: 4px 0; }
-  #preview .task-checkbox { margin-right: 6px; cursor: pointer; accent-color: var(--accent); }
+  :is(#preview, #present-stage) h1 { font-size: 2em; font-weight: 700; margin: 0 0 9.6px; color: var(--accent-2); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  :is(#preview, #present-stage) h2 { font-size: 1.55em; font-weight: 600; margin: 14.4px 0 7.2px; color: var(--accent-2); }
+  :is(#preview, #present-stage) h3 { font-size: 1.3em; font-weight: 600; margin: 12px 0 6px; color: var(--text); }
+  :is(#preview, #present-stage) h4 { font-size: 1.1em; font-weight: 600; margin: 9.6px 0 4.8px; color: var(--text); }
+  :is(#preview, #present-stage) h5 { font-size: 1em; font-weight: 600; margin: 8.4px 0 3.6px; color: var(--text-2); }
+  :is(#preview, #present-stage) h6 { font-size: 0.9em; font-weight: 600; margin: 7.2px 0 3.6px; color: var(--text-3); }
+  :is(#preview, #present-stage) p { margin: 0 0 8.4px; }
+  :is(#preview, #present-stage) ul { margin: 0 0 14px 22px; }
+  :is(#preview, #present-stage) ol { margin: 0 0 14px 22px; }
+  :is(#preview, #present-stage) li { margin: 4px 0; }
+  :is(#preview, #present-stage) ul.task-list { list-style: none; margin-left: 4px; }
+  :is(#preview, #present-stage) li.task-list-item { margin: 4px 0; }
+  :is(#preview, #present-stage) .task-checkbox { margin-right: 6px; cursor: pointer; accent-color: var(--accent); }
   .task-status { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 4px; font-size: 0.82em; font-weight: 700; vertical-align: baseline; background: var(--surface-2); }
   .task-status-inwork { color: var(--accent-2); }
   .task-status-onhold { color: var(--text-2); }
   .task-status-blocked { color: var(--danger); }
-  #preview strong { color: var(--text); font-weight: 700; }
-  #preview em { color: var(--accent-2); font-style: italic; }
+  :is(#preview, #present-stage) strong { color: var(--text); font-weight: 700; }
+  :is(#preview, #present-stage) em { color: var(--accent-2); font-style: italic; }
   /* A toolbar text color wins over the default bold/italic/code colors. */
-  #preview span[style^="color:"] :is(strong, em, code),
-  #preview span[style*=";color:"] :is(strong, em, code) { color: inherit; }
-  #preview img { max-width: 100%; border-radius: 6px; margin: 8px 0; border: 1px solid var(--border); }
-  #preview code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-family: var(--font-mono); font-size: 0.88em; color: var(--accent-2); }
+  :is(#preview, #present-stage) span[style^="color:"] :is(strong, em, code),
+  :is(#preview, #present-stage) span[style*=";color:"] :is(strong, em, code) { color: inherit; }
+  /* An element that is animated in ▶ Present (js/markdown/anim.js). */
+  #preview [data-anim] { position: relative; }
+  #preview [data-anim]:is(p, li, h1, h2, h3, h4, h5, h6)::after { content: '✨'; content: '✨' / ''; margin-left: 0.4em; font-size: 11px; vertical-align: 0.2em; opacity: 0.75; }
+  #preview [data-anim]:not(p, li, h1, h2, h3, h4, h5, h6)::before { content: '✨'; content: '✨' / ''; position: absolute; top: 2px; right: 4px; font-size: 11px; line-height: 1.4; opacity: 0.75; }
+  /* ✨ Animate is on: blocks can be chosen (js/markdown/animpick.js). */
+  #preview.ap-pick { cursor: pointer; scroll-padding: 12px; }
+  #preview.ap-pick * { cursor: inherit; }
+  #preview.ap-pick [data-src-line] { outline-offset: 2px; border-radius: 3px; }
+  #preview.ap-pick .ap-target:hover:not(:has(.ap-target:hover)) { outline: 1px dashed var(--accent); }
+  #preview.ap-pick .ap-target:focus-visible { outline: 2px dashed var(--accent-2); }
+  #preview.ap-pick .ap-chosen { outline: 2px solid var(--accent); }
+  #preview.ap-playing { overflow-x: hidden; }
+  #anim-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 12px; font-size: 13px;
+    background: var(--surface-2); color: var(--text); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  #anim-bar[hidden], #anim-pop[hidden], #anim-pop [hidden] { display: none; }
+  #anim-pop { position: fixed; z-index: 100; box-sizing: border-box; width: min(370px, 100vw); padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+  .ap-foot, #ap-scope { display: flex; gap: 6px; }
+  #ap-close { margin-left: auto; }
+  .ap-row { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px; align-items: center; }
+  :is(#anim-pop, #anim-bar) :is(button, select) { min-height: 32px; min-width: 32px; box-sizing: border-box; padding: 0 10px; font: inherit; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+  #anim-pop select { width: 100%; padding: 0 4px; }
+  :is(#anim-pop, #anim-bar) :is(button, select):is(:hover, :focus-visible) { border-color: var(--accent); }
+  #anim-pop button:disabled { opacity: 0.45; cursor: default; }
+  #ap-scope [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  @media (max-width: 700px), (max-width: 1024px) and (max-height: 500px), (hover: none) and (pointer: coarse) {
+    :is(#anim-pop, #anim-bar) :is(button, select) { min-height: 44px; min-width: 44px; font-size: 16px; }
+    #preview.ap-pick .ap-target { min-height: 44px; }
+  }
+  /* A phone has no room beside the element: the bars go while choosing, and
+     the window is a sheet at the bottom, or at the side when it lies flat. */
+  @media (max-width: 700px), (max-width: 1024px) and (max-height: 500px) {
+    body.ap-on { padding-top: env(safe-area-inset-top); }
+    body.ap-on :is(#site-nav, #app-header, #wb-save-sync-row, .toolbar, #view-tabs, #status-bar) { display: none; }
+    #anim-pop { left: 0 !important; top: auto !important; bottom: var(--ap-bottom, 0px); width: 100%; max-height: calc(100% - var(--ap-bottom, 0px)); overflow-y: auto;
+      border-width: 1px 0 0; border-radius: 12px 12px 0 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    #preview.ap-sheet { padding-bottom: 65vh; }
+  }
+  @media (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+    #anim-pop { width: 48vw; border-width: 1px 1px 0 0; border-radius: 0 12px 0 0; padding-left: calc(10px + env(safe-area-inset-left)); }
+    #preview.ap-sheet { padding-bottom: 24px; }
+    .solo-preview #preview.ap-sheet { padding-left: calc(48vw + 12px); }
+  }
+  @media (max-width: 700px) and (max-height: 500px) and (orientation: landscape) { #preview.ap-sheet { padding-left: calc(48vw + 12px); } }
+  :is(#preview, #present-stage) hr.md-break { border: none; border-top: 2px dashed var(--border); margin: 18px 0; }
+  #preview hr.md-break { position: relative; overflow: visible; }
+  #preview hr[data-fx]::after { content: '✨'; content: '✨' / ''; position: absolute; top: calc(50% - 1px); right: 4px; transform: translateY(-50%); padding: 0 4px; background: var(--bg); font-size: 11px; line-height: 1.4; }
+  #preview.ap-pick hr.md-break { height: 38px; margin: 0; border: none; }   /* room for a finger or the mouse, where the margins were */
+  #preview.ap-pick hr.md-break::before { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 1px); border-top: 2px dashed var(--border); }
+  /* ```notes: what the speaker says, never on the slides. */
+  #preview .md-notes { margin: 0 0 14px; padding: 8px 12px; font-size: 0.9em; color: var(--text-2); background: var(--surface-2); border: 1px dashed var(--border); border-radius: 6px; overflow-wrap: anywhere; }
+  .md-notes-head { font-size: 0.85em; color: var(--text-3); }
+  .md-notes-li { display: list-item; margin-left: 1.3em; }
+  :is(#preview, #present-stage) img { max-width: 100%; border-radius: 6px; margin: 8px 0; border: 1px solid var(--border); }
+  :is(#preview, #present-stage) code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-family: var(--font-mono); font-size: 0.88em; color: var(--accent-2); }
 
   /* ── Image modal ── */
   .image-modal {
@@ -963,13 +1026,13 @@
      the same; an installed copy is used first. Fetched only when an equation
      is shown. The exported HTML keeps to the reader's own fonts. */
   @font-face { font-family: 'Noto Sans Math'; src: local('Noto Sans Math'), local('NotoSansMath-Regular'), url('fonts/NotoSansMath-Regular.ttf') format('truetype'); font-weight: 400; }
-  #preview math { font-family: 'Noto Sans Math', math; font-size: 1.1em; }
-  #preview .md-math { margin: 0.4em 0 0.8em; overflow-x: auto; overflow-y: hidden; }
-  #preview merror { color: var(--danger); border: 1px dashed var(--danger); background: none; }
+  :is(#preview, #present-stage) math { font-family: 'Noto Sans Math', math; font-size: 1.1em; }
+  :is(#preview, #present-stage) .md-math { margin: 0.4em 0 0.8em; overflow-x: auto; overflow-y: hidden; }
+  :is(#preview, #present-stage) merror { color: var(--danger); border: 1px dashed var(--danger); background: none; }
 
   /* ── Code block preview ── */
-  #preview code { cursor: copy; }
-  #preview pre {
+  :is(#preview, #present-stage) code { cursor: copy; }
+  :is(#preview, #present-stage) pre {
     cursor: copy;
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -978,7 +1041,7 @@
     overflow-x: auto;
     margin: 0 0 14px;
   }
-  #preview pre code {
+  :is(#preview, #present-stage) pre code {
     background: none;
     border: none;
     padding: 0;
@@ -987,22 +1050,55 @@
     color: var(--text);
     line-height: 1.6;
   }
-  #preview table {
+  :is(#preview, #present-stage) table {
     border-collapse: collapse;
     width: 100%;
     margin: 0 0 14px;
     font-size: 14px;
   }
-  #preview th, #preview td {
+  :is(#preview, #present-stage) th, :is(#preview, #present-stage) td {
     border: 1px solid var(--border);
     padding: 7px 12px;
     text-align: left;
   }
-  #preview th { background: var(--surface-2); color: var(--accent-2); font-weight: 600; }
-  #preview tr:nth-child(even) td { background: #ffffff06; }
+  :is(#preview, #present-stage) th { background: var(--surface-2); color: var(--accent-2); font-weight: 600; }
+  :is(#preview, #present-stage) tr:nth-child(even) td { background: #ffffff06; }
   /* A formula cell (js/markdown/sheet.js): the result, the formula in its title. */
-  #preview .md-calc { font-variant-numeric: tabular-nums; cursor: help; }
-  #preview .md-calc-err { color: var(--danger); font-weight: 600; }
+  :is(#preview, #present-stage) .md-calc { font-variant-numeric: tabular-nums; cursor: help; }
+  :is(#preview, #present-stage) .md-calc-err { color: var(--danger); font-weight: 600; }
+  /* ```calc, the calculator (js/markdown/calc.js): what was typed, then the result. */
+  :is(#preview, #present-stage) .md-calcbox { margin: 0 0 14px; padding: 10px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; overflow-x: auto; }
+  .md-calcbox .calc-row { font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+  .md-calcbox .calc-name { color: var(--accent-2); }
+  .md-calcbox .calc-out { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .md-calcbox .calc-out.md-calc-err { cursor: help; }
+  .md-calcbox .calc-gap { height: 0.7em; }
+  :is(#preview, #present-stage) .md-calcbox table { margin: 6px 0; }
+
+  /* ── A course chapter (js/markdown/course.js) ── */
+  :is(#preview, #present-stage) .cr-note { padding: 10px 14px; border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; background: var(--surface-2); }
+  :is(#preview, #present-stage) .cr-atentie { border-left-color: var(--danger); }
+  :is(#preview, #present-stage) .cr-label { color: var(--accent-2); }
+  :is(#preview, #present-stage) .cr-atentie .cr-label { color: var(--danger); }
+  :is(#preview, #present-stage) .cr-surse { padding-left: 14px; border-left: 2px solid var(--border); }
+  :is(#preview, #present-stage) .cr-quote { margin: 0 0 8.4px; }
+  :is(#preview, #present-stage) .cr-quote blockquote { margin: 0; font-style: italic; }
+  :is(#preview, #present-stage) dfn { font-style: normal; border-bottom: 1px dotted var(--accent-2); }
+  :is(#preview, #present-stage) .cr-link { color: var(--accent-2); text-decoration: underline; cursor: pointer; }
+  :is(#preview, #present-stage) .cr-link.is-unresolved { color: var(--danger); text-decoration-style: dashed; cursor: help; }
+  :is(#preview, #present-stage) .cr-img { margin: 0 0 14px; text-align: center; }
+  :is(#preview, #present-stage) .cr-img figcaption, :is(#preview, #present-stage) .cr-table caption { color: var(--text-2); font-size: 0.92em; }
+  :is(#preview, #present-stage) .cr-img details { text-align: left; font-size: 0.92em; }
+  :is(#preview, #present-stage) .cr-img .cr-path { display: none; overflow-wrap: anywhere; }
+  :is(#preview, #present-stage) .cr-img.is-missing img { display: none; }
+  :is(#preview, #present-stage) .cr-img.is-missing .cr-path, :is(#preview, #present-stage) .cr-img:not(:has(img)) .cr-path { display: block; padding: 18px 10px; border-style: dashed; }
+  :is(#preview, #present-stage) .cr-slot { margin: 0 0 14px; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 6px; overflow-wrap: anywhere; }
+  :is(#preview, #present-stage) .cr-table { overflow-x: auto; }
+  #present-stage .cr-issues { display: none; }
+  #preview .cr-issues { list-style: none; margin: 0 0 14px; padding: 6px 12px; border: 1px solid var(--danger); border-radius: 6px; }
+  #preview .cr-issue { padding: 2px 0; border: none; background: none; color: var(--danger); font: inherit; font-size: 0.92em; text-align: left; cursor: pointer; }
+  #preview .cr-issue:hover { text-decoration: underline; }
+  @media (pointer: coarse) { #preview .cr-issue { min-height: 44px; } }
 
   /* ── Navigation panel ── */
   #nav-panel {
@@ -1584,11 +1680,11 @@
 
     #editor { padding: 16px 14px; font-size: var(--md-text-size, 15px); line-height: 1.65; }
     #preview { padding: 16px 14px; font-size: var(--md-text-size, 15px); }
-    #preview h1 { font-size: 1.6em; }
-    #preview h2 { font-size: 1.35em; }
-    #preview h3 { font-size: 1.18em; }
-    #preview table { font-size: 12px; display: block; overflow-x: auto; }
-    #preview pre { padding: 10px 12px; font-size: 12px; }
+    :is(#preview, #present-stage) h1 { font-size: 1.6em; }
+    :is(#preview, #present-stage) h2 { font-size: 1.35em; }
+    :is(#preview, #present-stage) h3 { font-size: 1.18em; }
+    :is(#preview, #present-stage) table { font-size: 12px; display: block; overflow-x: auto; }
+    :is(#preview, #present-stage) pre { padding: 10px 12px; font-size: 12px; }
 
     /* Modals fill most of the screen */
     .modal-box, .table-modal-box {
@@ -1672,8 +1768,8 @@
      suggester that appears when you type "[[", and the graph overlay.
      Behaviour and vocabulary: docs/FEATURES.md § G. */
 
-  #preview a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
-  #preview a:hover { border-bottom-color: var(--accent); }
+  :is(#preview, #present-stage) a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+  :is(#preview, #present-stage) a:hover { border-bottom-color: var(--accent); }
 
   .wikilink {
     color: var(--accent-2);
@@ -1710,7 +1806,7 @@
   /* A tag is an <a>, and "#preview a" carries an id — it outranks the class
      rule above, so without this the mossy tag colour never showed and the
      pill came out accent-olive with an underline on hover. */
-  #preview a.md-tag { color: var(--graph-tag); border-bottom: 0; }
+  :is(#preview, #present-stage) a.md-tag { color: var(--graph-tag); border-bottom: 0; }
 
   /* "#rrggbb" in the source — the code shown in mono with a small colour
      chip in front of it. Baked identically into the export (§ export
@@ -1806,21 +1902,21 @@
   }
   .md-imp:hover { background: color-mix(in srgb, var(--imp-c) 18%, transparent); }
   /* Same id-specificity fight as .md-tag above. */
-  #preview a.md-imp { color: var(--imp-c); border-bottom: 0; }
+  :is(#preview, #present-stage) a.md-imp { color: var(--imp-c); border-bottom: 0; }
   .md-imp-ico { margin-right: 4px; }
   /* In a heading the pill would scale with the title (h1 is 2em) and read as
      part of the name; cap it so it stays a marker on the heading. */
-  #preview :is(h1, h2, h3) .md-imp { font-size: 0.5em; vertical-align: 0.28em; }
+  :is(#preview, #present-stage) :is(h1, h2, h3) .md-imp { font-size: 0.5em; vertical-align: 0.28em; }
 
   /* :has() rather than a class written by the parser: a marker can lead a
      paragraph, a list item, a task or a heading, and every one of those is a
      separate branch in parseMarkdown(). One selector covers all four. The
      level classes above set --imp-c on the pill; these set the same token on
      the block around it, which cannot inherit it from a child. */
-  #preview :is(p, li, h1, h2, h3, h4, h5, h6):has(> .md-imp-nice)      { --imp-c: var(--imp-nice); }
-  #preview :is(p, li, h1, h2, h3, h4, h5, h6):has(> .md-imp-important) { --imp-c: var(--imp-important); }
-  #preview :is(p, li, h1, h2, h3, h4, h5, h6):has(> .md-imp-vital)     { --imp-c: var(--imp-vital); }
-  #preview :is(p, li, h1, h2, h3, h4, h5, h6):has(> .md-imp) {
+  :is(#preview, #present-stage) :is(p, li, h1, h2, h3, h4, h5, h6):has(> .md-imp-nice)      { --imp-c: var(--imp-nice); }
+  :is(#preview, #present-stage) :is(p, li, h1, h2, h3, h4, h5, h6):has(> .md-imp-important) { --imp-c: var(--imp-important); }
+  :is(#preview, #present-stage) :is(p, li, h1, h2, h3, h4, h5, h6):has(> .md-imp-vital)     { --imp-c: var(--imp-vital); }
+  :is(#preview, #present-stage) :is(p, li, h1, h2, h3, h4, h5, h6):has(> .md-imp) {
     border-left: 3px solid var(--imp-c);
     padding-left: 10px;
     background: color-mix(in srgb, var(--imp-c) 8%, transparent);
@@ -1898,6 +1994,9 @@
   .ck-wick { stroke: var(--text); }
   .ck-doji { fill: var(--text); }
   .ck-grid { stroke: var(--border); }
+  /* Astrology (js/markdown/astro.js): symbols in the text colour, circles and house lines faint. */
+  .as-ink { stroke: var(--text); }
+  .as-line { stroke: var(--text-3); }
   /* In the modal: every part is grabbable; the selected candle has dots on its four values. */
   .ck-hit { cursor: move; }
   .ck-hit-candle { cursor: pointer; }
@@ -1927,6 +2026,7 @@
   }
   .dg-title { font-weight: 700; color: var(--accent-2); margin-right: 6px; }
   .dg-seg { display: flex; gap: 2px; }
+  #dg-kind { flex-wrap: wrap; }
   .dg-seg[hidden], .dg-seg button[hidden], .dg-colors[hidden], #dg-edge-kind[hidden], .dg-btn[hidden] { display: none; }
   .dg-seg button, .dg-btn, #dg-edge-kind, .dg-xform select {
     font-family: var(--font-ui); font-size: 12px; min-width: 28px; padding: 4px 8px;
@@ -1969,7 +2069,10 @@
     color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
     color-scheme: dark;
   }
-  .dg-ck-bar, .dg-ck-bar .dg-xform { flex-wrap: wrap; }
+  .dg-ck-bar, .dg-ck-bar .dg-xform, .dg-as-bar, .dg-as-bar .dg-xform, .dg-as-bar .dg-seg { flex-wrap: wrap; }
+  .dg-xform #dg-as-date, .dg-xform #dg-as-outer-date, .dg-xform #dg-as-third-date { width: 124px; }
+  .dg-xform #dg-as-time, .dg-xform #dg-as-outer-time, .dg-xform #dg-as-third-time { width: 104px; }
+  .dg-xform #dg-as-zone, .dg-xform #dg-as-outer-zone, .dg-xform #dg-as-third-zone { width: 150px; }
   .dg-xform input.dg-ck-wide { width: 120px; }
   .dg-xform input.dg-ck-color { width: 28px; height: 24px; padding: 0; cursor: pointer; }
   .dg-ck-bar input[hidden] { display: none; }
@@ -2017,7 +2120,7 @@
   .md-cards strong { color: inherit; }
   .cd-rule { clear: both; border: none; border-top: 1px solid color-mix(in srgb, var(--cd) 30%, var(--border)); margin: 14px 0; }
   .cd-math { margin: 6px 0 10px; }
-  :is(#preview, #dg-cards-view) .cd-list { margin: 0 0 8px 20px; }
+  :is(#preview, #present-stage, #dg-cards-view) .cd-list { margin: 0 0 8px 20px; }
   .cd-note { clear: both; margin: 12px 0 0; padding: 14px 18px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--cd) 45%, var(--border)); background: color-mix(in srgb, var(--cd) 14%, var(--surface)); }
   .cd-reset { float: right; margin: 0 0 8px 12px; font-family: var(--font-ui); font-size: 0.85em; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: inherit; background: color-mix(in srgb, var(--cd) 12%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--cd) 35%, var(--border)); }
   .cd-reset:hover { border-color: var(--accent); }
@@ -2039,11 +2142,11 @@
   .cd-solid .cd-rule { border-top-color: color-mix(in srgb, var(--cd-on) 15%, var(--cd)); }
   .cd-tablewrap { overflow-x: auto; margin: 8px 0; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--cd) 35%, var(--border)); }
   .cd-flush .cd-tablewrap { margin: 0; border: none; border-radius: 0; }
-  :is(#preview, #dg-cards-view) .cd-table { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: 1em; }
-  :is(#preview, #dg-cards-view) .cd-table th, :is(#preview, #dg-cards-view) .cd-table td { border: none; padding: 12px 16px; text-align: left; }
-  :is(#preview, #dg-cards-view) .cd-table th { background: var(--cd); color: var(--cd-on); font-weight: 700; }
-  :is(#preview, #dg-cards-view) .cd-table tbody td { background: var(--surface); border-top: 1px solid color-mix(in srgb, var(--cd) 18%, var(--border)); font-variant-numeric: tabular-nums; }
-  :is(#preview, #dg-cards-view) .cd-table tr.cd-hi td { background: color-mix(in srgb, var(--cd) 14%, var(--surface)); font-weight: 700; }
+  :is(#preview, #present-stage, #dg-cards-view) .cd-table { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: 1em; }
+  :is(#preview, #present-stage, #dg-cards-view) .cd-table th, :is(#preview, #present-stage, #dg-cards-view) .cd-table td { border: none; padding: 12px 16px; text-align: left; }
+  :is(#preview, #present-stage, #dg-cards-view) .cd-table th { background: var(--cd); color: var(--cd-on); font-weight: 700; }
+  :is(#preview, #present-stage, #dg-cards-view) .cd-table tbody td { background: var(--surface); border-top: 1px solid color-mix(in srgb, var(--cd) 18%, var(--border)); font-variant-numeric: tabular-nums; }
+  :is(#preview, #present-stage, #dg-cards-view) .cd-table tr.cd-hi td { background: color-mix(in srgb, var(--cd) 14%, var(--surface)); font-weight: 700; }
   @media (hover: none) and (pointer: coarse) {
     .dg-bar button, .dg-bar select { min-height: 44px; min-width: 44px; }
   }
@@ -2172,7 +2275,7 @@
 
   /* Where a heading/block link lands. Ordinary CSS animation rather than the
      inline style the nav panel used to set, so two jumps in a row re-fire. */
-  #preview .md-target { animation: mdFlash 1.1s ease-out; border-radius: 4px; }
+  :is(#preview, #present-stage) .md-target { animation: mdFlash 1.1s ease-out; border-radius: 4px; }
   @keyframes mdFlash {
     from { background: color-mix(in srgb, var(--accent) 30%, transparent); }
     to   { background: transparent; }
@@ -2868,6 +2971,65 @@
        date came from. */
     #mb-table .mb-path, #mb-table .mb-src, #mb-table .mb-col-src { display: none; }
   }
+
+  /* ── ▶ Present: slides over the whole screen (js/markdown/present.js) ──
+     The content is styled by the #preview rules above, which name the stage
+     too; everything there is in em, so the size set here carries it. */
+  #present-stage {
+    position: fixed; inset: 0; z-index: 99990; display: flex; flex-direction: column; outline: none;
+    background: var(--bg); color: var(--text); font-size: clamp(18px, min(2.1vw, 3.6vh), 44px); line-height: 1.6;
+  }
+  #present-stage[hidden], .pr-slide[hidden] { display: none; }
+  #present-stage:not([hidden]) ~ #scula-toast { visibility: hidden; }   /* as in full screen, no message over the slides */
+  #present-stage::backdrop { background: var(--bg); }
+  #present-deck { flex: 1; min-height: 0; position: relative; }
+  .pr-turning { overflow: hidden; }
+  .pr-turning > .pr-slide { position: absolute; inset: 0; }
+  .pr-slide { touch-action: pan-y; overscroll-behavior: contain; height: 100%; box-sizing: border-box; overflow: auto; display: flex; padding: 1.4em max(1.4em, 6vw) 0.6em; overflow-wrap: anywhere; }
+  .pr-body { width: 100%; min-width: 0; margin: auto; }
+  #present-stage .pr-body > :first-child { margin-top: 0; }
+  #present-stage .pr-body > :last-child { margin-bottom: 0; }
+  #present-stage :is(table, pre) { font-size: 0.85em; }
+  #present-stage pre code { font-size: 1em; white-space: pre-wrap; }
+  /* Nothing may be cut off at the side: code wraps, and a table too wide for its words is drawn smaller (prWide). */
+  #present-stage table { display: table; overflow-wrap: break-word; }
+  #present-stage .pr-tight { overflow-wrap: anywhere; }
+  #present-stage .pr-rest { list-style: none; }
+  .pr-scroll .pr-body { margin: 0; align-self: flex-start; padding-bottom: 12vh; }   /* the last lines too come clear of the bottom edge, where animations start */
+  .pr-off { visibility: hidden; }
+  .pr-playing { overflow: hidden; }
+  .pr-scroll.pr-playing { overflow: hidden auto; }
+  #present-stage img { height: auto; }
+  #present-stage .task-checkbox { font-size: inherit; width: 0.8em; height: 0.8em; cursor: default; }
+  #present-stage :is(code, .wikilink, .md-tag, .md-date, .md-geo) { cursor: inherit; }
+  #present-stage .dg-actions { display: none; }
+  #present-bar { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 6px; font: 14px var(--font-ui); color: var(--text-3);
+    padding: 4px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 12px; }
+  #present-bar button { min-width: 34px; min-height: 30px; padding: 0 8px; font-size: 18px; line-height: 1; cursor: pointer; border-radius: 6px;
+    border: 1px solid transparent; background: transparent; color: var(--text-2); }
+  #present-bar :is(#present-mode, #present-notes) { font-size: 14px; }
+  #present-msg { flex: 1; min-width: 0; }
+  #present-bar button:is(:hover, :focus-visible) { border-color: var(--border); background: var(--surface-2); color: var(--accent-2); }
+  #present-bar button[aria-disabled="true"] { opacity: 0.35; }
+  #present-count { min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+  @media (hover: none) and (pointer: coarse) { #present-bar button { min-width: 44px; min-height: 44px; } #present-bar #present-notes { display: none; } }
+  /* The speaker's window (js/markdown/presnotes.js), a document of its own with these same rules. */
+  #pn { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); background: var(--bg); color: var(--text); font-family: var(--font-ui); }
+  #pn-notes { overflow: auto; padding: 20px 24px; font-size: 22px; line-height: 1.5; overflow-wrap: anywhere; outline-offset: -2px; }
+  #pn-notes a { color: var(--accent); }
+  .pn-none { color: var(--text-3); }
+  #pn-side { overflow: auto; padding: 16px; background: var(--surface); border-left: 1px solid var(--border); }
+  #pn-bar { display: flex; align-items: center; gap: 6px; }
+  #pn-bar button { min-width: 44px; min-height: 44px; font: inherit; font-size: 22px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+  #pn-bar button:is(:hover, :focus-visible) { border-color: var(--accent); }
+  #pn-bar #pn-time { padding: 0 12px; font-size: 26px; font-variant-numeric: tabular-nums; }
+  #pn-count { margin-left: auto; font-size: 16px; font-variant-numeric: tabular-nums; }
+  #pn-label { margin: 16px 0 6px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+  #pn-frame { overflow: hidden; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+  #pn-frame[hidden] { display: none; }
+  .pn-img { max-width: 100%; height: auto; margin: 8px 0; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; }
+  #pn-slide { display: block; border: 0; transform-origin: 0 0; pointer-events: none; }
+  @media (max-width: 640px) { #pn { grid-template: minmax(0, 1fr) auto / 100%; } #pn-side { border-left: 0; border-top: 1px solid var(--border); } }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <!-- In <head> on purpose: after 🗑 it deletes the databases before anything opens them. -->
@@ -4531,8 +4693,34 @@
 
   <div class="toolbar-sep"></div>
   <button class="tb-btn" data-tbg="insert" onclick="openTableModal()" data-i="tableBtn" data-i-title="tableTip" title="Insert table">⊞ Table</button>
+  <select class="tb-select" data-tbg="insert" id="course-select" onchange="crInsert(this.value)"
+          data-i-title="courseTip" title="Course chapter (subm_blogs_and_courses): insert a block or mark the selected text">
+    <option value="" data-i="courseDefault">— Course —</option>
+    <optgroup label="Blocks" data-i-label="courseBlocks">
+      <option value="img" data-i="courseImg">🖼 Photo (@img)</option>
+      <option value="surse" data-i="courseSurse">🔗 Source (@surse)</option>
+      <option value="quote" data-i="courseQuote">❝ Quotation (quote=)</option>
+      <option value="video" data-i="courseVideo">▶ Video (@video)</option>
+      <option value="include" data-i="courseInclude">⧉ Included element (@include)</option>
+      <option value="table" data-i="courseTable">⊞ Table with a caption (@table)</option>
+    </optgroup>
+    <optgroup label="Paragraph" data-i-label="courseStyles">
+      <option value="sfat" data-i="courseSfat">Tip (Sfat)</option>
+      <option value="atentie" data-i="courseAtentie">Warning (Atenție)</option>
+      <option value="experienta" data-i="courseExperienta">From my experience</option>
+      <option value="poveste" data-i="coursePoveste">True story</option>
+      <option value="rezumat" data-i="courseRezumat">In short</option>
+      <option value="en" data-i="courseEn">Paragraph in English</option>
+    </optgroup>
+    <optgroup label="Selected text" data-i-label="courseSpans">
+      <option value="termen" data-i="courseTermen">Defined term {.termen}</option>
+      <option value="cite" data-i="courseCite">Book title {.cite}</option>
+      <option value="lang" data-i="courseLang">English words {lang=en}</option>
+    </optgroup>
+  </select>
   <button class="tb-btn" data-tbg="insert" onclick="insertCodeBlock()" data-i="codeBtn" data-i-title="codeTip" title="Insert code block (Ctrl+Shift+K)">⟨/⟩ Code</button>
   <button class="tb-btn" data-tbg="insert" onclick="insertMath()" data-i="mathBtn" data-i-title="mathTip" title="Insert an equation: $…$ in the line, $$…$$ on its own line">∑ Equation</button>
+  <button class="tb-btn" data-tbg="insert" onclick="insertCalc()" data-i="calcBtn" data-i-title="calcTip" title="Insert a calculator: $name = value, then = formula =">🧮 Calculator</button>
   <button class="tb-btn" data-tbg="insert" onclick="insertTimeline()" data-i="timelineBtn" data-i-title="timelineTip" title="Insert a timeline (#date - !what happened)">⏳ Timeline</button>
   <button class="tb-btn" data-tbg="insert" id="btn-diagram" onclick="openDiagram()" data-i="diagramBtn" data-i-title="diagramTip" title="Draw a flowchart or a mind map">◇ Diagram</button>
   <button class="tb-btn" data-tbg="insert" id="btn-sketch" onclick="skToMazgaleste()" data-i="sketchBtn" data-i-title="sketchTip" title="Draw in Mazgaleste; the drawing comes back here, at the cursor">✏ Sketch</button>
@@ -4594,6 +4782,8 @@
   <button class="tb-btn" data-tbg="tools" id="btn-map" onclick="openMap()" data-i="mapBtn" data-i-title="mapTip" title="Show this chapter's &quot;^@&quot; places on the map (Ctrl+Alt+M)">🗺️ Map</button>
   <button class="tb-btn" data-tbg="tools" id="btn-kanban" onclick="openKanban()" data-i="kanbanBtn" data-i-title="kanbanTip" title="Open the task board for this chapter">▦ Kanban</button>
   <button class="tb-btn" data-tbg="tools" id="btn-gantt" onclick="openGantt()" data-i="ganttBtn" data-i-title="ganttTip" title="Show this chapter's tasks as a Gantt chart">▤ Gantt</button>
+  <button class="tb-btn" data-tbg="tools" id="btn-anim" onclick="apToggle()" aria-pressed="false" data-i="animBtn" data-i-title="animTip" title="Choose elements in the preview and animate them in ▶ Present">✨ Animate</button>
+  <button class="tb-btn" data-tbg="tools" id="btn-present" onclick="openPresent()" data-i="presentBtn" data-i-title="presentTip" title="Show this chapter as slides, full screen (Ctrl+Alt+P)">▶ Present</button>
   </div>
 </div>
 
@@ -4608,6 +4798,20 @@
 </div>
 
 <div id="panel-backdrop" onclick="closeAllPanels()"></div>
+
+<!-- ▶ Present: the chapter as slides (js/markdown/present.js) -->
+<div id="present-stage" role="dialog" aria-modal="true" data-i-aria="presentLabel" aria-label="Presentation" tabindex="-1" hidden>
+  <div id="present-deck"></div>
+  <div id="present-bar">
+    <button type="button" id="present-mode" onclick="prToggleMode()" data-i="presentScroll" data-i-title="presentModeTip" title="Slides or one page to scroll (S)">Scroll</button>
+    <button type="button" id="present-notes" onclick="pnOpen()" data-i="notesBtn" data-i-title="notesTip" title="The notes and the next slide, in another window (N)">🗒 Notes</button>
+    <span id="present-msg" role="status"></span>
+    <button type="button" id="present-prev" onclick="prStep(-1)" data-i-title="presentPrev" title="Previous slide">‹</button>
+    <span id="present-count" aria-live="polite"></span>
+    <button type="button" id="present-next" onclick="prStep(1)" data-i-title="presentNext" title="Next slide">›</button>
+    <button type="button" id="present-close" onclick="closePresent()" data-i-title="presentClose" title="Close the presentation (Esc)">✕</button>
+  </div>
+</div>
 
 <div class="workspace">
 
@@ -4669,8 +4873,18 @@ Use the toolbar above to insert formatting.
       <button type="button" class="pd-btn" id="pd-right" onclick="splitStep(1)">›</button>
     </div>
     <div class="pane" id="preview-pane">
-      <div class="pane-header"><span data-i="panePreviewHeader">Preview</span><button type="button" class="pane-focus" id="focus-preview-btn" onclick="splitToggleFocus('preview')">⤢</button></div>
+      <div class="pane-header"><span data-i="panePreviewHeader">Preview</span><button type="button" class="pane-focus" id="focus-preview-btn" onclick="splitToggleFocus('preview')">⤢</button><span class="pane-tools"><button type="button" class="pane-focus" id="anim-btn" onclick="apToggle()" aria-pressed="false" data-i="animBtn" data-i-title="animTip" title="Choose elements in the preview and animate them in ▶ Present">✨ Animate</button><button type="button" class="pane-focus" id="present-btn" onclick="openPresent()" data-i="presentBtn" data-i-title="presentTip" title="Show this chapter as slides, full screen (Ctrl+Alt+P)">▶ Present</button></span></div>
+      <!-- ✨ Animate: choosing effects in the preview (js/markdown/animpick.js) -->
+      <div id="anim-bar" hidden><span data-i="animHint">Choose an element to animate</span><button type="button" onclick="apToggle(false)" data-i="animDone">Done</button></div>
       <div id="preview"></div>
+      <div id="anim-pop" role="dialog" data-i-aria="animBtn" aria-label="✨ Animate" hidden>
+        <div id="ap-scope" role="group"><button type="button" data-whole="" data-i="animItem">This item</button><button type="button" data-whole="1" data-i="animList">Whole list</button></div>
+        <div class="ap-row"><label for="ap-in" data-i="animIn">Entrance</label><select id="ap-in"></select><select id="ap-in-start" data-i-aria="animStart" aria-label="Start"></select></div>
+        <div class="ap-row"><label for="ap-em" data-i="animEm">Emphasis</label><select id="ap-em"></select><select id="ap-em-start" data-i-aria="animStart" aria-label="Start"></select></div>
+        <div class="ap-row"><label for="ap-out" data-i="animOut">Exit</label><select id="ap-out"></select><select id="ap-out-start" data-i-aria="animStart" aria-label="Start"></select></div>
+        <div class="ap-row" id="ap-fx-row" hidden><label for="ap-fx" data-i="animTurn">Transition</label><select id="ap-fx"></select><button type="button" id="ap-fx-all" data-i="animAll" data-i-title="animAllTip" title="The same transition for all slides">All slides</button></div>
+        <div class="ap-foot"><button type="button" id="ap-play" onclick="apPlay()" data-i="animPlay">▶ Play</button><button type="button" id="ap-remove" onclick="apRemove()" data-i="animRemove">🗑 Remove</button><button type="button" id="ap-close" onclick="apClose(true)" data-i-title="animClose" title="Close (Esc)">✕</button></div>
+      </div>
     </div>
   </div>
 
@@ -4922,6 +5136,7 @@ Use the toolbar above to insert formatting.
       <button type="button" data-kind="sequence" data-i="dgKindSequence">Sequence</button>
       <button type="button" data-kind="cards" data-i="dgKindCards">Cards</button>
       <button type="button" data-kind="candles" data-i="dgKindCandles">Candlesticks</button>
+      <button type="button" data-kind="astro" data-i="dgKindAstro">Astrology</button>
     </div>
     <select id="dg-cd-tpl" data-i-title="cdTplTip" data-i-aria="cdTplTip" hidden>
       <option value="" data-i="cdTpl">Example…</option>
@@ -4973,6 +5188,67 @@ Use the toolbar above to insert formatting.
         <input type="color" class="dg-ck-color" id="dg-ck-lcolor" data-i-title="ckLevelColor" data-i-aria="ckLevelColor">
       </span>
       <button type="button" class="dg-btn" id="dg-ck-pos" data-i="ckPosReset" data-i-title="ckPosResetTip" hidden>↺ Position</button>
+    </div>
+    <div class="dg-xform dg-as-bar" id="dg-as-bar" hidden>
+      <input type="text" class="dg-ck-wide" id="dg-as-title" data-i-placeholder="asTitle" data-i-aria="asTitle">
+      <input type="text" class="dg-ck-wide" id="dg-as-name" data-i-placeholder="asInner" data-i-title="asNameTip" data-i-aria="asNameTip" hidden>
+      <input type="date" id="dg-as-date" min="1800-01-01" max="2100-12-31" data-i-title="asDate" data-i-aria="asDate">
+      <input type="time" id="dg-as-time" data-i-title="asTime" data-i-aria="asTime">
+      <input type="text" class="dg-ck-wide" id="dg-as-place" list="dg-as-cities" data-i-placeholder="asPlace" data-i-title="asPlaceTip" data-i-aria="asPlaceTip">
+      <datalist id="dg-as-cities"></datalist>
+      <input type="text" class="dg-ck-wide" id="dg-as-zone" list="dg-as-zones" data-i-title="asZone" data-i-aria="asZone">
+      <datalist id="dg-as-zones"></datalist>
+      <select id="dg-as-outer" data-i-title="asOuterTip" data-i-aria="asOuterTip">
+        <option value="" data-i="asSingle">One chart</option>
+        <option value="synastry" data-i="asSynastry">Synastry</option>
+        <option value="transits" data-i="asTransits">Transits</option>
+        <option value="progressions" data-i="asProgressions">Progressions</option>
+      </select>
+      <span class="dg-xform" id="dg-as-outer-chart" role="group" data-i-aria="asOuter" hidden>
+        <input type="text" class="dg-ck-wide" id="dg-as-outer-name" data-i-placeholder="asOuter" data-i-title="asOuterNameTip" data-i-aria="asOuterNameTip">
+        <input type="date" id="dg-as-outer-date" min="1800-01-01" max="2100-12-31" data-i-title="asOuterDate" data-i-aria="asOuterDate">
+        <input type="time" id="dg-as-outer-time" data-i-title="asOuterTime" data-i-aria="asOuterTime">
+        <input type="text" class="dg-ck-wide" id="dg-as-outer-place" list="dg-as-cities" data-i-placeholder="asPlace" data-i-title="asOuterPlace" data-i-aria="asOuterPlace">
+        <input type="text" class="dg-ck-wide" id="dg-as-outer-zone" list="dg-as-zones" data-i-title="asOuterZone" data-i-aria="asOuterZone">
+      </span>
+      <select id="dg-as-third" data-i-title="asThirdTip" data-i-aria="asThirdTip" hidden>
+        <option value="" data-i="asNoThird">No third chart</option>
+        <option value="synastry" data-i="asSynastry">Synastry</option>
+        <option value="transits" data-i="asTransits">Transits</option>
+        <option value="progressions" data-i="asProgressions">Progressions</option>
+      </select>
+      <span class="dg-xform" id="dg-as-third-chart" role="group" data-i-aria="asThird" hidden>
+        <input type="text" class="dg-ck-wide" id="dg-as-third-name" data-i-placeholder="asThird" data-i-title="asThirdNameTip" data-i-aria="asThirdNameTip">
+        <input type="date" id="dg-as-third-date" min="1800-01-01" max="2100-12-31" data-i-title="asThirdDate" data-i-aria="asThirdDate">
+        <input type="time" id="dg-as-third-time" data-i-title="asThirdTime" data-i-aria="asThirdTime">
+        <input type="text" class="dg-ck-wide" id="dg-as-third-place" list="dg-as-cities" data-i-placeholder="asPlace" data-i-title="asThirdPlace" data-i-aria="asThirdPlace">
+        <input type="text" class="dg-ck-wide" id="dg-as-third-zone" list="dg-as-zones" data-i-title="asThirdZone" data-i-aria="asThirdZone">
+      </span>
+      <div class="dg-seg" id="dg-as-pairs" role="group" data-i-title="asPairsTip" data-i-aria="asPairsTip" hidden>
+        <button type="button" class="dg-btn" data-pair="1-2" aria-pressed="true">1–2</button>
+        <button type="button" class="dg-btn" data-pair="1-3" aria-pressed="true">1–3</button>
+        <button type="button" class="dg-btn" data-pair="2-3" aria-pressed="true">2–3</button>
+      </div>
+      <select id="dg-as-houses" data-i-title="asHouses" data-i-aria="asHouses">
+        <option value="placidus" data-i="asPlacidus">Placidus</option>
+        <option value="whole" data-i="asWhole">Whole signs</option>
+      </select>
+      <div class="dg-seg" role="group" data-i-title="asShowTip" data-i-aria="asShowTip">
+        <button type="button" class="dg-btn" data-show="asteroids" aria-pressed="true" data-i="asAsteroids">Asteroids</button>
+        <button type="button" class="dg-btn" data-show="lilith" aria-pressed="true" data-i="asLilith">Lilith</button>
+        <button type="button" class="dg-btn" data-show="priapus" aria-pressed="true" data-i="asPriapus">Priapus</button>
+        <button type="button" class="dg-btn" data-show="nodes" aria-pressed="true" data-i="asNodes">Nodes</button>
+        <button type="button" class="dg-btn" data-show="angles" aria-pressed="true" data-i-title="asAnglesTip" data-i-aria="asAnglesTip">ASC / MC</button>
+        <button type="button" class="dg-btn" id="dg-as-table" aria-pressed="true" data-i="asTable">Table</button>
+      </div>
+      <div class="dg-seg" role="group" data-i-title="asAspects" data-i-aria="asAspects">
+        <button type="button" class="dg-btn" data-aspect="conjunction" aria-pressed="true">Conjunction</button>
+        <button type="button" class="dg-btn" data-aspect="opposition" aria-pressed="true">Opposition</button>
+        <button type="button" class="dg-btn" data-aspect="trine" aria-pressed="true">Trine</button>
+        <button type="button" class="dg-btn" data-aspect="square" aria-pressed="true">Square</button>
+        <button type="button" class="dg-btn" data-aspect="sextile" aria-pressed="true">Sextile</button>
+        <button type="button" class="dg-btn" data-aspect="quincunx" aria-pressed="true">Inconjunct</button>
+      </div>
     </div>
     <div id="dg-cd-fmt" hidden>
       <button type="button" class="dg-btn tb-color-control" id="dg-cd-color" title="Color selected text" data-i-title="textColorTip" data-i-aria="textColorTip" aria-haspopup="dialog" aria-expanded="false">A <span class="tb-color-swatch"></span></button>
@@ -5367,13 +5643,20 @@ Use the toolbar above to insert formatting.
 <script src="js/markdown/editor.js"></script>
 <script src="js/markdown/split.js"></script>
 <script src="js/markdown/multicursor.js"></script>
+<script src="js/markdown/anim.js"></script>
 <script src="js/markdown/markdown.js"></script>
+<script src="js/markdown/sync.js"></script>
+<script src="js/markdown/course.js"></script>
 <script src="js/markdown/math.js"></script>
 <script src="js/markdown/sheet.js"></script>
+<script src="js/markdown/calc.js"></script>
 <script src="js/markdown/chart.js"></script>
 <script src="js/markdown/diagram.js"></script>
 <script src="js/markdown/cards.js"></script>
 <script src="js/markdown/candles.js"></script>
+<script src="js/markdown/astrodata.js"></script>
+<script src="js/markdown/astrocalc.js"></script>
+<script src="js/markdown/astro.js"></script>
 <script src="js/markdown/fishbone.js"></script>
 <script src="js/markdown/sketch.js"></script>
 <script src="js/markdown/gantt.js"></script>
@@ -5386,6 +5669,9 @@ Use the toolbar above to insert formatting.
 <script src="js/markdown/wikilinks.js"></script>
 <script src="js/markdown/places.js"></script>
 <script src="js/markdown/files.js"></script>
+<script src="js/markdown/present.js"></script>
+<script src="js/markdown/presnotes.js"></script>
+<script src="js/markdown/animpick.js"></script>
 <script src="js/markdown/events.js"></script>
 <script src="js/markdown/keybar.js"></script>
 <script src="js/markdown/dictation.js"></script>

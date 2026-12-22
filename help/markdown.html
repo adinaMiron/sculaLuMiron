@@ -73,6 +73,7 @@
         <p><b>Modul zen:</b> scrie <kbd>;;;</kbd> în sursă și rămân doar panoul Caiete, sursa și previzualizarea; bara paginilor, antetul, rândul de salvare, bara de unelte, linia de jos și celelalte panouri dispar. Scurtăturile merg mai departe: <kbd>Ctrl+1</kbd> aduce panoul Navigare, <kbd>Ctrl+2</kbd> panoul Caiete. Scrie din nou <kbd>;;;</kbd> ca să revină totul. Merge și de pe tastatura telefonului sau a tabletei; cele trei semne nu rămân în text. La reîncărcarea paginii, totul este din nou la vedere.</p>
         <figure class="small"><img data-shot="keybar" alt="Tastele de deasupra tastaturii, pe telefon."><figcaption>Tastele de deasupra tastaturii, pe telefon.</figcaption></figure>
         <p>Linia dintre sursă și previzualizare se poate trage ca să lărgești un panou; trasă până la margine, ascunde panoul de acolo, iar dublu clic pe ea revine la jumătăți egale. Săgețile <kbd>‹</kbd> <kbd>›</kbd> de pe linie o mută într-o parte sau alta, iar <kbd>⤢</kbd> din capul unui panou lasă doar acel panou (<kbd>◫</kbd> le arată din nou pe amândouă). Alegerea este ținută minte.</p>
+        <p>Sursa, previzualizarea și panoul Navigare merg împreună: când derulezi una, cealaltă vine la același loc, iar în Navigare este evidențiat titlul sau sarcina la care ești — unde ai cursorul în sursă, unde ai dat clic sau până unde ai derulat.</p>
         <p>Pe telefon și tabletă, cât timp un câmp de text are cursorul, deasupra tastaturii apare o bară cu <kbd>Ctrl</kbd>, <kbd>Shift</kbd>, <kbd>Alt</kbd>, tastele <kbd>:</kbd> <kbd>-</kbd> <kbd>_</kbd> și săgețile <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd>. Atinge o tastă de comandă, apoi litera sau cifra de pe tastatura telefonului: <kbd>Ctrl</kbd> și apoi <kbd>B</kbd> face aldin. O atingere ține tasta pentru o singură apăsare, două atingeri o lasă apăsată până o atingi din nou. <kbd>Shift</kbd> + săgeți extinde selecția; ține apăsat pe o săgeată ca să se repete. Tastele sunt ascunse la început: atinge <kbd>▴</kbd> ca să le arăți și <kbd>▾</kbd> ca să le ascunzi; alegerea este ținută minte.</p>
         <p>Pe telefon și tabletă, sursa se derulează și mai jos de ultimul rând scris, chiar dacă sub el nu mai e nimic: împinge textul în sus ca să ai loc liber sub rândul la care scrii.</p>
       </section>
@@ -151,6 +152,109 @@
         <h3 id="undo">Anulare / Refă</h3>
         <p><kbd>Ctrl+Z</kbd> anulează, <kbd>Ctrl+Shift+Z</kbd> sau <kbd>Ctrl+Y</kbd> reface — un istoric propriu al editorului, separat de cel al browserului, care ține pasul cu orice acțiune din bară.</p>
       </section>
+      <section data-sec="present">
+        <h3 id="present">Prezentarea unui capitol</h3>
+        <p><b>▶ Prezintă</b>, din capul previzualizării (pe telefon și tabletă, din bara de unelte), sau <kbd>Ctrl+Alt+P</kbd> arată capitolul ca diapozitive, pe tot ecranul.</p>
+        <ul>
+          <li>Un diapozitiv nou începe la un rând pe care scrie doar <code>---</code>. În previzualizare și în fișierul HTML exportat, rândul acesta se vede ca o linie.</li>
+          <li>Înainte: <kbd>→</kbd>, <kbd>Spațiu</kbd>, <kbd>Enter</kbd>, <kbd>Page Down</kbd>, un clic sau <kbd>›</kbd>. Înapoi: <kbd>←</kbd>, <kbd>Page Up</kbd> sau <kbd>‹</kbd>. <kbd>Home</kbd> și <kbd>End</kbd> duc la primul și la ultimul. Pe telefon, trage cu degetul spre stânga sau spre dreapta.</li>
+          <li>Ce nu încape pe ecran continuă pe alt diapozitiv, sub același titlu: listele se împart între puncte, tabelele între rânduri, codul între linii. O imagine sau o diagramă prea mare se micșorează.</li>
+          <li><kbd>S</kbd> sau <b>▤ Derulare</b> arată tot capitolul pe o singură pagină, pe care o derulezi; <kbd>S</kbd> sau <b>▭ Diapozitive</b> te duce înapoi, în același loc. Alegerea se ține minte pe acest dispozitiv.</li>
+          <li><kbd>Esc</kbd> sau <kbd>✕</kbd> închide prezentarea și te întoarce unde erai în text.</li>
+        </ul>
+        <pre class="hp-present"># Grădina în 2027
+
+Ce plantăm și când
+---
+## Primăvara
+
+- Roșii: 20 de fire
+- Ardei: 12 fire
+- **Busuioc** lângă roșii
+---
+## Vara
+
+Udat dimineața, cules seara</pre>
+        <figure><img data-shot="present" alt="Al doilea diapozitiv din exemplul de mai sus."><figcaption>Al doilea diapozitiv din exemplul de mai sus.</figcaption></figure>
+        <p><b>Animații.</b> Apasă <b>✨ Animă</b>, lângă ▶ Prezintă, apoi un element din previzualizare: text, punct dintr-o listă, tabel, imagine, diagramă. Alege-i intrarea, un accent sau ieșirea și când pornește; efectul se vede pe loc. La o listă alegi un punct sau <b>Toată lista</b>.</p>
+        <ul>
+          <li><b>▶ Redă</b> arată din nou efectele, <b>🗑 Elimină</b> le scoate, <kbd>Ctrl+Z</kbd> ia înapoi ultima alegere.</li>
+          <li>Din tastatură: <kbd>↑</kbd> <kbd>↓</kbd> trec prin elemente, <kbd>Enter</kbd> deschide efectele, <kbd>Esc</kbd> închide. <b>Gata</b> încheie alegerea.</li>
+        </ul>
+        <figure><img data-shot="present-animate" alt="✨ Animă: o listă aleasă, cu intrarea ei."><figcaption>✨ Animă: o listă aleasă, cu intrarea ei.</figcaption></figure>
+        <p>Alegerea se scrie în text ca un marcaj, pe care îl poți scrie și de mână, între acolade, la sfârșitul rândului: <code>Roșii: 20 de fire {fade}</code>. Pentru un tabel, o imagine, o diagramă sau o listă întreagă, scrie-l singur pe rândul de deasupra; o listă animată astfel apare punct cu punct. În previzualizare se vede ✨ în locul lui. În capitolele de curs marcajele rămân text.</p>
+        <table class="hp-keys">
+          <thead><tr><th>Se scrie</th><th>Ce face</th></tr></thead>
+          <tbody>
+            <tr><td><code>{appear}</code></td><td>apare deodată</td></tr>
+            <tr><td><code>{fade}</code></td><td>apare treptat</td></tr>
+            <tr><td><code>{fly-left}</code></td><td>intră zburând: spre stânga (la fel <code>fly-right</code>, <code>fly-up</code>, <code>fly-down</code>)</td></tr>
+            <tr><td><code>{float}</code></td><td>urcă ușor la locul lui</td></tr>
+            <tr><td><code>{wipe}</code></td><td>se dezvăluie de la stânga la dreapta</td></tr>
+            <tr><td><code>{zoom}</code></td><td>crește până la mărimea lui</td></tr>
+            <tr><td><code>{bounce}</code></td><td>cade și sare</td></tr>
+            <tr><td><code>{pulse}</code></td><td>se mărește o clipă (textul se vede de la început)</td></tr>
+            <tr><td><code>{spin}</code></td><td>se rotește o dată (textul se vede de la început)</td></tr>
+            <tr><td><code>{out-fade}</code></td><td>dispare treptat</td></tr>
+            <tr><td><code>{out-fly-left}</code></td><td>iese zburând: spre stânga (la fel <code>out-fly-right</code>, <code>out-fly-up</code>, <code>out-fly-down</code>)</td></tr>
+            <tr><td><code>{out-zoom}</code></td><td>se micșorează și dispare</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>Fiecare <kbd>→</kbd> sau clic pornește animația următoare, apoi trece la diapozitivul următor; <kbd>←</kbd> o ia înapoi.</li>
+          <li><code>{fade with}</code> pornește odată cu animația dinainte, <code>{fade after}</code> după ea, fără alt clic.</li>
+          <li>Un element poate intra și ieși: <code>Text {fade} {out-fade}</code>.</li>
+          <li>În Derulare, elementele intră când ajung pe ecran și nu mai ies. Dacă sistemul cere mai puțină mișcare, apar fără mișcare.</li>
+        </ul>
+        <p><b>Tranziții.</b> Cu <b>✨ Animă</b> pornit, apasă o linie de separare și alege cum intră diapozitivul care începe acolo: <b>Împingere</b>, <b>Treptat</b>, <b>Dezvăluire</b> sau <b>Zoom</b>. <b>La toate</b> pune aceeași tranziție la toate liniile. În text se scrie <code>--- {push}</code>, <code>--- {fade}</code>, <code>--- {wipe}</code> sau <code>--- {zoom}</code>.</p>
+        <p><b>Note pentru vorbitor.</b> Scrie-le pe diapozitivul lor, între un rând <code>```notes</code> și un rând <code>```</code>. Se văd în previzualizare, dar nu pe diapozitive și nici în fișierul HTML exportat.</p>
+        <ul>
+          <li>În prezentare, <kbd>N</kbd> sau <b>🗒 Note</b> deschide încă o fereastră, cu notele, diapozitivul următor și timpul trecut. Mut-o pe ecranul tău și lasă diapozitivele pe celălalt.</li>
+          <li>Poți schimba diapozitivele din oricare fereastră. Un clic pe timp îl pornește din nou de la zero.</li>
+          <li>Când se deschide fereastra, browserul poate ieși din modul pe tot ecranul; un clic pe diapozitive îl readuce.</li>
+        </ul>
+        <figure><img data-shot="present-notes" alt="Fereastra cu note la al doilea diapozitiv din exemplul de mai jos."><figcaption>Fereastra cu note la al doilea diapozitiv din exemplul de mai jos.</figcaption></figure>
+        <p>Exemplul de la început, cu tranziții, animații și note:</p>
+        <pre class="hp-deck"># Grădina în 2027
+
+Ce plantăm și când
+
+```notes
+Întreabă cine are grădină.
+- arată semințele
+```
+--- {push}
+## Primăvara
+
+{fade}
+- Roșii: 20 de fire
+- Ardei: 12 fire
+- **Busuioc** lângă roșii
+
+Răsadurile ies afară după 15 mai {float}
+
+```notes
+Roșiile vin din semințe păstrate.
+- brumă târzie în 2026
+```
+--- {fade}
+## Vara
+
+Udăm dimineața, culegem seara {pulse}</pre>
+      </section>
+      <section data-sec="course">
+        <h3 id="course">Capitole de curs</h3>
+        <p>Un capitol al site-ului de cursuri (<code>subm_blogs_and_courses</code>) se scrie și se editează aici direct, cu aceeași convenție: fișierul <code>.md</code> salvat este cel pe care îl citește site-ul. Când textul conține o linie de curs (<code>@img</code>, <code>@surse</code>, <code>@sfat</code>…), previzualizarea și „Export HTML” urmează regulile site-ului.</p>
+        <ul>
+          <li>Lista <b>— Curs —</b> inserează un bloc după paragraful de la cursor, dă un stil paragrafului de la cursor sau marchează textul selectat.</li>
+          <li><b>Blocuri:</b> <code>@img url=curs_gradinarit/capitol/poza.jpg; text=Legendă; alt=Descriere</code> (<code>alt=-</code> = poză decorativă), <code>@surse Vezi href=https://…; text=Numele legăturii</code>, <code>@surse Cuvintele citate quote=Autor; cite=Titlu</code>, <code>@video name=…; text=…</code>, <code>@include course_…</code> și <code>@table Titlu</code> deasupra unui tabel. În tabel, <code>^</code> continuă celula de sus, iar <code>&lt;</code> pe cea din stânga.</li>
+          <li><b>Paragrafe:</b> <code>@sfat</code>, <code>@atentie</code>, <code>@experienta</code>, <code>@poveste</code>, <code>@rezumat</code>, <code>@en</code>, urmate de text.</li>
+          <li><b>Text:</b> <code>[humus]{.termen}</code>, <code>[Grădina Gaiei]{.cite}</code>, <code>[no-till]{lang=en}</code>, <code>[text](#titlu)</code> în capitol și <code>[text](seminte#titlu)</code> spre alt capitol.</li>
+          <li>Între două blocuri se lasă un rând gol. Liniile pe care site-ul le-ar citi greșit apar sus în previzualizare; un clic duce la linie. Sarcinile, diagramele, ecuațiile, <code>[[wikilink]]</code> și culorile nu există pe site.</li>
+          <li>O poză care nu este pe acest dispozitiv își arată calea. Ca să o vezi, pune-o lângă capitol, în dosarul caietului, cu aceeași cale (<code>curs_gradinarit/…</code>).</li>
+          <li>Pentru site: „Deschide .md” cu fișierul din <code>courses_sources/curs-gradinarit/</code>, editează, apoi <kbd>Ctrl+Shift+S</kbd> și pune fișierul la loc, cu același nume.</li>
+        </ul>
+      </section>
       <section data-sec="import-export">
         <h3 id="import-export">Import / Export</h3>
         <p>„Import DOCX” aduce un Word ca markdown; „Export HTML” scrie o pagină de sine stătătoare, cu buton de copiere pe blocurile de cod.</p>
@@ -189,6 +293,33 @@
           <li>O dată în formulă se scrie între ghilimele: <code>="2026-12-25"-TODAY()</code>, <code>=IF(B2&gt;"2026-12-10", "târziu", "la timp")</code>, <code>=COUNTIF(A2:A9, "&gt;=2026-12-01")</code>. Rezultatele au forma primei date din tabel (<code>01.12.2026</code> sau <code>2026-12-01</code>). <code>TODAY()</code> se schimbă în fiecare zi; „Export HTML” păstrează valoarea din ziua exportului. Nu merg datele cu numele lunii și cele americane, cu luna întâi.</li>
         </ul>
         <figure><img data-shot="dates-times" alt="Diferențe de ore și suma lor."><figcaption>Diferențe de ore și suma lor.</figcaption></figure>
+      </section>
+      <section data-sec="calculator">
+        <h3 id="calculator">Calculator</h3>
+        <ul>
+          <li><b>🧮 Calcul</b> din bară pune un exemplu, sau face un calculator din rândurile selectate. De mână, scrie calculele între un rând <code>```calc</code> și un rând <code>```</code>.</li>
+          <li><code>$nume = valoare</code> definește o variabilă: un număr (<code>120</code>, <code>2,5 lei</code>, <code>19%</code>), o dată, o oră, un text între ghilimele sau o formulă (<code>$total = $pret * 3</code>). Numele pot avea litere cu diacritice, cifre și <code>_</code>; literele mari și mici sunt la fel.</li>
+          <li>Un rând care începe cu <code>=</code> este o formulă: <code>= $total / 12 =</code>. Previzualizarea scrie rezultatul după ultimul <code>=</code> (pe care îl poți și lăsa deoparte). Textul tău rămâne neschimbat; „Export HTML” și ▶ Prezintă arată rezultatele.</li>
+          <li>Merg toate operațiile și funcțiile din tabele (mai sus), plus <code>SIN</code>, <code>COS</code>, <code>TAN</code>, <code>ASIN</code>, <code>ACOS</code>, <code>ATAN</code> (în radiani), <code>RADIANS</code> și <code>DEGREES</code>. În formule zecimalele se scriu cu punct.</li>
+          <li>Logică: comparațiile se leagă cu <code>AND</code>, <code>OR</code>, <code>NOT</code> sau <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>: <code>= $a &gt; 3 AND $b &lt; 9 =</code>. <code>IF(condiție, da, nu)</code> alege între două valori.</li>
+          <li>Rândurile se calculează de sus în jos: definește variabila înainte s-o folosești; mai jos îi poți da altă valoare. Variabilele sunt valabile doar în calculatorul lor.</li>
+          <li>Un tabel din calculator poate folosi variabile în celule (<code>=B2*C2*(1+$tva)</code>), iar formulele de sub el îi citesc celulele: <code>= SUM(D2:D3) =</code>. Orice alt rând este text.</li>
+        </ul>
+        <pre>```calc
+Zugrăvirea **camerei**
+$tva = 19%
+$arie = 4.5 * 3
+= IF($arie &gt; 12 AND $tva &lt; 1, "mare", "mică") =
+
+| Produs | Bucăți | Preț | Total |
+|--------|-------:|-----:|------:|
+| Vopsea | 2 | 80 | =B2*C2*(1+$tva) |
+| Amorsă | 1 | 45 | =B3*C3*(1+$tva) |
+
+$total = SUM(D2:D3)
+= ROUND($total / $arie, 2) =
+```</pre>
+        <figure><img data-shot="calculator" alt="Calculatorul din exemplu, în previzualizare."><figcaption>Calculatorul din exemplu, în previzualizare.</figcaption></figure>
       </section>
       <section data-sec="charts">
         <h3 id="charts">Grafice din tabele</h3>
@@ -263,7 +394,7 @@
       <section data-sec="diagrams">
         <h3 id="diagrams">Diagrame</h3>
         <ul>
-          <li>Butonul ◇ Diagramă deschide un editor pe tot ecranul pentru o <b>schemă logică</b>, o <b>hartă mentală</b>, un <b>os de pește</b> (5 de ce), o <b>diagramă de secvență</b>, <b>carduri</b> sau <b>lumânări</b> bursiere; „Inserează în notă” scrie diagrama ca bloc de text în capitol. <code>✎ Editează</code> sau dublu-clic pe desenul din previzualizare o redeschide.</li>
+          <li>Butonul ◇ Diagramă deschide un editor pe tot ecranul pentru o <b>schemă logică</b>, o <b>hartă mentală</b>, un <b>os de pește</b> (5 de ce), o <b>diagramă de secvență</b>, <b>carduri</b>, <b>lumânări</b> bursiere sau o <b>hartă astrologică</b>; „Inserează în notă” scrie diagrama ca bloc de text în capitol. <code>✎ Editează</code> sau dublu-clic pe desenul din previzualizare o redeschide.</li>
           <li>Schemă logică: <code>```flow</code>, apoi rânduri ca <code>start: pill 40,40 160x60 | Început</code>, <code>pas: rect | Pas</code>, <code>start -> pas | da</code> (<code>-></code> săgeată, <code>--></code> punctată, <code>--</code> linie, <code>&lt;-></code> dublă).</li>
           <li>Hartă mentală: <code>```mindmap</code>, apoi o listă indentată — <code>Idee</code>, <code>&nbsp;&nbsp;Ramura 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detaliu</code>. Așezarea e automată.</li>
           <li>În schemă: <kbd>V</kbd> selectează, <kbd>A</kbd> conector, <kbd>R</kbd> dreptunghi, <kbd>D</kbd> decizie, <kbd>E</kbd> elipsă, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> sau dublu-clic scrie eticheta; <kbd>Del</kbd> șterge.</li>
@@ -276,6 +407,7 @@
           <li>Un rând al unei forme scris ca lanț cauză-efect — <code>stres -&gt; insomnie</code>, <code>efort ~| oboseală</code>, <code>Cumpărători -[cumpără]&gt; acțiuni</code> — se desenează în formă, cu cuvintele-cheie și săgețile dintre ele, în toate diagramele.</li>
           <li><b>Carduri</b> (<code>```cards</code>): casete colorate cu text, tabele, câmpuri și calcule — vezi „Carduri” și „Calcule în carduri” mai jos.</li>
           <li><b>Lumânări</b> (<code>```candles</code>): lumânări bursiere cu părțile lor numite — vezi „Lumânări” mai jos.</li>
+          <li><b>Astrologie</b> (<code>```astro</code>): roata zodiacului pentru o dată și un loc — vezi „Astrologie” mai jos.</li>
           <li><code>⤓ SVG</code> / <code>⤓ PNG</code> descarcă diagrama pe fond alb, din editor sau de pe desenul din previzualizare.</li>
           <li><b>Margine</b> din bara editorului alege spațiul (în px) dintre desen și chenarul lui din previzualizare: un număr mic strânge chenarul pe desen și îl lasă mai mare. Se scrie în bloc ca <code>%% margin: 4</code>; câmpul gol revine la spațiul obișnuit. În editor, chenarul punctat arată unde va fi chenarul din previzualizare.</li>
           <li>Butonul ✏ Schiță deschide Mazgaleste: alegi mărimea canvasului (presetată sau lățime × înălțime), desenezi cu toate uneltele paginii, apoi „↩ În Markdown” aduce desenul înapoi în capitol, ca imagine, unde era cursorul; cu un dosar 📁 ales, desenul se salvează ca fișier lângă capitol, iar în text rămâne doar legătura, ca la o imagine lipită. Pe orice imagine din previzualizare apare ✎: deschide Mazgaleste cu imaginea aceea, iar „↩ În Markdown” o înlocuiește cu desenul; dacă imaginea e un fișier din dosar, fișierul e suprascris.</li>
@@ -431,6 +563,55 @@ Lumânare de creștere | creștere | toate
 Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, corp
 ```</pre>
       </section>
+      <section data-sec="astro">
+        <h3 id="astro">Astrologie</h3>
+        <p>Roata zodiacului cu semnele, casele, planetele, asteroizii, Lilith, Priap, nodurile și relațiile dintre ele, calculate pentru o dată, o oră și un loc. Merge și fără internet.</p>
+        <figure><img data-shot="astro" alt="Exemplul de mai jos, desenat."><figcaption>Exemplul de mai jos, desenat.</figcaption></figure>
+        <ul>
+          <li>O deschizi din <b>◇ Diagramă</b> → <b>Astrologie</b>. Alegi data, ora și locul: un oraș din listă își aduce și fusul orar; pentru alt loc scrii latitudinea și longitudinea (<code>44.43, 26.10</code>) și fusul. Ora de vară se socotește singură, și pentru anii trecuți.</li>
+          <li>Casele: <b>Placidus</b> sau <b>Semne întregi</b>. Dincolo de cercurile polare Placidus nu există, iar harta trece la semne întregi. Fără oră sau fără loc nu se desenează case, iar pozițiile sunt pentru amiază.</li>
+          <li>Butoanele <b>Asteroizi</b> (Chiron, Ceres, Pallas, Juno, Vesta), <b>Lilith</b>, <b>Priap</b>, <b>Noduri</b> și <b>Tabel</b> arată sau ascund. La fel relațiile: <b>Conjuncție</b> (0°), <b>Opoziție</b> (180°), <b>Trigon</b> (120°), <b>Careu</b> (90°), <b>Sextil</b> (60°), <b>Inconjuncție</b> (150°). Ține cursorul pe un simbol sau pe o linie ca să vezi ce este.</li>
+          <li>Abaterea acceptată (orbul): 8° la conjuncție și opoziție, 7° la trigon și careu, 5° la sextil, 3° la inconjuncție; cel mult 2° când participă un asteroid, Lilith, Priap sau un nod. Ascendentul și Mijlocul cerului au orbul planetelor; butonul <b>ASC / MC</b> ascunde relațiile cu ele. O schimbi în text: <code>aspecte trigon 5, careu 4</code>.</li>
+          <li>În text: <code>title</code>, <code>data 1990-05-12 14:30</code>, <code>fus Europe/Bucharest</code>, <code>loc 44.43, 26.10 | București</code>, <code>case placidus</code> sau <code>case semne întregi</code>, <code>arată lilith, noduri</code>, <code>tabel nu</code>.</li>
+          <li><b>Două hărți</b>: în loc de <b>O singură hartă</b> alegi <b>Sinastrie</b> (harta altei persoane), <b>Tranzite</b> (cerul unei zile; începe cu momentul de acum) sau <b>Progresii</b> (vezi mai jos). A doua hartă se desenează în exterior, în jurul semnelor, iar prima rămâne în interior. Relațiile sunt atunci doar cele dintre hărți, iar casele planetelor exterioare sunt casele hărții interioare. Orbul obișnuit e mai strâns: cel mult 5° la sinastrie, 2° la tranzite și 1° la progresii; tot 1° la asteroizi, Lilith, Priap și noduri.</li>
+          <li>În text, a doua hartă are rânduri care încep cu <code>exterior</code>: <code>exterior sinastrie</code> sau <code>exterior tranzite</code>, <code>exterior data 1988-03-02 09:15</code>, <code>exterior fus …</code>, <code>exterior loc …</code>, <code>exterior nume Mihai</code>. Numele primei hărți: <code>nume Ana</code>.</li>
+          <li><b>Progresii</b> (secundare): harta interioară dusă la data aleasă, câte o zi de cer după naștere pentru fiecare an de viață. Mijlocul cerului înaintează cât Soarele (arc solar), iar Ascendentul se calculează din el pentru locul nașterii. Au nevoie de data nașterii, iar pentru Ascendent și de oră și loc. În text: <code>exterior progresii</code>, <code>exterior data 2026-12-22</code>.</li>
+          <li><b>Trei hărți</b>: după ce ai ales a doua hartă, lista de lângă ea adaugă a treia, în jurul celorlalte; de exemplu nașterea, progresiile și tranzitele. Butoanele <b>1–2</b>, <b>1–3</b>, <b>2–3</b> aleg între care hărți se arată relațiile (1 e cea interioară). În text, rândurile ei încep cu <code>a treia</code>: <code>a treia tranzite</code>, <code>a treia data 2026-12-22 12:00</code>; iar relațiile: <code>perechi 1-2, 1-3</code>.</li>
+          <li>Fără dată rămâne roata goală. Pozițiile se pot scrie și cu mâna: <code>soare Leu 12:30</code>, <code>ascendent Rac 5</code>, cu <code>r</code> la sfârșit pentru retrograd.</li>
+          <li>Zodiac tropical, anii 1800–2100, date în calendarul gregorian (în România, înainte de aprilie 1919, actele foloseau de obicei calendarul iulian, rămas în urmă cu 12–13 zile). Precizia: cam un minut de arc, câteva minute la noduri. Lilith și Priap sunt cele medii, nodurile cele adevărate.</li>
+        </ul>
+        <pre>```astro
+title Harta de exemplu
+data 1990-05-12 14:30
+fus Europe/Bucharest
+loc 44.4268, 26.1025 | București
+case placidus
+```</pre>
+        <p>O sinastrie:</p>
+        <figure><img data-shot="astro-two" alt="Sinastria de mai jos, desenată."><figcaption>Sinastria de mai jos, desenată.</figcaption></figure>
+        <pre>```astro
+title Sinastrie
+nume Ana
+data 1990-05-12 14:30
+loc 44.4268, 26.1025 | București
+exterior sinastrie
+exterior nume Mihai
+exterior data 1988-03-02 09:15
+exterior loc 46.7712, 23.6236 | Cluj-Napoca
+```</pre>
+        <p>Nașterea, progresiile și tranzitele:</p>
+        <figure><img data-shot="astro-three" alt="Cele trei hărți de mai jos, desenate."><figcaption>Cele trei hărți de mai jos, desenate.</figcaption></figure>
+        <pre>```astro
+title Trei hărți
+nume Ana
+data 1990-05-12 14:30
+loc 44.4268, 26.1025 | București
+exterior progresii
+exterior data 2026-12-22
+a treia tranzite
+a treia data 2026-12-22 12:00
+```</pre>
+      </section>
     </div>
     <div class="hp-group" data-group="panels">
       <h2 id="g-panels">Panouri și instrumente</h2>
@@ -521,6 +702,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
             <tr><td><kbd>Ctrl+Alt+I</kbd></td><td>idee rapidă</td></tr>
             <tr><td><kbd>Ctrl+Alt+D</kbd></td><td>trimite datele în calendar</td></tr>
             <tr><td><kbd>Ctrl+Alt+M</kbd></td><td>hartă</td></tr>
+            <tr><td><kbd>Ctrl+Alt+P</kbd></td><td>prezintă capitolul pe tot ecranul</td></tr>
             <tr><td><kbd>Ctrl+Alt+1/2/3</kbd></td><td>importanță (<kbd>Ctrl+Alt+0</kbd> șterge)</td></tr>
             <tr><td><kbd>F2</kbd></td><td>redenumește caietul/capitolul selectat</td></tr>
             <tr><td><kbd>Esc</kbd></td><td>închide fereastra deschisă</td></tr>
@@ -568,6 +750,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
         <p><b>Zen mode:</b> type <kbd>;;;</kbd> in the source and only the Workbooks panel, the source and the preview stay; the pages bar, the header, the save row, the toolbar, the status line and the other panels go away. Shortcuts keep working: <kbd>Ctrl+1</kbd> brings up the Navigation panel, <kbd>Ctrl+2</kbd> the Workbooks panel. Type <kbd>;;;</kbd> again to bring everything back. It works from a phone or tablet keyboard too; the three semicolons do not stay in the text. Reloading the page shows everything again.</p>
         <figure class="small"><img data-shot="keybar" alt="The keys above the keyboard on a phone."><figcaption>The keys above the keyboard on a phone.</figcaption></figure>
         <p>Drag the line between the source and the preview to widen a pane; dragged to an edge, it hides the pane there, and a double-click on it brings back equal halves. The <kbd>‹</kbd> <kbd>›</kbd> arrows on the line push it to one side or the other, and <kbd>⤢</kbd> in a pane's header keeps only that pane (<kbd>◫</kbd> shows both again). The choice is remembered.</p>
+        <p>The source, the preview and the Navigation panel move together: scroll one and the other comes to the same place, and Navigation highlights the heading or task you are at — where the caret is in the source, where you clicked, or how far you scrolled.</p>
         <p>On a phone or tablet, while a text field has the caret, a bar with <kbd>Ctrl</kbd>, <kbd>Shift</kbd>, <kbd>Alt</kbd>, the <kbd>:</kbd> <kbd>-</kbd> <kbd>_</kbd> keys and the arrows <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> appears above the keyboard. Tap a modifier, then the letter or digit on the phone keyboard: <kbd>Ctrl</kbd> then <kbd>B</kbd> makes bold. One tap holds the key for a single press, two taps keep it on until you tap it again. <kbd>Shift</kbd> + arrows extends the selection; hold an arrow to repeat it. The keys start hidden: tap <kbd>▴</kbd> to show them and <kbd>▾</kbd> to hide them; the choice is remembered.</p>
         <p>On a phone or tablet, the source scrolls on below the last line written, even with nothing under it: push the text up to have empty room under the line you are writing.</p>
       </section>
@@ -646,6 +829,109 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
         <h3 id="undo">Undo / redo</h3>
         <p><kbd>Ctrl+Z</kbd> undoes, <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd> redoes — the editor's own history, separate from the browser's, which keeps up with every toolbar action too.</p>
       </section>
+      <section data-sec="present">
+        <h3 id="present">Presenting a chapter</h3>
+        <p><b>▶ Present</b>, in the preview's header (on a phone or tablet, in the toolbar), or <kbd>Ctrl+Alt+P</kbd> shows the chapter as slides, full screen.</p>
+        <ul>
+          <li>A new slide starts at a line with only <code>---</code>. In the preview and in the exported HTML file, that line shows as a rule.</li>
+          <li>Forward: <kbd>→</kbd>, <kbd>Space</kbd>, <kbd>Enter</kbd>, <kbd>Page Down</kbd>, a click or <kbd>›</kbd>. Back: <kbd>←</kbd>, <kbd>Page Up</kbd> or <kbd>‹</kbd>. <kbd>Home</kbd> and <kbd>End</kbd> go to the first and the last. On a phone, swipe left or right.</li>
+          <li>What does not fit the screen continues on another slide, under the same heading: lists split between items, tables between rows, code between lines. A picture or diagram that is too large gets smaller.</li>
+          <li><kbd>S</kbd> or <b>▤ Scroll</b> shows the whole chapter on one page that you scroll; <kbd>S</kbd> or <b>▭ Slides</b> takes you back, at the same place. The choice is remembered on this device.</li>
+          <li><kbd>Esc</kbd> or <kbd>✕</kbd> closes the presentation and takes you back to where you were in the text.</li>
+        </ul>
+        <pre class="hp-present"># The garden in 2027
+
+What we plant, and when
+---
+## Spring
+
+- Tomatoes: 20 plants
+- Peppers: 12 plants
+- **Basil** next to the tomatoes
+---
+## Summer
+
+Water in the morning, pick in the evening</pre>
+        <figure><img data-shot="present" alt="The second slide of the example above."><figcaption>The second slide of the example above.</figcaption></figure>
+        <p><b>Animations.</b> Press <b>✨ Animate</b>, next to ▶ Present, then an element in the preview: text, a list item, a table, a picture, a diagram. Choose its entrance, an emphasis or its exit, and when it starts; the effect plays at once. In a list, choose one item or the <b>Whole list</b>.</p>
+        <ul>
+          <li><b>▶ Play</b> shows the effects again, <b>🗑 Remove</b> takes them off, <kbd>Ctrl+Z</kbd> takes back the last choice.</li>
+          <li>By keyboard: <kbd>↑</kbd> <kbd>↓</kbd> go through the elements, <kbd>Enter</kbd> opens the effects, <kbd>Esc</kbd> closes. <b>Done</b> ends choosing.</li>
+        </ul>
+        <figure><img data-shot="present-animate" alt="✨ Animate: a chosen list, with its entrance."><figcaption>✨ Animate: a chosen list, with its entrance.</figcaption></figure>
+        <p>The choice is written in the text as a marker, which you can also type yourself, in braces at the end of the line: <code>Tomatoes: 20 plants {fade}</code>. For a table, a picture, a diagram or a whole list, write it alone on the line above; a list animated this way appears item by item. The preview shows ✨ in its place. In course chapters the markers stay text.</p>
+        <table class="hp-keys">
+          <thead><tr><th>You write</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>{appear}</code></td><td>appears at once</td></tr>
+            <tr><td><code>{fade}</code></td><td>fades in</td></tr>
+            <tr><td><code>{fly-left}</code></td><td>flies in: to the left (also <code>fly-right</code>, <code>fly-up</code>, <code>fly-down</code>)</td></tr>
+            <tr><td><code>{float}</code></td><td>drifts up into place</td></tr>
+            <tr><td><code>{wipe}</code></td><td>is uncovered from left to right</td></tr>
+            <tr><td><code>{zoom}</code></td><td>grows to its size</td></tr>
+            <tr><td><code>{bounce}</code></td><td>drops and bounces</td></tr>
+            <tr><td><code>{pulse}</code></td><td>swells for a moment (the text is there from the start)</td></tr>
+            <tr><td><code>{spin}</code></td><td>turns once (the text is there from the start)</td></tr>
+            <tr><td><code>{out-fade}</code></td><td>fades out</td></tr>
+            <tr><td><code>{out-fly-left}</code></td><td>flies out: to the left (also <code>out-fly-right</code>, <code>out-fly-up</code>, <code>out-fly-down</code>)</td></tr>
+            <tr><td><code>{out-zoom}</code></td><td>shrinks away</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>Each <kbd>→</kbd> or click starts the next animation, then goes to the next slide; <kbd>←</kbd> takes it back.</li>
+          <li><code>{fade with}</code> starts together with the animation before it, <code>{fade after}</code> follows it, without another click.</li>
+          <li>An element can come and go: <code>Text {fade} {out-fade}</code>.</li>
+          <li>In Scroll, elements enter when they reach the screen and do not leave. If the system asks for less motion, they appear without moving.</li>
+        </ul>
+        <p><b>Transitions.</b> With <b>✨ Animate</b> on, press a separator line and choose how the slide that starts there comes in: <b>Push</b>, <b>Fade</b>, <b>Wipe</b> or <b>Zoom</b>. <b>All slides</b> gives every line the same transition. In the text it is written <code>--- {push}</code>, <code>--- {fade}</code>, <code>--- {wipe}</code> or <code>--- {zoom}</code>.</p>
+        <p><b>Speaker notes.</b> Write them on their slide, between a line <code>```notes</code> and a line <code>```</code>. They show in the preview, but not on the slides or in the exported HTML file.</p>
+        <ul>
+          <li>While presenting, <kbd>N</kbd> or <b>🗒 Notes</b> opens another window with the notes, the next slide and the elapsed time. Move it to your own screen and leave the slides on the other one.</li>
+          <li>You can change slides from either window. A click on the time restarts it from zero.</li>
+          <li>When the window opens, the browser may leave full screen; a click on the slides brings it back.</li>
+        </ul>
+        <figure><img data-shot="present-notes" alt="The notes window at the second slide of the example below."><figcaption>The notes window at the second slide of the example below.</figcaption></figure>
+        <p>The example from the start, with transitions, animations and notes:</p>
+        <pre class="hp-deck"># The garden in 2027
+
+What we plant, and when
+
+```notes
+Ask who has a garden.
+- show the seeds
+```
+--- {push}
+## Spring
+
+{fade}
+- Tomatoes: 20 plants
+- Peppers: 12 plants
+- **Basil** next to the tomatoes
+
+Seedlings go outside after 15 May {float}
+
+```notes
+The tomatoes come from saved seeds.
+- late frost in 2026
+```
+--- {fade}
+## Summer
+
+Water in the morning, pick in the evening {pulse}</pre>
+      </section>
+      <section data-sec="course">
+        <h3 id="course">Course chapters</h3>
+        <p>A chapter of the course site (<code>subm_blogs_and_courses</code>) is written and edited here directly, with the same convention: the saved <code>.md</code> file is the one the site reads. When the text holds a course line (<code>@img</code>, <code>@surse</code>, <code>@sfat</code>…), the preview and "Export HTML" follow the site's rules.</p>
+        <ul>
+          <li>The <b>— Course —</b> list inserts a block after the paragraph at the caret, gives the paragraph at the caret a style, or marks the selected text.</li>
+          <li><b>Blocks:</b> <code>@img url=curs_gradinarit/chapter/photo.jpg; text=Caption; alt=Description</code> (<code>alt=-</code> = a decorative photo), <code>@surse See href=https://…; text=Link name</code>, <code>@surse The quoted words quote=Author; cite=Title</code>, <code>@video name=…; text=…</code>, <code>@include course_…</code>, and <code>@table Caption</code> above a table. In the table, <code>^</code> continues the cell above and <code>&lt;</code> the one to the left.</li>
+          <li><b>Paragraphs:</b> <code>@sfat</code> (tip), <code>@atentie</code> (warning), <code>@experienta</code>, <code>@poveste</code>, <code>@rezumat</code> (in short), <code>@en</code>, followed by text.</li>
+          <li><b>Text:</b> <code>[humus]{.termen}</code>, <code>[Gaia's Garden]{.cite}</code>, <code>[no-till]{lang=en}</code>, <code>[text](#heading)</code> inside the chapter and <code>[text](seminte#heading)</code> to another chapter.</li>
+          <li>Leave a blank line between two blocks. Lines the site would misread are listed at the top of the preview; a click goes to the line. Tasks, diagrams, equations, <code>[[wikilinks]]</code> and colors do not exist on the site.</li>
+          <li>A photo that is not on this device shows its path. To see it, put it beside the chapter, in the workbook's folder, under the same path (<code>curs_gradinarit/…</code>).</li>
+          <li>For the site: "Open .md" with the file from <code>courses_sources/curs-gradinarit/</code>, edit it, then <kbd>Ctrl+Shift+S</kbd> and put the file back under the same name.</li>
+        </ul>
+      </section>
       <section data-sec="import-export">
         <h3 id="import-export">Import / export</h3>
         <p>"Import DOCX" brings in a Word file as markdown; "Export HTML" writes a self-contained page, with a copy button on its code blocks.</p>
@@ -684,6 +970,33 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
           <li>A date inside a formula goes in quotes: <code>="2026-12-25"-TODAY()</code>, <code>=IF(B2&gt;"2026-12-10", "late", "on time")</code>, <code>=COUNTIF(A2:A9, "&gt;=2026-12-01")</code>. Results take the shape of the table's first date (<code>01.12.2026</code> or <code>2026-12-01</code>). <code>TODAY()</code> changes every day; "Export HTML" keeps the value of the day it was exported. Dates with month names and American month-first dates are not supported.</li>
         </ul>
         <figure><img data-shot="dates-times" alt="Time differences and their sum."><figcaption>Time differences and their sum.</figcaption></figure>
+      </section>
+      <section data-sec="calculator">
+        <h3 id="calculator">Calculator</h3>
+        <ul>
+          <li><b>🧮 Calculator</b> in the toolbar puts in an example, or makes a calculator of the selected lines. By hand, write the calculations between a line <code>```calc</code> and a line <code>```</code>.</li>
+          <li><code>$name = value</code> defines a variable: a number (<code>120</code>, <code>2.5 kg</code>, <code>19%</code>), a date, a time, text in quotes or a formula (<code>$total = $price * 3</code>). Names may have letters, digits and <code>_</code>; capitals make no difference.</li>
+          <li>A line that starts with <code>=</code> is a formula: <code>= $total / 12 =</code>. The preview writes the result after the last <code>=</code> (which you may leave out). Your text is not changed; "Export HTML" and ▶ Present show the results.</li>
+          <li>All the operations and functions of tables (above) work, plus <code>SIN</code>, <code>COS</code>, <code>TAN</code>, <code>ASIN</code>, <code>ACOS</code>, <code>ATAN</code> (in radians), <code>RADIANS</code> and <code>DEGREES</code>. Inside formulas, decimals use a point.</li>
+          <li>Logic: join comparisons with <code>AND</code>, <code>OR</code>, <code>NOT</code> or <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>: <code>= $a &gt; 3 AND $b &lt; 9 =</code>. <code>IF(condition, yes, no)</code> chooses between two values.</li>
+          <li>Lines are worked out from top to bottom: define a variable before you use it; further down you may give it another value. Variables hold only inside their own calculator.</li>
+          <li>A table in the calculator may use variables in its cells (<code>=B2*C2*(1+$vat)</code>), and the formulas below it read its cells: <code>= SUM(D2:D3) =</code>. Any other line is text.</li>
+        </ul>
+        <pre>```calc
+Painting the **room**
+$vat = 19%
+$area = 4.5 * 3
+= IF($area &gt; 12 AND $vat &lt; 1, "large", "small") =
+
+| Item | Pieces | Price | Total |
+|------|-------:|------:|------:|
+| Paint | 2 | 80 | =B2*C2*(1+$vat) |
+| Primer | 1 | 45 | =B3*C3*(1+$vat) |
+
+$total = SUM(D2:D3)
+= ROUND($total / $area, 2) =
+```</pre>
+        <figure><img data-shot="calculator" alt="The calculator of the example, in the preview."><figcaption>The calculator of the example, in the preview.</figcaption></figure>
       </section>
       <section data-sec="charts">
         <h3 id="charts">Charts from tables</h3>
@@ -758,7 +1071,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
       <section data-sec="diagrams">
         <h3 id="diagrams">Diagrams</h3>
         <ul>
-          <li>The ◇ Diagram button opens a full-screen editor for a <b>flowchart</b>, a <b>mind map</b>, a <b>fishbone</b> (5 whys), a <b>sequence diagram</b>, <b>cards</b> or trading <b>candlesticks</b>; "Insert into note" writes the diagram into the chapter as a block of text. <code>✎ Edit</code> or a double-click on the drawing in the preview reopens it.</li>
+          <li>The ◇ Diagram button opens a full-screen editor for a <b>flowchart</b>, a <b>mind map</b>, a <b>fishbone</b> (5 whys), a <b>sequence diagram</b>, <b>cards</b>, trading <b>candlesticks</b> or an <b>astrology chart</b>; "Insert into note" writes the diagram into the chapter as a block of text. <code>✎ Edit</code> or a double-click on the drawing in the preview reopens it.</li>
           <li>Flowchart: <code>```flow</code>, then lines like <code>start: pill 40,40 160x60 | Start</code>, <code>step: rect | Step</code>, <code>start -> step | yes</code> (<code>-></code> arrow, <code>--></code> dashed, <code>--</code> line, <code>&lt;-></code> both ways).</li>
           <li>Mind map: <code>```mindmap</code>, then an indented outline — <code>Idea</code>, <code>&nbsp;&nbsp;Branch 1</code>, <code>&nbsp;&nbsp;&nbsp;&nbsp;Detail</code>. The layout is automatic.</li>
           <li>In a flowchart: <kbd>V</kbd> select, <kbd>A</kbd> connector, <kbd>R</kbd> rectangle, <kbd>D</kbd> decision, <kbd>E</kbd> ellipse, <kbd>T</kbd> text; <kbd>F2</kbd>/<kbd>Enter</kbd> or a double-click writes the label; <kbd>Del</kbd> deletes.</li>
@@ -771,6 +1084,7 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
           <li>A line of a shape written as a cause-and-effect chain — <code>stress -&gt; insomnia</code>, <code>effort ~| fatigue</code>, <code>Buyers -[buy]&gt; shares</code> — is drawn inside the shape, with its key words and the arrows between them, in every diagram.</li>
           <li><b>Cards</b> (<code>```cards</code>): coloured boxes with text, tables, fields and calculations — see "Cards" and "Calculations in cards" below.</li>
           <li><b>Candlesticks</b> (<code>```candles</code>): trading candles with their parts named — see "Candlesticks" below.</li>
+          <li><b>Astrology</b> (<code>```astro</code>): the zodiac wheel for a date and a place — see "Astrology" below.</li>
           <li><code>⤓ SVG</code> / <code>⤓ PNG</code> download the diagram on a white background, from the editor or from the drawing in the preview.</li>
           <li><b>Margin</b> in the editor's bar sets the space (in px) between the drawing and its frame in the preview: a small number pulls the frame in around the drawing and leaves it larger. It is written into the block as <code>%% margin: 4</code>; an empty field goes back to the usual space. In the editor, the dashed outline shows where the preview's frame will be.</li>
           <li>The ✏ Sketch button opens Mazgaleste: choose the canvas size (a preset or width × height), draw with every tool on that page, then "↩ To Markdown" brings the drawing back into the chapter as a picture, where the cursor was; with a 📁 folder chosen, the drawing is saved as a file beside the chapter and the text keeps only its link, as for a pasted picture. Every picture in the preview shows a ✎: it opens Mazgaleste on that picture, and "↩ To Markdown" replaces it with the drawing; a picture that is a file in the folder is written over.</li>
@@ -926,6 +1240,55 @@ Bullish Candlestick | bull | all
 Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 ```</pre>
       </section>
+      <section data-sec="astro">
+        <h3 id="astro">Astrology</h3>
+        <p>The zodiac wheel with the signs, houses, planets, asteroids, Lilith, Priapus, the nodes and the relationships between them, computed for a date, an hour and a place. It works without internet.</p>
+        <figure><img data-shot="astro" alt="The example below, drawn."><figcaption>The example below, drawn.</figcaption></figure>
+        <ul>
+          <li>Open it from <b>◇ Diagram</b> → <b>Astrology</b>. Choose the date, the time and the place: a city from the list brings its time zone; for another place write the latitude and longitude (<code>44.43, 26.10</code>) and the zone. Summer time is worked out for you, past years included.</li>
+          <li>Houses: <b>Placidus</b> or <b>Whole signs</b>. Placidus does not exist inside the polar circles, so the chart uses whole signs there. With no time or no place there are no houses, and the positions are for noon.</li>
+          <li>The buttons <b>Asteroids</b> (Chiron, Ceres, Pallas, Juno, Vesta), <b>Lilith</b>, <b>Priapus</b>, <b>Nodes</b> and <b>Table</b> show or hide. So do the relationships: <b>Conjunction</b> (0°), <b>Opposition</b> (180°), <b>Trine</b> (120°), <b>Square</b> (90°), <b>Sextile</b> (60°), <b>Inconjunct</b> (150°). Rest the pointer on a symbol or a line to see what it is.</li>
+          <li>The accepted difference (orb): 8° for conjunction and opposition, 7° for trine and square, 5° for sextile, 3° for inconjunct; at most 2° when an asteroid, Lilith, Priapus or a node takes part. The Ascendant and Midheaven have the planets' orbs; the <b>ASC / MC</b> button hides the relationships to them. Change it in the text: <code>aspects trine 5, square 4</code>.</li>
+          <li>In the text: <code>title</code>, <code>date 1990-05-12 14:30</code>, <code>zone Europe/Bucharest</code>, <code>place 44.43, 26.10 | Bucharest</code>, <code>houses placidus</code> or <code>houses whole</code>, <code>show lilith, nodes</code>, <code>table off</code>.</li>
+          <li><b>Two charts</b>: instead of <b>One chart</b> choose <b>Synastry</b> (another person's chart), <b>Transits</b> (the sky of a day; it starts from now) or <b>Progressions</b> (see below). The second chart is drawn outside, around the signs, and the first stays inside. The relationships are then only the ones between the charts, and the outer planets' houses are the inner chart's houses. The usual orb is tighter: at most 5° for synastry, 2° for transits and 1° for progressions; also 1° for asteroids, Lilith, Priapus and nodes.</li>
+          <li>In the text, the second chart's lines start with <code>outer</code>: <code>outer synastry</code> or <code>outer transits</code>, <code>outer date 1988-03-02 09:15</code>, <code>outer zone …</code>, <code>outer place …</code>, <code>outer name Mihai</code>. The first chart's name: <code>name Ana</code>.</li>
+          <li><b>Progressions</b> (secondary): the inner chart carried to the chosen date, one day of sky after birth for each year of life. The Midheaven moves as far as the Sun (solar arc), and the Ascendant is worked out from it for the birth place. They need the birth date, and for the Ascendant the time and place too. In the text: <code>outer progressions</code>, <code>outer date 2026-12-22</code>.</li>
+          <li><b>Three charts</b>: once there is a second chart, the list next to it adds a third, around the others; for example birth, progressions and transits. The buttons <b>1–2</b>, <b>1–3</b>, <b>2–3</b> choose between which charts the relationships are shown (1 is the inner one). In the text its lines start with <code>third</code>: <code>third transits</code>, <code>third date 2026-12-22 12:00</code>; and the relationships: <code>pairs 1-2, 1-3</code>.</li>
+          <li>With no date the wheel is empty. Positions can also be written by hand: <code>sun Leo 12:30</code>, <code>asc Cancer 5</code>, with <code>r</code> at the end for retrograde.</li>
+          <li>Tropical zodiac, years 1800–2100, dates in the Gregorian calendar (in Romania, records before April 1919 usually used the Julian calendar, 12–13 days behind). Precision: about one minute of arc, a few minutes for the nodes. Lilith and Priapus are the mean ones, the nodes the true ones.</li>
+        </ul>
+        <pre>```astro
+title Example chart
+date 1990-05-12 14:30
+zone Europe/Bucharest
+place 44.4268, 26.1025 | Bucharest
+houses placidus
+```</pre>
+        <p>A synastry:</p>
+        <figure><img data-shot="astro-two" alt="The synastry below, drawn."><figcaption>The synastry below, drawn.</figcaption></figure>
+        <pre>```astro
+title Synastry
+name Ana
+date 1990-05-12 14:30
+place 44.4268, 26.1025 | Bucharest
+outer synastry
+outer name Mihai
+outer date 1988-03-02 09:15
+outer place 46.7712, 23.6236 | Cluj-Napoca
+```</pre>
+        <p>Birth, progressions and transits:</p>
+        <figure><img data-shot="astro-three" alt="The three charts below, drawn."><figcaption>The three charts below, drawn.</figcaption></figure>
+        <pre>```astro
+title Three charts
+name Ana
+date 1990-05-12 14:30
+place 44.4268, 26.1025 | Bucharest
+outer progressions
+outer date 2026-12-22
+third transits
+third date 2026-12-22 12:00
+```</pre>
+      </section>
     </div>
     <div class="hp-group" data-group="panels">
       <h2 id="g-panels">Panels and tools</h2>
@@ -1016,6 +1379,7 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
             <tr><td><kbd>Ctrl+Alt+I</kbd></td><td>quick idea</td></tr>
             <tr><td><kbd>Ctrl+Alt+D</kbd></td><td>push dates to calendar</td></tr>
             <tr><td><kbd>Ctrl+Alt+M</kbd></td><td>map</td></tr>
+            <tr><td><kbd>Ctrl+Alt+P</kbd></td><td>present the chapter, full screen</td></tr>
             <tr><td><kbd>Ctrl+Alt+1/2/3</kbd></td><td>importance (<kbd>Ctrl+Alt+0</kbd> clears)</td></tr>
             <tr><td><kbd>F2</kbd></td><td>renames the selected workbook/chapter</td></tr>
             <tr><td><kbd>Esc</kbd></td><td>closes whatever's open</td></tr>

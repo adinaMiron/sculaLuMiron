@@ -1019,7 +1019,7 @@ function mdFolderImageSrc(src) {
     if (!mdFolderImages.has(key)) mdFolderImages.set(key, URL.createObjectURL(file));
     const url = mdFolderImages.get(key);
     // Patch the pictures already on screen; the next render uses the URL.
-    preview.querySelectorAll('img').forEach(img => {
+    document.querySelectorAll('#preview img, #present-stage img').forEach(img => {
       if (mdFolderImageKey(img.getAttribute('src')) === key) img.src = url;
     });
   });
@@ -1077,8 +1077,10 @@ function isSmallScreen() { return window.matchMedia('(max-width: 1024px)').match
 function isMobile() { return window.matchMedia('(max-width: 700px)').matches; }
 
 function setView(view) {
-  document.body.classList.remove('view-source', 'view-preview');
-  document.body.classList.add('view-' + view);
+  syncSwitch(() => {
+    document.body.classList.remove('view-source', 'view-preview');
+    document.body.classList.add('view-' + view);
+  });
   document.getElementById('tab-source').classList.toggle('active', view === 'source');
   document.getElementById('tab-preview').classList.toggle('active', view === 'preview');
 }

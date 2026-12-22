@@ -111,11 +111,13 @@ const attrEsc = s => String(s == null ? '' : s)
 // Strip the inline markdown a heading may carry, so "## **Newton**" reads and
 // slugs as "Newton" everywhere — nav panel, preview anchor, graph label.
 function mdPlain(raw) {
-  return mdUnescape(raw)
+  return mdUnescape(mdAnimStrip(String(raw == null ? '' : raw)))
     .replace(WIKI_RE, (m, bang, target, alias) => alias || wikiDefaultLabel(parseWikiTarget(target)))
     // an importance marker on a heading is decoration, not part of its name:
     // dropping it here keeps the slug, the nav label and the graph label clean
     .replace(IMP_RE, '$1')
+    // a course span, "[no-till]{.termen lang=en}" (js/markdown/course.js)
+    .replace(/\[([^\[\]]+)\]\{(?:[ \t]*(?:\.termen|\.cite|lang=[A-Za-z0-9-]+))+[ \t]*\}/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/\*(.+?)\*/g, '$1')
@@ -348,7 +350,7 @@ function calScan(n, ref) {
   const events = [];
   const text = noteText(n);
   if (!text) return events;
-  const rows = text.split('\n');
+  const rows = mdAnimLines(text);
   rows.forEach((line, i) => {
     ScuLaCal.findMarks(line).forEach(hit => {
       const tags = calTagsOf(line);
@@ -481,7 +483,7 @@ function renderGeoMark(args, opts) {
 // header shows, so a loose "untitled.md" names itself the same way.
 function mapScan() {
   const title = (document.getElementById('current-file') || {}).textContent || 'untitled.md';
-  const payload = ScuLaGeo.scan(editor.value, { title: title.trim(), source: 'index.html' });
+  const payload = ScuLaGeo.scan(mdAnimLines(editor.value).join('\n'), { title: title.trim(), source: 'index.html' });
   payload.chapterId = wbCurrentId;    // where the map page's link back leads
   return payload;
 }
@@ -778,8 +780,8 @@ function mdTimelineHtml(entries, opts) {
     ? entries[0].date + ' – ' + entries[entries.length - 1].date
     : entries[0].date;
   const list = entries.map(e =>
-    `<li class="tl-item"><span class="tl-when">${e.date}</span>`
-    + `<div class="tl-what">${tlContentHtml(e.body, opts)}</div></li>`).join('');
+    mdSrcLine(mdAnimate(`<li class="tl-item"><span class="tl-when">${e.date}</span>`
+    + `<div class="tl-what">${tlContentHtml(e.body, opts)}</div></li>`, e.anim), e.src)).join('');
   return `<div class="md-timeline">`
     + `<svg class="tl-svg" height="${H}" role="img" aria-label="${aria}">`
     + parts.join('') + `</svg>`
@@ -831,6 +833,8 @@ function gotoPreviewEl(el, keepSource) {
   void el.offsetWidth;                 // restart the flash on a second jump
   el.classList.add('md-target');
   setTimeout(() => el.classList.remove('md-target'), 1300);
+  // A nav click and a search hit place the source themselves.
+  if (keepSource || document.activeElement === editor) syncJump(null); else syncJump(el);
   return true;
 }
 
@@ -1094,15 +1098,32 @@ function renderCodeBlock(codeLines, codeLang, forExport) {
   return `<div class="code-block"><button type="button" class="code-copy" aria-label="Copiază codul">Copiază</button>${inner}</div>`;
 }
 
-/* A ```flow / ```mindmap / ```fishbone / ```sequence / ```cards / ```candles fence is a diagram (js/markdown/diagram.js,
-   js/markdown/cards.js, js/markdown/candles.js, docs/FEATURES.md § U), a ```math fence an equation (js/markdown/math.js,
-   § X); every other fence stays a code block. */
+/* A ```flow / ```mindmap / ```fishbone / ```sequence / ```cards / ```candles / ```astro fence is a diagram (js/markdown/diagram.js,
+   js/markdown/cards.js, js/markdown/candles.js, js/markdown/astro.js, docs/FEATURES.md § U), a ```math fence an equation (js/markdown/math.js,
+   § X), a ```calc fence a calculator (js/markdown/calc.js, § Y); every other fence stays a code block. */
 function mdFenceHtml(codeLines, codeLang, codeStart, opts) {
   const kind = codeLang.trim().toLowerCase();
+  if (kind === 'notes') return mdNotesHtml(codeLines, opts);
+  if (kind === 'calc' && typeof calcBlockHtml === 'function') return calcBlockHtml(codeLines, opts);
   if (kind === 'math' && typeof mathBlockHtml === 'function') return mathBlockHtml(codeLines);
-  if ((kind === 'flow' || kind === 'mindmap' || kind === 'fishbone' || kind === 'sequence' || kind === 'cards' || kind === 'candles') && typeof renderDiagramBlock === 'function')
+  if ((kind === 'flow' || kind === 'mindmap' || kind === 'fishbone' || kind === 'sequence' || kind === 'cards' || kind === 'candles' || kind === 'astro') && typeof renderDiagramBlock === 'function')
     return renderDiagramBlock(codeLines, kind, codeStart, opts);
   return renderCodeBlock(codeLines, codeLang, !!(opts && opts.forExport));
+}
+
+// A ```notes block: what the speaker says at this slide. A muted box in the
+// preview; ▶ Present shows it only in the speaker's window (presnotes.js).
+function mdNotesHtml(lines, opts) {
+  if (opts && opts.forExport) return '';
+  const outer = mdDurSink;
+  mdDurSink = { min: 0, n: 0 };             // its hours are not the section's
+  try {
+    const body = lines.map(line => {
+      const li = /^\s*[-*+]\s+(.*)/.exec(line);
+      return `<div${li ? ' class="md-notes-li"' : ''}>${applyInline(li ? li[1] : line, opts) || '<br>'}</div>`;
+    }).join('');
+    return `<aside class="md-notes"><div class="md-notes-head">🗒 ${t('notesTitle')}</div>${body}</aside>`;
+  } finally { mdDurSink = outer; }
 }
 
 function mdTableCells(row) {
@@ -1121,6 +1142,29 @@ function mdTableCells(row) {
   return cells.slice(1, -1).map(c => c.trim());
 }
 
+const mdTableAligns = sepRow => sepRow.map(c => c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : 'left');
+
+// A table as HTML, in pieces, "<table>" first. calc: its formula cells' results
+// (shTable), or null. Also the tables of a ```calc block (js/markdown/calc.js).
+function mdTableHtml(headers, aligns, body, calc, opts) {
+  const cellHtml = (c, r, i) => {
+    const f = calc && calc[r][i];
+    if (!f) return [applyInline(c.replace(/^\\(?==)/, ''), opts), ''];
+    return [f.html, ` class="md-calc" title="${attrEsc(f.title)}"`];
+  };
+  const out = ['<table>'];
+  out.push('<thead><tr>' + headers.map((h,i) => { const [x, a] = cellHtml(h, 0, i); return `<th style="text-align:${aligns[i]}"${a}>${x}</th>`; }).join('') + '</tr></thead>');
+  if (body.length) {
+    out.push('<tbody>');
+    body.forEach((cells, r) => {
+      out.push('<tr>' + cells.map((c,i) => { const [x, a] = cellHtml(c, r + 1, i); return `<td style="text-align:${aligns[i]||'left'}"${a}>${x}</td>`; }).join('') + '</tr>');
+    });
+    out.push('</tbody>');
+  }
+  out.push('</table>');
+  return out;
+}
+
 // The toolbar's escaped <span style="…"> markup back as spans, with only the
 // safe styles (mdSpanStyle). Innermost spans first so overlapping toolbar
 // selections render together in the preview, the exported HTML and cards.
@@ -1134,7 +1178,27 @@ function mdRestoreSpans(html) {
   return html;
 }
 
+// A line with only "---": a rule in the text, a new slide in ▶ Present
+// (js/markdown/present.js cuts the chapter at these). "--- {push}" is also how
+// that slide comes in.
+const MD_BREAK_FX = ['push', 'fade', 'wipe', 'zoom'];
+const MD_BREAK_RE = new RegExp('^-{3,}(?:[ \\t]+\\{(' + MD_BREAK_FX.join('|') + ')\\})?\\s*$');
+const MD_BREAK_OUT = /^<hr\b[^>]* class="md-break">$/;
+
+// The live preview (opts.lines) says where each block starts: data-src-line on
+// headings, paragraphs, list items, lists, tables, code … is the line in the
+// text that was parsed; mdSourceLine() gives the line in the editor.
+function mdSrcLine(html, line) {
+  return line === undefined ? html : html.replace(/^\s*<[a-z][a-z0-9]*(?: data-anim="[^"]*")?/i, `$& data-src-line="${line}"`);
+}
+function mdSourceLine(el) {
+  const line = Number(el.dataset.srcLine);
+  return wbPreviewLineMap ? wbPreviewLineMap[line] : line;
+}
+
 function parseMarkdown(md, opts) {
+  // A chapter of the course site follows that site's rules (js/markdown/course.js).
+  if (typeof ScuLaCourse === 'object' && ScuLaCourse.is(md)) return ScuLaCourse.render(md, opts);
   const outer = mdDurSink;
   mdDurSink = { min: 0, n: 0 };
   try { return parseMarkdownBlocks(md, opts); } finally { mdDurSink = outer; }
@@ -1142,13 +1206,14 @@ function parseMarkdown(md, opts) {
 
 function parseMarkdownBlocks(md, opts) {
   const forExport = !!(opts && opts.forExport);
+  const at = line => (opts && opts.lines && !forExport ? line : undefined);
   let html = mdRestoreSpans(md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));
 
   const lines = html.split('\n');
   const out = []; let inUL = false; let inOL = false;
   let inCode = false; let codeLang = ''; let codeLines = []; let codeStart = 0;
   let mathEnd = null; let mathLines = [];   // inside "$$" … "$$" (or "\[" … "\]")
-  let tableBuffer = [];
+  let tableBuffer = []; let tableStart = 0; let mathStart = 0;
   let timelineBuffer = [];
   const slugSeen = {};      // keeps two headings of the same name apart
 
@@ -1158,9 +1223,9 @@ function parseMarkdownBlocks(md, opts) {
   function flushDuration() {
     const dur = mdDurSink;
     if (!dur || !dur.n) return;
-    let at = out.length;
-    while (at > 0 && out[at - 1] === '<br>') at--;
-    out.splice(at, 0, `<p class="md-dur-total">⏱ ${t('durTotal')}: <strong>${mdDurText(dur.min)}</strong></p>`);
+    let end = out.length;
+    while (end > 0 && (out[end - 1] === '<br>' || out[end - 1].anim || MD_BREAK_OUT.test(out[end - 1]))) end--;
+    out.splice(end, 0, `<p class="md-dur-total">⏱ ${t('durTotal')}: <strong>${mdDurText(dur.min)}</strong></p>`);
     dur.min = 0; dur.n = 0;
   }
 
@@ -1169,49 +1234,35 @@ function parseMarkdownBlocks(md, opts) {
     if (!timelineBuffer.length) return;
     const entries = timelineBuffer;
     timelineBuffer = [];
-    out.push(mdTimelineHtml(entries, opts));
+    out.push(mdSrcLine(mdTimelineHtml(entries, opts), entries[0].src));
   }
 
   function flushTable() {
     if (!tableBuffer.length) return;
     const rows = tableBuffer;
     tableBuffer = [];
-    if (rows.length < 2) { rows.forEach(r => out.push(`<p>${r}</p>`)); return; }
+    if (rows.length < 2) { rows.forEach((r, i) => out.push(mdSrcLine(`<p>${r}</p>`, at(tableStart + i)))); return; }
     const headers = mdTableCells(rows[0]);
     const sepRow = mdTableCells(rows[1]);
     const isSep = sepRow.every(c => /^:?-+:?$/.test(c));
-    if (!isSep) { rows.forEach(r => out.push(`<p>${applyInline(r, opts)}</p>`)); return; }
-    const aligns = sepRow.map(c => c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : 'left');
+    if (!isSep) { rows.forEach((r, i) => out.push(mdSrcLine(`<p>${applyInline(r, opts)}</p>`, at(tableStart + i)))); return; }
+    const aligns = mdTableAligns(sepRow);
     const body = rows.slice(2).map(mdTableCells);
     // "=B2*C2", "=SUM(D2:D4)": a formula cell shows its result
     // (js/markdown/sheet.js, docs/FEATURES.md § Y); "\=" keeps the text.
     const calc = typeof shTable === 'function' ? shTable([headers].concat(body)) : null;
-    const cellHtml = (c, r, i) => {
-      const f = calc && calc[r][i];
-      if (!f) return [applyInline(c.replace(/^\\(?==)/, ''), opts), ''];
-      return [f.html, ` class="md-calc" title="${attrEsc(f.title)}"`];
-    };
     // Dates down the first column and numbers beside them: drawn as a chart
     // above the table (js/markdown/chart.js, docs/FEATURES.md § W).
     if (typeof chTableHtml === 'function') {
       const shown = calc ? body.map((cells, r) => cells.map((c, i) => calc[r + 1][i] ? calc[r + 1][i].text : c)) : body;
       const chart = chTableHtml(headers, shown);
-      if (chart) out.push(chart);
+      if (chart) out.push(mdSrcLine(chart, at(tableStart)));
     }
-    out.push('<table>');
-    out.push('<thead><tr>' + headers.map((h,i) => { const [x, a] = cellHtml(h, 0, i); return `<th style="text-align:${aligns[i]}"${a}>${x}</th>`; }).join('') + '</tr></thead>');
-    if (body.length) {
-      out.push('<tbody>');
-      body.forEach((cells, r) => {
-        out.push('<tr>' + cells.map((c,i) => { const [x, a] = cellHtml(c, r + 1, i); return `<td style="text-align:${aligns[i]||'left'}"${a}>${x}</td>`; }).join('') + '</tr>');
-      });
-      out.push('</tbody>');
-    }
-    out.push('</table>');
+    out.push(mdSrcLine('<table>', at(tableStart)), ...mdTableHtml(headers, aligns, body, calc, opts).slice(1));
   }
 
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-    const line = lines[lineIdx];
+    let line = lines[lineIdx];
     // fenced code block
     if (line.match(/^```/)) {
       if (!inCode) {
@@ -1223,19 +1274,36 @@ function parseMarkdownBlocks(md, opts) {
         codeLines = [];
         codeStart = lineIdx;
       } else {
-        out.push(mdFenceHtml(codeLines, codeLang, codeStart, opts));
+        out.push(mdSrcLine(mdFenceHtml(codeLines, codeLang, codeStart, opts), at(codeStart)));
         inCode = false; codeLines = []; codeLang = '';
       }
       continue;
     }
     if (inCode) { codeLines.push(line); continue; }
 
+    // "Text {fade}": an animation for ▶ Present (js/markdown/anim.js, § AA).
+    // Alone on a line it belongs to the block below. Never in the export.
+    let anim = '';
+    const brk = !mathEnd && MD_BREAK_RE.exec(line);
+    if (!mathEnd && !brk) {
+      ({ text: line, anim } = mdAnimTake(line));
+      if (forExport && !line.trim() && anim) continue;
+      if (forExport) anim = '';
+      if (anim && !line.trim()) {
+        flushTable(); flushTimeline();
+        if (inUL) { out.push('</ul>'); inUL = false; }
+        if (inOL) { out.push('</ol>'); inOL = false; }
+        out.push({ anim });
+        continue;
+      }
+    }
+
     // A display equation: "$$…$$" or "\[…\]" alone on a line, or lines
     // between "$$" and "$$" (or "\[" and "\]") — js/markdown/math.js, § X.
     if (typeof mathBlockHtml === 'function') {
       const bare = line.trim();
       if (mathEnd) {
-        if (bare === mathEnd) { out.push(mathBlockHtml(mathLines)); mathEnd = null; mathLines = []; }
+        if (bare === mathEnd) { out.push(mdSrcLine(mathBlockHtml(mathLines), at(mathStart))); mathEnd = null; mathLines = []; }
         else mathLines.push(line);
         continue;
       }
@@ -1244,8 +1312,8 @@ function parseMarkdownBlocks(md, opts) {
         flushTable(); flushTimeline();
         if (inUL) { out.push('</ul>'); inUL = false; }
         if (inOL) { out.push('</ol>'); inOL = false; }
-        if (one) out.push(mathBlockHtml([one[1]]));
-        else { mathEnd = bare === '$$' ? '$$' : '\\]'; mathLines = []; }
+        if (one) out.push(mdSrcLine(mdAnimate(mathBlockHtml([one[1]]), anim), at(lineIdx)));
+        else { mathEnd = bare === '$$' ? '$$' : '\\]'; mathLines = []; mathStart = lineIdx; }
         continue;
       }
     }
@@ -1255,6 +1323,7 @@ function parseMarkdownBlocks(md, opts) {
       flushTimeline();
       if (inUL) { out.push('</ul>'); inUL = false; }
       if (inOL) { out.push('</ol>'); inOL = false; }
+      if (!tableBuffer.length) tableStart = lineIdx;
       tableBuffer.push(line.trim());
       continue;
     } else {
@@ -1268,6 +1337,8 @@ function parseMarkdownBlocks(md, opts) {
     if (tl) {
       if (inUL) { out.push('</ul>'); inUL = false; }
       if (inOL) { out.push('</ol>'); inOL = false; }
+      tl.anim = anim;
+      tl.src = at(lineIdx);
       timelineBuffer.push(tl);
       continue;
     }
@@ -1278,6 +1349,13 @@ function parseMarkdownBlocks(md, opts) {
     }
     flushTimeline();
 
+    if (brk || MD_BREAK_RE.test(line)) {
+      if (inUL) { out.push('</ul>'); inUL = false; }
+      if (inOL) { out.push('</ol>'); inOL = false; }
+      out.push(mdSrcLine(`<hr${brk && brk[1] && !forExport ? ` data-fx="${brk[1]}"` : ''} class="md-break">`, at(lineIdx)));
+      continue;
+    }
+
     // A causal chain is a whole line — "stres -> insomnie -| concentrare" —
     // so it is decided before the heading and list branches, and closes an
     // open list the way any other block does. A bullet holding one is
@@ -1286,7 +1364,7 @@ function parseMarkdownBlocks(md, opts) {
     if (cz) {
       if (inUL) { out.push('</ul>'); inUL = false; }
       if (inOL) { out.push('</ol>'); inOL = false; }
-      out.push(mdCausalHtml(cz, opts));
+      out.push(mdSrcLine(mdAnimate(mdCausalHtml(cz, opts), anim), at(lineIdx)));
       continue;
     }
 
@@ -1295,28 +1373,28 @@ function parseMarkdownBlocks(md, opts) {
       if (inUL) { out.push('</ul>'); inUL = false; }
       if (inOL) { out.push('</ol>'); inOL = false; }
       flushDuration();
-      out.push(`<h${hm[1].length} id="${attrEsc(headingSlug(hm[2], slugSeen))}">${applyInline(hm[2], opts)}</h${hm[1].length}>`);
+      out.push(mdSrcLine(mdAnimate(`<h${hm[1].length} id="${attrEsc(headingSlug(hm[2], slugSeen))}">${applyInline(hm[2], opts)}</h${hm[1].length}>`, anim), at(lineIdx)));
       continue;
     }
     const olm = line.match(/^\d+\.\s+(.*)/);
     if (olm) {
       if (inUL) { out.push('</ul>'); inUL = false; }
-      if (!inOL) { out.push('<ol>'); inOL = true; }
-      out.push(liWithBlockId(olm[1], opts));
+      if (!inOL) { out.push(mdSrcLine('<ol>', at(lineIdx))); inOL = true; }
+      out.push(mdSrcLine(mdAnimate(liWithBlockId(olm[1], opts), anim), at(lineIdx)));
       continue;
     }
     const tlm = line.match(/^[-*+]\s+\[([ xX])\]\s+(.*)/);
     if (tlm) {
       if (inOL) { out.push('</ol>'); inOL = false; }
-      if (!inUL) { out.push('<ul class="task-list">'); inUL = true; }
-      out.push(liWithTodo(tlm[1], tlm[2], opts, forExport ? null : lineIdx));
+      if (!inUL) { out.push(mdSrcLine('<ul class="task-list">', at(lineIdx))); inUL = true; }
+      out.push(mdSrcLine(mdAnimate(liWithTodo(tlm[1], tlm[2], opts, forExport ? null : lineIdx), anim), at(lineIdx)));
       continue;
     }
     const lm = line.match(/^[-*+]\s+(.*)/);
     if (lm) {
       if (inOL) { out.push('</ol>'); inOL = false; }
-      if (!inUL) { out.push('<ul>'); inUL = true; }
-      out.push(liWithBlockId(lm[1], opts));
+      if (!inUL) { out.push(mdSrcLine('<ul>', at(lineIdx))); inUL = true; }
+      out.push(mdSrcLine(mdAnimate(liWithBlockId(lm[1], opts), anim), at(lineIdx)));
       continue;
     }
     if (inUL) { out.push('</ul>'); inUL = false; }
@@ -1332,15 +1410,15 @@ function parseMarkdownBlocks(md, opts) {
     const pb = takeBlockId(line);
     out.push(pb.text.trim() === ''
       ? '<br>'
-      : `<p${pb.id ? ` id="block-${attrEsc(pb.id)}"` : ''}>${applyInline(pb.text, opts)}</p>`);
+      : mdSrcLine(mdAnimate(`<p${pb.id ? ` id="block-${attrEsc(pb.id)}"` : ''}>${applyInline(pb.text, opts)}</p>`, anim), at(lineIdx)));
   }
   flushTable(); flushTimeline();
-  if (inCode) out.push(mdFenceHtml(codeLines, codeLang, codeStart, opts));
-  if (mathEnd) out.push(mathBlockHtml(mathLines));
+  if (inCode) out.push(mdSrcLine(mdFenceHtml(codeLines, codeLang, codeStart, opts), at(codeStart)));
+  if (mathEnd) out.push(mdSrcLine(mathBlockHtml(mathLines), at(mathStart)));
   if (inUL) out.push('</ul>');
   if (inOL) out.push('</ol>');
   flushDuration();
-  return out.join('\n');
+  return mdAnimPlace(out).join('\n');
 }
 
 function updatePreview() {
@@ -1348,7 +1426,8 @@ function updatePreview() {
   const filtered = wbPreviewFilteredText(editor.value);
   const src = filtered.text;
   wbPreviewLineMap = filtered.lineMap;
-  preview.innerHTML = parseMarkdown(src);
+  preview.innerHTML = parseMarkdown(src, { lines: true });
+  apRefresh();          // ✨ Animate marks the blocks one can choose
   const current = wbCurrentId ? wbChapter(wbCurrentId) : null;
   const currentBook = current ? wbBook(current.workbookId) : null;
   const currentTodoFiltered = wbIsTodoBook(currentBook) && wbTodoOnly.has(currentBook.id);
@@ -1554,10 +1633,6 @@ let navTaskHidden = new Set();
 try { navTaskHidden = new Set(JSON.parse(localStorage.getItem(NAV_TASK_HIDDEN_KEY) || '[]')); } catch (e) {}
 let navActiveLine = -1;       // the source line of the highlighted item, kept across rebuilds
 
-// Typing moves lines about; a highlight kept by number would land on the
-// wrong item, so the person's own edits let it go.
-editor.addEventListener('beforeinput', () => { navActiveLine = -1; });
-
 function navToggleTaskState(status) {
   if (navTaskHidden.has(status)) navTaskHidden.delete(status); else navTaskHidden.add(status);
   try { localStorage.setItem(NAV_TASK_HIDDEN_KEY, JSON.stringify([...navTaskHidden])); } catch (e) {}
@@ -1566,7 +1641,7 @@ function navToggleTaskState(status) {
 
 // The text a task shows in the panel: no box, no state marker, no ^block id.
 function navTaskText(line) {
-  const match = line.match(TASK_LINE_RE);
+  const match = mdAnimStrip(line).match(TASK_LINE_RE);
   return mdPlain(takeBlockId(match[4].replace(TASK_STATUS_LEAD_RE, '')).text);
 }
 
@@ -1596,8 +1671,8 @@ function previewTaskItem(line) {
   return cb ? cb.closest('li') : null;
 }
 
-// After a shortcut: highlight the task in the panel and scroll it into the
-// panel's view, without moving the page or the editor.
+// Highlight an item in the panel and scroll it into the panel's view,
+// without moving the page or the editor.
 function navRevealLine(line) {
   navActiveLine = line;
   const navTree = document.getElementById('nav-tree');
@@ -1608,6 +1683,14 @@ function navRevealLine(line) {
   const top = item.offsetTop - navTree.offsetTop;
   if (top < navTree.scrollTop || top + item.offsetHeight > navTree.scrollTop + navTree.clientHeight)
     navTree.scrollTop = Math.max(0, top - navTree.clientHeight / 2);
+}
+
+// The highlight for a place in the text: the last listed item at or above
+// that source line, or none before the first one.
+function navHighlightAt(line) {
+  let at = -1;
+  document.querySelectorAll('#nav-tree .nav-item[data-line]').forEach(n => { if (+n.dataset.line <= line) at = +n.dataset.line; });
+  if (at !== navActiveLine || !document.querySelector('#nav-tree .nav-item.active')) navRevealLine(at);
 }
 
 // Ctrl+Shift+. / Ctrl+Shift+, → the next / previous element of the panel (a
@@ -1628,12 +1711,9 @@ function navStep(dir) {
   return true;
 }
 
-function updateNav() {
-  const navTree = document.getElementById('nav-tree');
-  const navTasks = document.getElementById('nav-tasks');
-  const lines = editor.value.split('\n');
+// The headings and tasks of a text, in order, with the line each is on.
+function navScan(lines) {
   const entries = [];
-  const counts = { todo: 0, inwork: 0, onhold: 0, blocked: 0, done: 0 };
   let inCode = false;
   let slugCount = {};
   let level = 0;              // the heading a task sits under, for its indent
@@ -1657,11 +1737,18 @@ function updateNav() {
     if (!status) continue;
     const text = navTaskText(line);
     if (!text) continue;      // a box still waiting for its words
-    counts[status]++;
     const indent = line.match(/^[ \t]*/)[0].replace(/\t/g, '    ').length;
     entries.push({ task: true, status, text, line: i, level, depth: Math.min(4, Math.floor(indent / 2)) });
   }
+  return entries;
+}
 
+function updateNav() {
+  const navTree = document.getElementById('nav-tree');
+  const navTasks = document.getElementById('nav-tasks');
+  const entries = navScan(editor.value.split('\n'));
+  const counts = { todo: 0, inwork: 0, onhold: 0, blocked: 0, done: 0 };
+  entries.forEach(en => { if (en.task) counts[en.status]++; });
   const total = NAV_TASK_ORDER.reduce((n, s) => n + counts[s], 0);
   paintNavTaskBar(navTasks, counts, total);
 
@@ -1671,6 +1758,13 @@ function updateNav() {
   if (!shown.length) {
     navTree.innerHTML = '<div class="nav-empty">' + t(entries.length ? 'navTasksAllHidden' : 'noHeadingsYet') + '</div>';
     return;
+  }
+
+  // Typing moves lines about, so while the source is the pane in use the
+  // highlight is found again from the caret rather than kept by number.
+  if (document.activeElement === editor && sync.pane === 'source') {
+    const caret = syncCaretLine();
+    navActiveLine = shown.reduce((at, en) => en.line <= caret ? en.line : at, -1);
   }
 
   // bullet characters per level
@@ -1715,7 +1809,10 @@ function updateNav() {
     item.addEventListener('click', () => {
       if (entry.task) gotoPreviewEl(previewTaskItem(line), true);
       else gotoPreviewAnchor(entry.slug, true);
-      gotoSourceHeading(line);
+      if (gotoSourceHeading(line)) {
+        const point = syncPoints().find(p => p.line === line);
+        if (point) syncJump(point.el, line);
+      }
       navActiveLine = line;
       navTree.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       item.classList.add('active');

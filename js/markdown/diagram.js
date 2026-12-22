@@ -9,7 +9,7 @@ const DG_MM_ATTR_RE = /^(.*?)\s+\{((?:\s*(?:-?\d+,-?\d+|#[0-9a-fA-F]{6}|from=(?:
 const DG_SEQ_PART_RE = /^\s*participant\s+([\p{L}\p{N}_-]+)\s*(?:\|\s?(.*))?$/u;
 const DG_SEQ_NOTE_RE = /^\s*note\s+([\p{L}\p{N}_-]+)\s*\|\s?(.*)$/u;
 const DG_SEQ_MSG_RE = /^\s*([\p{L}\p{N}_-]+?)\s*(-->|->)\s*([\p{L}\p{N}_-]+)\s*(?:\|\s?(.*))?$/u;
-const DG_KINDS = ['flow', 'mindmap', 'fishbone', 'sequence', 'cards', 'candles'];   // cards: js/markdown/cards.js, drawn as HTML; candles: js/markdown/candles.js; fishbone: js/markdown/fishbone.js
+const DG_KINDS = ['flow', 'mindmap', 'fishbone', 'sequence', 'cards', 'candles', 'astro'];   // astro: js/markdown/astro.js; cards: js/markdown/cards.js, drawn as HTML; candles: js/markdown/candles.js; fishbone: js/markdown/fishbone.js
 // The two kinds whose model is an indented outline (`dg.mm`).
 const dgIsTree = kind => kind === 'mindmap' || kind === 'fishbone';
 // The 8 connection dots; the second order breaks ties when an end is automatic.
@@ -170,7 +170,7 @@ function dgSerializeSequence(model) {
    then hugs the drawing. Absent = the default. docs/FEATURES.md § U. */
 const DG_MARGIN_RE = /^\s*%%\s*margin\s*:\s*(\d+)\s*$/i;
 const DG_MARGIN_MAX = 80;
-const DG_PAD = { flow: 20, mindmap: 24, fishbone: 24, sequence: 20, candles: 20 };   // the default space, inside the frame's 12px padding
+const DG_PAD = { flow: 20, mindmap: 24, fishbone: 24, sequence: 20, candles: 20, astro: 20 };   // the default space, inside the frame's 12px padding
 function dgParseKind(kind, text) {
   let margin = null;
   const body = String(text || '').split('\n').filter(l => {
@@ -178,7 +178,7 @@ function dgParseKind(kind, text) {
     if (m) margin = Math.min(DG_MARGIN_MAX, +m[1]);
     return !m;
   }).join('\n');
-  const model = kind === 'mindmap' ? dgParseMindmap(body) : kind === 'fishbone' ? fbParse(body) : kind === 'sequence' ? dgParseSequence(body) : kind === 'candles' ? ckParse(body) : dgParseFlow(body);
+  const model = kind === 'mindmap' ? dgParseMindmap(body) : kind === 'fishbone' ? fbParse(body) : kind === 'sequence' ? dgParseSequence(body) : kind === 'candles' ? ckParse(body) : kind === 'astro' ? asParse(body) : dgParseFlow(body);
   model.margin = margin;
   return model;
 }
@@ -621,14 +621,14 @@ function dgSeqNum(cx, cy, n) {
 
 // One drawing function per kind: → { svg, box, lay }.
 function dgSvgFor(kind, model, sel) {
-  const r = kind === 'mindmap' ? dgMindmapSvg(model, sel && sel.path) : kind === 'fishbone' ? fbSvg(model, sel && sel.path) : kind === 'sequence' ? dgSeqSvg(model, sel) : kind === 'candles' ? ckSvg(model, sel) : dgFlowSvg(model, sel);
+  const r = kind === 'mindmap' ? dgMindmapSvg(model, sel && sel.path) : kind === 'fishbone' ? fbSvg(model, sel && sel.path) : kind === 'sequence' ? dgSeqSvg(model, sel) : kind === 'candles' ? ckSvg(model, sel) : kind === 'astro' ? asSvg(model) : dgFlowSvg(model, sel);
   if (r.box && model.margin != null) {   // `%% margin: N` in place of the default space
     const d = (DG_PAD[kind] || DG_PAD.flow) - model.margin, b = r.box;
     r.box = { x: b.x + d, y: b.y + d, w: b.w - 2 * d, h: b.h - 2 * d };
   }
   return r;
 }
-const DG_KIND_KEY = { flow: 'dgKindFlow', mindmap: 'dgKindMindmap', fishbone: 'dgKindFishbone', sequence: 'dgKindSequence', candles: 'dgKindCandles' };
+const DG_KIND_KEY = { flow: 'dgKindFlow', mindmap: 'dgKindMindmap', fishbone: 'dgKindFishbone', sequence: 'dgKindSequence', candles: 'dgKindCandles', astro: 'dgKindAstro' };
 
 /* ── Preview and export (called from parseMarkdown) ── */
 function renderDiagramBlock(lines, kind, lineIdx, opts) {
@@ -654,7 +654,7 @@ function renderDiagramBlock(lines, kind, lineIdx, opts) {
 /* ── Download: a standalone SVG (white, dark lines and text, box colours kept) or a 2× PNG ── */
 const DG_EXPORT_CSS = ".dg-label,.dg-edge-label,.dg-seq-num text{fill:#222;font-family:'Trebuchet MS',sans-serif}" +
   '.dg-edge-line:not([stroke]),.dg-seq-life{stroke:#444}.dg-edge-head:not([fill]){fill:#444}.dg-edge-label-bg{fill:#fff}' +
-  '.ck-wick{stroke:#222}.ck-doji{fill:#222}.ck-grid{stroke:#e2e2e2}';
+  '.ck-wick{stroke:#222}.ck-doji{fill:#222}.ck-grid{stroke:#e2e2e2}.as-ink{stroke:#222}.as-line{stroke:#999}';
 function dgExportSvg(kind, text) {
   const r = dgSvgFor(kind, dgParseKind(kind, text));
   const b = r.box || { x: 0, y: 0, w: 200, h: 60 }, W = Math.ceil(b.w), H = Math.ceil(b.h);
@@ -681,7 +681,7 @@ function dgExportPng(kind, text) {
 }
 function dgFileName(kind, n, ext) {
   const ch = typeof wbChapter === 'function' && typeof wbCurrentId !== 'undefined' && wbCurrentId ? wbChapter(wbCurrentId) : null;
-  const word = { flow: 'flowchart', mindmap: 'mindmap', fishbone: 'fishbone', sequence: 'sequence', candles: 'candlestick' }[kind] || 'flowchart';
+  const word = { flow: 'flowchart', mindmap: 'mindmap', fishbone: 'fishbone', sequence: 'sequence', candles: 'candlestick', astro: 'astro' }[kind] || 'flowchart';
   return wbSlug(ch && ch.title, 'diagrama') + '-' + word + '-' + n + '.' + ext;
 }
 // Every diagram block in the text, in order: [{open, kind}].
@@ -718,7 +718,7 @@ function dgDownloadAt(line, fmt) {
 /* ── The modal ── */
 const dg = {
   open: false, mode: 'new', kind: 'flow', flow: null, mm: null, sel: null, tool: 'select',
-  seq: null, cards: '', ck: null, margin: null, zoom: 1, panX: 0, panY: 0, dirty: false, color: DG_DEFAULT,
+  seq: null, cards: '', ck: null, as: null, margin: null, zoom: 1, panX: 0, panY: 0, dirty: false, color: DG_DEFAULT,
   caret: [0, 0], edit: null, drag: null, pinch: null, pointers: new Map(),
   label: null, box: null, lay: null, srcTimer: 0, srcLast: 0, nudge: null
 };
@@ -728,12 +728,13 @@ function dgIsOpen() { return dg.open; }
 function dgCanon() {
   if (dg.kind === 'cards') return dg.cards.replace(/\s+$/, '');   // the text is the model
   const body = dg.kind === 'flow' ? dgSerializeFlow(dg.flow) : dg.kind === 'sequence' ? dgSerializeSequence(dg.seq)
-    : dg.kind === 'candles' ? dg.ck.body.replace(/\s+$/, '') : dgSerializeMindmap(dg.mm);   // candles: the text is the model
+    : dg.kind === 'candles' ? dg.ck.body.replace(/\s+$/, '') : dg.kind === 'astro' ? dg.as.body.replace(/\s+$/, '') : dgSerializeMindmap(dg.mm);   // candles, astro: the text is the model
   return [dgMarginLine(dg.margin), body].filter(Boolean).join('\n');
 }
 function dgSeed(kind) {
   if (kind === 'cards') return t('cdTplCards');
   if (kind === 'candles') return t('ckTplAnatomy');
+  if (kind === 'astro') return asSeed();
   if (kind === 'fishbone') return fbSeed();
   if (kind === 'sequence') return ['participant Ana', 'participant Bogdan',
     'Ana -> Bogdan | ' + t('dgSeqSend'), 'Bogdan --> Ana | ' + t('dgSeqReply'),
@@ -751,13 +752,14 @@ function dgSeed(kind) {
   ].join('\n');
 }
 function dgLoad(kind, text) {
-  if (kind === 'cards') { dg.kind = kind; dg.margin = null; dg.flow = dg.mm = dg.seq = dg.ck = null; dg.cards = String(text || ''); return; }
+  if (kind === 'cards') { dg.kind = kind; dg.margin = null; dg.flow = dg.mm = dg.seq = dg.ck = dg.as = null; dg.cards = String(text || ''); return; }
   const model = dgParseKind(kind, text);
   dg.kind = kind; dg.margin = model.margin;
   dg.flow = kind === 'flow' ? model : null;
   dg.mm = dgIsTree(kind) ? model : null;
   dg.seq = kind === 'sequence' ? model : null;
   dg.ck = kind === 'candles' ? model : null;
+  dg.as = kind === 'astro' ? model : null;
 }
 
 // The ```flow / ```mindmap / ```sequence block around editor line `line` (or containing it),
@@ -837,7 +839,7 @@ function dgApply() {
   let start = -1, end = -1;
   if (dg.mode === 'edit') {
     const e = dg.edit, lines = val.split('\n');
-    const now = /^```\s*(flow|mindmap|fishbone|sequence|cards|candles)\s*$/i.test(lines[e.open] || '') ? dgBlockAt(val, e.open, true) : null;
+    const now = /^```\s*(flow|mindmap|fishbone|sequence|cards|candles|astro)\s*$/i.test(lines[e.open] || '') ? dgBlockAt(val, e.open, true) : null;
     if (now && now.body === e.body && (now.close < 0) === (e.close < 0)) {
       start = lines.slice(0, e.open).join('\n').length + (e.open ? 1 : 0);
       end = now.close < 0 ? val.length : start + now.block.length;
@@ -902,7 +904,7 @@ function dgPaint() {
   m.querySelectorAll('[data-i-aria]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i-aria'))); });
 }
 function dgChrome() {
-  const flow = dg.kind === 'flow', mm = dgIsTree(dg.kind), fish = dg.kind === 'fishbone', seq = dg.kind === 'sequence', cards = dg.kind === 'cards', ck = dg.kind === 'candles';
+  const flow = dg.kind === 'flow', mm = dgIsTree(dg.kind), fish = dg.kind === 'fishbone', seq = dg.kind === 'sequence', cards = dg.kind === 'cards', ck = dg.kind === 'candles', as = dg.kind === 'astro';
   dgPaint();
   document.querySelectorAll('#dg-kind [data-kind]').forEach(b => {
     b.classList.toggle('active', b.dataset.kind === dg.kind);
@@ -911,7 +913,7 @@ function dgChrome() {
   document.querySelectorAll('#dg-tools [data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === dg.tool));
   document.querySelectorAll('#dg-colors [data-color]').forEach(b => b.classList.toggle('active', b.dataset.color === dg.color));
   dgEl('dg-tools').hidden = !flow;
-  dgEl('dg-colors').hidden = seq || cards || ck;
+  dgEl('dg-colors').hidden = seq || cards || ck || as;
   dgEl('dg-color-auto').hidden = !mm;
   dgEl('dg-mm-tools').hidden = !mm;
   dgEl('dg-mm-auto').hidden = fish;   // a fishbone is always laid out by itself
@@ -929,7 +931,9 @@ function dgChrome() {
   dgEl('dg-cd-tpl').hidden = !cards;
   dgEl('dg-ck-tpl').hidden = !ck;   // candles: the drawing is edited by hand (candles.js) or through its text
   dgEl('dg-ck-bar').hidden = !ck;
-  dgEl('dg-delete').hidden = cards;
+  dgEl('dg-as-bar').hidden = !as;   // astrology: nothing to select in the drawing, the bar and the text make it
+  if (as) asBarLang();
+  dgEl('dg-delete').hidden = cards || as;
   dgCdFmtShow();
   ['dg-zoom-out', 'dg-zoom-in', 'dg-fit', 'dg-dl-svg', 'dg-dl-png'].forEach(id => { dgEl(id).hidden = cards; });
   dgEl('dg-margin').closest('label').hidden = cards;
@@ -950,6 +954,7 @@ function dgState() {
   dgEl('dg-redo').disabled = !dgRedo.length;
   if (dg.kind === 'sequence') dgSeqState(sel); else dgEl('dg-seq-edit').hidden = true;
   if (dg.kind === 'candles') ckBarState();
+  if (dg.kind === 'astro') asBarState();
   if (dg.kind === 'fishbone') fbState();
   if (dgIsTree(dg.kind)) {
     // The swatches mark the selected node's own colour; none when it follows its branch.
@@ -969,7 +974,7 @@ function dgRender() {
     dgState();
     return;
   }
-  const model = dg.kind === 'flow' ? dg.flow : dg.kind === 'sequence' ? dg.seq : dg.kind === 'candles' ? dg.ck : dg.mm;
+  const model = dg.kind === 'flow' ? dg.flow : dg.kind === 'sequence' ? dg.seq : dg.kind === 'candles' ? dg.ck : dg.kind === 'astro' ? dg.as : dg.mm;
   const r = dgSvgFor(dg.kind, model, dg.sel);
   dg.box = r.box; dg.lay = r.lay || null;
   // The preview's frame, dashed, so the Margin field shows what it changes: with `%% margin: N`
@@ -1062,7 +1067,7 @@ function dgMarginSet(raw) {
   const val = v === null ? null : Math.max(0, Math.min(DG_MARGIN_MAX, v));
   if (val === dg.margin) { dgState(); return; }
   dgPush(); dg.margin = val;
-  const model = dg.flow || dg.mm || dg.seq || dg.ck;
+  const model = dg.flow || dg.mm || dg.seq || dg.ck || dg.as;
   if (model) model.margin = val;
   dgRender();
 }
@@ -1464,6 +1469,7 @@ function dgPointerDown(e) {
   const hit = dgHit(e.target), sx = e.clientX, sy = e.clientY;
   const pan = () => { dg.drag = { type: 'pan', sx, sy, px: dg.panX, py: dg.panY }; };
   if (dg.kind === 'candles') { ckPointerDown(e, pan); return; }
+  if (dg.kind === 'astro') { pan(); return; }
   if (dg.kind === 'sequence') {
     const el = e.target.closest && e.target.closest('.dg-seq-part, .dg-seq-msg, .dg-seq-note-g, .dg-seq-life-hit');
     if (!el) { if (dg.sel) { dg.sel = null; dgRender(); } pan(); return; }
@@ -1754,6 +1760,7 @@ function dgSeqState(sel) {
   dgEl('dg-seq-down').disabled = sel.i === dg.seq.events.length - 1;
 }
 function dgDblClick(e) {
+  if (dg.kind === 'astro') return;
   if (dg.kind === 'candles') { e.preventDefault(); if (dg.sel) ckFocusField(); return; }
   const hit = dgHit(document.elementFromPoint(e.clientX, e.clientY));
   if (!hit || hit.type === 'resize' || hit.type === 'port' || hit.type === 'end') return;
@@ -1811,6 +1818,7 @@ function dgKeyDown(e) {
     const fits = sel && (sel.type === 'part' ? /Left|Right/ : /Up|Down/).test(k);
     if (d && fits) dgSeqMove(d); else done = false;
   }
+  else if (dg.kind === 'astro') done = false;
   else if (dg.kind === 'candles') done = /^Arrow/.test(k) && ckNudge(k, e.shiftKey ? 1 : 10);
   else if (dg.kind === 'flow' && /^Arrow/.test(k)) { if (dgSelNode()) dgNudge(k, e.shiftKey ? 1 : 10); else done = false; }
   else if (dg.kind === 'flow') {
@@ -1919,6 +1927,6 @@ function dgInit() {
     dgRender(); dgFit();
     dgFocusMain();
   });
-  window.addEventListener('scula-ui-lang', () => { if (dg.open) { dgChrome(); if (dg.kind === 'cards' || dg.kind === 'candles') dgRender(); } });
+  window.addEventListener('scula-ui-lang', () => { if (dg.open) { dgChrome(); if (dg.kind === 'cards' || dg.kind === 'candles' || dg.kind === 'astro') dgRender(); } });
 }
 dgInit();

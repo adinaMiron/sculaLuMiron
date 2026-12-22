@@ -732,7 +732,7 @@ function wbSay(msg, alsoToast) {
 // fallback the caller knows (the file name, usually).
 function wbTitleFromText(text, fallback) {
   const m = String(text || '').match(/^#{1,3}\s+(.+)$/m);
-  const head = m ? m[1].trim().slice(0, 80) : '';
+  const head = m ? mdAnimStrip(m[1]).trim().slice(0, 80) : '';
   return head || fallback;
 }
 function wbGuessTitle() {
@@ -1826,6 +1826,7 @@ function loadChapterIntoEditor(ch) {
   undoReset();                 // the old chapter's history is not this one's
   document.getElementById('current-file').textContent = ch.file;
   updatePreview(); updateStatus(); updateNav();
+  syncChapterOpened();
   renderWorkbooks();
   wbMetaSet('last', ch.id).catch(() => {});
   wbDraftWrite();              // the journal points at this chapter from now on

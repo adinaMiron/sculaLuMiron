@@ -142,6 +142,7 @@ document.addEventListener('keydown', e => {
   // the backslash sits on a different key, or behind AltGr, on many layouts.
   if ((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'Backslash' || e.code === 'IntlBackslash') && !isMobile()) { e.preventDefault(); splitCycle(); return; }
   if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyD') { e.preventDefault(); calSyncCurrent(); return; }
+  if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyP') { e.preventDefault(); openPresent(); return; }
   if ((e.ctrlKey||e.metaKey) && e.altKey && e.code === 'KeyM') { e.preventDefault(); openMap(); return; }
   if ((e.ctrlKey||e.metaKey) && e.key === '3') { e.preventDefault(); toggleGraph(); }
   if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key === 'L') { e.preventDefault(); openWikiModal(); }

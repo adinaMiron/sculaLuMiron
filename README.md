@@ -464,6 +464,37 @@ in calculations. A day that does not exist (`31.02.2026`) stays text.
   `2026-12-01`). `TODAY()` changes daily; an exported page keeps the day it was
   exported. Not supported: month names and American month-first dates.
 
+#### Calculator
+
+A ` ```calc ` block is a calculator inside the chapter; **🧮 Calculator** puts
+in an example, or wraps the selected lines.
+
+```calc
+Painting the **room**
+$vat = 19%
+$area = 4.5 * 3
+= IF($area > 12 AND $vat < 1, "large", "small") =
+
+| Item   | Pieces | Price | Total           |
+|--------|-------:|------:|----------------:|
+| Paint  | 2      | 80    | =B2*C2*(1+$vat) |
+| Primer | 1      | 45    | =B3*C3*(1+$vat) |
+
+$total = SUM(D2:D3)
+= ROUND($total / $area, 2) =
+```
+
+- `$name = value` defines a variable: a number (`120`, `2,5 lei`, `19%`), a
+  date, a time, text in quotes, or a formula. Case makes no difference.
+- A line that starts with `=` is a formula; the preview writes the result
+  after its last `=` (which may be left out). The file keeps what you typed.
+- The operators and functions are the ones of tables, plus `SIN` `COS` `TAN`
+  `ASIN` `ACOS` `ATAN` (radians), `RADIANS`, `DEGREES`; comparisons are joined
+  with `AND` `OR` `NOT`, or `&&` `||` `!`.
+- Lines are worked out from top to bottom, and variables hold only inside
+  their block. A table's cells may use them, and the formulas below the table
+  read its cells (`D2`, `SUM(D2:D3)`). Any other line is text.
+
 #### Charts, diagrams and sketches
 
 - A table with dates in its first column and numbers in the others gets a line
@@ -485,6 +516,8 @@ in calculations. A day that does not exist (`31.02.2026`) stays text.
 - And trading **candlesticks** (` ```candles `): candles with their parts named
   (high, low, open, close, body, wicks), price levels and an axis — see
   [Candlesticks](#candlesticks) below.
+- And **astrology** charts (` ```astro `): the zodiac wheel with houses, planets,
+  asteroids and aspects for a date and a place — see [Astrology](#astrology) below.
 - **✏ Sketch** opens Mazgaleste; **↩ To Markdown** brings the drawing back
   where the cursor was. Every picture in the preview has a ✎ that opens it in
   Mazgaleste; **↩ To Markdown** puts the drawing in its place.
@@ -658,6 +691,37 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 ```
 ````
 
+#### Astrology
+
+The zodiac wheel with signs, houses, planets, asteroids (Chiron, Ceres, Pallas,
+Juno, Vesta), Lilith, Priapus, the lunar nodes and the aspects between them,
+computed offline for any moment from 1800 to 2100.
+
+- Open **◇ Diagram** → **Astrology**; choose the date, the time and the place
+  (a city from the list, or `latitude, longitude` and a time zone), and
+  **Placidus** or **Whole signs**.
+- Buttons show or hide the asteroids, Lilith, Priapus, the nodes, the aspects to
+  the Ascendant and midheaven (**ASC / MC**), the table and each aspect: conjunction, opposition, trine, square, sextile, inconjunct.
+- **Synastry**, **Transits** or **Progressions** instead of **One chart** adds a
+  second chart in a ring round the first: another person's, the sky of a day, or
+  the first chart progressed to a date (a day for each year). A third chart can
+  go round both. The aspects are then the ones between charts; **1–2**, **1–3**
+  and **2–3** choose which.
+- With no date the wheel is empty; `sun Leo 12:30` places a body by hand.
+
+````
+```astro
+date 1990-05-12 14:30
+zone Europe/Bucharest
+place 44.4268, 26.1025 | București
+houses placidus
+outer progressions
+outer date 2026-12-22
+third transits
+third date 2026-12-22 12:00
+```
+````
+
 #### Other Markdown tools
 
 - **Garden** (🌱, <kbd>Ctrl+5</kbd>) reads dated notes such as `@22.07.2026`
@@ -709,6 +773,7 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 | <kbd>Ctrl+5</kbd> / <kbd>Ctrl+6</kbd> | Garden / photos |
 | <kbd>Ctrl+Shift+L</kbd> | Insert `[[note]]` link |
 | <kbd>Ctrl+Alt+I</kbd> / <kbd>Ctrl+Alt+D</kbd> / <kbd>Ctrl+Alt+M</kbd> | Quick idea / push dates / map |
+| <kbd>Ctrl+Alt+P</kbd> | Present the chapter as slides, full screen; a line with only `---` starts a new slide, <kbd>S</kbd> switches to one page to scroll |
 | <kbd>Ctrl+Alt+1/2/3</kbd> / <kbd>Ctrl+Alt+0</kbd> | Set / clear importance |
 | <kbd>F2</kbd> | Rename selected workbook or chapter |
 | <kbd>Esc</kbd> | Close the open window |

@@ -189,7 +189,7 @@ function scanNote(md) {
   const slugSeen = {};
   let section = null;
 
-  clean.split('\n').forEach((line, i) => {
+  clean.split('\n').map(mdAnimStrip).forEach((line, i) => {
     const hm = line.match(/^(#{1,6})\s+(.*)$/);
     let body = line;
     if (hm) {

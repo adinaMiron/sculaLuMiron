@@ -40,7 +40,7 @@ function ganttParse(text) {
       fence = { character: marker[1][0], length: marker[1].length };
       return;
     }
-    const match = line.match(GANTT_TASK);
+    const match = mdAnimStrip(line).match(GANTT_TASK);
     if (!match) return;
     let body = match[2].replace(/^~(?:inwork|onhold|blocked)(?:[ \t]+|$)/, '');
     const refs = [], deps = [], owners = [], resources = [], dates = {};

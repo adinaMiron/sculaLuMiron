@@ -1667,6 +1667,8 @@ const $ = id => document.getElementById(id);
 const STATES = ['todo','inwork','onhold','blocked','done'];
 const COLORS = { todo:'#9FB3A5', inwork:'#C1BB45', onhold:'#D9A441', blocked:'#C4643C', done:'#6E9E8A' };
 const TASK_RE = /^([ \t]*[-*+][ \t]+)\[([ xX])\]([ \t]+|$)(.*)$/;
+// Animations for ▶ Present at the end of a line (js/markdown/anim.js), not part of a task's name.
+const ANIM_RE = /(^|[ \t])(?:\{(?:appear|(?:out-)?(?:fade|zoom|fly-(?:left|right|up|down))|float|wipe|bounce|pulse|spin)(?:[ \t]+(?:with|after))?\}[ \t]*)+(\^[A-Za-z0-9][A-Za-z0-9-]*)?[ \t\r]*$/;
 const STATUS_RE = /^~(inwork|onhold|blocked)(?:[ \t]+|$)/;
 const NAME_WORD = "[\\p{L}\\p{N}][\\p{L}\\p{N}._'-]{0,20}";
 const OWNER_PREFIX = new RegExp('^(' + NAME_WORD + '(?:[ \\t]+' + NAME_WORD + '){0,3})[ \\t]?>>(?=[ \\t])', 'u');
@@ -1741,7 +1743,7 @@ function parseTask(ch, book, line, lineIndex) {
   const match = line.match(TASK_RE);
   if (!match) return null;
   const status = match[2].toLowerCase() === 'x' ? 'done' : ((match[4].match(STATUS_RE)||[])[1] || 'todo');
-  let body = match[4].replace(STATUS_RE,'');
+  let body = match[4].replace(STATUS_RE,'').replace(ANIM_RE,'$1$2');
   const owners = [], resources = [];
   let people = 0;
   body = body.replace(RESOURCES_RE,(all,before,list,bare)=>{

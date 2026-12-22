@@ -21,7 +21,8 @@
      | 2026-12-01       | 2026-12-25       | =B3-A3  |   → 24 (days)
 
    Loaded right after markdown.js and math.js; markdown.js's flushTable()
-   calls shTable(). */
+   calls shTable(). calc.js runs the same engine over a ```calc block, with
+   its $variables (shSheet, shParse's calc flag). */
 
 // One error value. Thrown through the evaluator and caught per cell, so an
 // error in a referenced cell shows in every cell that uses it.
@@ -102,7 +103,13 @@ function shTyped(text) {
 
 /* ── Reading the formula ── */
 
-function shTokens(src) {
+// A variable of a ```calc block, "$name"; the letters may have diacritics.
+const SH_VAR_RE = /^\$([\p{L}_][\p{L}\p{N}_]*)/u;
+const shVarKey = name => name.normalize('NFC').toLowerCase();
+
+// calc: the formula belongs to a ```calc block — "$name" is a variable there
+// (not a column), and && || ! are read as AND OR NOT.
+function shTokens(src, calc) {
   const out = [];
   let i = 0;
   while (i < src.length) {
@@ -120,6 +127,8 @@ function shTokens(src) {
       }
       out.push({ k: 'str', v: s }); i = j + 1; continue;
     }
+    if (calc && (m = SH_VAR_RE.exec(rest))) { out.push({ k: 'var', v: shVarKey(m[1]) }); i += m[0].length; continue; }
+    if (calc && (m = /^(?:&&|\|\||!(?!=))/.exec(rest))) { out.push({ k: 'op', v: { '&&': 'AND', '||': 'OR', '!': 'NOT' }[m[0]] }); i += m[0].length; continue; }
     if ((m = /^\$?[A-Za-z_][A-Za-z0-9_.]*(?:\$\d+)?/.exec(rest))) { out.push({ k: 'id', v: m[0] }); i += m[0].length; continue; }
     if ((m = /^(?:<=|>=|<>|!=|[-+*/^%&=<>(),;:×÷≤≥≠])/.exec(rest))) {
       const op = { '!=': '<>', '≠': '<>', '≤': '<=', '≥': '>=', '×': '*', '÷': '/', ';': ',' }[m[0]] || m[0];
@@ -134,9 +143,10 @@ const SH_CELL_RE = /^\$?([A-Za-z]{1,2})\$?(\d+)$/;
 const SH_COL_RE = /^\$?([A-Za-z]{1,2})$/;
 
 // Recursive descent, Excel's precedence: comparison < & < + - < * / < ^ <
-// a leading minus < %.
-function shParse(src) {
-  const toks = shTokens(src);
+// a leading minus < %. In a ```calc block (calc) OR < AND < NOT come below
+// the comparisons: $a > 1 AND $b > 1.
+function shParse(src, calc) {
+  const toks = shTokens(src, calc);
   let p = 0;
   const peek = v => toks[p] && toks[p].k === 'op' && toks[p].v === v;
   const take = v => (peek(v) ? (p++, true) : false);
@@ -155,8 +165,9 @@ function shParse(src) {
     if (!tk) shFail('#ERR!');
     if (tk.k === 'num') return { t: 'val', v: tk.v };
     if (tk.k === 'str') return { t: 'val', v: tk.v };
+    if (tk.k === 'var') return { t: 'var', v: tk.v };
     if (tk.k === 'op') {
-      if (tk.v === '(') { const e = compare(); need(')'); return e; }
+      if (tk.v === '(') { const e = expr(); need(')'); return e; }
       shFail('#ERR!');
     }
     const id = tk.v;
@@ -164,7 +175,7 @@ function shParse(src) {
       p++;
       const args = [];
       if (!take(')')) {
-        do args.push(peek(',') || peek(')') ? { t: 'val', v: null } : compare()); while (take(','));
+        do args.push(peek(',') || peek(')') ? { t: 'val', v: null } : expr()); while (take(','));
         need(')');
       }
       return { t: 'fn', name: id.toUpperCase(), args };
@@ -194,7 +205,23 @@ function shParse(src) {
   const sum = binary(product, ['+', '-']);
   const concat = binary(sum, ['&']);
   const compare = binary(concat, ['<=', '>=', '<>', '=', '<', '>']);
-  const tree = compare();
+  const takeWord = w => {
+    const tk = toks[p];
+    if (!tk || !(peek(w) || (tk.k === 'id' && tk.v.toUpperCase() === w))) return false;
+    p++;
+    return true;
+  };
+  function not() {
+    const call = toks[p] && toks[p].k === 'id' && toks[p + 1] && toks[p + 1].v === '(';   // NOT(…), the function
+    return !call && takeWord('NOT') ? { t: 'fn', name: 'NOT', args: [not()] } : compare();
+  }
+  const logic = (next, w) => () => {
+    let a = next();
+    while (takeWord(w)) a = { t: 'fn', name: w, args: [a, next()] };
+    return a;
+  };
+  const expr = calc ? logic(logic(not, 'AND'), 'OR') : compare;
+  const tree = expr();
   if (p < toks.length) shFail('#ERR!');
   return tree;
 }
@@ -445,6 +472,15 @@ const SH_FN = {
     return x <= 0 || b <= 0 || b === 1 ? shFail('#NUM!') : Math.log(x) / Math.log(b);
   },
   PI: () => Math.PI,
+  // Angles in radians, as in a spreadsheet: SIN(RADIANS(30)) is 0.5.
+  SIN: (a, ev) => Math.sin(shNum(ev(a[0]))),
+  COS: (a, ev) => Math.cos(shNum(ev(a[0]))),
+  TAN: (a, ev) => Math.tan(shNum(ev(a[0]))),
+  ASIN: (a, ev) => Math.asin(shNum(ev(a[0]))),
+  ACOS: (a, ev) => Math.acos(shNum(ev(a[0]))),
+  ATAN: (a, ev) => Math.atan(shNum(ev(a[0]))),
+  RADIANS: (a, ev) => shNum(ev(a[0])) * Math.PI / 180,
+  DEGREES: (a, ev) => shNum(ev(a[0])) * 180 / Math.PI,
   IF: (a, ev) => (shBool(ev(a[0])) ? (a[1] ? ev(a[1]) : true) : (a[2] ? ev(a[2]) : false)),
   IFERROR: (a, ev) => { try { const v = ev(a[0]); if (Array.isArray(v)) shFail('#VALUE!'); return v; } catch (e) { if (e instanceof ShErr) return ev(a[1]); throw e; } },
   AND: (a, ev) => a.every(x => shList(ev(x)).every(shBool)),
@@ -528,21 +564,31 @@ SH_FN.MEAN = SH_FN.AVERAGE;
    otherwise rows of results, one per formula cell (undefined elsewhere):
    { html, text, title, err } — html for the cell, text for the chart. */
 function shTable(grid) {
-  const isFormula = s => SH_FORMULA_RE.test(s || '');
-  if (!grid.some(row => row.some(isFormula))) return null;
+  if (!grid.some(row => row.some(shIsFormula))) return null;
+  shSetFmt([].concat(...grid));
+  return shSheet(grid).results();
+}
+const shIsFormula = s => SH_FORMULA_RE.test(s || '');
 
-  // The table's decimal mark — a comma when the numbers typed in it use one —
-  // and its dates' shape, from the first date typed in it.
+// The decimal mark of the results — a comma when the numbers typed use one —
+// and their dates' shape, from the first date typed. texts: still escaped.
+function shSetFmt(texts) {
   shFmt = { dec: '.', date: '' };
-  grid.forEach(row => row.forEach(s => {
+  texts.forEach(s => {
     const raw = mdUnescape(s || '').trim();
     const m = raw.match(SH_NUM_RE);
     if (m && m[3] === ',') shFmt.dec = ',';
     const d = !shFmt.date && raw.match(SH_DATE_RE);
     if (d) shFmt.date = d[5] || '-';
-  }));
+  });
   shFmt.date = shFmt.date || '-';
+}
 
+/* The evaluator over one table: ev(tree) gives a formula's value, results()
+   the rows shTable() returns. vars: a ```calc block's variables, a Map of
+   shVarKey(name) → value or ShErr; its cells may use them too. */
+function shSheet(grid, vars) {
+  const isFormula = shIsFormula;
   const memo = grid.map(row => row.map(() => undefined));
   const busy = new Set();
   const typed = (r, c) => {
@@ -559,7 +605,7 @@ function shTable(grid) {
     busy.add(key);
     let v;
     try {
-      v = ev(shParse(mdUnescape(s).replace(/^=/, '')));
+      v = ev(shParse(mdUnescape(s).replace(/^=/, ''), !!vars));
       if (Array.isArray(v)) shFail('#VALUE!');
     } catch (e) {
       if (!(e instanceof ShErr)) throw e;
@@ -570,8 +616,15 @@ function shTable(grid) {
     return v;
   }
   function ev(n) {
+    if (!n) shFail('#ERR!');                          // an argument left out: ROUND()
     switch (n.t) {
       case 'val': return n.v;
+      case 'var': {
+        if (!vars.has(n.v)) shFail('#NAME?');
+        const v = vars.get(n.v);
+        if (v instanceof ShErr) throw v;
+        return v;
+      }
       case 'ref': return cell(n.r, n.c);
       case 'range': {
         const out = [];
@@ -615,7 +668,7 @@ function shTable(grid) {
     shFail('#ERR!');
   }
 
-  return grid.map((row, r) => row.map((s, c) => {
+  const results = () => grid.map((row, r) => row.map((s, c) => {
     if (!isFormula(s)) return undefined;
     let v, text;
     try { text = shStr(cell(r, c)); } catch (e) { if (!(e instanceof ShErr)) throw e; v = e; }
@@ -626,4 +679,5 @@ function shTable(grid) {
     }
     return { text, title, html: attrEsc(text) };
   }));
+  return { ev, results };
 }

@@ -166,7 +166,8 @@ function fdCompute() {
 
   notes.forEach(n => {
     const text = noteText(n);
-    const lines = String(text || '').split('\n');
+    // Animation markers are not text, unless the query is about one: "{fade}".
+    const lines = fdState.q.includes('{') ? String(text || '').split('\n') : mdAnimLines(text);
     const hits = m ? fdNoteHits(lines, m) : [];
     if (m && !hits.length) return;
 
