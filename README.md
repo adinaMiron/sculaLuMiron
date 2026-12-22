@@ -710,6 +710,9 @@ computed offline for any moment from 1800 to 2100.
   the first chart progressed to a date (a day for each year). A third chart can
   go round both. The aspects are then the ones between charts; **1–2**, **1–3**
   and **2–3** choose which.
+- **🔍 Find dates** lists when an aspect took place between 1800 and 2100:
+  Jupiter conjunct Saturn, in any sign or in Aquarius at 0°. **+ Aspect** adds
+  more, all at the same time. Click a date to see its sky.
 - With no date the wheel is empty; `sun Leo 12:30` places a body by hand.
 
 ````

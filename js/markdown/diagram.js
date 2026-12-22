@@ -933,6 +933,7 @@ function dgChrome() {
   dgEl('dg-ck-bar').hidden = !ck;
   dgEl('dg-as-bar').hidden = !as;   // astrology: nothing to select in the drawing, the bar and the text make it
   if (as) asBarLang();
+  afShow();   // astrofind.js
   dgEl('dg-delete').hidden = cards || as;
   dgCdFmtShow();
   ['dg-zoom-out', 'dg-zoom-in', 'dg-fit', 'dg-dl-svg', 'dg-dl-png'].forEach(id => { dgEl(id).hidden = cards; });

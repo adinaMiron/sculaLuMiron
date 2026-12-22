@@ -1450,7 +1450,7 @@ function updatePreview() {
 }
 
 // Copy the rendered text so escaped HTML, indentation and line breaks survive.
-async function copyPreviewCode(code) {
+async function copyPreviewCode(code, said) {   // said: the message, when it is not code
   const text = code.textContent;
   let copied = false;
   try {
@@ -1474,7 +1474,7 @@ async function copyPreviewCode(code) {
       ranges.forEach(range => selection.addRange(range));
     }
   }
-  ScuLaFolder.toast(t(copied ? 'codeCopied' : 'codeCopyFailed'));
+  ScuLaFolder.toast(copied ? said || t('codeCopied') : t('codeCopyFailed'));
 }
 
 /* Following a [[wikilink]] or a #tag from the preview. Delegated, because

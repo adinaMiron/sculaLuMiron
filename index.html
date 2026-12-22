@@ -2024,9 +2024,14 @@
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
     padding: 6px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border);
   }
+  .dg-group {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; box-sizing: border-box; min-width: 0; max-width: 100%;
+    padding: 4px 6px; border: 1px solid var(--text-3); border-radius: 8px;
+  }
+  #dg-kind-tools { border-color: var(--accent); }
+  #dg-kind-tools > * { flex-wrap: wrap; min-width: 0; }
   .dg-title { font-weight: 700; color: var(--accent-2); margin-right: 6px; }
   .dg-seg { display: flex; gap: 2px; }
-  #dg-kind { flex-wrap: wrap; }
   .dg-seg[hidden], .dg-seg button[hidden], .dg-colors[hidden], #dg-edge-kind[hidden], .dg-btn[hidden] { display: none; }
   .dg-seg button, .dg-btn, #dg-edge-kind, .dg-xform select {
     font-family: var(--font-ui); font-size: 12px; min-width: 28px; padding: 4px 8px;
@@ -2069,7 +2074,7 @@
     color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
     color-scheme: dark;
   }
-  .dg-ck-bar, .dg-ck-bar .dg-xform, .dg-as-bar, .dg-as-bar .dg-xform, .dg-as-bar .dg-seg { flex-wrap: wrap; }
+  .dg-ck-bar, .dg-ck-bar .dg-xform, .dg-ck-bar .dg-seg, .dg-as-bar, .dg-as-bar .dg-xform, .dg-as-bar .dg-seg { flex-wrap: wrap; }
   .dg-xform #dg-as-date, .dg-xform #dg-as-outer-date, .dg-xform #dg-as-third-date { width: 124px; }
   .dg-xform #dg-as-time, .dg-xform #dg-as-outer-time, .dg-xform #dg-as-third-time { width: 104px; }
   .dg-xform #dg-as-zone, .dg-xform #dg-as-outer-zone, .dg-xform #dg-as-third-zone { width: 150px; }
@@ -2089,6 +2094,20 @@
     background: var(--surface); border: none; border-left: 1px solid var(--border); outline: none;
   }
   @media (max-width: 720px) { #dg-source { position: absolute; inset: 0; width: 100%; z-index: 3; } }
+  /* Astrology, when an aspect happened (js/markdown/astrofind.js) */
+  .dg-find { width: 370px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; overflow: auto;
+    font-family: var(--font-ui); font-size: 12px; color: var(--text); background: var(--surface); border-left: 1px solid var(--border); }
+  .dg-find[hidden] { display: none; }
+  #af-rows { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .af-row { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .af-row select { font-family: var(--font-ui); font-size: 12px; padding: 4px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; }
+  .af-when { flex-wrap: wrap; gap: 8px; }
+  .af-head { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+  #af-list { margin: 0; padding: 0; list-style: none; width: 100%; }
+  #af-list li { padding: 6px 0; border-top: 1px solid var(--border); line-height: 1.7; content-visibility: auto; contain-intrinsic-size: auto 54px; }
+  #af-list .dg-btn { padding: 1px 6px; }
+  .af-name { color: var(--text-3); }
+  @media (max-width: 720px) { .dg-find { position: absolute; inset: 0; width: 100%; z-index: 3; } }
   .dg-margin[hidden], #dg-cd-tpl[hidden], #dg-ck-tpl[hidden], #dg-cd-fmt[hidden] { display: none; }
   #dg-cd-fmt { display: flex; gap: 2px; }
   #dg-cd-fmt .tb-color-swatch { width: 14px; height: 14px; }
@@ -5129,7 +5148,7 @@ Use the toolbar above to insert formatting.
 <div id="diagram-modal" class="dg-modal" role="dialog" aria-modal="true" aria-labelledby="dg-title" hidden>
   <div class="dg-bar">
     <span class="dg-title" id="dg-title" data-i="dgTitleNew"></span>
-    <div class="dg-seg" id="dg-kind">
+    <div class="dg-seg dg-group" id="dg-kind" role="group" data-i-aria="dgKindGroup">
       <button type="button" data-kind="flow" data-i="dgKindFlow">Flowchart</button>
       <button type="button" data-kind="mindmap" data-i="dgKindMindmap">Mind map</button>
       <button type="button" data-kind="fishbone" data-i="dgKindFishbone">Fishbone (5 whys)</button>
@@ -5138,185 +5157,189 @@ Use the toolbar above to insert formatting.
       <button type="button" data-kind="candles" data-i="dgKindCandles">Candlesticks</button>
       <button type="button" data-kind="astro" data-i="dgKindAstro">Astrology</button>
     </div>
-    <select id="dg-cd-tpl" data-i-title="cdTplTip" data-i-aria="cdTplTip" hidden>
-      <option value="" data-i="cdTpl">Example…</option>
-      <option value="cdTplCards" data-i="cdTplCardsName">Cards side by side</option>
-      <option value="cdTplTable" data-i="cdTplTableName">Comparison tables</option>
-      <option value="cdTplCalc" data-i="cdTplCalcName">Calculator</option>
-    </select>
-    <select id="dg-ck-tpl" data-i-title="cdTplTip" data-i-aria="cdTplTip" hidden>
-      <option value="" data-i="cdTpl">Example…</option>
-      <option value="ckTplAnatomy" data-i="ckTplAnatomyName">Parts of a candle</option>
-      <option value="ckTplSeries" data-i="ckTplSeriesName">Price chart</option>
-      <option value="ckTplShapes" data-i="ckTplShapesName">Candle shapes</option>
-    </select>
-    <div class="dg-xform dg-ck-bar" id="dg-ck-bar" hidden>
-      <button type="button" class="dg-btn" id="dg-ck-add" data-i="ckAdd">+ Candle</button>
-      <button type="button" class="dg-btn" id="dg-ck-addlevel" data-i="ckAddLevel">+ Level</button>
-      <button type="button" class="dg-btn" id="dg-ck-axis" aria-pressed="false" data-i="ckAxis">Axis</button>
-      <input type="text" class="dg-ck-wide" id="dg-ck-title" data-i-placeholder="ckTitle" data-i-aria="ckTitle">
-      <input type="color" class="dg-ck-color" id="dg-ck-up" value="#16a34a" data-i-title="ckUpTip" data-i-aria="ckUpTip">
-      <input type="color" class="dg-ck-color" id="dg-ck-down" value="#dc2626" data-i-title="ckDownTip" data-i-aria="ckDownTip">
-      <div class="dg-seg" id="dg-ck-parts" role="group" data-i-title="ckChipsTip" data-i-aria="ckChipsTip">
-        <button type="button" data-part="high" data-i="ckChipHigh">High</button>
-        <button type="button" data-part="low" data-i="ckChipLow">Low</button>
-        <button type="button" data-part="open" data-i="ckChipOpen">Open</button>
-        <button type="button" data-part="close" data-i="ckChipClose">Close</button>
-        <button type="button" data-part="body" data-i="ckChipBody">Body</button>
-        <button type="button" data-part="upper" data-i="ckChipUpper">Upper wick</button>
-        <button type="button" data-part="lower" data-i="ckChipLower">Lower wick</button>
-        <button type="button" data-flag="values" data-i="ckChipValues">Values</button>
+    <!-- Only what the chosen kind uses; the buttons after it serve every kind. -->
+    <div class="dg-group" id="dg-kind-tools" role="group" data-i-aria="dgToolsGroup">
+      <select id="dg-cd-tpl" data-i-title="cdTplTip" data-i-aria="cdTplTip" hidden>
+        <option value="" data-i="cdTpl">Example…</option>
+        <option value="cdTplCards" data-i="cdTplCardsName">Cards side by side</option>
+        <option value="cdTplTable" data-i="cdTplTableName">Comparison tables</option>
+        <option value="cdTplCalc" data-i="cdTplCalcName">Calculator</option>
+      </select>
+      <select id="dg-ck-tpl" data-i-title="cdTplTip" data-i-aria="cdTplTip" hidden>
+        <option value="" data-i="cdTpl">Example…</option>
+        <option value="ckTplAnatomy" data-i="ckTplAnatomyName">Parts of a candle</option>
+        <option value="ckTplSeries" data-i="ckTplSeriesName">Price chart</option>
+        <option value="ckTplShapes" data-i="ckTplShapesName">Candle shapes</option>
+      </select>
+      <div class="dg-xform dg-ck-bar" id="dg-ck-bar" hidden>
+        <button type="button" class="dg-btn" id="dg-ck-add" data-i="ckAdd">+ Candle</button>
+        <button type="button" class="dg-btn" id="dg-ck-addlevel" data-i="ckAddLevel">+ Level</button>
+        <button type="button" class="dg-btn" id="dg-ck-axis" aria-pressed="false" data-i="ckAxis">Axis</button>
+        <input type="text" class="dg-ck-wide" id="dg-ck-title" data-i-placeholder="ckTitle" data-i-aria="ckTitle">
+        <input type="color" class="dg-ck-color" id="dg-ck-up" value="#16a34a" data-i-title="ckUpTip" data-i-aria="ckUpTip">
+        <input type="color" class="dg-ck-color" id="dg-ck-down" value="#dc2626" data-i-title="ckDownTip" data-i-aria="ckDownTip">
+        <div class="dg-seg" id="dg-ck-parts" role="group" data-i-title="ckChipsTip" data-i-aria="ckChipsTip">
+          <button type="button" data-part="high" data-i="ckChipHigh">High</button>
+          <button type="button" data-part="low" data-i="ckChipLow">Low</button>
+          <button type="button" data-part="open" data-i="ckChipOpen">Open</button>
+          <button type="button" data-part="close" data-i="ckChipClose">Close</button>
+          <button type="button" data-part="body" data-i="ckChipBody">Body</button>
+          <button type="button" data-part="upper" data-i="ckChipUpper">Upper wick</button>
+          <button type="button" data-part="lower" data-i="ckChipLower">Lower wick</button>
+          <button type="button" data-flag="values" data-i="ckChipValues">Values</button>
+        </div>
+        <span class="dg-xform" id="dg-ck-candle" hidden>
+          <input type="text" class="dg-ck-wide" id="dg-ck-name" data-i-placeholder="ckName" data-i-aria="ckName">
+          <label data-i-title="ckOpen"><span>O</span><input type="number" step="any" data-ck-f="o" data-i-aria="ckOpen"></label>
+          <label data-i-title="ckHigh"><span>H</span><input type="number" step="any" data-ck-f="h" data-i-aria="ckHigh"></label>
+          <label data-i-title="ckLow"><span>L</span><input type="number" step="any" data-ck-f="l" data-i-aria="ckLow"></label>
+          <label data-i-title="ckClose"><span>C</span><input type="number" step="any" data-ck-f="c" data-i-aria="ckClose"></label>
+          <input type="color" class="dg-ck-color" id="dg-ck-ccolor" data-i-title="ckColorTip" data-i-aria="ckColorTip">
+          <button type="button" class="dg-btn" id="dg-ck-cauto" data-i-title="ckColorAutoTip" data-i-aria="ckColorAutoTip">↺</button>
+          <select id="dg-ck-side" data-i-aria="ckSideAuto">
+            <option value="" data-i="ckSideAuto">Names: auto</option>
+            <option value="left" data-i="ckSideLeft">Names: left</option>
+            <option value="right" data-i="ckSideRight">Names: right</option>
+          </select>
+        </span>
+        <input type="text" class="dg-ck-wide" id="dg-ck-text" data-i-placeholder="ckText" data-i-aria="ckText" hidden>
+        <span class="dg-xform" id="dg-ck-level" hidden>
+          <label data-i-title="ckLevelPrice"><span data-i="ckLevelPrice">Price</span><input type="number" step="any" id="dg-ck-lprice" data-i-aria="ckLevelPrice"></label>
+          <input type="text" class="dg-ck-wide" id="dg-ck-llabel" data-i-placeholder="ckLevelLabel" data-i-aria="ckLevelLabel">
+          <input type="color" class="dg-ck-color" id="dg-ck-lcolor" data-i-title="ckLevelColor" data-i-aria="ckLevelColor">
+        </span>
+        <button type="button" class="dg-btn" id="dg-ck-pos" data-i="ckPosReset" data-i-title="ckPosResetTip" hidden>↺ Position</button>
       </div>
-      <span class="dg-xform" id="dg-ck-candle" hidden>
-        <input type="text" class="dg-ck-wide" id="dg-ck-name" data-i-placeholder="ckName" data-i-aria="ckName">
-        <label data-i-title="ckOpen"><span>O</span><input type="number" step="any" data-ck-f="o" data-i-aria="ckOpen"></label>
-        <label data-i-title="ckHigh"><span>H</span><input type="number" step="any" data-ck-f="h" data-i-aria="ckHigh"></label>
-        <label data-i-title="ckLow"><span>L</span><input type="number" step="any" data-ck-f="l" data-i-aria="ckLow"></label>
-        <label data-i-title="ckClose"><span>C</span><input type="number" step="any" data-ck-f="c" data-i-aria="ckClose"></label>
-        <input type="color" class="dg-ck-color" id="dg-ck-ccolor" data-i-title="ckColorTip" data-i-aria="ckColorTip">
-        <button type="button" class="dg-btn" id="dg-ck-cauto" data-i-title="ckColorAutoTip" data-i-aria="ckColorAutoTip">↺</button>
-        <select id="dg-ck-side" data-i-aria="ckSideAuto">
-          <option value="" data-i="ckSideAuto">Names: auto</option>
-          <option value="left" data-i="ckSideLeft">Names: left</option>
-          <option value="right" data-i="ckSideRight">Names: right</option>
+      <div class="dg-xform dg-as-bar" id="dg-as-bar" hidden>
+        <input type="text" class="dg-ck-wide" id="dg-as-title" data-i-placeholder="asTitle" data-i-aria="asTitle">
+        <input type="text" class="dg-ck-wide" id="dg-as-name" data-i-placeholder="asInner" data-i-title="asNameTip" data-i-aria="asNameTip" hidden>
+        <input type="date" id="dg-as-date" min="1800-01-01" max="2100-12-31" data-i-title="asDate" data-i-aria="asDate">
+        <input type="time" id="dg-as-time" data-i-title="asTime" data-i-aria="asTime">
+        <input type="text" class="dg-ck-wide" id="dg-as-place" list="dg-as-cities" data-i-placeholder="asPlace" data-i-title="asPlaceTip" data-i-aria="asPlaceTip">
+        <datalist id="dg-as-cities"></datalist>
+        <input type="text" class="dg-ck-wide" id="dg-as-zone" list="dg-as-zones" data-i-title="asZone" data-i-aria="asZone">
+        <button type="button" class="dg-btn" id="dg-as-save" aria-pressed="false" data-i-title="asSavePlace" data-i-aria="asSavePlace" hidden>☆</button>
+        <datalist id="dg-as-zones"></datalist>
+        <select id="dg-as-outer" data-i-title="asOuterTip" data-i-aria="asOuterTip">
+          <option value="" data-i="asSingle">One chart</option>
+          <option value="synastry" data-i="asSynastry">Synastry</option>
+          <option value="transits" data-i="asTransits">Transits</option>
+          <option value="progressions" data-i="asProgressions">Progressions</option>
         </select>
-      </span>
-      <input type="text" class="dg-ck-wide" id="dg-ck-text" data-i-placeholder="ckText" data-i-aria="ckText" hidden>
-      <span class="dg-xform" id="dg-ck-level" hidden>
-        <label data-i-title="ckLevelPrice"><span data-i="ckLevelPrice">Price</span><input type="number" step="any" id="dg-ck-lprice" data-i-aria="ckLevelPrice"></label>
-        <input type="text" class="dg-ck-wide" id="dg-ck-llabel" data-i-placeholder="ckLevelLabel" data-i-aria="ckLevelLabel">
-        <input type="color" class="dg-ck-color" id="dg-ck-lcolor" data-i-title="ckLevelColor" data-i-aria="ckLevelColor">
-      </span>
-      <button type="button" class="dg-btn" id="dg-ck-pos" data-i="ckPosReset" data-i-title="ckPosResetTip" hidden>↺ Position</button>
-    </div>
-    <div class="dg-xform dg-as-bar" id="dg-as-bar" hidden>
-      <input type="text" class="dg-ck-wide" id="dg-as-title" data-i-placeholder="asTitle" data-i-aria="asTitle">
-      <input type="text" class="dg-ck-wide" id="dg-as-name" data-i-placeholder="asInner" data-i-title="asNameTip" data-i-aria="asNameTip" hidden>
-      <input type="date" id="dg-as-date" min="1800-01-01" max="2100-12-31" data-i-title="asDate" data-i-aria="asDate">
-      <input type="time" id="dg-as-time" data-i-title="asTime" data-i-aria="asTime">
-      <input type="text" class="dg-ck-wide" id="dg-as-place" list="dg-as-cities" data-i-placeholder="asPlace" data-i-title="asPlaceTip" data-i-aria="asPlaceTip">
-      <datalist id="dg-as-cities"></datalist>
-      <input type="text" class="dg-ck-wide" id="dg-as-zone" list="dg-as-zones" data-i-title="asZone" data-i-aria="asZone">
-      <button type="button" class="dg-btn" id="dg-as-save" aria-pressed="false" data-i-title="asSavePlace" data-i-aria="asSavePlace" hidden>☆</button>
-      <datalist id="dg-as-zones"></datalist>
-      <select id="dg-as-outer" data-i-title="asOuterTip" data-i-aria="asOuterTip">
-        <option value="" data-i="asSingle">One chart</option>
-        <option value="synastry" data-i="asSynastry">Synastry</option>
-        <option value="transits" data-i="asTransits">Transits</option>
-        <option value="progressions" data-i="asProgressions">Progressions</option>
-      </select>
-      <span class="dg-xform" id="dg-as-outer-chart" role="group" data-i-aria="asOuter" hidden>
-        <input type="text" class="dg-ck-wide" id="dg-as-outer-name" data-i-placeholder="asOuter" data-i-title="asOuterNameTip" data-i-aria="asOuterNameTip">
-        <input type="date" id="dg-as-outer-date" min="1800-01-01" max="2100-12-31" data-i-title="asOuterDate" data-i-aria="asOuterDate">
-        <input type="time" id="dg-as-outer-time" data-i-title="asOuterTime" data-i-aria="asOuterTime">
-        <input type="text" class="dg-ck-wide" id="dg-as-outer-place" list="dg-as-cities" data-i-placeholder="asPlace" data-i-title="asOuterPlace" data-i-aria="asOuterPlace">
-        <input type="text" class="dg-ck-wide" id="dg-as-outer-zone" list="dg-as-zones" data-i-title="asOuterZone" data-i-aria="asOuterZone">
-        <button type="button" class="dg-btn" id="dg-as-outer-save" aria-pressed="false" data-i-title="asSavePlace" data-i-aria="asSavePlace" hidden>☆</button>
-      </span>
-      <select id="dg-as-third" data-i-title="asThirdTip" data-i-aria="asThirdTip" hidden>
-        <option value="" data-i="asNoThird">No third chart</option>
-        <option value="synastry" data-i="asSynastry">Synastry</option>
-        <option value="transits" data-i="asTransits">Transits</option>
-        <option value="progressions" data-i="asProgressions">Progressions</option>
-      </select>
-      <span class="dg-xform" id="dg-as-third-chart" role="group" data-i-aria="asThird" hidden>
-        <input type="text" class="dg-ck-wide" id="dg-as-third-name" data-i-placeholder="asThird" data-i-title="asThirdNameTip" data-i-aria="asThirdNameTip">
-        <input type="date" id="dg-as-third-date" min="1800-01-01" max="2100-12-31" data-i-title="asThirdDate" data-i-aria="asThirdDate">
-        <input type="time" id="dg-as-third-time" data-i-title="asThirdTime" data-i-aria="asThirdTime">
-        <input type="text" class="dg-ck-wide" id="dg-as-third-place" list="dg-as-cities" data-i-placeholder="asPlace" data-i-title="asThirdPlace" data-i-aria="asThirdPlace">
-        <input type="text" class="dg-ck-wide" id="dg-as-third-zone" list="dg-as-zones" data-i-title="asThirdZone" data-i-aria="asThirdZone">
-        <button type="button" class="dg-btn" id="dg-as-third-save" aria-pressed="false" data-i-title="asSavePlace" data-i-aria="asSavePlace" hidden>☆</button>
-      </span>
-      <div class="dg-seg" id="dg-as-pairs" role="group" data-i-title="asPairsTip" data-i-aria="asPairsTip" hidden>
-        <button type="button" class="dg-btn" data-pair="1-2" aria-pressed="true">1–2</button>
-        <button type="button" class="dg-btn" data-pair="1-3" aria-pressed="true">1–3</button>
-        <button type="button" class="dg-btn" data-pair="2-3" aria-pressed="true">2–3</button>
+        <span class="dg-xform" id="dg-as-outer-chart" role="group" data-i-aria="asOuter" hidden>
+          <input type="text" class="dg-ck-wide" id="dg-as-outer-name" data-i-placeholder="asOuter" data-i-title="asOuterNameTip" data-i-aria="asOuterNameTip">
+          <input type="date" id="dg-as-outer-date" min="1800-01-01" max="2100-12-31" data-i-title="asOuterDate" data-i-aria="asOuterDate">
+          <input type="time" id="dg-as-outer-time" data-i-title="asOuterTime" data-i-aria="asOuterTime">
+          <input type="text" class="dg-ck-wide" id="dg-as-outer-place" list="dg-as-cities" data-i-placeholder="asPlace" data-i-title="asOuterPlace" data-i-aria="asOuterPlace">
+          <input type="text" class="dg-ck-wide" id="dg-as-outer-zone" list="dg-as-zones" data-i-title="asOuterZone" data-i-aria="asOuterZone">
+          <button type="button" class="dg-btn" id="dg-as-outer-save" aria-pressed="false" data-i-title="asSavePlace" data-i-aria="asSavePlace" hidden>☆</button>
+        </span>
+        <select id="dg-as-third" data-i-title="asThirdTip" data-i-aria="asThirdTip" hidden>
+          <option value="" data-i="asNoThird">No third chart</option>
+          <option value="synastry" data-i="asSynastry">Synastry</option>
+          <option value="transits" data-i="asTransits">Transits</option>
+          <option value="progressions" data-i="asProgressions">Progressions</option>
+        </select>
+        <span class="dg-xform" id="dg-as-third-chart" role="group" data-i-aria="asThird" hidden>
+          <input type="text" class="dg-ck-wide" id="dg-as-third-name" data-i-placeholder="asThird" data-i-title="asThirdNameTip" data-i-aria="asThirdNameTip">
+          <input type="date" id="dg-as-third-date" min="1800-01-01" max="2100-12-31" data-i-title="asThirdDate" data-i-aria="asThirdDate">
+          <input type="time" id="dg-as-third-time" data-i-title="asThirdTime" data-i-aria="asThirdTime">
+          <input type="text" class="dg-ck-wide" id="dg-as-third-place" list="dg-as-cities" data-i-placeholder="asPlace" data-i-title="asThirdPlace" data-i-aria="asThirdPlace">
+          <input type="text" class="dg-ck-wide" id="dg-as-third-zone" list="dg-as-zones" data-i-title="asThirdZone" data-i-aria="asThirdZone">
+          <button type="button" class="dg-btn" id="dg-as-third-save" aria-pressed="false" data-i-title="asSavePlace" data-i-aria="asSavePlace" hidden>☆</button>
+        </span>
+        <div class="dg-seg" id="dg-as-pairs" role="group" data-i-title="asPairsTip" data-i-aria="asPairsTip" hidden>
+          <button type="button" class="dg-btn" data-pair="1-2" aria-pressed="true">1–2</button>
+          <button type="button" class="dg-btn" data-pair="1-3" aria-pressed="true">1–3</button>
+          <button type="button" class="dg-btn" data-pair="2-3" aria-pressed="true">2–3</button>
+        </div>
+        <select id="dg-as-houses" data-i-title="asHouses" data-i-aria="asHouses">
+          <option value="placidus" data-i="asPlacidus">Placidus</option>
+          <option value="whole" data-i="asWhole">Whole signs</option>
+        </select>
+        <div class="dg-seg" role="group" data-i-title="asShowTip" data-i-aria="asShowTip">
+          <button type="button" class="dg-btn" data-show="asteroids" aria-pressed="true" data-i="asAsteroids">Asteroids</button>
+          <button type="button" class="dg-btn" data-show="lilith" aria-pressed="true" data-i="asLilith">Lilith</button>
+          <button type="button" class="dg-btn" data-show="priapus" aria-pressed="true" data-i="asPriapus">Priapus</button>
+          <button type="button" class="dg-btn" data-show="nodes" aria-pressed="true" data-i="asNodes">Nodes</button>
+          <button type="button" class="dg-btn" data-show="angles" aria-pressed="true" data-i-title="asAnglesTip" data-i-aria="asAnglesTip">ASC / MC</button>
+          <button type="button" class="dg-btn" id="dg-as-table" aria-pressed="true" data-i="asTable">Table</button>
+        </div>
+        <div class="dg-seg" role="group" data-i-title="asAspects" data-i-aria="asAspects">
+          <button type="button" class="dg-btn" data-aspect="conjunction" aria-pressed="true">Conjunction</button>
+          <button type="button" class="dg-btn" data-aspect="opposition" aria-pressed="true">Opposition</button>
+          <button type="button" class="dg-btn" data-aspect="trine" aria-pressed="true">Trine</button>
+          <button type="button" class="dg-btn" data-aspect="square" aria-pressed="true">Square</button>
+          <button type="button" class="dg-btn" data-aspect="sextile" aria-pressed="true">Sextile</button>
+          <button type="button" class="dg-btn" data-aspect="quincunx" aria-pressed="true">Inconjunct</button>
+        </div>
+        <button type="button" class="dg-btn" id="dg-as-find-btn" aria-pressed="false" data-i="afOpen" data-i-title="afOpenTip">🔍 Find dates</button>
       </div>
-      <select id="dg-as-houses" data-i-title="asHouses" data-i-aria="asHouses">
-        <option value="placidus" data-i="asPlacidus">Placidus</option>
-        <option value="whole" data-i="asWhole">Whole signs</option>
-      </select>
-      <div class="dg-seg" role="group" data-i-title="asShowTip" data-i-aria="asShowTip">
-        <button type="button" class="dg-btn" data-show="asteroids" aria-pressed="true" data-i="asAsteroids">Asteroids</button>
-        <button type="button" class="dg-btn" data-show="lilith" aria-pressed="true" data-i="asLilith">Lilith</button>
-        <button type="button" class="dg-btn" data-show="priapus" aria-pressed="true" data-i="asPriapus">Priapus</button>
-        <button type="button" class="dg-btn" data-show="nodes" aria-pressed="true" data-i="asNodes">Nodes</button>
-        <button type="button" class="dg-btn" data-show="angles" aria-pressed="true" data-i-title="asAnglesTip" data-i-aria="asAnglesTip">ASC / MC</button>
-        <button type="button" class="dg-btn" id="dg-as-table" aria-pressed="true" data-i="asTable">Table</button>
+      <div id="dg-cd-fmt" hidden>
+        <button type="button" class="dg-btn tb-color-control" id="dg-cd-color" title="Color selected text" data-i-title="textColorTip" data-i-aria="textColorTip" aria-haspopup="dialog" aria-expanded="false">A <span class="tb-color-swatch"></span></button>
+        <div class="tb-color-pop" role="dialog" aria-label="Color selected text" data-i-aria="textColorTip" hidden>
+          <div class="colorCodes"><button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button><button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button></div>
+          <input type="color" id="dg-cd-color-input" aria-label="Color selected text" data-i-aria="textColorTip" value="#c1bb45">
+        </div>
+        <button type="button" class="dg-btn" id="dg-cd-colorbold" title="Text color + bold (Ctrl+Shift+B)" data-i-title="colorBoldTip" data-i-aria="colorBoldTip">A<b>B</b></button>
       </div>
-      <div class="dg-seg" role="group" data-i-title="asAspects" data-i-aria="asAspects">
-        <button type="button" class="dg-btn" data-aspect="conjunction" aria-pressed="true">Conjunction</button>
-        <button type="button" class="dg-btn" data-aspect="opposition" aria-pressed="true">Opposition</button>
-        <button type="button" class="dg-btn" data-aspect="trine" aria-pressed="true">Trine</button>
-        <button type="button" class="dg-btn" data-aspect="square" aria-pressed="true">Square</button>
-        <button type="button" class="dg-btn" data-aspect="sextile" aria-pressed="true">Sextile</button>
-        <button type="button" class="dg-btn" data-aspect="quincunx" aria-pressed="true">Inconjunct</button>
+      <div class="dg-seg" id="dg-tools">
+        <button type="button" data-tool="select" data-i-title="dgToolSelect" data-i-aria="dgToolSelect">▢</button>
+        <button type="button" data-tool="connect" data-i-title="dgToolConnect" data-i-aria="dgToolConnect">⇄</button>
+        <button type="button" data-tool="rect" data-i-title="dgToolRect" data-i-aria="dgToolRect">▭</button>
+        <button type="button" data-tool="round" data-i-title="dgToolRound" data-i-aria="dgToolRound">▢</button>
+        <button type="button" data-tool="pill" data-i-title="dgToolPill" data-i-aria="dgToolPill">⬭</button>
+        <button type="button" data-tool="ellipse" data-i-title="dgToolEllipse" data-i-aria="dgToolEllipse">◯</button>
+        <button type="button" data-tool="diamond" data-i-title="dgToolDiamond" data-i-aria="dgToolDiamond">◇</button>
+        <button type="button" data-tool="para" data-i-title="dgToolPara" data-i-aria="dgToolPara">▱</button>
+        <button type="button" data-tool="text" data-i-title="dgToolText" data-i-aria="dgToolText">T</button>
       </div>
-    </div>
-    <div id="dg-cd-fmt" hidden>
-      <button type="button" class="dg-btn tb-color-control" id="dg-cd-color" title="Color selected text" data-i-title="textColorTip" data-i-aria="textColorTip" aria-haspopup="dialog" aria-expanded="false">A <span class="tb-color-swatch"></span></button>
-      <div class="tb-color-pop" role="dialog" aria-label="Color selected text" data-i-aria="textColorTip" hidden>
-        <div class="colorCodes"><button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button><button type="button" class="tb-btn" data-i-title="copyColorTip" title="Copy color code"></button></div>
-        <input type="color" id="dg-cd-color-input" aria-label="Color selected text" data-i-aria="textColorTip" value="#c1bb45">
+      <div class="dg-seg" id="dg-mm-tools">
+        <button type="button" id="dg-mm-child" data-i="dgAddChild">+ Child (Tab)</button>
+        <button type="button" id="dg-mm-sibling" data-i="dgAddSibling">+ Sibling (Enter)</button>
+        <button type="button" id="dg-mm-rename" data-i="dgRename">Rename (F2)</button>
+        <button type="button" class="dg-btn" id="dg-fb-mark" aria-pressed="false" data-i="fbMark" data-i-title="fbMarkTip" hidden>◎ Root cause</button>
+        <button type="button" id="dg-mm-auto" data-i="dgAutoLayout">↺ Auto layout</button>
       </div>
-      <button type="button" class="dg-btn" id="dg-cd-colorbold" title="Text color + bold (Ctrl+Shift+B)" data-i-title="colorBoldTip" data-i-aria="colorBoldTip">A<b>B</b></button>
-    </div>
-    <div class="dg-seg" id="dg-tools">
-      <button type="button" data-tool="select" data-i-title="dgToolSelect" data-i-aria="dgToolSelect">▢</button>
-      <button type="button" data-tool="connect" data-i-title="dgToolConnect" data-i-aria="dgToolConnect">⇄</button>
-      <button type="button" data-tool="rect" data-i-title="dgToolRect" data-i-aria="dgToolRect">▭</button>
-      <button type="button" data-tool="round" data-i-title="dgToolRound" data-i-aria="dgToolRound">▢</button>
-      <button type="button" data-tool="pill" data-i-title="dgToolPill" data-i-aria="dgToolPill">⬭</button>
-      <button type="button" data-tool="ellipse" data-i-title="dgToolEllipse" data-i-aria="dgToolEllipse">◯</button>
-      <button type="button" data-tool="diamond" data-i-title="dgToolDiamond" data-i-aria="dgToolDiamond">◇</button>
-      <button type="button" data-tool="para" data-i-title="dgToolPara" data-i-aria="dgToolPara">▱</button>
-      <button type="button" data-tool="text" data-i-title="dgToolText" data-i-aria="dgToolText">T</button>
-    </div>
-    <div class="dg-seg" id="dg-mm-tools">
-      <button type="button" id="dg-mm-child" data-i="dgAddChild">+ Child (Tab)</button>
-      <button type="button" id="dg-mm-sibling" data-i="dgAddSibling">+ Sibling (Enter)</button>
-      <button type="button" id="dg-mm-rename" data-i="dgRename">Rename (F2)</button>
-      <button type="button" class="dg-btn" id="dg-fb-mark" aria-pressed="false" data-i="fbMark" data-i-title="fbMarkTip" hidden>◎ Root cause</button>
-      <button type="button" id="dg-mm-auto" data-i="dgAutoLayout">↺ Auto layout</button>
-    </div>
-    <div class="dg-seg" id="dg-seq-tools">
-      <button type="button" id="dg-seq-add-part" data-i="dgSeqAddPart">+ Participant</button>
-      <button type="button" id="dg-seq-add-msg" data-i="dgSeqAddMsg">+ Message</button>
-      <button type="button" id="dg-seq-add-note" data-i="dgSeqAddNote">+ Note</button>
-    </div>
-    <div class="dg-xform" id="dg-seq-edit" hidden>
-      <label><span id="dg-seq-from-t" data-i="dgSeqFrom">From</span><select id="dg-seq-from"></select></label>
-      <label id="dg-seq-to-l"><span data-i="dgSeqTo">To</span><select id="dg-seq-to"></select></label>
-      <select id="dg-seq-op" data-i-title="dgSeqOpTip" data-i-aria="dgSeqOpTip">
+      <div class="dg-seg" id="dg-seq-tools">
+        <button type="button" id="dg-seq-add-part" data-i="dgSeqAddPart">+ Participant</button>
+        <button type="button" id="dg-seq-add-msg" data-i="dgSeqAddMsg">+ Message</button>
+        <button type="button" id="dg-seq-add-note" data-i="dgSeqAddNote">+ Note</button>
+      </div>
+      <div class="dg-xform" id="dg-seq-edit" hidden>
+        <label><span id="dg-seq-from-t" data-i="dgSeqFrom">From</span><select id="dg-seq-from"></select></label>
+        <label id="dg-seq-to-l"><span data-i="dgSeqTo">To</span><select id="dg-seq-to"></select></label>
+        <select id="dg-seq-op" data-i-title="dgSeqOpTip" data-i-aria="dgSeqOpTip">
+          <option value="->" data-i="dgEdgeArrow">→ Arrow</option>
+          <option value="-->" data-i="dgEdgeDashed">⇢ Dashed</option>
+        </select>
+        <button type="button" class="dg-btn" id="dg-seq-flip" data-i-title="dgSeqFlipTip" data-i-aria="dgSeqFlipTip">⇄</button>
+        <button type="button" class="dg-btn" id="dg-seq-up" data-i-title="dgSeqUpTip" data-i-aria="dgSeqUpTip">↑</button>
+        <button type="button" class="dg-btn" id="dg-seq-down" data-i-title="dgSeqDownTip" data-i-aria="dgSeqDownTip">↓</button>
+      </div>
+      <div class="dg-colors" id="dg-colors">
+        <button type="button" class="dg-swatch" data-color="#C1BB45" style="background:#C1BB45" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
+        <button type="button" class="dg-swatch" data-color="#6E9E8A" style="background:#6E9E8A" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
+        <button type="button" class="dg-swatch" data-color="#C4643C" style="background:#C4643C" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
+        <button type="button" class="dg-swatch" data-color="#D9A441" style="background:#D9A441" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
+        <button type="button" class="dg-swatch" data-color="#7A9CC6" style="background:#7A9CC6" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
+        <button type="button" class="dg-swatch" data-color="#9FB3A5" style="background:#9FB3A5" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
+      </div>
+      <button type="button" class="dg-btn" id="dg-color-auto" data-i="dgColorAuto" hidden>↺ Branch colour</button>
+      <select id="dg-edge-kind" hidden>
         <option value="->" data-i="dgEdgeArrow">→ Arrow</option>
         <option value="-->" data-i="dgEdgeDashed">⇢ Dashed</option>
+        <option value="--" data-i="dgEdgeLine">— Line</option>
+        <option value="<->" data-i="dgEdgeBoth">↔ Both ways</option>
       </select>
-      <button type="button" class="dg-btn" id="dg-seq-flip" data-i-title="dgSeqFlipTip" data-i-aria="dgSeqFlipTip">⇄</button>
-      <button type="button" class="dg-btn" id="dg-seq-up" data-i-title="dgSeqUpTip" data-i-aria="dgSeqUpTip">↑</button>
-      <button type="button" class="dg-btn" id="dg-seq-down" data-i-title="dgSeqDownTip" data-i-aria="dgSeqDownTip">↓</button>
-    </div>
-    <div class="dg-colors" id="dg-colors">
-      <button type="button" class="dg-swatch" data-color="#C1BB45" style="background:#C1BB45" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
-      <button type="button" class="dg-swatch" data-color="#6E9E8A" style="background:#6E9E8A" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
-      <button type="button" class="dg-swatch" data-color="#C4643C" style="background:#C4643C" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
-      <button type="button" class="dg-swatch" data-color="#D9A441" style="background:#D9A441" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
-      <button type="button" class="dg-swatch" data-color="#7A9CC6" style="background:#7A9CC6" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
-      <button type="button" class="dg-swatch" data-color="#9FB3A5" style="background:#9FB3A5" data-i-title="dgColorTip" data-i-aria="dgColorTip"></button>
-    </div>
-    <button type="button" class="dg-btn" id="dg-color-auto" data-i="dgColorAuto" hidden>↺ Branch colour</button>
-    <select id="dg-edge-kind" hidden>
-      <option value="->" data-i="dgEdgeArrow">→ Arrow</option>
-      <option value="-->" data-i="dgEdgeDashed">⇢ Dashed</option>
-      <option value="--" data-i="dgEdgeLine">— Line</option>
-      <option value="<->" data-i="dgEdgeBoth">↔ Both ways</option>
-    </select>
-    <div class="dg-xform" id="dg-xform" hidden>
-      <label data-i-title="dgXfXTip"><span data-i="dgXfX">X</span><input type="number" step="10" data-xf="x" data-i-aria="dgXfXTip"></label>
-      <label data-i-title="dgXfYTip"><span data-i="dgXfY">Y</span><input type="number" step="10" data-xf="y" data-i-aria="dgXfYTip"></label>
-      <label data-i-title="dgXfWTip"><span data-i="dgXfW">W</span><input type="number" step="10" min="40" data-xf="w" data-i-aria="dgXfWTip"></label>
-      <label data-i-title="dgXfHTip"><span data-i="dgXfH">H</span><input type="number" step="10" min="24" data-xf="h" data-i-aria="dgXfHTip"></label>
-      <button type="button" class="dg-btn" id="dg-scale-down" data-i-title="dgScaleDownTip" data-i-aria="dgScaleDownTip">⊖</button>
-      <button type="button" class="dg-btn" id="dg-scale-up" data-i-title="dgScaleUpTip" data-i-aria="dgScaleUpTip">⊕</button>
+      <div class="dg-xform" id="dg-xform" hidden>
+        <label data-i-title="dgXfXTip"><span data-i="dgXfX">X</span><input type="number" step="10" data-xf="x" data-i-aria="dgXfXTip"></label>
+        <label data-i-title="dgXfYTip"><span data-i="dgXfY">Y</span><input type="number" step="10" data-xf="y" data-i-aria="dgXfYTip"></label>
+        <label data-i-title="dgXfWTip"><span data-i="dgXfW">W</span><input type="number" step="10" min="40" data-xf="w" data-i-aria="dgXfWTip"></label>
+        <label data-i-title="dgXfHTip"><span data-i="dgXfH">H</span><input type="number" step="10" min="24" data-xf="h" data-i-aria="dgXfHTip"></label>
+        <button type="button" class="dg-btn" id="dg-scale-down" data-i-title="dgScaleDownTip" data-i-aria="dgScaleDownTip">⊖</button>
+        <button type="button" class="dg-btn" id="dg-scale-up" data-i-title="dgScaleUpTip" data-i-aria="dgScaleUpTip">⊕</button>
+      </div>
     </div>
     <button type="button" class="dg-btn" id="dg-delete" data-i="dgDelete">Delete (Del)</button>
     <button type="button" class="dg-btn" id="dg-undo" data-i-title="dgUndoTip" data-i-aria="dgUndoTip">↶</button>
@@ -5338,6 +5361,18 @@ Use the toolbar above to insert formatting.
       <textarea id="dg-label-input" rows="1" spellcheck="false" hidden></textarea>
     </div>
     <div class="dg-cards-view" id="dg-cards-view" hidden></div>
+    <section class="dg-find" id="dg-as-find" data-i-aria="afOpenTip" hidden>
+      <div id="af-rows"></div>
+      <button type="button" class="dg-btn" id="af-add" data-i="afAdd" data-i-title="afAddTip">+ Aspect</button>
+      <div class="dg-xform af-when">
+        <label><span data-i="afFrom">From</span><input type="number" id="af-from" min="1800" max="2100" value="1800"></label>
+        <label><span data-i="afTo">to</span><input type="number" id="af-to" min="1800" max="2100" value="2100"></label>
+        <label data-i-title="afOrbTip"><span data-i="afOrb">Orb °</span><input type="number" id="af-orb" min="0.1" max="10" step="any" value="1"></label>
+        <button type="button" class="btn btn-primary" id="af-go">Search</button>
+      </div>
+      <div class="af-head"><span id="af-status" role="status"></span><button type="button" class="dg-btn" id="af-copy" data-i="afCopy" hidden>Copy</button></div>
+      <ol id="af-list"></ol>
+    </section>
     <textarea id="dg-source" spellcheck="false" hidden></textarea>
   </div>
 </div>
@@ -5660,6 +5695,7 @@ Use the toolbar above to insert formatting.
 <script src="js/markdown/astrodata.js"></script>
 <script src="js/markdown/astrocalc.js"></script>
 <script src="js/markdown/astro.js"></script>
+<script src="js/markdown/astrofind.js"></script>
 <script src="js/markdown/fishbone.js"></script>
 <script src="js/markdown/sketch.js"></script>
 <script src="js/markdown/gantt.js"></script>
