@@ -25,8 +25,7 @@
    Romanian words work too. Every symbol is a path, so the drawing does not depend on fonts. */
 
 const AS_SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
-const AS_POINTS = ['lilith', 'priapus', 'node', 'south'];
-const AS_BODIES = [...AS_PLANETS, ...AS_ASTEROIDS, ...AS_POINTS];
+const AS_BODIES = [...AS_PLANETS, ...AS_ASTEROIDS, ...AS_MOON_POINTS];
 const AS_GROUPS = { asteroids: AS_ASTEROIDS, lilith: ['lilith'], priapus: ['priapus'], nodes: ['node', 'south'],
   angles: ['asc', 'mc'] };   // angles: only their aspects; the marks on the wheel belong to the houses
 const AS_ELEMENT = ['#C4643C', '#6E9E8A', '#D9A441', '#7A9CC6'];   // fire, earth, air, water

@@ -3,8 +3,8 @@
    Planets and asteroids: JPL elements (astrodata.js, 1800–2100) carried to the moment from the knots on
    both sides and blended; Moon: Meeus, Astronomical Algorithms ch. 47; tropical zodiac, apparent
    positions seen from the Earth's centre. Checked against Swiss Ephemeris values in tests/astro.js.
-   Before 1800 (AS_OLD) back to 8000 BC: the Sun, the planets and, from AS_MOON_FROM, the Moon, from
-   astrodata-long.js, a file loaded only when a date asks for it (asLoadLong). Years are astronomical in
+   Before 1800 (AS_OLD) back to 8000 BC: the Sun and the planets from astrodata-long.js, a file loaded only
+   when a date asks for it (asLoadLong); the Moon, the nodes, Lilith and Priapus from AS_MOON_OLD. Years are astronomical in
    the code: 0 = 1 BC, -6 = 7 BC; dates before 15.10.1582 are in the Julian calendar.
    Angles are degrees, times Julian days. */
 const AS_RAD = Math.PI / 180;
@@ -16,6 +16,7 @@ const AS_YEARS = [1800, 2100], AS_FIRST = -7999;   // the usual years, and the f
 const AS_OLD = 2378495;   // 30.12.1799: before 1 January 1800 in every zone
 const AS_PLANETS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'];
 const AS_ASTEROIDS = ['chiron', 'ceres', 'pallas', 'juno', 'vesta'];
+const AS_MOON_POINTS = ['lilith', 'priapus', 'node', 'south'];   // of the Moon's orbit
 
 // TT − UT in seconds, every ten years from 1800; the last ones are predictions.
 const AS_DT = [13.7, 12.5, 12, 7.5, 5.7, 7.1, 7.9, 1.6, -5.4, -5.9, -2.8, 10.5, 21.2, 24, 24.3, 29.1, 33.1, 40.2, 50.5, 56.9, 63.8,
@@ -104,20 +105,38 @@ function asMoonArgs(T) {
 }
 const asMoon = T => asMoonAt(T, asMoonArgs(T));   // mean equinox of date
 function asMoonAt(T, g) {
-  const E = 1 - 0.002516 * T;
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
   let s = 3958 * asSin(119.75 + 131.849 * T) + 1962 * asSin(g.L - g.F) + 318 * asSin(53.09 + 479264.29 * T);
   for (let k = 0; k < AS_MOON.length; k += 5)
     s += AS_MOON[k + 4] * Math.pow(E, Math.abs(AS_MOON[k + 1])) * asSin(AS_MOON[k] * g.D + AS_MOON[k + 1] * g.M + AS_MOON[k + 2] * g.m + AS_MOON[k + 3] * g.F);
   return g.L + s / 1e6;
 }
-// Before 1800, with the terms that only count far away: within 2' back to 700 BC. The Moon stops there, as the eclipse records
-// that fix ΔT do: an hour of doubt is half a degree of Moon.
-const AS_MOON_FROM = -699;
-function asOldMoon(T) {
-  const g = asMoonArgs(T), c = T * T * T, q = c * T;
-  g.L += c / 538841 - q / 65194000; g.D += c / 545868 - q / 113065000; g.M += c / 24490000;
-  g.m += c / 69699 - q / 14712000; g.F += q / 863310000 - c / 3526000;
-  return asMoonAt(T, g);
+// Before 1800: what the angles above lack, as powers of T / 100, fitted to 40 000 positions of JPL's DE441, 8000 BC – 1900, with
+// the precession of asAxes(). The Moon stays within 1' of it and the true node within 7'; the node and the perigee follow from L, F, M'.
+const AS_MOON_OLD = {
+  L: [-0.000052, -0.018277, -0.26879, 2.092211, -3.582069, -2.825733, -2.110208, -0.679897],
+  D: [0.000648, 0.058196, 0.704546, 7.333336, 11.515812, 17.992079, 12.973842, 3.699478],
+  M: [-0.005492, -0.186042, -1.785476, -7.722748, -17.738707, -21.040903, -12.687333, -3.043106],
+  m: [-0.001185, -0.023178, -0.269662, 14.46351, -7.600517, -0.694346, -0.554082, -0.270117],
+  F: [-0.000036, -0.014569, -0.23834, 0.392516, -2.025658, -2.943711, -2.20707, -0.6534]
+};
+function asOldMoonArgs(T) {
+  const g = asMoonArgs(T);
+  for (const k in AS_MOON_OLD) g[k] += AS_MOON_OLD[k].reduceRight((s, c) => s * T / 100 + c, 0);
+  g.node = g.L - g.F; g.perigee = g.L - g.m;
+  return g;
+}
+const asOldMoon = T => asMoonAt(T, asOldMoonArgs(T));
+// The true node (the mean one and its swings), the mean apogee and perigee, and their opposites.
+function asMoonPoint(name, T, g) {
+  const psi = asNutation(T).psi, half = name === 'south' || name === 'lilith' ? 180 : 0;
+  if (name === 'node' || name === 'south') {
+    let n = g.node + psi + half;
+    for (let k = 0; k < AS_NODE.length; k += 5) n += AS_NODE[k + 4] * asSin(AS_NODE[k] * g.D + AS_NODE[k + 1] * g.M + AS_NODE[k + 2] * g.m + AS_NODE[k + 3] * g.F);
+    return asMod(n);
+  }
+  const u = g.perigee - g.node;   // the Moon's orbit → the ecliptic
+  return asMod(g.node + asAtan2(asSin(u) * asCos(5.145396), asCos(u)) + psi + half);
 }
 // Nutation in longitude and the true obliquity.
 function asNutation(T) {
@@ -191,6 +210,7 @@ function asOldOfDate(v, T) {
 function asOldLongitude(name, tt) {
   const T = (tt - 2451545) / 36525, psi = asNutation(T).psi;
   if (name === 'moon') return asMod(asOldMoon(T) + psi);
+  if (AS_MOON_POINTS.includes(name)) return asMoonPoint(name, T, asOldMoonArgs(T));
   // As in asLongitude(). The barycentre → the Earth: 4700 km, so the Moon's direction to a degree is enough.
   const earth = t => {
     const u = (t - 2451545) / 36525, m = 134.9633964 + 477198.8675055 * u + 0.0087414 * u * u, e = asHelio('earth', t, true);
@@ -205,21 +225,14 @@ function asOldLongitude(name, tt) {
   }
   return asMod(asOldOfDate(d, T) + psi);
 }
-// Which bodies have a position at jd.
-const asHas = (id, jd) => jd >= AS_OLD || (id === 'moon' ? jd >= AS_MOON_JD : AS_PLANETS.includes(id));
+// Which bodies have a position at jd: the asteroids' data starts in 1800.
+const asHas = (id, jd) => jd >= AS_OLD || !AS_ASTEROIDS.includes(id);
 
 // Apparent longitude of a body at tt.
 function asLongitude(name, tt) {
   if (tt < AS_OLD) return asOldLongitude(name, tt);
-  const T = (tt - 2451545) / 36525, g = asMoonArgs(T);
-  const along = u => g.node + asAtan2(asSin(u) * asCos(5.145396), asCos(u));   // the Moon's orbit → the ecliptic
-  if (name === 'node' || name === 'south') {   // the true node: the mean one and its swings
-    let n = g.node + asNutation(T).psi + (name === 'south' ? 180 : 0);
-    for (let k = 0; k < AS_NODE.length; k += 5) n += AS_NODE[k + 4] * asSin(AS_NODE[k] * g.D + AS_NODE[k + 1] * g.M + AS_NODE[k + 2] * g.m + AS_NODE[k + 3] * g.F);
-    return asMod(n);
-  }
-  if (name === 'priapus' || name === 'lilith')   // the mean perigee and apogee
-    return asMod(along(g.perigee - g.node) + asNutation(T).psi + (name === 'lilith' ? 180 : 0));
+  const T = (tt - 2451545) / 36525;
+  if (AS_MOON_POINTS.includes(name)) return asMoonPoint(name, T, asMoonArgs(T));
   if (name === 'moon') return asMod(asMoon(T) + asNutation(T).psi);
   // Light time taken off both the body and the Earth: aberration included.
   let tau = 0, d;
@@ -294,7 +307,6 @@ function asCalendar(ms) {   // and back
   const k = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * k / 4), m = Math.floor((5 * e + 2) / 153);
   return { y: century + k - 4800 + Math.floor(m / 10), mo: m + 3 - 12 * Math.floor(m / 10), d: e - Math.floor((153 * m + 2) / 5) + 1, h: Math.floor(min / 60), mi: min % 60 };
 }
-const AS_MOON_JD = asDayNumber(AS_MOON_FROM, 1, 1) - 1;
 
 /* Clock time in a zone ('Europe/Bucharest' with its summer times, or '+02:00') → Julian day UT; null
    when the zone is not known. */

@@ -697,8 +697,8 @@ Bearish Candlestick | 80 100 0 35 | high, low, close=Close {v}, body
 
 The zodiac wheel with signs, houses, planets, asteroids (Chiron, Ceres, Pallas,
 Juno, Vesta), Lilith, Priapus, the lunar nodes and the aspects between them,
-computed offline for any moment from 1800 to 2100, and the Sun and planets back
-to 8000 BC (the Moon to 700 BC), without houses.
+computed offline for any moment from 1800 to 2100, and back to
+8000 BC without houses and asteroids.
 
 - Open **◇ Diagram** → **Astrology**; choose the date, the time and the place
   (a city from the list, or `latitude, longitude` and a time zone), and

@@ -4,7 +4,7 @@
 
    The search jumps: a body never moves faster than AS_SPEED, so an aspect still 10° away cannot be there
    before 10° / (the two speeds) days. No moment is skipped, save touches shallower than AF_FINE. */
-// Degrees a day, at most (measured from 8000 BC, the Moon from 700 BC, to 2100, rounded up).
+// Degrees a day, at most (measured from 8000 BC to 2100, rounded up).
 const AS_SPEED = { sun: 1.03, moon: 15.6, mercury: 2.3, venus: 1.3, mars: 0.83, jupiter: 0.26, saturn: 0.14, uranus: 0.07, neptune: 0.043, pluto: 0.046,
   chiron: 0.16, ceres: 0.49, pallas: 0.65, juno: 0.63, vesta: 0.58, lilith: 0.12, priapus: 0.12, node: 0.28, south: 0.28 };
 const AF_FINE = 0.02;   // degrees: the shortest jump
@@ -146,7 +146,7 @@ function afShow() {   // from dgChrome: another kind of diagram, another languag
 }
 // The years a body cannot be looked for: {y: the first year for all of them, ids: the ones that set it}.
 function afFirst(rows) {
-  const year = id => (id === 'moon' ? AS_MOON_FROM : AS_PLANETS.includes(id) ? AS_FIRST : AS_YEARS[0]);
+  const year = id => (AS_ASTEROIDS.includes(id) ? AS_YEARS[0] : AS_FIRST);
   const ids = [...new Set(rows.flatMap(r => [r.a, r.b]))], y = Math.max(...ids.map(year));
   return { y, ids: ids.filter(id => year(id) === y) };
 }
