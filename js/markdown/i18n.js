@@ -481,11 +481,11 @@ const I18N = {
     calendarBtn:"📆 Calendar", calendarTip:"Deschide calendarul pentru acest capitol",
     kanbanBtn:"▦ Kanban", kanbanTip:"Deschide panoul de sarcini pentru acest capitol",
     ganttBtn:"▤ Gantt", ganttTip:"Arată diagrama Gantt pentru sarcinile din acest capitol",
-    ganttTitle:"Diagrama Gantt a capitolului", ganttHelp:"Pune #1 pe sarcina de care depind altele și $1 pe fiecare sarcină dependentă. Date: start@2026-09-24 și end@2026-09-30.",
+    ganttTitle:"Diagrama Gantt a capitolului", ganttHelp:"Pune #1 pe sarcina de care depind altele și $1 pe fiecare sarcină dependentă. Date: start@2026-09-24 și end@2026-09-30. Oameni: people@3, responsabil: >>Ana, resurse: resources@(laptop, proiector).",
     ganttExampleBtn:"Vezi un exemplu", ganttExampleBack:"Înapoi la capitol",
     /* the same text as in help/markdown.html, under the Gantt picture */
-    ganttExample:"- [ ] Schiță #1 start@2026-12-01 end@2026-12-04\n- [ ] Text $1 start@2026-12-05 end@2026-12-12\n- [ ] Corectură $1 start@2026-12-08 end@2026-12-14",
-    ganttTasks:"Sarcini", ganttEmpty:"Nu există sarcini în acest capitol. Adaugă o linie „- [ ]”.", ganttNoDate:"fără dată · afișată astăzi", ganttStart:"Început", ganttEnd:"Sfârșit", ganttDepends:"Depinde de", ganttMissing:n=>`Nu există o sarcină #${n} în acest capitol.`, ganttDuplicate:n=>`Marcajul #${n} apare pe mai multe sarcini.`,
+    ganttExample:"- [ ] Schiță #1 >>Ana people@2 resources@(laptop, tablă) start@2026-12-01 end@2026-12-04\n- [ ] Text $1 >>Mihai people@3 resources@laptop start@2026-12-05 end@2026-12-12\n- [ ] Corectură $1 >>Ioana >>Ana resources@(imprimantă, hârtie) start@2026-12-08 end@2026-12-14",
+    ganttTasks:"Sarcini", ganttEmpty:"Nu există sarcini în acest capitol. Adaugă o linie „- [ ]”.", ganttNoDate:"fără dată · afișată astăzi", ganttStart:"Început", ganttEnd:"Sfârșit", ganttDepends:"Depinde de", ganttDuration:"Durată", ganttDays:n=>n === 1 ? "1 zi" : n + (n % 100 > 0 && n % 100 < 20 ? " zile" : " de zile"), ganttPeople:"Oameni", ganttOwners:"Responsabili", ganttResources:"Resurse", ganttImportance:"Importanță", ganttMissing:n=>`Nu există o sarcină #${n} în acest capitol.`, ganttDuplicate:n=>`Marcajul #${n} apare pe mai multe sarcini.`,
     ganttInvalidDate:title=>`Dată invalidă pentru „${title}”; corectează data pentru a afișa bara.`, ganttReversedRange:title=>`Sfârșitul este înaintea începutului pentru „${title}”; corectează intervalul pentru a afișa bara.`,
     calSynced:([n, gone]) => (n === 1 ? "1 dată trimisă în calendar" : n + " date trimise în calendar") +
                              (gone ? ", " + gone + " șterse" : "") + ".",
@@ -988,10 +988,10 @@ const I18N = {
     calendarBtn:"📆 Calendar", calendarTip:"Open the calendar for this chapter",
     kanbanBtn:"▦ Kanban", kanbanTip:"Open the task board for this chapter",
     ganttBtn:"▤ Gantt", ganttTip:"Show this chapter's tasks as a Gantt chart",
-    ganttTitle:"Chapter Gantt chart", ganttHelp:"Put #1 on a prerequisite task and $1 on each task that depends on it. Dates: start@2026-09-24 and end@2026-09-30.",
+    ganttTitle:"Chapter Gantt chart", ganttHelp:"Put #1 on a prerequisite task and $1 on each task that depends on it. Dates: start@2026-09-24 and end@2026-09-30. People: people@3, responsible: >>Ana, resources: resources@(laptop, projector).",
     ganttExampleBtn:"See an example", ganttExampleBack:"Back to the chapter",
-    ganttExample:"- [ ] Outline #1 start@2026-12-01 end@2026-12-04\n- [ ] Text $1 start@2026-12-05 end@2026-12-12\n- [ ] Proofreading $1 start@2026-12-08 end@2026-12-14",
-    ganttTasks:"Tasks", ganttEmpty:"No tasks in this chapter. Add a “- [ ]” line.", ganttNoDate:"undated · shown today", ganttStart:"Start", ganttEnd:"End", ganttDepends:"Depends on", ganttMissing:n=>`No task #${n} exists in this chapter.`, ganttDuplicate:n=>`Marker #${n} is on multiple tasks.`,
+    ganttExample:"- [ ] Outline #1 >>Ana people@2 resources@(laptop, whiteboard) start@2026-12-01 end@2026-12-04\n- [ ] Text $1 >>Mihai people@3 resources@laptop start@2026-12-05 end@2026-12-12\n- [ ] Proofreading $1 >>Ioana >>Ana resources@(printer, paper) start@2026-12-08 end@2026-12-14",
+    ganttTasks:"Tasks", ganttEmpty:"No tasks in this chapter. Add a “- [ ]” line.", ganttNoDate:"undated · shown today", ganttStart:"Start", ganttEnd:"End", ganttDepends:"Depends on", ganttDuration:"Duration", ganttDays:n=>n === 1 ? "1 day" : n + " days", ganttPeople:"People", ganttOwners:"Responsible", ganttResources:"Resources", ganttImportance:"Importance", ganttMissing:n=>`No task #${n} exists in this chapter.`, ganttDuplicate:n=>`Marker #${n} is on multiple tasks.`,
     ganttInvalidDate:title=>`Invalid date for “${title}”; correct the date to show its bar.`, ganttReversedRange:title=>`End precedes start for “${title}”; correct the range to show its bar.`,
     calSynced:([n, gone]) => (n === 1 ? "1 date sent to the calendar" : n + " dates sent to the calendar") +
                              (gone ? ", " + gone + " removed" : "") + ".",

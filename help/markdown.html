@@ -209,12 +209,12 @@
         <p>O sarcină poate fi de făcut (<code>- [ ]</code>), în lucru (<code>- [ ] ~inwork</code>), în așteptare (<code>- [ ] ~onhold</code>), blocată (<code>- [ ] ~blocked</code>) sau terminată (<code>- [x]</code>). Alege starea din bara de instrumente pentru rândul de la cursor sau pentru sarcinile selectate — ori, mai repede, <kbd>Ctrl+Shift+7</kbd> de făcut, <kbd>Ctrl+Shift+8</kbd> în lucru, <kbd>Ctrl+Shift+9</kbd> terminată: un paragraf obișnuit devine sarcină, una existentă își schimbă starea, iar cursorul rămâne pe loc. Panoul ☰ Navigare arată sarcinile sub titlurile lor, cu câte una din fiecare stare; o stare apăsată acolo se ascunde, iar pictograma din fața unei sarcini o duce la starea următoare. Bifa din previzualizare marchează sarcina ca terminată ori o readuce la „de făcut”.</p>
         <figure><img data-shot="tasks" alt="Sarcini în fiecare stare, cu responsabilul lor."><figcaption>Sarcini în fiecare stare, cu responsabilul lor.</figcaption></figure>
         <p>Butonul ▦ Kanban deschide capitolul curent ca panou de sarcini. Poți alege un capitol, un caiet sau toate caietele, apoi poți căuta, filtra și muta sarcinile între stări. Scrie <code>start@2026-09-24</code> sau <code>end@2026-09-30</code> în sarcină pentru a arăta începutul ori termenul.</p>
-        <p>Butonul ▤ Gantt desenează sarcinile din capitolul curent pe zile, inclusiv modificările nesalvate. Pune <code>#1</code> pe o sarcină și <code>$1</code> pe cele care depind de ea; săgețile arată dependențele. Datele <code>start@</code> și <code>end@</code> stabilesc intervalul; o sarcină fără dată apare în ziua de azi. Apasă pe numele unei sarcini ca să ajungi la rândul ei în editor.</p>
+        <p>Butonul ▤ Gantt desenează sarcinile din capitolul curent pe zile, inclusiv modificările nesalvate. Pune <code>#1</code> pe o sarcină și <code>$1</code> pe cele care depind de ea; săgețile arată dependențele. Datele <code>start@</code> și <code>end@</code> stabilesc intervalul; o sarcină fără dată apare în ziua de azi. <code>people@3</code> spune câți oameni lucrează, <code>&gt;&gt;Ana</code> cine răspunde (poți pune mai mulți), iar <code>resources@laptop</code> sau <code>resources@(cameră video, trepied)</code> ce resurse sunt necesare; toate apar sub bara sarcinii. Ține cursorul pe o sarcină ca să vezi toate detaliile și durata ei în zile, cu prima și ultima zi incluse. Apasă pe numele unei sarcini ca să ajungi la rândul ei în editor.</p>
         <figure class="wide"><img data-shot="gantt" alt="▤ Gantt: sarcinile pe zile, cu dependențele #1 → $1."><figcaption>▤ Gantt: sarcinile pe zile, cu dependențele <code>#1</code> → <code>$1</code>.</figcaption></figure>
         <p>Textul din capitol care a produs diagrama de mai sus:</p>
-        <pre>- [ ] Schiță #1 start@2026-12-01 end@2026-12-04
-- [ ] Text $1 start@2026-12-05 end@2026-12-12
-- [ ] Corectură $1 start@2026-12-08 end@2026-12-14</pre>
+        <pre>- [ ] Schiță #1 &gt;&gt;Ana people@2 resources@(laptop, tablă) start@2026-12-01 end@2026-12-04
+- [ ] Text $1 &gt;&gt;Mihai people@3 resources@laptop start@2026-12-05 end@2026-12-12
+- [ ] Corectură $1 &gt;&gt;Ioana &gt;&gt;Ana resources@(imprimantă, hârtie) start@2026-12-08 end@2026-12-14</pre>
       </section>
       <section data-sec="importance">
         <h3 id="importance">Marcaje de importanță</h3>
@@ -704,12 +704,12 @@ Lumânare de scădere | 80 100 0 35 | maxim, minim, închidere=Închidere {v}, c
         <p>A task can be to do (<code>- [ ]</code>), in work (<code>- [ ] ~inwork</code>), on hold (<code>- [ ] ~onhold</code>), blocked (<code>- [ ] ~blocked</code>), or done (<code>- [x]</code>). Pick a status in the toolbar for the task at the caret or the selected tasks — or, faster, <kbd>Ctrl+Shift+7</kbd> to do, <kbd>Ctrl+Shift+8</kbd> in work, <kbd>Ctrl+Shift+9</kbd> done: a plain paragraph becomes a task, an existing one changes state, and the caret stays put. The ☰ Navigation panel lists the tasks under their headings, with a count per state; pressing a state there hides it, and the icon in front of a task moves it to the next state. The preview checkbox marks a task done or returns it to to do.</p>
         <figure><img data-shot="tasks" alt="Tasks in each state, with their assignees."><figcaption>Tasks in each state, with their assignees.</figcaption></figure>
         <p>The ▦ Kanban button opens the current chapter as a task board. Select one chapter, one workbook, or every workbook, then search, filter, and move tasks between states. Write <code>start@2026-09-24</code> or <code>end@2026-09-30</code> in a task to show its start or due date.</p>
-        <p>The ▤ Gantt button draws the current chapter's tasks across days, including unsaved edits. Put <code>#1</code> on a task and <code>$1</code> on tasks that depend on it; arrows show the dependencies. <code>start@</code> and <code>end@</code> set the date range; an undated task appears on today's date. Click a task title to jump to its line in the editor.</p>
+        <p>The ▤ Gantt button draws the current chapter's tasks across days, including unsaved edits. Put <code>#1</code> on a task and <code>$1</code> on tasks that depend on it; arrows show the dependencies. <code>start@</code> and <code>end@</code> set the date range; an undated task appears on today's date. <code>people@3</code> says how many people are involved, <code>&gt;&gt;Ana</code> who is responsible (you can name several), and <code>resources@laptop</code> or <code>resources@(video camera, tripod)</code> what the task needs; all of them appear under the task's bar. Hover over a task to see every detail and its duration in days, first and last day included. Click a task title to jump to its line in the editor.</p>
         <figure class="wide"><img data-shot="gantt" alt="▤ Gantt: tasks across days, with #1 → $1 dependencies."><figcaption>▤ Gantt: tasks across days, with <code>#1</code> → <code>$1</code> dependencies.</figcaption></figure>
         <p>The chapter text that produced the chart above:</p>
-        <pre>- [ ] Outline #1 start@2026-12-01 end@2026-12-04
-- [ ] Text $1 start@2026-12-05 end@2026-12-12
-- [ ] Proofreading $1 start@2026-12-08 end@2026-12-14</pre>
+        <pre>- [ ] Outline #1 &gt;&gt;Ana people@2 resources@(laptop, whiteboard) start@2026-12-01 end@2026-12-04
+- [ ] Text $1 &gt;&gt;Mihai people@3 resources@laptop start@2026-12-05 end@2026-12-12
+- [ ] Proofreading $1 &gt;&gt;Ioana &gt;&gt;Ana resources@(printer, paper) start@2026-12-08 end@2026-12-14</pre>
       </section>
       <section data-sec="importance">
         <h3 id="importance">Importance markers</h3>

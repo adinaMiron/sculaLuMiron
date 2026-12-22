@@ -818,6 +818,12 @@
   .gantt-bar.important { background: var(--imp-important); }
   .gantt-bar.inferred { opacity: .72; border: 2px dashed var(--text); }
   .gantt-bar span { display: block; padding: 4px 7px; font-size: 11px; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .gantt-needs { position: absolute; top: 46px; z-index: 2; color: var(--text-2); font-size: 11px; line-height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #gantt-tip { position: fixed; z-index: 5; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 8px 11px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--text); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; box-shadow: 0 6px 20px rgba(0,0,0,.35); pointer-events: none; }
+  #gantt-tip[hidden] { display: none; }
+  #gantt-tip strong { display: block; font-size: 13px; }
+  #gantt-tip span { color: var(--text-2); }
+  .gantt-tip-note { color: var(--imp-important); }
   .gantt-arrows { position: absolute; top: 44px; left: 0; pointer-events: none; z-index: 2; overflow: visible; }
   .gantt-empty { padding: 28px; color: var(--text-2); }
   @media (max-width: 700px) { .gantt-labels { flex-basis: min(170px, 40%); } .gantt-head { padding: 10px; } .gantt-help { padding: 7px 10px; } #gantt-source { padding: 10px; } }
@@ -4897,10 +4903,11 @@ Use the toolbar above to insert formatting.
 <div class="image-modal" id="gantt-modal" role="dialog" aria-modal="true" aria-labelledby="gantt-title" tabindex="-1">
   <div class="modal-box gantt-box">
     <div class="gantt-head"><h2 id="gantt-title" data-i="ganttTitle">Chapter Gantt</h2><button class="btn" id="gantt-close" type="button" onclick="closeGantt()" data-i="closeBtn">Close</button></div>
-    <div class="gantt-help"><span data-i="ganttHelp">Use #1 on a prerequisite task and $1 on each task that depends on it. Dates: start@2026-09-24 and end@2026-09-30.</span> <button id="gantt-example" type="button" onclick="toggleGanttExample()">See an example</button></div>
+    <div class="gantt-help"><span data-i="ganttHelp">Use #1 on a prerequisite task and $1 on each task that depends on it. Dates: start@2026-09-24 and end@2026-09-30. People: people@3, responsible: &gt;&gt;Ana, resources: resources@(laptop, projector).</span> <button id="gantt-example" type="button" onclick="toggleGanttExample()">See an example</button></div>
     <pre id="gantt-source" hidden></pre>
     <div id="gantt-notice" role="status"></div>
     <div class="gantt-body" id="gantt-body"><div class="gantt-labels" id="gantt-labels"></div><div class="gantt-chart" id="gantt-chart"></div></div>
+    <div id="gantt-tip" role="tooltip" hidden></div>
   </div>
 </div>
 

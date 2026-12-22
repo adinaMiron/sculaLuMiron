@@ -331,8 +331,10 @@ share that the app uses).
   `start@YYYY-MM-DD` and `end@YYYY-MM-DD` give start and due dates.
 - **▤ Gantt** lays the chapter's tasks across days, unsaved edits included.
   Give a task an ID such as `#1` and refer to it from dependent tasks with
-  `$1`; arrows show dependencies. Undated tasks appear today; click a title to
-  jump to its line. **See an example** shows a sample text and its chart.
+  `$1`; arrows show dependencies. `people@3`, `>>Name` and `resources@(laptop,
+  projector)` appear under the task's bar; hovering a task shows them with its
+  duration in days. Undated tasks appear today; click a title to jump to its
+  line. **See an example** shows a sample text and its chart.
 
 #### Dates, places, time and timelines
 

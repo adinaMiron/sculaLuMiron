@@ -1620,6 +1620,7 @@ const I18N = {
         <li>Responsabil: <code>Ana &gt;&gt; text</code> la început sau <code>&gt;&gt;Ana</code> oriunde în text.</li>
         <li>Prioritate: <code>!nice</code>, <code>!important</code> sau <code>!vital</code>.</li>
         <li>Date: <code>start@AAAA-LL-ZZ</code> și <code>end@AAAA-LL-ZZ</code> (termenul); o dată <code>@AAAA-LL-ZZ</code> obișnuită contează și ea.</li>
+        <li>Oameni și resurse: <code>people@3</code>, <code>resources@laptop</code> sau <code>resources@(cameră video, trepied)</code>.</li>
       </ul>
       <h3 id="help-nas">Butonul NAS</h3>
       <p>Butonul <b>NAS</b> din bara de sus ține ce lucrezi la fel cu un dosar de pe NAS-ul tău de acasă, în locul unui cont în cloud sau pe lângă el. Sistemul se conectează la NAS; în foaia butonului alegi dosarul o singură dată („Alege dosarul de pe NAS”). Aplicația nu cere și nu păstrează nicio parolă.</p>
@@ -1647,6 +1648,7 @@ const I18N = {
         <li>Responsible: <code>Ana &gt;&gt; text</code> at the start, or <code>&gt;&gt;Ana</code> anywhere in the text.</li>
         <li>Priority: <code>!nice</code>, <code>!important</code> or <code>!vital</code>.</li>
         <li>Dates: <code>start@YYYY-MM-DD</code> and <code>end@YYYY-MM-DD</code> (the due date); a plain <code>@YYYY-MM-DD</code> date counts too.</li>
+        <li>People and resources: <code>people@3</code>, <code>resources@laptop</code> or <code>resources@(video camera, tripod)</code>.</li>
       </ul>
       <h3 id="help-nas">The NAS button</h3>
       <p>The <b>NAS</b> button in the top bar keeps your work in step with a folder on your own NAS at home, instead of a cloud account or beside one. Your system connects to the NAS; in the button's sheet you choose the folder once ("Choose the NAS folder"). The app never asks for or keeps a password.</p>
@@ -1670,6 +1672,9 @@ const NAME_WORD = "[\\p{L}\\p{N}][\\p{L}\\p{N}._'-]{0,20}";
 const OWNER_PREFIX = new RegExp('^(' + NAME_WORD + '(?:[ \\t]+' + NAME_WORD + '){0,3})[ \\t]?>>(?=[ \\t])', 'u');
 const OWNER_INLINE = new RegExp(">>(" + NAME_WORD + ")(?![\\p{L}\\p{N}._'-])", 'gu');
 const PRIORITY_RE = /(^|[\s(\[{])!(nice|important|vital)(?![\p{L}\p{N}_-])/u;
+// people@3, resources@(laptop, tripod): the same markers as js/markdown/gantt.js.
+const PEOPLE_RE = /(^|[\s(\[{])people@([1-9]\d{0,3})(?![\p{L}\p{N}_-]|[.,]\d)/giu;
+const RESOURCES_RE = /(^|[\s(\[{])resources@(?:[ \t]*\(((?:[^()]|\([^()]*\))*)\)|([^\s(),;]+(?:,[^\s(),;]+)*))/giu;
 const DATE_VALUE = '(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[./]\\d{1,2}[./]\\d{4})(?:[ \\t]+(?:[01]?\\d|2[0-3]):[0-5]\\d)?|(?:[01]?\\d|2[0-3]):[0-5]\\d';
 const NAMED_DATE = new RegExp('(^|[ \\t(])(start|end)@[ \\t]*(' + DATE_VALUE + ')(?=$|[ \\t),;.!?])', 'giu');
 const PLAIN_DATE = /(^|[ \t(])(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})([ \t]+(?:[01]?\d|2[0-3]):[0-5]\d)?(?=$|[ \t),;.!?])/g;
@@ -1737,7 +1742,15 @@ function parseTask(ch, book, line, lineIndex) {
   if (!match) return null;
   const status = match[2].toLowerCase() === 'x' ? 'done' : ((match[4].match(STATUS_RE)||[])[1] || 'todo');
   let body = match[4].replace(STATUS_RE,'');
-  const owners = [];
+  const owners = [], resources = [];
+  let people = 0;
+  body = body.replace(RESOURCES_RE,(all,before,list,bare)=>{
+    for (const part of (list ?? bare.replace(/[.!?]+$/,'')).split(',')) {
+      const name=part.replace(/\s+/g,' ').trim();
+      if (name && !resources.includes(name)) resources.push(name);
+    }
+    return before;
+  }).replace(PEOPLE_RE,(all,before,number)=>{ people=+number; return before; }).trimStart();
   const lead = body.match(OWNER_PREFIX);
   if (lead) { owners.push(lead[1].replace(/[ \t]+/g,' ')); body = body.slice(lead[0].length).trimStart(); }
   for (const hit of body.matchAll(OWNER_INLINE)) if (!owners.some(n => n.toLowerCase() === hit[1].toLowerCase())) owners.push(hit[1]);
@@ -1747,7 +1760,7 @@ function parseTask(ch, book, line, lineIndex) {
   const parsed = parseDates(body);
   const title = parsed.clean.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,target,alias)=>alias||target)
     .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*_`]/g,'').replace(/\s+/g,' ').trim() || line.trim();
-  return { id:ch.id+':'+lineIndex, chapterId:ch.id, workbookId:ch.workbookId, book:book?.name||'', chapter:ch.title, lineIndex, line, title, status, owners, priority, dates:parsed.dates };
+  return { id:ch.id+':'+lineIndex, chapterId:ch.id, workbookId:ch.workbookId, book:book?.name||'', chapter:ch.title, lineIndex, line, title, status, owners, people, resources, priority, dates:parsed.dates };
 }
 function collectTasks() {
   const byBook = new Map(books.map(b=>[b.id,b]));
@@ -1841,6 +1854,8 @@ function makeCard(task) {
   const meta=node('div','card-meta');
   task.owners.forEach(name=>meta.appendChild(node('span','pill','◉ '+name)));
   if (!task.owners.length) meta.appendChild(node('span','pill',t('unassigned')));
+  if (task.people) meta.appendChild(node('span','pill','👥 '+task.people));
+  if (task.resources.length) meta.appendChild(node('span','pill','🧰 '+task.resources.join(', ')));
   if (task.priority) meta.appendChild(node('span','pill priority',t(task.priority)));
   const today=localDay(new Date());
   for (const kind of ['start','end']) if (task.dates[kind]) {

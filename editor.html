@@ -90,7 +90,7 @@
   button.tool.active{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
   #zoomLabelBtn{ min-width:3.6rem; justify-content:center; }
   button.rough-btn.active{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
-  #boldBtn.active{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+  #boldBtn.active, #rowAlign button.active{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
   button.action.danger:hover{ background:color-mix(in srgb, var(--danger) 18%, var(--surface)); border-color:var(--danger); color:var(--danger); }
   /* Connected to Google Drive - the button turns into "save there" and says so. */
   #driveBtn.connected{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
@@ -380,6 +380,16 @@
     -webkit-user-select:text; user-select:text;
   }
   #selTextEdit[hidden], #selTextLab[hidden]{ display:none; }
+  #rowAlign .alignBtns{ display:flex; gap:0.286rem; }
+  #rowAlign .alignBtns button{ flex:1; justify-content:center; padding:0.286rem 0; }
+  #rowAlign .alignBtns svg{ width:1.143rem; height:1.143rem; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; }
+  #textBoxRow{ display:flex; gap:0.357rem; }
+  #textBoxRow[hidden]{ display:none; }
+  #textBoxRow select{ flex:1; min-width:0; }
+  #textMargins{ display:grid; grid-template-columns:1fr 1fr; gap:0.286rem 0.714rem; }
+  #textMargins label{ display:flex; align-items:center; gap:0.357rem; font-size:0.857rem; color:var(--text-2); }
+  #textMargins input{ flex:1; min-width:0; width:0; }
+  #canvasWrap.pickingBox #overlayCanvas{ cursor:crosshair !important; }
   #selectionPanel .roughRow button,
   #selectionPanel .splineRow button{ flex:1; justify-content:center; padding:0.357rem 0.286rem; font-size:0.786rem; }
   #selectionPanel #deleteBtn{ width:100%; justify-content:center; }
@@ -2089,6 +2099,36 @@
         </div>
       </div>
 
+      <!-- where the text sits in its container; syncAlignControls() shows it
+           for text layers and for a rectangle that has a label -->
+      <div class="selRow" id="rowAlign" hidden>
+        <span class="rlab" data-i="lblAlign">Alignment</span>
+        <div class="alignBtns">
+          <button class="action" data-halign="left" data-i-title="alignLeft" data-i-aria="alignLeft" title="Align left" aria-label="Align left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 8h7M2 13h10"/></svg></button>
+          <button class="action" data-halign="center" data-i-title="alignCenter" data-i-aria="alignCenter" title="Center" aria-label="Center"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M4.5 8h7M3 13h10"/></svg></button>
+          <button class="action" data-halign="right" data-i-title="alignRight" data-i-aria="alignRight" title="Align right" aria-label="Align right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M7 8h7M4 13h10"/></svg></button>
+          <button class="action" data-halign="justify" data-i-title="alignJustify" data-i-aria="alignJustify" title="Justify" aria-label="Justify"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h12"/></svg></button>
+        </div>
+        <div class="alignBtns">
+          <button class="action" data-valign="top" data-i-title="valignTop" data-i-aria="valignTop" title="Top" aria-label="Top"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12M5 5.5h6M5 9h6"/></svg></button>
+          <button class="action" data-valign="middle" data-i-title="valignMiddle" data-i-aria="valignMiddle" title="Middle" aria-label="Middle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4.5h6M2 8h12M5 11.5h6"/></svg></button>
+          <button class="action" data-valign="bottom" data-i-title="valignBottom" data-i-aria="valignBottom" title="Bottom" aria-label="Bottom"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7h6M5 10.5h6M2 14h12"/></svg></button>
+          <button class="action" data-valign="justify" data-i-title="valignJustify" data-i-aria="valignJustify" title="Spread the lines over the height" aria-label="Spread the lines over the height"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12M5 6h6M5 10h6M2 14h12"/></svg></button>
+        </div>
+        <span class="rlab" data-i="lblTextBox" id="textBoxLab">Container</span>
+        <div id="textBoxRow">
+          <select id="textBoxSelect" data-i-aria="lblTextBox" aria-label="Container"></select>
+          <button class="action" id="pickBoxBtn" data-i-title="pickBoxTip" data-i-aria="pickBoxTip" title="Click the shape or image on the drawing" aria-label="Click the shape or image on the drawing">⌖</button>
+        </div>
+        <span class="rlab" data-i="lblMargins">Margins</span>
+        <div id="textMargins">
+          <label data-i-title="marginLeft" title="Left margin">←<input type="number" data-margin="l" min="0" max="2000" value="10" data-i-aria="marginLeft" aria-label="Left margin"></label>
+          <label data-i-title="marginRight" title="Right margin">→<input type="number" data-margin="r" min="0" max="2000" value="10" data-i-aria="marginRight" aria-label="Right margin"></label>
+          <label data-i-title="marginTop" title="Top margin">↑<input type="number" data-margin="t" min="0" max="2000" value="10" data-i-aria="marginTop" aria-label="Top margin"></label>
+          <label data-i-title="marginBottom" title="Bottom margin">↓<input type="number" data-margin="b" min="0" max="2000" value="10" data-i-aria="marginBottom" aria-label="Bottom margin"></label>
+        </div>
+      </div>
+
       <!-- The highlighter's band height used to piggy-back on the text
            "Size" field; it has its own control now so the text properties
            can stay text-only. -->
@@ -2397,6 +2437,11 @@ const I18N = {
     collapseTip:"Restrânge / extinde", closePanelTip:"Închide panoul",
     selEmptyHint:"Acestea sunt valorile implicite pentru ce desenezi în continuare.",
     lblText:"Text", lblFont:"Font", lblFontSize:"Dimensiune", boldTip:"Text îngroșat",
+    lblAlign:"Aliniere", alignLeft:"Aliniază la stânga", alignCenter:"Centrează", alignRight:"Aliniază la dreapta", alignJustify:"Aliniază stânga-dreapta (justify)",
+    valignTop:"Sus", valignMiddle:"La mijloc", valignBottom:"Jos", valignJustify:"Întinde rândurile pe toată înălțimea",
+    lblTextBox:"Container", boxFit:"Cât textul", boxOwn:"Caseta textului", boxSheet:"Toată foaia",
+    pickBoxTip:"Alege forma sau imaginea cu un clic pe desen",
+    lblMargins:"Margini", marginLeft:"Margine stânga", marginRight:"Margine dreapta", marginTop:"Margine sus", marginBottom:"Margine jos",
     lblHighlightSize:"Grosime",
     lblColor:"Culoare", customColorTip:"Culoare personalizată",
     lblHexToHsl:"HEX → HSL", lblHslToHex:"HSL → RGB", eyedropTip:"Alege o culoare din pagină",
@@ -2501,6 +2546,11 @@ const I18N = {
     collapseTip:"Collapse / expand", closePanelTip:"Close panel",
     selEmptyHint:"These are the defaults for whatever you draw next.",
     lblText:"Text", lblFont:"Font", lblFontSize:"Size", boldTip:"Bold text",
+    lblAlign:"Alignment", alignLeft:"Align left", alignCenter:"Center", alignRight:"Align right", alignJustify:"Justify",
+    valignTop:"Top", valignMiddle:"Middle", valignBottom:"Bottom", valignJustify:"Spread the lines over the height",
+    lblTextBox:"Container", boxFit:"Fit to text", boxOwn:"Text box", boxSheet:"Whole sheet",
+    pickBoxTip:"Pick the shape or image with a click on the drawing",
+    lblMargins:"Margins", marginLeft:"Left margin", marginRight:"Right margin", marginTop:"Top margin", marginBottom:"Bottom margin",
     lblHighlightSize:"Thickness",
     lblColor:"Color", customColorTip:"Custom color",
     lblHexToHsl:"HEX → HSL", lblHslToHex:"HSL → RGB", eyedropTip:"Pick a color from the page",
@@ -2596,7 +2646,7 @@ function applyUILang(){
   const noFillSw = document.querySelector(".noFillSwatch");
   if(noFillSw) noFillSw.title = t("noFillTip");
 }
-window.addEventListener("scula-ui-lang", e => { UI = e.detail; applyUILang(); store.set(LANG_KEY, UI); });
+window.addEventListener("scula-ui-lang", e => { UI = e.detail; applyUILang(); syncAlignControls(); store.set(LANG_KEY, UI); });
 (async function initUILang(){
   let saved = null;
   try{ saved = await store.get(LANG_KEY); }catch(e){}
@@ -2756,6 +2806,7 @@ function syncHistoryButtons(){
   redoBtnEl.disabled = !state.redoStack.length;
 }
 function pushHistory(){
+  placeBoundTexts();
   const json = JSON.stringify(state.layers);
   if (json === committedJson){
     // nothing about the drawing changed; keep the selection current so that a
@@ -4377,6 +4428,115 @@ function roughStrokeLine(ctx, x1, y1, x2, y2, roughness, rng){
   }
 }
 
+/* ---------- Text in a container ----------
+   A text layer's `boxId` says what its words are laid out in:
+     none     the box is as large as the text (fitTextBox); a corner scales it
+     'own'    a box of its own: its corners size the box and the text wraps
+     'sheet'  the whole fixed-size sheet, i.e. the opened picture
+     an id    that shape or image layer
+   In the last two the text's x/y/w/h/rotation are derived from the container
+   by placeBoundTexts(), so drawing never has to look the container up.
+   `align`, `valign` and `margin` {l,t,r,b} place the lines inside the box. A
+   rectangle's own label takes the same three; with none of them it is drawn
+   centred and unwrapped, as before they existed. */
+const TEXT_MARGIN = 10;
+function isBoxedText(l){ return l.type === 'text' ? !!l.boxId : !!(l.align || l.valign || l.margin); }
+function isBoundText(l){ return l.type === 'text' && !!l.boxId && l.boxId !== 'own'; }
+function textAlignOf(l){ return l.align || (l.type === 'rect' ? 'center' : 'left'); }
+function textValignOf(l){ return l.valign || (l.type === 'rect' ? 'middle' : 'top'); }
+function marginsOf(l){
+  const m = l.margin || {}, n = v => isFinite(v) ? Math.max(0, +v) : TEXT_MARGIN;
+  return { l: n(m.l), t: n(m.t), r: n(m.r), b: n(m.b) };
+}
+
+function canHoldText(l){
+  return isBoxShape(l) || l.type === 'image' || l.type === 'path' || (isVertexShape(l) && !!(l.closed || l.fill));
+}
+// The area a container offers: its box, or for an ellipse or a rhombus the
+// largest box of the same proportions that fits inside the outline.
+function containerArea(id){
+  if (id === 'sheet') return state.infinite ? null : { x: 0, y: 0, w: state.naturalW, h: state.naturalH, rotation: 0 };
+  const b = getLayer(id);
+  if (!b || b.type === 'text') return null;
+  const k = b.type === 'ellipse' ? Math.SQRT1_2 : b.type === 'rhombus' ? 0.5 : 1;
+  return { x: b.x + b.w*(1-k)/2, y: b.y + b.h*(1-k)/2, w: b.w*k, h: b.h*k, rotation: b.rotation || 0 };
+}
+// Every bound text follows its container. One whose container is gone keeps
+// its place as a text box.
+function placeBoundTexts(){
+  state.layers.forEach(l => {
+    if (!isBoundText(l)) return;
+    const a = containerArea(l.boxId);
+    if (a) Object.assign(l, a); else l.boxId = 'own';
+  });
+}
+
+// Breaks one paragraph into lines no wider than w; a single word that is
+// wider breaks between letters. Measures with baseCtx's current font.
+function wrapParagraph(str, w){
+  const fits = v => baseCtx.measureText(v).width <= w + 0.5;
+  const out = [];
+  let line = '';
+  (str.match(/[ \t]*[^ \t]+/g) || ['']).forEach(word => {
+    if (line && !fits(line + word)){ out.push(line); line = ''; word = word.replace(/^[ \t]+/, ''); }
+    line += word;
+    while (!fits(line)){
+      const ch = Array.from(line);
+      if (ch.length < 2) break;
+      let n = 1;
+      while (n < ch.length - 1 && fits(ch.slice(0, n + 1).join(''))) n++;
+      out.push(ch.slice(0, n).join(''));
+      line = ch.slice(n).join('');
+    }
+  });
+  out.push(line);
+  return out;
+}
+
+// Where every line of a text goes, in the layer's unrotated space: x/y/w is
+// the column the lines are aligned in, h the height they take.
+function textLayout(l){
+  const rect = l.type === 'rect', size = rect ? l.textSize || 18 : l.fontSize;
+  baseCtx.font = fontCss(size, rect ? l.font || 'Raleway' : l.font, l.bold);
+  const paras = l.text.split('\n'), align = textAlignOf(l), lh = size * 1.2;
+  if (!isBoxedText(l)){
+    return { lines: paras.map(str => ({ str, last: true })), align, x: l.x, y: l.y, top: l.y,
+      w: align === 'left' ? l.w : Math.max(...paras.map(p => baseCtx.measureText(p).width)), pitch: lh, h: paras.length * lh };
+  }
+  const m = marginsOf(l), w = Math.max(1, l.w - m.l - m.r), h = l.h - m.t - m.b;
+  const lines = paras.flatMap(p => wrapParagraph(p, w).map((str, i, all) => ({ str, last: i === all.length - 1 })));
+  const v = textValignOf(l);
+  let pitch = lh, top = l.y + m.t;
+  const full = lines.length * lh;
+  if (v === 'middle') top += (h - full) / 2;
+  else if (v === 'bottom') top += h - full;
+  else if (v === 'justify' && lines.length > 1 && h > full) pitch = (h - lh) / (lines.length - 1);
+  // the letters sit in the middle of their line's height, not at its top
+  return { lines, align, x: l.x + m.l, y: top + size*0.1, top, w, pitch, h: (lines.length - 1) * pitch + lh };
+}
+// `op` is fillText or strokeText. A justified line is drawn word by word.
+function paintLines(ctx, lay, op){
+  const at = lay.align === 'center' ? lay.x + lay.w/2 : lay.align === 'right' ? lay.x + lay.w : lay.x;
+  ctx.textAlign = lay.align === 'center' || lay.align === 'right' ? lay.align : 'left';
+  lay.lines.forEach((line, i) => {
+    const y = lay.y + i*lay.pitch;
+    const words = lay.align === 'justify' && !line.last ? line.str.split(/[ \t]+/).filter(Boolean) : [];
+    if (words.length < 2){ ctx[op](line.str, at, y); return; }
+    const widths = words.map(v => ctx.measureText(v).width);
+    const gap = (lay.w - widths.reduce((a, b) => a + b, 0)) / (words.length - 1);
+    let x = lay.x;
+    words.forEach((v, k) => { ctx[op](v, x, y); x += widths[k] + gap; });
+  });
+}
+// The rectangle a text layer's words cover, unrotated; an empty text keeps a
+// spot that can be clicked.
+function textInk(l){
+  const lay = textLayout(l);
+  const w = lay.align === 'justify' ? lay.w : Math.max(l.fontSize, ...lay.lines.map(v => baseCtx.measureText(v.str).width));
+  const x = lay.align === 'center' ? lay.x + (lay.w - w)/2 : lay.align === 'right' ? lay.x + lay.w - w : lay.x;
+  return { x, y: lay.top, w, h: lay.h };
+}
+
 function drawTextBlock(ctx, l){
   ctx.save();
   const c = layerCenter(l);
@@ -4386,16 +4546,16 @@ function drawTextBlock(ctx, l){
   ctx.font = fontCss(l.fontSize, l.font, l.bold);
   ctx.fillStyle = l.color;
   ctx.textBaseline = 'top';
-  const lines = l.text.split('\n');
+  const lay = textLayout(l);
   if (l.strokeWidth > 0){
     // thickens the letterforms - drawn under the fill so the outline reads
     // as heavier strokes rather than a separate halo around the text
     ctx.strokeStyle = l.color;
     ctx.lineWidth = l.strokeWidth;
     ctx.lineJoin = 'round';
-    lines.forEach((line, i) => ctx.strokeText(line, l.x, l.y + i*l.fontSize*1.2));
+    paintLines(ctx, lay, 'strokeText');
   }
-  lines.forEach((line, i) => ctx.fillText(line, l.x, l.y + i*l.fontSize*1.2));
+  paintLines(ctx, lay, 'fillText');
   ctx.restore();
 }
 
@@ -4457,11 +4617,16 @@ function drawRect(ctx, l, suppressText){
   if (l.text && !suppressText){
     ctx.fillStyle = l.textColor || l.stroke;
     ctx.font = fontCss(l.textSize||18, l.font||'Raleway');
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const lines = l.text.split('\n');
-    const lh = (l.textSize||18)*1.2;
-    const startY = c.y - (lines.length-1)*lh/2;
-    lines.forEach((line,i) => ctx.fillText(line, c.x, startY + i*lh));
+    if (isBoxedText(l)){
+      ctx.textBaseline = 'top';
+      paintLines(ctx, textLayout(l), 'fillText');
+    } else {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const lines = l.text.split('\n');
+      const lh = (l.textSize||18)*1.2;
+      const startY = c.y - (lines.length-1)*lh/2;
+      lines.forEach((line,i) => ctx.fillText(line, c.x, startY + i*lh));
+    }
   }
   ctx.restore();
 }
@@ -5395,6 +5560,7 @@ function drawLayer(ctx, l){
 }
 
 function renderBase(){
+  placeBoundTexts();
   // clearing is buffer work, so it happens before the world transform goes on
   baseCtx.setTransform(1,0,0,1,0,0);
   baseCtx.clearRect(0,0,baseCanvas.width, baseCanvas.height);
@@ -5450,7 +5616,7 @@ function renderOverlay(){
       octx.translate(c.x, c.y); octx.rotate(toRad(single.rotation||0)); octx.translate(-c.x,-c.y);
       strokeSelBox(single.x, single.y, single.w, single.h);
       if (!single.locked){
-        drawHandles(single);
+        if (!isBoundText(single)) drawHandles(single);   // its container has the handles
         // inside the layer's own rotation, which is the space the vertices live in
         if (isVertexShape(single)) drawSplineVertices(single);
       }
@@ -5806,8 +5972,8 @@ document.getElementById('fontSelect').addEventListener('change', (e) => {
 // A press anywhere else commits the number to the text it was typed for, before
 // that press can select another one.
 document.addEventListener('pointerdown', (e) => {
-  const field = document.getElementById('fontSize');
-  if (document.activeElement === field && e.target !== field) field.blur();
+  const field = document.activeElement;
+  if (field && field.matches('#fontSize, [data-margin]') && e.target !== field) field.blur();
 }, true);
 document.getElementById('fontSize').addEventListener('change', (e) => {
   state.fontSize = parseInt(e.target.value,10) || 28;
@@ -5942,8 +6108,9 @@ function copySelection(){
 }
 function pasteClipboard(){
   if (!state.clipboard.length) return;
+  const newIds = {};
   const clones = deepClone(state.clipboard).map(l => {
-    l.id = uid(); l.x += 24; l.y += 24;
+    l.id = newIds[l.id] = uid(); l.x += 24; l.y += 24;
     setLocked(l, false);   // a copy is there to be moved
     return l;
   });
@@ -5955,6 +6122,8 @@ function pasteClipboard(){
       l.groupId = groupIdMap[l.groupId];
     }
   });
+  // a pasted text stays with its container only when that was copied too
+  clones.forEach(l => { if (isBoundText(l)) l.boxId = newIds[l.boxId] || 'own'; });
   state.layers.push(...clones);
   state.selection = clones.map(l => l.id);
   pushHistory(); renderAll();
@@ -6219,6 +6388,7 @@ function syncSelectionPanel(){
   document.getElementById('rowDelete').hidden = !sel.length;
   document.getElementById('selEmpty').hidden = haveContext;
   syncTextField();
+  syncAlignControls();
   syncSplineControls();
   syncPropertyControls();
   // the row changes just resized the panel - keep it inside the viewport
@@ -6339,11 +6509,114 @@ function syncTextField(){
   ta.addEventListener('keydown', (ev) => { if (ev.key === 'Escape'){ ev.preventDefault(); ta.blur(); } });
 })();
 
+/* ---------- Alignment, container and margins ----------
+   For the selected text layers, and for rectangles with a label of their own
+   (whose container is the rectangle, so the Container row is not shown). */
+let pickingBox = false;   // the next press on the drawing names the container
+const textBoxSelect = document.getElementById('textBoxSelect');
+const alignTargets = () => selectedLayers().filter(l => l.type === 'text' || (l.type === 'rect' && l.text));
+
+function syncAlignControls(){
+  const targets = alignTargets(), l = targets[0], texts = targets.filter(v => v.type === 'text');
+  document.getElementById('rowAlign').hidden = !l;
+  if (pickingBox && !texts.length) setPickingBox(false);
+  if (!l) return;
+  document.querySelectorAll('[data-halign]').forEach(b => b.classList.toggle('active', b.dataset.halign === textAlignOf(l)));
+  document.querySelectorAll('[data-valign]').forEach(b => b.classList.toggle('active', b.dataset.valign === textValignOf(l)));
+  const m = marginsOf(l);
+  document.querySelectorAll('[data-margin]').forEach(i => { if (document.activeElement !== i) i.value = Math.round(m[i.dataset.margin]); });
+  const noBox = !texts.length;
+  document.getElementById('textBoxRow').hidden = document.getElementById('textBoxLab').hidden = noBox;
+  if (noBox) return;
+  const cur = texts[0].boxId || '';
+  // the topmost shape first, as in the layer list
+  const opts = [['', t('boxFit')], ['own', t('boxOwn')]].concat(state.infinite ? [] : [['sheet', t('boxSheet')]],
+    state.layers.filter(b => canHoldText(b) || b.id === cur).reverse().map(b => [b.id, labelFor(b)]));
+  const key = JSON.stringify(opts);
+  if (textBoxSelect.dataset.key !== key){
+    textBoxSelect.replaceChildren(...opts.map(([id, name]) => new Option(name, id)));
+    textBoxSelect.dataset.key = key;
+  }
+  textBoxSelect.value = cur;
+  textBoxSelect.disabled = document.getElementById('pickBoxBtn').disabled = texts.every(v => v.locked);
+}
+
+// A text without a container gets a box around the words, which stay in place.
+function giveOwnBox(l){
+  fitTextBox(l);
+  const m = marginsOf(l);
+  l.boxId = 'own';
+  l.x -= m.l; l.y -= m.t; l.w += m.l + m.r; l.h += m.t + m.b;
+}
+function setTextBox(id){
+  const texts = selectedLayers().filter(l => l.type === 'text' && !l.locked && (l.boxId || '') !== id);
+  texts.forEach(l => {
+    if (!id){ delete l.boxId; fitTextBox(l); return; }
+    if (id === 'own'){ if (l.boxId) l.boxId = 'own'; else giveOwnBox(l); return; }
+    l.boxId = id;
+    // under its container the text would be hidden by the fill or the picture
+    const box = getLayer(id);
+    if (box && state.layers.indexOf(box) > state.layers.indexOf(l)){
+      state.layers.splice(state.layers.indexOf(l), 1);
+      state.layers.splice(state.layers.indexOf(box) + 1, 0, l);
+    }
+  });
+  if (texts.length) pushHistory();
+  renderAll();
+}
+// Left, centre and right also mean something between the lines of a text
+// without a container; the rest needs a box to work in.
+function setTextPlacement(change, needsBox){
+  const targets = alignTargets();
+  if (!targets.length) return;
+  targets.forEach(l => {
+    change(l);
+    if (l.type !== 'text') return;
+    if (needsBox && !l.boxId) giveOwnBox(l); else fitTextBox(l);
+  });
+  pushHistory(); renderAll();
+}
+document.querySelectorAll('[data-halign]').forEach(b => b.addEventListener('click', () =>
+  setTextPlacement(l => { l.align = b.dataset.halign; }, b.dataset.halign === 'justify')));
+document.querySelectorAll('[data-valign]').forEach(b => b.addEventListener('click', () =>
+  setTextPlacement(l => { l.valign = b.dataset.valign; }, true)));
+document.querySelectorAll('[data-margin]').forEach(i => i.addEventListener('change', () => {
+  const v = Math.max(0, Math.min(2000, parseFloat(i.value) || 0));
+  i.value = v;
+  setTextPlacement(l => { l.margin = Object.assign(marginsOf(l), { [i.dataset.margin]: v }); }, true);
+}));
+textBoxSelect.addEventListener('change', () => setTextBox(textBoxSelect.value));
+
+function setPickingBox(on){
+  pickingBox = on;
+  canvasWrap.classList.toggle('pickingBox', on);
+  document.getElementById('pickBoxBtn').classList.toggle('active', on);
+}
+document.getElementById('pickBoxBtn').addEventListener('click', () => setPickingBox(!pickingBox));
+// The topmost shape or image under the press, filled or not; beside them all,
+// the opened picture. A press on nothing only ends the picking.
+function pickBoxAt(p){
+  setPickingBox(false);
+  const box = state.layers.slice().reverse().find(b => {
+    if (b.visible === false || !canHoldText(b)) return false;
+    const q = toLocal(b, p);
+    return q.x >= b.x && q.x <= b.x+b.w && q.y >= b.y && q.y <= b.y+b.h;
+  });
+  if (box) setTextBox(box.id);
+  else if (baseImage && !state.infinite) setTextBox('sheet');
+}
+
 // Initial pass: nothing is on the canvas yet, so renderAll() hasn't run.
 syncSelectionPanel();
 
 /* ===================== Text box auto-fit ===================== */
 function fitTextBox(l){
+  if (isBoundText(l)) return;           // as large as its container
+  if (l.boxId){                         // a text box only grows, so no line is left outside
+    const m = marginsOf(l), lay = textLayout(l);
+    l.h = Math.max(l.h, lay.lines.length * l.fontSize * 1.2 + m.t + m.b);
+    return;
+  }
   baseCtx.font = fontCss(l.fontSize, l.font, l.bold);
   const lines = l.text.split('\n');
   let w = 10;
@@ -6377,6 +6650,12 @@ function hitLayer(p){
       const near = nearestOnSpline(l, local);
       if (near && near.dist <= (l.strokeWidth || 4)/2 + 8) return l;
       if (l.fill && pointInSpline(l, local)) return l;
+      continue;
+    }
+    // words in a shape or image: a click beside them belongs to the container
+    if (isBoundText(l)){
+      const k = textInk(l);
+      if (local.x >= k.x && local.x <= k.x+k.w && local.y >= k.y && local.y <= k.y+k.h) return l;
       continue;
     }
     // the same for a path: its fill or near its outline, not its whole box
@@ -6685,6 +6964,7 @@ function onDown(e){
   // this far - the gesture layer above routes it straight to startPan.
   e.preventDefault(); // keep focus behaviour predictable for the text editors we open below
   const p = canvasPoint(e);
+  if (pickingBox){ pickBoxAt(p); return; }
 
   if (state.tool === 'select'){
     // check handles on current single selection first
@@ -6704,7 +6984,7 @@ function onDown(e){
           return;
         }
       }
-      const h = hitHandle(l, p);
+      const h = isBoundText(l) ? null : hitHandle(l, p);
       if (h){
         state.drag = { mode: h==='rotate' ? 'rotate' : 'resize', handle: h, layerId: l.id, start: p, orig: deepClone(l) };
         return;
@@ -6722,7 +7002,13 @@ function onDown(e){
       // in a mixed selection stay where they are
       if (!hit.locked){
         const origs = {};
-        selectedLayers().forEach(l => { if (!l.locked) origs[l.id] = deepClone(l); });
+        selectedLayers().forEach(l => {
+          if (l.locked) return;
+          origs[l.id] = deepClone(l);
+          // dragging the words in a shape or image drags the container
+          const box = isBoundText(l) && getLayer(l.boxId);
+          if (box) groupMembers(box).map(getLayer).forEach(b => { if (!b.locked) origs[b.id] = deepClone(b); });
+        });
         state.drag = { mode: 'move', start: p, origs };
       }
     } else {
@@ -6927,7 +7213,11 @@ function resizeByHandle(l, orig, handle, p){
   if (handle === 'sw'){ const nx2 = orig.x+orig.w; x = Math.min(local.x, nx2-minSize); w = nx2-x; h = Math.max(minSize, local.y - orig.y); }
   // keep box centered correctly under rotation: recompute so that the opposite corner (in local space) stays fixed
   l.x = x; l.y = y; l.w = w; l.h = h;
-  if (l.type === 'text'){
+  if (l.type === 'text' && l.boxId){
+    fitTextBox(l);                       // no shorter than its lines
+    if (handle[0] === 'n') l.y = orig.y + orig.h - l.h;
+  }
+  else if (l.type === 'text'){
     const scale = w / orig.w;
     l.fontSize = Math.max(6, Math.round(orig.fontSize * scale));
     fitTextBox(l);
@@ -6973,7 +7263,9 @@ function onDblClick(e){
   if (!hit) return;
   // a text in a group is edited alone: it becomes the selection, so the
   // panel's Text field and font controls are its own, not the whole group's
-  if (hit.type === 'text'){ state.selection = [hit.id]; renderAll(); openTextEditor(hit); }
+  // and a shape that holds a text opens that text
+  const held = hit.type === 'text' ? hit : state.layers.filter(l => l.type === 'text' && l.boxId === hit.id && l.visible !== false).pop();
+  if (held){ state.selection = [held.id]; renderAll(); openTextEditor(held); }
   else if (hit.type === 'rect') openRectTextEditor(hit);
 }
 
@@ -7028,9 +7320,27 @@ function placeEditorBox(ta, l){
   return scale;
 }
 
+// In a container the overlay covers the lines themselves - the column they
+// are aligned in - and wraps, aligns and spaces them like the drawing.
+function placeBoxedEditor(ta, l){
+  const lay = textLayout(l);
+  const c = rotatePoint({ x: lay.x + lay.w/2, y: lay.top + lay.h/2 }, layerCenter(l), toRad(l.rotation||0));
+  const scale = placeEditorBox(ta, { x: c.x - lay.w/2, y: c.y - lay.h/2, w: lay.w, h: lay.h, rotation: l.rotation });
+  ta.style.whiteSpace = 'pre-wrap';
+  ta.style.overflowWrap = 'anywhere';
+  ta.style.boxSizing = 'border-box';
+  ta.style.padding = '0';
+  ta.style.border = 'none';
+  ta.style.outline = '1px dashed var(--accent)';
+  return { scale, lineHeight: lay.pitch*scale + 'px' };
+}
+
 function positionEditor(ta, l){
-  const scale = placeEditorBox(ta, l);
+  const boxed = isBoxedText(l) ? placeBoxedEditor(ta, l) : null;
+  const scale = boxed ? boxed.scale : placeEditorBox(ta, l);
+  ta.style.textAlign = textAlignOf(l);
   ta.style.font = (l.bold ? 'bold ' : '') + (l.fontSize*scale) + 'px "' + l.font + '"';
+  if (boxed) ta.style.lineHeight = boxed.lineHeight;   // the font shorthand resets it
   ta.style.color = l.color;
   ta.style.webkitTextStroke = l.strokeWidth ? `${l.strokeWidth*scale}px ${l.color}` : '';
 }
@@ -7042,10 +7352,12 @@ function openRectTextEditor(l){
   ta.value = l.text || '';
   document.body.appendChild(ta);
   const posEditor = () => {
-    const scale = placeEditorBox(ta, l);
+    const boxed = isBoxedText(l) ? placeBoxedEditor(ta, Object.assign({}, l, { text: l.text || '' })) : null;
+    const scale = boxed ? boxed.scale : placeEditorBox(ta, l);
     ta.style.font = ((l.textSize||18)*scale) + 'px "' + (l.font||'Raleway') + '"';
+    if (boxed) ta.style.lineHeight = boxed.lineHeight;
     ta.style.color = l.textColor || l.stroke;
-    ta.style.textAlign = 'center';
+    ta.style.textAlign = textAlignOf(l);
   };
   posEditor();
   repositionEditor = posEditor;
@@ -7057,7 +7369,7 @@ function openRectTextEditor(l){
     state.editingLayerId = null;
     pushHistory(); renderAll();
   }
-  ta.addEventListener('input', () => { l.text = ta.value; renderAll(); });
+  ta.addEventListener('input', () => { l.text = ta.value; if (isBoxedText(l)) posEditor(); renderAll(); });
   ta.addEventListener('blur', commit);
   ta.addEventListener('keydown', (ev) => { if (ev.key === 'Escape'){ ev.preventDefault(); ta.blur(); } });
 }
@@ -7073,6 +7385,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') finishSpline(); else cancelSpline();
     return;
   }
+  if (pickingBox && e.key === 'Escape'){ e.preventDefault(); setPickingBox(false); return; }
   const meta = e.ctrlKey || e.metaKey;
   if (meta && e.key.toLowerCase() === 'z' && e.shiftKey){ e.preventDefault(); redo(); return; }
   if (meta && e.key.toLowerCase() === 'y'){ e.preventDefault(); redo(); return; }
